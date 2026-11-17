@@ -15,6 +15,10 @@ coverage/
 *.log
 *.tsbuildinfo
 
+# Role-local generated client and transient QA artifacts
+backend/src/generated/
+qa/artifacts/
+
 # Local IDE and operating system files
 .idea/
 *.iml
