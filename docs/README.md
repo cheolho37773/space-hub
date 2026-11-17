@@ -22,6 +22,7 @@ space-hub는 한 회사의 여러 건물에 있는 회의실·상담실을 예�
 | [10. 로컬 개발·개발계 배포](10-local-development-and-deployment.md) | 로컬 Docker DB·IntelliJ 실행, 개발계 API·웹·DB Docker 배포·검증 |
 | [11. 기능별 순차 구현 체크리스트](11-implementation-checklist.md) | F00~F44의 선행 조건·구현 항목·완료 기준, 고도화 분리 |
 | [12. .env·비밀 관리](12-environment-and-secrets.md) | 고정 비밀 외부화·역할별 파일·공개 경계·Git/Docker 제외·키 교체 |
+| [13. 기능별 로컬 사용량 기록·분석](13-local-usage-metadata-policy.md) | 기능 시작/종료의 역할별 메타데이터·로컬 기록·완료 후 개선, 본문·외부 전송 제한 |
 | [Codex 프로젝트 지침](../AGENTS.md) | 공통 제품·기술 기준, 문서 라우팅, 위임·파일 소유권·검증 규칙 |
 | [Workflow 업무 매뉴얼](../workflows/README.md) | 계획·구현·QA의 입력·절차·Tool·산출물·실패 대응 |
 | [Tool 목록·설계 원칙](../tools/README.md) | 실제 도구의 재사용·입출력·검증·권한·역할별 위치 |
@@ -34,6 +35,7 @@ space-hub는 한 회사의 여러 건물에 있는 회의실·상담실을 예�
 | [PLAN-002 · F02 백엔드 기반](plans/PLAN-002-F02-backend-foundation.md) | 자동 검증·독립 QA·IntelliJ 사용자 확인 완료 |
 | [PLAN-003 · F03 프론트엔드 기반](plans/PLAN-003-F03-frontend-foundation.md) | 공통 UI·실제 API 연결·브라우저 QA·IntelliJ 확인 완료 |
 | [PLAN-004 · F04 독립 QA 기반](plans/PLAN-004-F04-independent-qa.md) | 독립 패키지·기존 CDP 재사용·설정/API/웹 smoke·기록 표준화 완료 |
+| [PLAN-005 · OPS01 로컬 사용량 집계](plans/PLAN-005-OPS01-local-usage-tool.md) | 로컬 CLI·합성/독립 QA·실제 메타데이터 검증·제한 구간 분석 완료 |
 | [F02 API 계약](contracts/F02-foundation-api.md) · [토큰 기록](usage/F02-token-usage.md) | health·공통 오류·요청 ID·보안 계약과 역할별 사용량/측정 제한 |
 | [로컬 DB 실행 안내](../backend/docs/local-database.md) · [F01 QA 결과](../qa/reports/F01/runs.md) | PostgreSQL 18.7, 개발 15432·QA 15433 실행·중지·검증·제한 사항 |
 
