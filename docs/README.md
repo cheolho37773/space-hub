@@ -28,6 +28,7 @@ space-hub는 한 회사의 여러 건물에 있는 회의실·상담실을 예�
 | [자기 개선 Workflow](../workflows/self-improvement.md) · [개선 기록](lessons-learned.md) | 에러·분석·수정·재테스트·문서화, QA와 공유하는 최대 3회 및 초과 승인 |
 | [Frontend](../frontend/AGENTS.md) · [Backend](../backend/AGENTS.md) · [QA](../qa/AGENTS.md) 지침 | 각 역할의 최상위 전용 폴더와 폴더 밖 변경 금지 |
 | [에이전트 팀 운영 가이드](agent-teams-guide.md) | 오케스트레이션·백엔드·프론트엔드·QA, 계약·연동·인계·실행 요청 예시 |
+| [기능 구현 운영 효율 분석](agent-efficiency-review.md) | F03의 중복·인계·검증 도구 비용 원인과 F04 이전 개선안 |
 | [상세 구현계획서 템플릿](implementation-plan-template.md) | 구현 전 계획·사용자 승인, 상세 설계·역할 배정·검증·복구·변경 기록 |
 | [PLAN-001 · F01 로컬 PostgreSQL](plans/PLAN-001-F01-local-postgresql.md) | F00 조사·실행 기준·사용자 승인·F01 구현/QA 완료 기록 |
 | [PLAN-002 · F02 백엔드 기반](plans/PLAN-002-F02-backend-foundation.md) | 자동 검증·독립 QA·IntelliJ 사용자 확인 완료 |
