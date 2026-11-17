@@ -1,0 +1,14 @@
+{
+  "name": "@space-hub/qa",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "24.22.2", "pnpm": "10.34.9" },
+  "packageManager": "pnpm@10.34.9",
+  "scripts": {
+    "test": "node scripts/run-smoke.mjs all",
+    "test:integration": "node scripts/run-smoke.mjs integration",
+    "test:e2e": "node scripts/run-smoke.mjs e2e",
+    "test:config": "node --test tests/config.test.mjs"
+  }
+}

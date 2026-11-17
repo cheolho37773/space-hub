@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
-import { once } from 'node:events';
-import { mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
+import { createBrowser } from './lib/cdp.mjs';
 
 const argv = process.argv.slice(2);
 const allowedScopes = ['routes', 'real-api', 'layout', 'storage', 'simulated-errors'];
@@ -17,56 +16,12 @@ const qa = fileURLToPath(new URL('../', import.meta.url));
 const artifacts = join(qa, 'artifacts', 'F03');
 mkdirSync(artifacts, { recursive: true, mode: 0o700 });
 const profile = mkdtempSync(join(artifacts, 'chrome-'));
-const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', [
-  '--headless=new', '--remote-debugging-pipe', `--user-data-dir=${profile}`,
-  '--disable-background-networking', '--disable-component-update', '--disable-sync',
-  '--no-first-run', '--no-default-browser-check', 'about:blank',
-], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] });
-const exited = once(chrome, 'exit');
-exited.catch(() => {});
-const pending = new Map();
-const listeners = new Map();
+const browser = await createBrowser(profile);
+const { send, listeners } = browser;
 const responseEvents = [];
 const requestEvents = new Map();
 const loadingFailures = [];
 const results = [];
-let messageId = 0;
-let sessionId;
-let chunked = '';
-let interceptionError = false;
-chrome.stdio[3].on('error', () => {});
-chrome.stdio[4].setEncoding('utf8');
-chrome.stdio[4].on('data', chunk => {
-  chunked += chunk;
-  let end;
-  while ((end = chunked.indexOf('\0')) >= 0) {
-    const message = JSON.parse(chunked.slice(0, end));
-    chunked = chunked.slice(end + 1);
-    if (message.id) {
-      pending.get(message.id)?.(message);
-    } else if (message.sessionId === sessionId) {
-      const event = listeners.get(message.method);
-      if (event) Promise.resolve(event(message.params)).catch(() => { interceptionError = true; });
-    }
-  }
-});
-function send(method, params = {}, session = sessionId) {
-  const id = ++messageId;
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => { pending.delete(id); reject(new Error(`CDP timeout: ${method}`)); }, 7000);
-    pending.set(id, message => {
-      clearTimeout(timer);
-      pending.delete(id);
-      if (message.error) {
-        const error = new Error(`CDP command failed: ${method}`);
-        error.navigationInProgress = method === 'Runtime.evaluate' && /execution context|navigat/i.test(message.error.message);
-        reject(error);
-      }
-      else resolve(message.result);
-    });
-    chrome.stdio[3].write(`${JSON.stringify({ id, method, params, ...(session ? { sessionId: session } : {}) })}\0`);
-  });
-}
 function check(condition, description) { assert.ok(Boolean(condition), description); }
 async function inspect(fn, ...args) {
   const expression = `(${fn.toString()})(...${JSON.stringify(args)})`;
@@ -113,8 +68,7 @@ async function scenario(name, run) {
   catch (error) { results.push({ name, startedAt, result: 'failed', reason: error.message }); }
 }
 async function setup() {
-  const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
-  ({ sessionId } = await send('Target.attachToTarget', { targetId, flatten: true }));
+  await browser.attach();
   listeners.set('Network.responseReceived', ({ response }) => {
     const healthPath = healthPaths.find(path => response.url === web + path);
     if (!healthPath) return;
@@ -198,7 +152,7 @@ async function verifyErrors() {
     await waitHealthy();
     await refresh();
     await waitHealthy();
-    check(await noLeak() && !interceptionError, 'Recovery rendered stale output or interception failed');
+    check(await noLeak() && !browser.interceptionError, 'Recovery rendered stale output or interception failed');
     evidence.push('normal response restored and user recheck succeeds');
     return evidence;
   } finally {
@@ -342,11 +296,7 @@ try {
 } catch (error) {
   results.push({ name: 'browser-setup', result: 'failed', reason: error.message });
 } finally {
-  if (chrome.exitCode === null && chrome.signalCode === null) {
-    try { await send('Browser.close', {}, null); } catch { chrome.kill('SIGTERM'); }
-  }
-  await Promise.race([exited.catch(() => {}), delay(5000, undefined, { ref: false })]);
-  if (chrome.exitCode !== null || chrome.signalCode !== null) rmSync(profile, { recursive: true, force: true });
+  await browser.close();
 }
 const report = { startedAt: startAt, finishedAt: new Date().toISOString(), qaWeb: web, browser: 'Google Chrome CDP headless', results };
 writeFileSync(join(artifacts, `browser-${startAt.replace(/[:.]/g, '-')}.json`), `${JSON.stringify(report, null, 2)}\n`, { flag: 'wx', mode: 0o600 });
