@@ -1,0 +1,20 @@
+generator client {
+  provider = "prisma-client"
+  output = "../src/generated/prisma"
+  moduleFormat = "esm"
+  generatedFileExtension = "ts"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+  schemas = ["app"]
+}
+
+model FoundationProbe {
+  id String @id @db.VarChar(64)
+  marker String @db.VarChar(64)
+
+  @@map("foundation_probe")
+  @@schema("app")
+}

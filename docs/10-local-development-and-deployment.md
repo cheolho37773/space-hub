@@ -2,7 +2,7 @@
 
 작성일: 2026-11-16 · 상태: 확정된 실행 방식과 상세 구현 제안
 
-이 문서는 실행·배포 요구사항이다. Dockerfile·Compose 파일·IntelliJ 실행 설정·스크립트가 생성되거나 검증되었다는 뜻은 아니다. 실제 구현은 상세 구현계획의 사용자 승인 후 진행한다.
+이 문서는 실행·배포 요구사항이다. 기능별 상세 계획 승인 후 구현한다. F01 로컬 DB와 F02 백엔드 기반을 완료했으며, 사용자가 IntelliJ 백엔드 Run/Debug를 확인했다. [F01 로컬 DB](plans/PLAN-001-F01-local-postgresql.md) · [F02 백엔드 기반](plans/PLAN-002-F02-backend-foundation.md)
 
 ## 1. 확정 사항과 미정 사항
 

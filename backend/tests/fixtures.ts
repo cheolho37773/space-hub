@@ -1,0 +1,36 @@
+import 'reflect-metadata';
+import { Controller, Get, Post, Body, Module } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { IsInt, IsString, MaxLength, Min, Max } from 'class-validator';
+import { AppModule } from '../src/app.module.js';
+import { PrismaService } from '../src/common/prisma/prisma.service.js';
+import { readRuntimeConfig, type RuntimeConfig } from '../src/common/config/runtime.js';
+import { configureHttp, type LogSink } from '../src/common/http/configure.js';
+import { databaseUrl } from '../scripts/settings.mjs';
+
+export function syntheticConfig(): RuntimeConfig {
+  return readRuntimeConfig({ DATABASE_URL: databaseUrl('test', 'space_hub_app', 'SYNTHETIC_password_only_for_unit_tests'), API_HOST: '127.0.0.1', API_PORT: '3001', NODE_ENV: 'test' });
+}
+class FixtureDto {
+  @IsString() @MaxLength(32) label!: string;
+  @IsInt() @Min(0) @Max(10) count!: number;
+}
+@Controller('__test')
+class FixtureController {
+  @Post('validation') validate(@Body() _dto: FixtureDto): { ok: true } { return { ok: true }; }
+  @Get('failure') fail(): never { throw new Error('SENSITIVE_EXCEPTION_SENTINEL'); }
+}
+@Module({ controllers: [FixtureController] })
+class FixtureModule {}
+export async function unitHttpApp(sink: LogSink): Promise<NestExpressApplication> {
+  const module = await Test.createTestingModule({ imports: [AppModule.register(syntheticConfig()), FixtureModule] })
+    .overrideProvider(PrismaService).useValue({ isReady: async () => true }).compile();
+  const app = module.createNestApplication<NestExpressApplication>({ bodyParser: false, logger: false, forceCloseConnections: true });
+  configureHttp(app, sink);
+  await app.listen(0, '127.0.0.1');
+  return app;
+}
+export async function fetchClosed(url: string, init: RequestInit = {}): Promise<Response> {
+  return fetch(url, { ...init, headers: { Connection: 'close', ...init.headers }, signal: AbortSignal.timeout(6000) });
+}

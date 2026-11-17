@@ -1,0 +1,30 @@
+import { Catch, HttpException, type ArgumentsHost, type ExceptionFilter } from '@nestjs/common';
+import type { Response } from 'express';
+
+const ERRORS: Record<number, [string, string]> = {
+  400: ['VALIDATION_FAILED', 'Request validation failed'],
+  404: ['NOT_FOUND', 'Resource not found'],
+  413: ['PAYLOAD_TOO_LARGE', 'Request body exceeds the allowed size'],
+  500: ['INTERNAL_ERROR', 'Request could not be completed'],
+  503: ['SERVICE_NOT_READY', 'Service is not ready'],
+};
+@Catch()
+export class ErrorFilter implements ExceptionFilter {
+  catch(exception: unknown, host: ArgumentsHost): void {
+    const response = host.switchToHttp().getResponse<Response>();
+    // Nest 12 wraps Express parser errors in HttpException while keeping the
+    // original error as cause. Read only its fixed type, never its message/body.
+    const external = exception as { type?: string; cause?: { type?: string } };
+    const parserType = external?.type ?? external?.cause?.type;
+    const status = parserType === 'entity.too.large' ? 413 : parserType === 'entity.parse.failed' ? 400 : exception instanceof HttpException ? exception.getStatus() : 500;
+    let [code, message] = ERRORS[status] ?? ['HTTP_ERROR', 'Request could not be completed'];
+    let details: unknown;
+    if (parserType === 'entity.parse.failed') { code = 'INVALID_JSON'; message = 'Request body must be valid JSON'; }
+    if (status === 400 && exception instanceof HttpException) {
+      const body = exception.getResponse();
+      if (typeof body === 'object' && body !== null && 'code' in body && body.code === 'VALIDATION_FAILED' && 'details' in body) details = body.details;
+    }
+    response.locals.errorCode = code;
+    response.status(status).json({ error: { code, message, ...(details ? { details } : {}) }, requestId: response.locals.requestId });
+  }
+}

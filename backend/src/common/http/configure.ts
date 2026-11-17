@@ -1,0 +1,49 @@
+import { randomUUID } from 'node:crypto';
+import { performance } from 'node:perf_hooks';
+import { BadRequestException, ValidationPipe } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import type { NextFunction, Request, Response } from 'express';
+import type { ValidationError } from 'class-validator';
+import helmet from 'helmet';
+import { ErrorFilter } from './error.filter.js';
+
+export type RequestLog = Readonly<{ timestamp: string; requestId: string; method: string; route: string; status: number; durationMs: number; errorCode?: string }>;
+export type LogSink = (record: RequestLog) => void;
+export const jsonLog: LogSink = record => console.log(JSON.stringify(record));
+function safeValidationDetails(errors: ValidationError[]): { field: string; code: string }[] {
+  return errors.flatMap(error => Object.keys(error.constraints ?? {}).map(code => ({
+    field: code === 'whitelistValidation' || !/^[a-zA-Z][a-zA-Z0-9_]{0,63}$/.test(error.property) ? 'unknown' : error.property,
+    code,
+  }))).slice(0, 20);
+}
+export function configureHttp(app: NestExpressApplication, sink: LogSink = jsonLog): void {
+  const express = app.getHttpAdapter().getInstance();
+  express.disable('x-powered-by');
+  express.set('trust proxy', false);
+  app.use((request: Request, response: Response, next: NextFunction) => {
+    const started = performance.now();
+    const requestId = randomUUID();
+    response.locals.requestId = requestId;
+    response.setHeader('X-Request-ID', requestId);
+    response.once('finish', () => {
+      const matchedPath = request.route?.path;
+      // Nest 12's not-found handler is registered as the fixed *path fallback.
+      const route = typeof matchedPath === 'string' && matchedPath !== '*path' ? matchedPath : 'UNMATCHED';
+      const method = ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'].includes(request.method) ? request.method : 'OTHER';
+      sink({ timestamp: new Date().toISOString(), requestId, method, route, status: response.statusCode, durationMs: Math.round((performance.now() - started) * 100) / 100, ...(response.locals.errorCode ? { errorCode: response.locals.errorCode } : {}) });
+    });
+    next();
+  });
+  app.use(helmet());
+  app.useBodyParser('json', { limit: '32kb' });
+  app.setGlobalPrefix('api');
+  app.useGlobalPipes(new ValidationPipe({
+    whitelist: true,
+    forbidNonWhitelisted: true,
+    transform: true,
+    transformOptions: { enableImplicitConversion: false },
+    validationError: { target: false, value: false },
+    exceptionFactory: errors => new BadRequestException({ code: 'VALIDATION_FAILED', details: safeValidationDetails(errors) }),
+  }));
+  app.useGlobalFilters(new ErrorFilter());
+}
