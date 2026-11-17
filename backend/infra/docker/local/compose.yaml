@@ -1,0 +1,36 @@
+name: space-hub-local
+services:
+  postgres:
+    image: docker.io/library/postgres:18.7@sha256:2ea8630df176ad090ec92136dee850397c5af8781e4bcf2e4162593691c61bbc
+    platform: linux/arm64
+    restart: "no"
+    environment:
+      POSTGRES_DB: ${POSTGRES_DEV_DB:?Required}
+      POSTGRES_USER: ${POSTGRES_DEV_USER:?Required}
+      POSTGRES_PASSWORD: ${POSTGRES_DEV_PASSWORD:?Required}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+      POSTGRES_HOST_AUTH_METHOD: scram-sha-256
+      PGDATA: /var/lib/postgresql/18/docker
+    ports:
+      - "127.0.0.1:15432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    labels:
+      com.space-hub.feature: F01
+      com.space-hub.owner: ${SPACE_HUB_DB_OWNER:?Use local-db.mjs}
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -h 127.0.0.1 -p 5432 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 2s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+volumes:
+  postgres-data:
+    labels:
+      com.space-hub.feature: F01
+      com.space-hub.owner: ${SPACE_HUB_DB_OWNER:?Use local-db.mjs}
+networks:
+  default:
+    labels:
+      com.space-hub.feature: F01
+      com.space-hub.owner: ${SPACE_HUB_DB_OWNER:?Use local-db.mjs}

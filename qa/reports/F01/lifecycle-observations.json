@@ -1,0 +1,78 @@
+{
+  "baseline": {
+    "at": "2026-11-16T07:46:49.395Z",
+    "records": {
+      "dev": {
+        "id": "10cd58b1a1952c885d014d52416d2bcfe71a94264f5e8d4bf45997e76d0d0e05",
+        "state": "running",
+        "volume": "space-hub-local_postgres-data",
+        "network": "space-hub-local_default",
+        "marker": "space-hub-local"
+      },
+      "test": {
+        "id": "47e88e481c5f48a80a4912c84dd1c80d0c775709f379ce1078f18ee2f8afeb0c",
+        "state": "running",
+        "volume": "space-hub-qa_postgres-data",
+        "network": "space-hub-qa_default",
+        "marker": "space-hub-qa"
+      }
+    }
+  },
+  "after-dev-recreate": {
+    "at": "2026-11-16T07:48:02.008Z",
+    "records": {
+      "dev": {
+        "id": "fb32fb3cb6f326f2257436d743c6e6d0c82db4dd7687f2f16a525ed4563ab130",
+        "state": "running",
+        "volume": "space-hub-local_postgres-data",
+        "network": "space-hub-local_default",
+        "marker": "space-hub-local"
+      },
+      "test": {
+        "id": "47e88e481c5f48a80a4912c84dd1c80d0c775709f379ce1078f18ee2f8afeb0c",
+        "state": "running",
+        "volume": "space-hub-qa_postgres-data",
+        "network": "space-hub-qa_default",
+        "marker": "space-hub-qa"
+      }
+    }
+  },
+  "test-stopped": {
+    "at": "2026-11-16T07:49:18.905Z",
+    "records": {
+      "dev": {
+        "id": "fb32fb3cb6f326f2257436d743c6e6d0c82db4dd7687f2f16a525ed4563ab130",
+        "state": "running",
+        "volume": "space-hub-local_postgres-data",
+        "network": "space-hub-local_default",
+        "marker": "space-hub-local"
+      },
+      "test": {
+        "id": "47e88e481c5f48a80a4912c84dd1c80d0c775709f379ce1078f18ee2f8afeb0c",
+        "state": "exited",
+        "volume": "space-hub-qa_postgres-data",
+        "network": "space-hub-qa_default",
+        "marker": "not queried while stopped"
+      }
+    }
+  },
+  "after-test-recreate": {
+    "at": "2026-11-16T07:50:06.699Z",
+    "records": {
+      "dev": {
+        "id": "fb32fb3cb6f326f2257436d743c6e6d0c82db4dd7687f2f16a525ed4563ab130",
+        "state": "running",
+        "volume": "space-hub-local_postgres-data",
+        "network": "space-hub-local_default",
+        "marker": "space-hub-local"
+      },
+      "test": {
+        "id": "d17907601743360e1fac01b4400611ed9f4d80b2c0f9e46bffb9e7d74f3aaccc",
+        "state": "running",
+        "volume": "space-hub-qa_postgres-data",
+        "network": "space-hub-qa_default",
+        "marker": "space-hub-qa"
+      }
+    }
+  }
+}
