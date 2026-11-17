@@ -31,6 +31,7 @@ space-hub는 한 회사의 여러 건물에 있는 회의실·상담실을 예�
 | [상세 구현계획서 템플릿](implementation-plan-template.md) | 구현 전 계획·사용자 승인, 상세 설계·역할 배정·검증·복구·변경 기록 |
 | [PLAN-001 · F01 로컬 PostgreSQL](plans/PLAN-001-F01-local-postgresql.md) | F00 조사·실행 기준·사용자 승인·F01 구현/QA 완료 기록 |
 | [PLAN-002 · F02 백엔드 기반](plans/PLAN-002-F02-backend-foundation.md) | 자동 검증·독립 QA·IntelliJ 사용자 확인 완료 |
+| [PLAN-003 · F03 프론트엔드 기반](plans/PLAN-003-F03-frontend-foundation.md) | 공통 UI·실제 API 연결·브라우저 QA·IntelliJ 확인 완료 |
 | [F02 API 계약](contracts/F02-foundation-api.md) · [토큰 기록](usage/F02-token-usage.md) | health·공통 오류·요청 ID·보안 계약과 역할별 사용량/측정 제한 |
 | [로컬 DB 실행 안내](../backend/docs/local-database.md) · [F01 QA 결과](../qa/reports/F01/runs.md) | PostgreSQL 18.7, 개발 15432·QA 15433 실행·중지·검증·제한 사항 |
 
@@ -61,7 +62,7 @@ space-hub는 한 회사의 여러 건물에 있는 회의실·상담실을 예�
 
 서비스 범위 확인은 01 → 02 → 08, 디자인은 01 → 03 → 04, 구현은 02 → 04 → 05 → 06 → 07 순서를 권장한다.
 
-실제 기능 선택은 [11 순차 체크리스트](11-implementation-checklist.md)에서 시작한다. 사용자가 선택한 한 기능의 상세 계획 승인 → 구현 → QA → 완료 보고 순서로 진행한다. 현재 F00~F02를 완료했다.
+실제 기능 선택은 [11 순차 체크리스트](11-implementation-checklist.md)에서 시작한다. 사용자가 선택한 한 기능의 상세 계획 승인 → 구현 → QA → 완료 보고 순서로 진행한다. 현재 F00~F03을 완료했다.
 
 업무 처리 구조는 **Workflow(매뉴얼) → Agent(판단·조율) → Tool(실제 실행)**이다. 구현 업무는 매뉴얼과 도구 확인 후 상세 계획을 제시해 승인받고, 실제 실행·검증·보고한다. `workflows/`와 공통 `tools/`는 오케스트레이터만 수정하며 실행 도구·출력은 각 역할의 쓰기 경계를 지킨다.
 
