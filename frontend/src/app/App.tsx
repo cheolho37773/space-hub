@@ -1,0 +1,85 @@
+import { useEffect, useRef } from 'react';
+import { matchPath, NavLink, Outlet, Route, Routes, useLocation } from 'react-router';
+import { StatusPage } from '../features/status/StatusPage.tsx';
+import { LinkButton } from '../shared/ui/Button.tsx';
+import { Feedback } from '../shared/ui/Feedback.tsx';
+
+function Shell() {
+  const { pathname } = useLocation();
+  const main = useRef<HTMLElement>(null);
+  const previousPath = useRef(pathname);
+
+  useEffect(() => {
+    const name = matchPath('/', pathname) ? '홈'
+      : matchPath('/status', pathname) ? '서비스 상태' : '페이지를 찾을 수 없음';
+    document.title = `${name} · space-hub`;
+    if (previousPath.current !== pathname) {
+      previousPath.current = pathname;
+      main.current?.focus();
+    }
+  }, [pathname]);
+
+  return (
+    <div className="shell">
+      <a className="skip-link" href="#main-content">본문 바로가기</a>
+      <header className="sidebar">
+        <div className="brand">
+          <span className="brand-symbol" aria-hidden="true"><i /><i /><i /><i /></span>
+          <span>space-hub</span>
+        </div>
+        <nav className="navigation" aria-label="주 메뉴">
+          <NavLink to="/" end><span className="nav-icon nav-icon--home" aria-hidden="true" />홈</NavLink>
+          <NavLink to="/status" end><span className="nav-icon nav-icon--status" aria-hidden="true" />서비스 상태</NavLink>
+        </nav>
+      </header>
+      <main className="main" id="main-content" ref={main} tabIndex={-1}>
+        <Outlet />
+      </main>
+    </div>
+  );
+}
+
+function Home() {
+  return (
+    <div className="page">
+      <section className="hero" aria-labelledby="home-heading">
+        <div className="hero-copy">
+          <h1 id="home-heading">사내 공간 예약</h1>
+          <p>회의실과 상담실을 한곳에서 관리하는 공간 예약 서비스입니다. 서비스 상태에서 API와 데이터베이스 연결을 확인할 수 있습니다.</p>
+          <LinkButton to="/status">서비스 상태 확인</LinkButton>
+        </div>
+        <div className="hero-art" aria-hidden="true">
+          <div className="floor-plan">
+            <span className="room room--top" />
+            <span className="room room--middle" />
+            <span className="room room--bottom" />
+            <span className="room room--side" />
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function MissingPage() {
+  return (
+    <div className="page">
+      <h1>페이지를 찾을 수 없습니다</h1>
+      <Feedback title="홈에서 다시 시작하세요" description="열 수 없는 주소입니다.">
+        <LinkButton to="/">홈으로 돌아가기</LinkButton>
+      </Feedback>
+    </div>
+  );
+}
+
+export function App() {
+  return (
+    <Routes>
+      <Route element={<Shell />}>
+        <Route index element={<Home />} />
+        <Route path="status" element={<StatusPage />} />
+        <Route path="*" element={<MissingPage />} />
+      </Route>
+    </Routes>
+  );
+}
