@@ -42,3 +42,13 @@ export type MemberSecurityEvent = Prisma.MemberSecurityEventModel
  *
  */
 export type BootstrapState = Prisma.BootstrapStateModel
+/**
+ * Model Session
+ *
+ */
+export type Session = Prisma.SessionModel
+/**
+ * Model AuthThrottle
+ *
+ */
+export type AuthThrottle = Prisma.AuthThrottleModel

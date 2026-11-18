@@ -1,0 +1,19 @@
+{
+  "scope": "errors",
+  "at": "2026-11-18T02:24:01.386Z",
+  "retry": 0,
+  "results": [
+    {
+      "name": "failed-logout-hides-private-state-no-auto-retry",
+      "result": "PASS"
+    },
+    {
+      "name": "503-safe-message-and-external-returnTo-rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "cleanup-markers-and-no-secret-console",
+      "result": "PASS"
+    }
+  ]
+}

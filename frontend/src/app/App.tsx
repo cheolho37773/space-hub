@@ -3,6 +3,8 @@ import { matchPath, NavLink, Outlet, Route, Routes, useLocation } from 'react-ro
 import { StatusPage } from '../features/status/StatusPage.tsx';
 import { LinkButton } from '../shared/ui/Button.tsx';
 import { Feedback } from '../shared/ui/Feedback.tsx';
+import { AuthProvider } from '../features/auth/AuthProvider.tsx';
+import { AccountStatusPage, AuthNavigation, AuthNotice, LoginPage } from '../features/auth/AuthPages.tsx';
 
 function Shell() {
   const { pathname } = useLocation();
@@ -11,7 +13,9 @@ function Shell() {
 
   useEffect(() => {
     const name = matchPath('/', pathname) ? '홈'
-      : matchPath('/status', pathname) ? '서비스 상태' : '페이지를 찾을 수 없음';
+      : matchPath('/status', pathname) ? '서비스 상태'
+      : matchPath('/login', pathname) ? '로그인'
+      : matchPath('/account-status', pathname) ? '내 계정 상태' : '페이지를 찾을 수 없음';
     document.title = `${name} · space-hub`;
     if (previousPath.current !== pathname) {
       previousPath.current = pathname;
@@ -31,8 +35,10 @@ function Shell() {
           <NavLink to="/" end><span className="nav-icon nav-icon--home" aria-hidden="true" />홈</NavLink>
           <NavLink to="/status" end><span className="nav-icon nav-icon--status" aria-hidden="true" />서비스 상태</NavLink>
         </nav>
+        <AuthNavigation />
       </header>
       <main className="main" id="main-content" ref={main} tabIndex={-1}>
+        <AuthNotice />
         <Outlet />
       </main>
     </div>
@@ -74,12 +80,16 @@ function MissingPage() {
 
 export function App() {
   return (
+    <AuthProvider>
     <Routes>
       <Route element={<Shell />}>
         <Route index element={<Home />} />
+        <Route path="login" element={<LoginPage />} />
+        <Route path="account-status" element={<AccountStatusPage />} />
         <Route path="status" element={<StatusPage />} />
         <Route path="*" element={<MissingPage />} />
       </Route>
     </Routes>
+    </AuthProvider>
   );
 }

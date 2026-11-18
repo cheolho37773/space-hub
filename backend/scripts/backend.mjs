@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process';
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { BACKEND, loadTargetEnv, toolEnvironment } from './settings.mjs';
+import { loadAuthSettings } from './auth-settings.mjs';
 
 const args = process.argv.slice(2).filter(a => a !== '--');
 const [command, target = 'dev'] = args;
@@ -17,6 +18,7 @@ try {
     case 'test': file = process.execPath; childArgs = ['--test', '--test-concurrency=1', ...(args.slice(1).length ? args.slice(1) : readdirSync(join(BACKEND, 'dist/tests')).filter(name => name.endsWith('.test.js')).sort().map(name => join(BACKEND, 'dist/tests', name)))]; break;
     case 'start': case 'debug': case 'watch': case 'seed':
       env = toolEnvironment(loadTargetEnv('app', target));
+      if (command !== 'seed') loadAuthSettings(target); // Validate inherited auth conflicts before sanitizing the child environment.
       if (command === 'watch') { file = bin('nest'); childArgs = ['start', '--watch']; }
       else { file = process.execPath; childArgs = [...(command === 'debug' ? ['--inspect=127.0.0.1:9229'] : []), join(BACKEND, command === 'seed' ? 'dist/prisma/seed.js' : 'dist/src/main.js')]; }
       break;

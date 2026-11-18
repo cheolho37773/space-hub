@@ -283,3 +283,30 @@ h1, h2, p { margin: 0; }
   .floor-plan { width: 150px; }
   .service-list { grid-template-columns: minmax(0, 1fr); }
 }
+
+.account-navigation { display: grid; gap: 10px; margin-top: 34px; padding-inline: 8px; min-width: 0; }
+.account-navigation .button { width: 100%; }
+.current-user { display: grid; gap: 5px; line-height: 1.45; overflow-wrap: anywhere; }
+.current-user span { font-weight: 700; }
+.current-user small { color: var(--muted); font-size: .8rem; }
+.auth-notice { padding: 24px 50px 0; max-width: 1176px; margin-inline: auto; }
+.auth-page { max-width: 850px; }
+.eyebrow { margin: 0 0 14px !important; color: var(--accent-deep) !important; font-size: .73rem; font-weight: 750; letter-spacing: .12em; }
+.auth-card { padding: 32px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.auth-form { display: grid; gap: 23px; }
+.auth-help { color: var(--muted); line-height: 1.65; font-size: .88rem; overflow-wrap: anywhere; }
+.account-card { display: grid; gap: 24px; }
+.account-card .badge { margin-top: 0; justify-self: start; }
+.account-card dl { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 14px; margin: 0; line-height: 1.5; }
+.account-card dt { color: var(--muted); }
+.account-card dd { margin: 0; overflow-wrap: anywhere; }
+.account-card > .button { justify-self: start; }
+@media (max-width: 850px) {
+  .navigation { flex-wrap: wrap; }
+  .account-navigation { margin-top: 16px; padding: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; }
+  .current-user, .account-navigation > .auth-help { grid-column: 1 / -1; }
+  .auth-notice { padding: 20px clamp(18px, 5vw, 44px) 0; }
+}
+@media (max-width: 600px) {
+  .auth-card { padding: 24px 20px; }
+}

@@ -49,6 +49,8 @@ model User {
   role MemberRole @default(MEMBER)
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  authVersion Int @default(0)
+  sessions Session[]
   credential PasswordCredential?
   events MemberSecurityEvent[] @relation("SubjectEvents")
   performedEvents MemberSecurityEvent[] @relation("ActorEvents")
@@ -88,5 +90,32 @@ model BootstrapState {
   initialUserId String? @unique @db.Uuid
   initialUser User? @relation(fields: [initialUserId], references: [id], onDelete: Restrict)
   @@map("bootstrap_state")
+  @@schema("app")
+}
+
+model Session {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  tokenHash String @unique @db.VarChar(64)
+  authVersion Int
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  lastSeenAt DateTime @db.Timestamptz(3)
+  idleExpiresAt DateTime @db.Timestamptz(3)
+  absoluteExpiresAt DateTime @db.Timestamptz(3)
+  revokedAt DateTime? @db.Timestamptz(3)
+  mfaVerifiedAt DateTime? @db.Timestamptz(3)
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  @@index([userId])
+  @@index([absoluteExpiresAt])
+  @@index([idleExpiresAt])
+  @@map("sessions")
+  @@schema("app")
+}
+model AuthThrottle {
+  key String @id @db.VarChar(64)
+  count Int
+  expiresAt DateTime @db.Timestamptz(3)
+  @@index([expiresAt])
+  @@map("auth_throttles")
   @@schema("app")
 }

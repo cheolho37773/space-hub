@@ -25,6 +25,7 @@ export function configureHttp(app: NestExpressApplication, sink: LogSink = jsonL
     const requestId = randomUUID();
     response.locals.requestId = requestId;
     response.setHeader('X-Request-ID', requestId);
+    if (request.path === '/api/auth' || request.path.startsWith('/api/auth/')) response.setHeader('Cache-Control','no-store');
     response.once('finish', () => {
       const matchedPath = request.route?.path;
       // Nest 12's not-found handler is registered as the fixed *path fallback.

@@ -1,6 +1,10 @@
 import { Catch, HttpException, type ArgumentsHost, type ExceptionFilter } from '@nestjs/common';
 import type { Response } from 'express';
 
+const AUTH_ERRORS: Record<string,[number,string]> = {
+ INVALID_CREDENTIALS:[401,'Invalid credentials'], SESSION_REQUIRED:[401,'Session required'], SESSION_EXPIRED:[401,'Session expired'], SESSION_INVALID:[401,'Session invalid'],
+ MEMBER_UNAVAILABLE:[403,'Member unavailable'], CSRF_INVALID:[403,'CSRF validation failed'], ORIGIN_FORBIDDEN:[403,'Origin forbidden'], FORBIDDEN:[403,'Access forbidden'], MFA_REQUIRED:[403,'MFA required'], AUTH_RATE_LIMITED:[429,'Authentication rate limited'],
+};
 const ERRORS: Record<number, [string, string]> = {
   400: ['VALIDATION_FAILED', 'Request validation failed'],
   404: ['NOT_FOUND', 'Resource not found'],
@@ -18,6 +22,12 @@ export class ErrorFilter implements ExceptionFilter {
     const parserType = external?.type ?? external?.cause?.type;
     const status = parserType === 'entity.too.large' ? 413 : parserType === 'entity.parse.failed' ? 400 : exception instanceof HttpException ? exception.getStatus() : 500;
     let [code, message] = ERRORS[status] ?? ['HTTP_ERROR', 'Request could not be completed'];
+    if (exception instanceof HttpException) {
+      const body=exception.getResponse();
+      const candidate=typeof body==='object' && body!==null && 'code' in body ? body.code : undefined;
+      if(typeof candidate==='string' && AUTH_ERRORS[candidate]?.[0]===status) { code=candidate; message=AUTH_ERRORS[candidate]![1]; }
+      if(code==='AUTH_RATE_LIMITED') { const retry=(exception as {retryAfter?:number}).retryAfter; if(Number.isSafeInteger(retry) && retry!>0 && retry!<=900) response.setHeader('Retry-After',retry!); }
+    }
     let details: unknown;
     if (parserType === 'entity.parse.failed') { code = 'INVALID_JSON'; message = 'Request body must be valid JSON'; }
     if (status === 400 && exception instanceof HttpException) {

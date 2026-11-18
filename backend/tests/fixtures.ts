@@ -24,7 +24,7 @@ class FixtureController {
 @Module({ controllers: [FixtureController] })
 class FixtureModule {}
 export async function unitHttpApp(sink: LogSink): Promise<NestExpressApplication> {
-  const module = await Test.createTestingModule({ imports: [AppModule.register(syntheticConfig()), FixtureModule] })
+  const module = await Test.createTestingModule({ imports: [AppModule.register(syntheticConfig(), { target:'test',secret:'A'.repeat(43),origin:'http://127.0.0.1:5174',secure:false }), FixtureModule] })
     .overrideProvider(PrismaService).useValue({ isReady: async () => true }).compile();
   const app = module.createNestApplication<NestExpressApplication>({ bodyParser: false, logger: false, forceCloseConnections: true });
   configureHttp(app, sink);
