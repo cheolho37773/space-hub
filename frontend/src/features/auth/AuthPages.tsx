@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { Navigate, useNavigate, useSearchParams } from 'react-router';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { useAuth } from './AuthProvider.tsx';
 import { allowedReturnTo } from './session.ts';
 import { Button, LinkButton } from '../../shared/ui/Button.tsx';
@@ -41,6 +41,7 @@ export function LoginPage() {
         <Input label="비밀번호" name="password" type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} disabled={busy || logoutUncertain} />
         <Button type="submit" disabled={busy || !ready || !auth || logoutUncertain}>{busy ? '확인 중…' : '로그인'}</Button>
         <p className="auth-help" role="status" aria-live="polite">{busy ? '로그인 상태를 확인하고 있습니다.' : message || '승인 대기 또는 반려 계정은 본인 상태만 확인할 수 있습니다.'}</p>
+        <p className="auth-help">처음 이용하시나요? <Link to="/signup">회원가입</Link></p>
       </form>
     </section>
   </div>;

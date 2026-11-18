@@ -57,7 +57,7 @@ function parseAuth(value: unknown): AuthState {
   return state;
 }
 export type AuthTransport = (path: string, init: RequestInit) => Promise<Response>;
-export async function authRequest(transport: AuthTransport, path: string, init: RequestInit): Promise<AuthState | null> {
+export async function authResponse(transport: AuthTransport, path: string, init: RequestInit): Promise<Response> {
   const response = await transport(`/api/auth/${path}`, { ...init, signal: init.signal ? AbortSignal.any([init.signal, AbortSignal.timeout(12_000)]) : AbortSignal.timeout(12_000), credentials: 'same-origin', cache: 'no-store', redirect: 'error' });
   if (!response.ok) {
     const body: unknown = await response.json().catch(() => null);
@@ -67,6 +67,10 @@ export async function authRequest(transport: AuthTransport, path: string, init: 
     const seconds = retry && /^\d{1,6}$/.test(retry) ? Number(retry) : undefined;
     throw new AuthError(response.status, code, seconds);
   }
+  return response;
+}
+export async function authRequest(transport: AuthTransport, path: string, init: RequestInit): Promise<AuthState | null> {
+  const response = await authResponse(transport, path, init);
   if (path === 'logout' && response.status === 204) return null;
   const state = parseAuth(await response.json());
   if (path === 'login' && !state.user) throw new Error('Invalid authentication response');

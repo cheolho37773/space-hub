@@ -310,3 +310,10 @@ h1, h2, p { margin: 0; }
 @media (max-width: 600px) {
   .auth-card { padding: 24px 20px; }
 }
+
+.signup-notice { padding: 24px; margin-bottom: 24px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--accent-soft); }
+.signup-notice h2 { font-size: 1.1rem; letter-spacing: -.025em; }
+.signup-notice p { margin-top: 12px; color: var(--muted); font-size: .9rem; line-height: 1.7; }
+.signup-notice small { display: block; margin-top: 14px; color: var(--muted); overflow-wrap: anywhere; }
+.signup-blocked { margin-top: 24px; }
+.auth-help a { color: var(--accent-deep); font-weight: 700; text-underline-offset: 3px; }

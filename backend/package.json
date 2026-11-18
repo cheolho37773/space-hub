@@ -28,7 +28,9 @@
     "db:seed": "node scripts/backend.mjs seed",
     "auth:prepare": "node scripts/auth-prepare.mjs",
     "test:f06": "node scripts/backend.mjs test dist/tests/f06.test.js tests/f06-settings.test.mjs",
-    "qa:f06": "node scripts/f06-qa-driver.mjs"
+    "qa:f06": "node scripts/f06-qa-driver.mjs",
+    "test:f07": "node scripts/backend.mjs test dist/tests/f07.test.js",
+    "qa:f07": "node scripts/f07-qa-driver.mjs"
   },
   "dependencies": {
     "@nestjs/common": "12.5.1",

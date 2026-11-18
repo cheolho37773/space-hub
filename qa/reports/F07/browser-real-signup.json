@@ -1,0 +1,22 @@
+{
+  "scope": "real-signup",
+  "at": "2026-11-18T03:44:44.244Z",
+  "retry": 0,
+  "results": [
+    {
+      "name": "real-paste-unicode-spaces-signup-double-submit-self-only",
+      "result": "PASS"
+    },
+    {
+      "name": "synthetic-cleanup-preservation-no-console-secrets",
+      "result": "PASS",
+      "budget": {
+        "signupIpCount": 6,
+        "signupIpRemaining": 4,
+        "loginIpCount": 2,
+        "loginIpRemaining": 98,
+        "resetAt": "2026-11-18T03:45:00.000Z"
+      }
+    }
+  ]
+}
