@@ -10,7 +10,7 @@
 | --- | --- |
 | DB 비밀번호·인증정보 포함 DATABASE_URL | backend 전용 `.env`, 프론트엔드 전달 금지 |
 | 세션 서명·서버 암호화 키 | 실제 사용하는 변수만 backend `.env`에서 주입 |
-| Google·Kakao·Naver client secret | backend `.env`, 번들·콜백 로그 노출 금지 |
+| Google client secret(초기), Kakao·Naver secret(고도화 도입 시) | backend `.env`, 번들·콜백 로그 노출 금지 |
 | Slack Bot token·signing secret·Webhook URL | 고정 연동 비밀은 backend `.env`, 설정 API 원문 반환 금지 |
 | 메일·파일 저장소·외부 API 서비스 키 | 실제 도입한 서비스만 backend `.env`에 추가 |
 | 이미지 저장소·배포 자격 정보 | 서버/배포 환경의 비추적 `.env` 또는 승인된 비밀 저장소에서 주입 |
@@ -67,17 +67,13 @@ Vite를 채택하면 `VITE_*` 값은 클라이언트 코드에 공개될 수 있
 
 ## 6. 예시 변수와 시작 검증
 
-아래는 backend 후보 변수이며 실제 사용하는 인증/연동만 필수화한다. 최종 목록은 상세 계획에서 결정한다.
+아래는 backend 후보 변수이며 실제 사용하는 인증/연동만 필수화한다. 초기 OAuth 설정은 Google만 준비하며 Kakao·Naver 키를 요구하거나 시작 필수값으로 검사하지 않는다. 해당 변수·비밀 관리는 고도화 구현계획에서 추가한다. 최종 목록은 상세 계획에서 결정한다.
 
 ```dotenv
 DATABASE_URL=__SET_LOCALLY__
 SESSION_SECRET=__SET_LOCALLY_IF_USED__
 GOOGLE_CLIENT_ID=__SET_LOCALLY__
 GOOGLE_CLIENT_SECRET=__SET_LOCALLY__
-KAKAO_CLIENT_ID=__SET_LOCALLY__
-KAKAO_CLIENT_SECRET=__SET_LOCALLY_IF_USED__
-NAVER_CLIENT_ID=__SET_LOCALLY__
-NAVER_CLIENT_SECRET=__SET_LOCALLY__
 SLACK_BOT_TOKEN=__SET_LOCALLY_IF_USED__
 SLACK_SIGNING_SECRET=__SET_LOCALLY_IF_USED__
 ```

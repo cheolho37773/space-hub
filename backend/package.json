@@ -18,6 +18,10 @@
     "db:migrate": "node scripts/db.mjs deploy",
     "db:status": "node scripts/db.mjs status",
     "db:generate": "node scripts/db.mjs generate dev",
+    "test:f05": "node scripts/backend.mjs test dist/tests/f05.test.js tests/f05-settings.test.mjs",
+    "bootstrap:prepare": "node scripts/bootstrap-admin.mjs prepare",
+    "bootstrap:admin": "node scripts/bootstrap-admin.mjs run",
+    "qa:f05": "node scripts/f05-qa-driver.mjs",
     "db:seed": "node scripts/backend.mjs seed"
   },
   "dependencies": {

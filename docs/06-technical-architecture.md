@@ -8,7 +8,7 @@
 | Backend | Node.js + NestJS | REST API, OpenAPI 문서 |
 | ORM·Migration | Prisma + Prisma Migrate | 호환 버전 고정, PostgreSQL 전용 SQL을 동일 이력에서 관리 |
 | DB | PostgreSQL | DB 버전·호스팅·백업 방식 결정 |
-| 인증 | 직접 로그인 + Google/Kakao/Naver OAuth | 서버 세션과 HttpOnly 쿠키 권장 |
+| 인증 | 초기: 직접 로그인 + Google OAuth. Kakao/Naver는 고도화 | 서버 세션과 HttpOnly 쿠키 권장 |
 | 저장소 | TypeScript 모노레포, frontend/backend/qa 역할 분리 | 각 역할별 독립 패키지·잠금·설정, 공통 버전 조율 |
 | 서비스 구조 | 모듈형 모놀리식 | 초기 API·알림 작업을 한 코드베이스에서 운영 |
 | 알림 | Slack | Slack App + Bot API 권장 |
@@ -103,7 +103,7 @@ TypeScript 모노레포·모듈형 모놀리식은 유지한다. 역할별 독�
 flowchart LR
     Browser[React 웹] --> API[NestJS API]
     API --> DB[(PostgreSQL)]
-    API --> OAuth[Google / Kakao / Naver]
+    API --> OAuth[Google OAuth]
     DB --> Jobs[알림 작업 처리기]
     Jobs --> Slack[Slack API]
     Jobs --> DB

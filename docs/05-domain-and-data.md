@@ -25,12 +25,12 @@ erDiagram
 
 | 엔티티 | 주요 필드·책임 |
 | --- | --- |
-| User | ID, 아이디(소셜 전용은 선택), 이름, 연락용 이메일, 부서, 회원 상태, 생성·수정 시각 |
+| User | ID, 이름, 이메일(직접 로그인 아이디·연락용), 부서, 회원 상태·초기 기본 역할, 생성·수정 시각. 별도 로그인 아이디 없음 |
 | PasswordCredential | 회원 ID, 비밀번호 해시, 변경 시각. 평문 비밀번호 저장 금지 |
-| AuthIdentity | 회원 ID, 제공자, 제공자 subject. `(provider, subject)` 유일 |
+| AuthIdentity | 회원 ID, 제공자, 제공자 subject. `(provider, subject)` 유일. 초기 OAuth 제공자는 Google만 허용하고 Kakao·Naver는 고도화 시 확장 |
 | Session | 회원 ID, 세션 식별자 해시, 만료·철회 시각, 보안상 필요한 최소 메타데이터 |
 | MembershipReview | 회원 ID, 신청 차수, 처리 결과·처리자·처리 시각·반려 사유 |
-| RoleAssignment | 회원 ID, 역할, 담당 건물 ID(건물 관리자일 때) |
+| RoleAssignment | F10 권한 관리에서 구체화할 역할·담당 범위. F05 초기 역할은 SUPER_ADMIN/MEMBER, 건물 관리자 채택은 미정 |
 | PasswordResetToken | 토큰 해시, 회원 ID, 만료·사용 시각. 발급·소비 횟수 제한 |
 | PrivacyRequest | 본인 확인 결과 참조, 요청 유형·대상·담당자·처리 결과. 불필요한 신분증 원본 저장 금지 |
 | RetentionPolicy / PurgeRun | 데이터별 기준·기간·예외, 정리 실행 결과. 원문 개인정보를 파기 이력에 복제하지 않음 |
@@ -145,7 +145,7 @@ AND existing.endAt > requested.startAt
 
 ## 7. 인덱스·일관성
 
-- 아이디 정규화 값 및 OAuth 제공자·subject 고유 제약.
+- 이메일 로그인 정규화 값 및 OAuth 제공자·subject 고유 제약.
 - 예약의 `(spaceId, startAt)` 및 `(organizerId, startAt)` 검색 인덱스.
 - 회원 참석자 기준 예약 검색 인덱스.
 - 활성 점유 구간의 공간·범위 검색/배제 인덱스.
