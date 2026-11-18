@@ -1,0 +1,35 @@
+{
+  "scope": "core",
+  "at": "2026-11-18T02:21:07.479Z",
+  "retry": 0,
+  "results": [
+    {
+      "name": "role-email-credential-restoration-revokes",
+      "result": "PASS"
+    },
+    {
+      "name": "status-issuance-and-self-only",
+      "result": "PASS"
+    },
+    {
+      "name": "logout-touch-login-race-cannot-restore-old-session",
+      "result": "PASS"
+    },
+    {
+      "name": "readonly-no-touch-and-absolute-expiry",
+      "result": "PASS"
+    },
+    {
+      "name": "real-origin-csrf-cookie-and-safe-input",
+      "result": "PASS"
+    },
+    {
+      "name": "atomic-email-throttle-and-indistinguishable-failure",
+      "result": "PASS"
+    },
+    {
+      "name": "synthetic-cleanup-and-markers",
+      "result": "PASS"
+    }
+  ]
+}

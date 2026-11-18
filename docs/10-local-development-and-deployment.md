@@ -1,5 +1,8 @@
 # 10. 로컬 개발 및 개발계 Docker 배포
 
+접속 범위 후속 결정(D-42, 2026-11-18): 외부 인터넷 접속을 허용하는 방향이다. 실제 공개 배포에는 HTTPS·Secure Cookie·운영 Origin·신뢰 프록시와 관리자 MFA를 검증한다. F06의 로컬 dev/test loopback과 PostgreSQL 비공개 경계는 그대로 유지하며, 이 결정만으로 서버를 외부에 노출하지 않는다.
+
+
 작성일: 2026-11-16 · 상태: 확정된 실행 방식과 상세 구현 제안
 
 이 문서는 실행·배포 요구사항이다. 기능별 상세 계획 승인 후 구현한다. F01 로컬 DB와 F02 백엔드 기반을 완료했으며, 사용자가 IntelliJ 백엔드 Run/Debug를 확인했다. [F01 로컬 DB](plans/PLAN-001-F01-local-postgresql.md) · [F02 백엔드 기반](plans/PLAN-002-F02-backend-foundation.md)

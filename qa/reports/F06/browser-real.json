@@ -1,0 +1,23 @@
+{
+  "scope": "real",
+  "at": "2026-11-18T02:22:39.949Z",
+  "retry": 0,
+  "results": [
+    {
+      "name": "anonymous-layout-labels-360-1440",
+      "result": "PASS"
+    },
+    {
+      "name": "real-keyboard-login-reload-storage-readonly-and-tabs",
+      "result": "PASS"
+    },
+    {
+      "name": "self-only-and-expired-ui-clears-private-state",
+      "result": "PASS"
+    },
+    {
+      "name": "cleanup-markers-and-no-secret-console",
+      "result": "PASS"
+    }
+  ]
+}

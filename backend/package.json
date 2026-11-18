@@ -3,7 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": "24.22.2", "pnpm": "10.34.9" },
+  "engines": {
+    "node": "24.22.2",
+    "pnpm": "10.34.9"
+  },
   "packageManager": "pnpm@10.34.9",
   "scripts": {
     "typecheck": "node scripts/backend.mjs typecheck",
@@ -22,7 +25,10 @@
     "bootstrap:prepare": "node scripts/bootstrap-admin.mjs prepare",
     "bootstrap:admin": "node scripts/bootstrap-admin.mjs run",
     "qa:f05": "node scripts/f05-qa-driver.mjs",
-    "db:seed": "node scripts/backend.mjs seed"
+    "db:seed": "node scripts/backend.mjs seed",
+    "auth:prepare": "node scripts/auth-prepare.mjs",
+    "test:f06": "node scripts/backend.mjs test dist/tests/f06.test.js tests/f06-settings.test.mjs",
+    "qa:f06": "node scripts/f06-qa-driver.mjs"
   },
   "dependencies": {
     "@nestjs/common": "12.5.1",
@@ -46,5 +52,9 @@
     "prisma": "7.10.1",
     "typescript": "6.0.3"
   },
-  "pnpm": { "onlyBuiltDependencies": ["@prisma/engines"] }
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@prisma/engines"
+    ]
+  }
 }
