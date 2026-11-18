@@ -1,0 +1,22 @@
+{
+  "scope": "errors",
+  "at": "2026-11-18T03:45:38.092Z",
+  "retry": 0,
+  "results": [
+    {
+      "name": "signup-errors-no-automatic-post-network-csrf-503-429-409",
+      "result": "PASS"
+    },
+    {
+      "name": "synthetic-cleanup-preservation-no-console-secrets",
+      "result": "PASS",
+      "budget": {
+        "signupIpCount": 0,
+        "signupIpRemaining": 10,
+        "loginIpCount": 0,
+        "loginIpRemaining": 100,
+        "resetAt": "2026-11-18T04:00:00.000Z"
+      }
+    }
+  ]
+}

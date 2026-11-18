@@ -52,11 +52,19 @@ export class AuthService {
     return this.state(actor,actor?this.security.sessionCsrf(actor.tokenHash):this.security.anonymous(response));
   }
   async me(request:Request) { const actor=await this.authenticate(request); return this.state(actor,this.security.sessionCsrf(actor.tokenHash)); }
-  private throttleKey(domain:string,value:string,bucket:number):string { return tokenHash(this.security.hmac(`throttle-${domain}`,`${bucket}:${value}`)); }
-  private async reserve(email:string,ip:string):Promise<string> {
+  async requireAnonymousSignup(request:Request):Promise<void> {
+    this.security.origin(request);
+    const token=this.security.sessionToken(request);
+    const actor=token?await this.safe(()=>this.db.$transaction(tx=>this.actor(tx,tokenHash(token),false))):null;
+    if(actor) throw new AuthError('SIGNUP_NOT_ALLOWED',409);
+    this.security.csrf(request);
+  }
+  async reserveSignup(email:string,ip:string):Promise<void> { await this.reserve(email,ip,true); }
+  private throttleKey(domain:string,value:string,bucket:number):string { return tokenHash(this.security.hmac(domain,`${bucket}:${value}`)); }
+  private async reserve(email:string,ip:string,signup=false):Promise<string> {
     const now=Date.now(),bucket=Math.floor(now/WINDOW), expires=new Date((bucket+1)*WINDOW);
-    const emailKey=this.throttleKey('email',email,bucket);
-    const keys=[{key:emailKey,limit:5},{key:this.throttleKey('ip',ip,bucket),limit:100}].sort((a,b)=>a.key.localeCompare(b.key));
+    const emailKey=this.throttleKey(signup?'signup-email':'throttle-email',email,bucket);
+    const keys=[{key:emailKey,limit:signup?3:5},{key:this.throttleKey(signup?'signup-ip':'throttle-ip',ip,bucket),limit:signup?10:100}].sort((a,b)=>a.key.localeCompare(b.key));
     const blocked=await this.safe(()=>this.db.$transaction(async tx=>{
       let blocked=false;
       for(const item of keys) {

@@ -1,0 +1,26 @@
+{
+  "scope": "core",
+  "at": "2026-11-18T03:42:36.945Z",
+  "retry": 0,
+  "results": [
+    {
+      "name": "signup-security-invalid-input-reserves-no-budget",
+      "result": "PASS"
+    },
+    {
+      "name": "normalized-email-three-concurrent-one-atomic-set-and-email-limit",
+      "result": "PASS"
+    },
+    {
+      "name": "cleanup-existing-baseline-preserved",
+      "result": "PASS",
+      "budget": {
+        "signupIpCount": 5,
+        "signupIpRemaining": 5,
+        "loginIpCount": 1,
+        "loginIpRemaining": 99,
+        "resetAt": "2026-11-18T03:45:00.000Z"
+      }
+    }
+  ]
+}

@@ -17,7 +17,7 @@ test('login route preserves accessible password-manager fields and excludes unim
     assert.match(markup, /<input[^>]*autoComplete="username"/);
     assert.match(markup, /<input[^>]*type="password"/);
     assert.match(markup, /<input[^>]*autoComplete="current-password"/);
-    assert.doesNotMatch(markup, /Google|href="\/(register|signup|reset|reservations)/);
+    assert.doesNotMatch(markup, /Google|href="\/(register|reset|reservations)/);
     assert.match(markup, /href="\/status"/);
   } finally { await vite.close(); }
 });

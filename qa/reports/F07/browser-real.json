@@ -1,0 +1,28 @@
+{
+  "scope": "real",
+  "at": "2026-11-18T03:43:58.797Z",
+  "retry": 0,
+  "results": [
+    {
+      "name": "signup-empty-layout-labels-notice-360-1440",
+      "result": "PASS"
+    },
+    {
+      "name": "real-paste-unicode-spaces-signup-double-submit-self-only",
+      "result": "FAIL",
+      "step": "real-paste-unicode-spaces-signup-double-submit-self-only",
+      "reason": "Assertion failed; values hidden"
+    },
+    {
+      "name": "synthetic-cleanup-preservation-no-console-secrets",
+      "result": "PASS",
+      "budget": {
+        "signupIpCount": 5,
+        "signupIpRemaining": 5,
+        "loginIpCount": 1,
+        "loginIpRemaining": 99,
+        "resetAt": "2026-11-18T03:45:00.000Z"
+      }
+    }
+  ]
+}

@@ -48,3 +48,22 @@ pnpm build
 ```
 
 합성 단위 검사는 자격 재전송 금지·이전 응답 무시·로그아웃 실패·SELF_ONLY·고정 오류/returnTo를 확인합니다. 실제 HTTP·Chrome·만료/탭 동기화·360/1440px와 사용자 IntelliJ 확인은 독립 QA/사용자 검증 기록을 기준으로 구분합니다.
+
+## F07 로컬 회원가입·승인 대기
+
+[회원가입](http://127.0.0.1:5173/signup)에서 **합성 정보만** 사용해 이메일·이름·비밀번호와 선택 부서를 입력합니다. 비밀번호는 유니코드 문자 기준15~128자이며 공백/붙여넣기를 허용합니다. 확인 입력은 서버로 보내지 않고 공백 부서는 생략합니다. 화면의 `local-signup-v1` 안내 버전을 제출하며 최종 법적 동의·이메일 소유 인증을 완료했다고 표시하지 않습니다.
+
+가입201 응답을 확인한 경우에만 일시 메모리의 신청 접수 안내를 표시합니다. `/signup-complete` 직접 접근·새로고침은 실제 생성 성공을 보증하지 않는 일반 안내입니다. 가입만으로 로그인되지 않습니다. 별도로 로그인하면 기존 본인 상태 화면에서 승인 대기를 확인합니다. 로그인 중에는 신청 폼을 제공하지 않으며 현재 계정을 유지합니다. 409 또는 네트워크 응답 유실 시 자동 재신청하지 않고 로그인으로 상태를 확인할 수 있습니다.
+
+IntelliJ 확인: API `start:dev`/웹 `dev` 실행 → 합성 정보로 회원가입 → 신청 완료 → 로그인 → 본인 승인 대기 → 로그아웃. 사용자 생성 dev 회원을 자동 삭제하지 않습니다. 메일/Google/승인 관리/복구 기능은 이번 범위가 아닙니다.
+
+F07 선택 검증:
+
+```sh
+node --disable-warning=ExperimentalWarning --test tests/signup.test.ts tests/signup-ui.test.ts tests/auth-ui.test.ts tests/ui.test.ts
+node --disable-warning=ExperimentalWarning --test --test-name-pattern='authentication transport' tests/auth.test.ts
+pnpm typecheck
+pnpm build
+```
+
+F06 중 전체 인증 묶음은 재실행하지 않습니다. 새 가입 transport가 재사용하는 공통 auth response 추출 영향과 로그인 화면의 신규 가입 링크·공통 Input/Feedback 영향만 선택 검증합니다. 실제 DB/Chrome 흐름과 제한 예산은 독립 QA 기록을 따릅니다.
