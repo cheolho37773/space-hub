@@ -18,3 +18,75 @@ model FoundationProbe {
   @@map("foundation_probe")
   @@schema("app")
 }
+
+enum MemberStatus {
+  PENDING
+  ACTIVE
+  REJECTED
+  SUSPENDED
+  WITHDRAWN
+  @@schema("app")
+}
+
+enum MemberRole {
+  MEMBER
+  SUPER_ADMIN
+  @@schema("app")
+}
+
+enum MemberSecurityEventKind {
+  MEMBER_CREATED
+  BOOTSTRAP_COMPLETED
+  @@schema("app")
+}
+
+model User {
+  id String @id @default(uuid()) @db.Uuid
+  email String @unique @db.VarChar(254)
+  name String @db.VarChar(100)
+  department String? @db.VarChar(100)
+  status MemberStatus @default(PENDING)
+  role MemberRole @default(MEMBER)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  credential PasswordCredential?
+  events MemberSecurityEvent[] @relation("SubjectEvents")
+  performedEvents MemberSecurityEvent[] @relation("ActorEvents")
+  bootstrap BootstrapState?
+  @@map("users")
+  @@schema("app")
+}
+
+model PasswordCredential {
+  userId String @id @db.Uuid
+  passwordHash String @db.VarChar(256)
+  changedAt DateTime @default(now()) @db.Timestamptz(3)
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  @@map("password_credentials")
+  @@schema("app")
+}
+
+model MemberSecurityEvent {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  actorId String? @db.Uuid
+  kind MemberSecurityEventKind
+  previousStatus MemberStatus?
+  nextStatus MemberStatus
+  reasonCode String @db.VarChar(64)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  user User @relation("SubjectEvents", fields: [userId], references: [id], onDelete: Restrict)
+  actor User? @relation("ActorEvents", fields: [actorId], references: [id], onDelete: Restrict)
+  @@index([userId, createdAt])
+  @@map("member_security_events")
+  @@schema("app")
+}
+
+model BootstrapState {
+  id String @id @db.VarChar(32)
+  initializedAt DateTime? @db.Timestamptz(3)
+  initialUserId String? @unique @db.Uuid
+  initialUser User? @relation(fields: [initialUserId], references: [id], onDelete: Restrict)
+  @@map("bootstrap_state")
+  @@schema("app")
+}

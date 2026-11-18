@@ -110,3 +110,7 @@ node scripts/backend.mjs test dist/tests/http.test.js
 Node 내장 test는 자동 실패 재시도 없이 컴파일된 파일을 순차 실행한다. config는 합성 입력·파일 권한, HTTP는 테스트 전용 fixture와 대역 DB provider, database는 실제 두 PostgreSQL의 앱 CRUD·권한 거절·별도 잘못된 암호의 실제 readiness 실패를 확인한다. 테스트 앱의 임시 loopback 포트를 사용하며 기존 DB나 서비스는 중지하지 않는다. 대역 통과를 실제 DB 통과로 표시하지 않는다.
 
 개발·QA·오케스트레이터가 실행한 같은 검증 범위는 최초 포함 최대 3회다. 통과 후 불필요하게 반복하지 않는다. 실행·실패·수정·회차와 독립 QA 결과는 [F02 QA 보고서](../../qa/reports/F02/runs.md)에 연결한다. F03·Git commit/push는 별도 승인 범위다.
+
+## F05 회원·권한·최초 운영자
+
+내부 서비스·Argon2id·일회성 CLI·실제 QA driver와 F06 로컬 계정 확인은 [F05 실행 안내](f05-members-bootstrap.md)를 따른다. 신규 HTTP/세션 인증은 후속 F06 범위다. F05 자체 검사는 `pnpm test:f05`이며 이전 F02 전체 검사를 이유 없이 재실행하지 않는다.

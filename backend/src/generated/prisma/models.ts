@@ -9,4 +9,8 @@
  * 🟢 You can import this file directly.
  */
 export type * from './models/FoundationProbe.js'
+export type * from './models/User.js'
+export type * from './models/PasswordCredential.js'
+export type * from './models/MemberSecurityEvent.js'
+export type * from './models/BootstrapState.js'
 export type * from './commonInputTypes.js'

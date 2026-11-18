@@ -1,0 +1,13 @@
+# All local environment variants are private. Example placeholders may be copied
+# explicitly when a future backend Docker build needs them.
+.env
+.env.*
+**/.env
+**/.env.*
+*.pem
+*.key
+node_modules
+.cache
+coverage
+*.log
+.git

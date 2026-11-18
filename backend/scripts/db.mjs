@@ -8,7 +8,7 @@ import { validateSettings, IMAGE } from './local-db.mjs';
 
 const { Client } = pg;
 const mainArgs = process.argv.slice(2).filter(a => a !== '--');
-const [command, target] = mainArgs;
+const [command, target, migrationName] = mainArgs;
 function run(file, args, env, timeout = 60000) {
   const result = spawnSync(file, args, { cwd: BACKEND, env, encoding: 'utf8', timeout, maxBuffer: 2 * 1024 * 1024 });
   if (result.error || result.status !== 0) {
@@ -86,12 +86,13 @@ async function prepare(target) {
   } finally { await administrator.end(); }
 }
 async function main() {
-  if (mainArgs.length !== 2 || !['prepare', 'create', 'deploy', 'status', 'generate'].includes(command)) throw new Error('Usage: db.mjs prepare|create|deploy|status|generate dev|test');
+  if ((mainArgs.length !== 2 && !(command === 'create' && mainArgs.length === 3)) || !['prepare', 'create', 'deploy', 'status', 'generate'].includes(command)) throw new Error('Usage: db.mjs prepare|create|deploy|status|generate dev|test');
   targetOf(target);
   if (command === 'prepare') return prepare(target);
   if (command === 'create' && target !== 'dev') throw new Error('Migration authoring is development-only');
+  if (command === 'create' && migrationName !== undefined && !/^[a-z][a-z0-9_]{0,63}$/.test(migrationName)) throw new Error('Invalid migration name');
   const values = loadTargetEnv('migrate', target);
-  const args = command === 'create' ? ['migrate', 'dev', '--create-only', '--name', 'foundation'] : command === 'generate' ? ['generate'] : ['migrate', command === 'deploy' ? 'deploy' : 'status'];
+  const args = command === 'create' ? ['migrate', 'dev', '--create-only', '--name', migrationName ?? 'foundation'] : command === 'generate' ? ['generate'] : ['migrate', command === 'deploy' ? 'deploy' : 'status'];
   if (command !== 'generate') ownedContainer(target);
   const output = run(join(BACKEND, 'node_modules/.bin/prisma'), args, toolEnvironment(values), 120000);
   // CLI output is intentionally not printed: it may describe connection URLs.

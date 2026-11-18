@@ -51,7 +51,11 @@ export const AnyNull = runtime.AnyNull
 
 
 export const ModelName = {
-  FoundationProbe: 'FoundationProbe'
+  FoundationProbe: 'FoundationProbe',
+  User: 'User',
+  PasswordCredential: 'PasswordCredential',
+  MemberSecurityEvent: 'MemberSecurityEvent',
+  BootstrapState: 'BootstrapState'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -78,6 +82,52 @@ export const FoundationProbeScalarFieldEnum = {
 export type FoundationProbeScalarFieldEnum = (typeof FoundationProbeScalarFieldEnum)[keyof typeof FoundationProbeScalarFieldEnum]
 
 
+export const UserScalarFieldEnum = {
+  id: 'id',
+  email: 'email',
+  name: 'name',
+  department: 'department',
+  status: 'status',
+  role: 'role',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+export const PasswordCredentialScalarFieldEnum = {
+  userId: 'userId',
+  passwordHash: 'passwordHash',
+  changedAt: 'changedAt'
+} as const
+
+export type PasswordCredentialScalarFieldEnum = (typeof PasswordCredentialScalarFieldEnum)[keyof typeof PasswordCredentialScalarFieldEnum]
+
+
+export const MemberSecurityEventScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  actorId: 'actorId',
+  kind: 'kind',
+  previousStatus: 'previousStatus',
+  nextStatus: 'nextStatus',
+  reasonCode: 'reasonCode',
+  createdAt: 'createdAt'
+} as const
+
+export type MemberSecurityEventScalarFieldEnum = (typeof MemberSecurityEventScalarFieldEnum)[keyof typeof MemberSecurityEventScalarFieldEnum]
+
+
+export const BootstrapStateScalarFieldEnum = {
+  id: 'id',
+  initializedAt: 'initializedAt',
+  initialUserId: 'initialUserId'
+} as const
+
+export type BootstrapStateScalarFieldEnum = (typeof BootstrapStateScalarFieldEnum)[keyof typeof BootstrapStateScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -92,4 +142,12 @@ export const QueryMode = {
 } as const
 
 export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
+
+
+export const NullsOrder = {
+  first: 'first',
+  last: 'last'
+} as const
+
+export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
 

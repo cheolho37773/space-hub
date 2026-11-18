@@ -102,3 +102,5 @@ Docker 소켓 권한 거절 시 필요한 명령 권한을 확인하고, daemon 
 F01에는 호스트 psql·IntelliJ DB 플러그인·API/웹 실행·Prisma migration·앱 런타임 최소권한 계정·실제 OAuth/Slack 검증이 없다. Git 저장소가 아직 초기화되지 않은 상태면 `.gitignore` 규칙 확인만 가능하며 실제 Git 추적 검사는 미수행으로 표시한다. 실행 결과와 환경 차단 여부의 최종 근거는 QA 기록이다.
 
 공식 참고: [PostgreSQL 이미지](https://hub.docker.com/_/postgres), [Compose up](https://docs.docker.com/reference/cli/docker/compose/up/), [Node 24 parseEnv](https://nodejs.org/docs/latest-v24.x/api/util.html#utilparseenvcontent).
+
+F05는 기존 DB/표식을 보존한 새 migration과 영속 BootstrapState를 추가한다. [회원·최초 운영자 안내](f05-members-bootstrap.md)의 test QA → dev 순서로 진행하며 성공한 최초 계정/완료 표식을 지우거나 reset하지 않는다.
