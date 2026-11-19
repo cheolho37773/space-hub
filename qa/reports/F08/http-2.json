@@ -1,0 +1,28 @@
+{
+  "scope": "independent-http",
+  "attempt": 2,
+  "timestamp": "2026-11-19T05:02:07.852Z",
+  "retry": 0,
+  "results": [
+    {
+      "name": "real-http-validation-origin-csrf-and-parser-no-store",
+      "result": "PASS"
+    },
+    {
+      "name": "cursor-boundary-no-repeats-filter-binding-and-self-isolation",
+      "result": "PASS"
+    },
+    {
+      "name": "500-unicode-boundary-plain-reason-and-simultaneous-resubmit",
+      "result": "FAIL",
+      "reason": "ASSERTION",
+      "actual": 404,
+      "expected": 409,
+      "values": "hidden"
+    },
+    {
+      "name": "own-fixtures-cleaned-existing-baseline-preserved",
+      "result": "PASS"
+    }
+  ]
+}

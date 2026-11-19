@@ -118,6 +118,8 @@ test('F07 atomic creation returns only receipt, hashes exact original, rolls bac
               state.events.push(input);
             }
           },
+          membershipReview: { create: async () => ({ id: 'review', round: 1, version: 1 }) },
+          membershipReviewEvent: { create: async () => ({ id: 'review-event' }) }
         });
       } catch (error) {
         Object.assign(state, before);
@@ -232,6 +234,8 @@ test('F07 HTTP contract: 201 no cookie, fixed policy/notice/409/503, parser/no-s
         if (mode === 'down') throw new Error('PRIVATE_DB_SENTINEL');
       }
     },
+    membershipReview: { create: async () => ({ id: 'review', round: 1, version: 1 }) },
+    membershipReviewEvent: { create: async () => ({ id: 'review-event' }) }
   };
   const module = await Test.createTestingModule({ imports: [AppModule.register(syntheticConfig(), config, syntheticMfaConfig())] }).overrideProvider(PrismaService).useValue({ isReady: async () => true, $transaction: async (work: (tx: unknown) => unknown) => work(tx) }).compile();
   const app = module.createNestApplication<NestExpressApplication>({

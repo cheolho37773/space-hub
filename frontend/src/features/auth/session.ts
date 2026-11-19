@@ -53,7 +53,7 @@ export function authMessage(error: unknown): string {
   return '네트워크 연결을 확인하고 직접 다시 시도해 주세요.';
 }
 export function allowedReturnTo(value: string | null): string {
-  return value === '/' || value === '/status' ? value : '/';
+  return value === '/' || value === '/status' || value === '/admin/membership-applications' ? value : '/';
 }
 export function parseAuth(value: unknown): AuthState {
   if (!value || typeof value !== 'object') throw new Error('Invalid authentication response');
@@ -173,6 +173,12 @@ export class SessionController {
     } catch (error) {
       if (run.generation === this.generation) this.update({ auth: null, busy: false, ready: false, message: authMessage(error), logoutUncertain: false });
     }
+  }
+  async refreshAfterAccountChange(message: string) {
+    this.changed();
+    const expected = this.generation + 1;
+    await this.refresh(true);
+    if (this.generation === expected) this.update({ ...this.view, message });
   }
   async login(email: string, password: string): Promise<AuthState | null> {
     if (this.view.busy || !this.view.auth?.csrfToken || this.view.logoutUncertain) return null;

@@ -1,0 +1,64 @@
+{
+  "scope": "browser-edges",
+  "attempt": 2,
+  "timestamp": "2026-11-19T06:05:53.925Z",
+  "retry": 0,
+  "screenshots": 0,
+  "har": 0,
+  "clipboardAccess": 0,
+  "observations": {
+    "cookieMetadataNamePathDomainAndCountCorrect": true,
+    "actualNetworkCancellation": true
+  },
+  "results": [
+    {
+      "name": "wait-logout-and-real-network-cancel",
+      "phase": "delayed-detail-logout-login-other-account",
+      "result": "FAIL",
+      "reason": "ASSERTION_OR_FIXTURE",
+      "diagnostics": [
+        {
+          "route": "/admin/membership-applications",
+          "currentUser": false,
+          "fields": [],
+          "blockedSignup": false,
+          "authUncertain": false,
+          "sessionError": false,
+          "selfHeading": false,
+          "reviewError": false,
+          "reviewLoading": false,
+          "reviewRecords": 0,
+          "pendingRecord": false,
+          "listButtons": 0,
+          "responses": [
+            {
+              "kind": "auth",
+              "status": 200
+            },
+            {
+              "kind": "admin-review",
+              "status": 200
+            },
+            {
+              "kind": "admin-review",
+              "status": 200
+            },
+            {
+              "kind": "admin-review",
+              "status": 200
+            },
+            {
+              "kind": "admin-review",
+              "status": 200
+            }
+          ]
+        }
+      ],
+      "values": "hidden"
+    },
+    {
+      "name": "own-fixtures-cleaned-baseline-preserved-profiles-removed",
+      "result": "PASS"
+    }
+  ]
+}

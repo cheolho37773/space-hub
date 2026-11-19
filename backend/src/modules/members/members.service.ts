@@ -1,18 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { PrismaService } from '../../common/prisma/prisma.service.js';
 import { pendingMemberInput } from './member-policy.js';
+import { createPendingMemberWithinTransaction, PUBLIC_MEMBER_SELECT } from './pending-member.js';
 
-// Explicit allowlist: never include credentials or internal event relations.
-export const PUBLIC_MEMBER_SELECT = Object.freeze({
-  id: true,
-  email: true,
-  name: true,
-  department: true,
-  status: true,
-  role: true,
-  createdAt: true,
-  updatedAt: true
-} as const);
+export { PUBLIC_MEMBER_SELECT };
+
 export class MemberOperationError extends Error {
   constructor(readonly code: 'EMAIL_UNAVAILABLE' | 'MEMBER_OPERATION_FAILED') {
     super(code);
@@ -25,24 +17,9 @@ export class MembersService {
   async createPendingMember(input: unknown) {
     const data = pendingMemberInput(input);
     try {
-      return await this.prisma.$transaction(async tx => {
-        const user = await tx.user.create({
-          data: {
-            ...data,
-            status: 'PENDING',
-            role: 'MEMBER'
-          }, select: PUBLIC_MEMBER_SELECT
-        });
-        await tx.memberSecurityEvent.create({
-          data: {
-            userId: user.id,
-            kind: 'MEMBER_CREATED',
-            nextStatus: 'PENDING',
-            reasonCode: 'SIGNUP_PENDING_APPROVAL'
-          }, select: { id: true }
-        });
-        return user;
-      });
+      return await this.prisma.$transaction(tx =>
+        createPendingMemberWithinTransaction(tx, data, 'SIGNUP_PENDING_APPROVAL')
+      );
     } catch (error) {
       throw new MemberOperationError((error as { code?: string }).code === 'P2002' ? 'EMAIL_UNAVAILABLE' : 'MEMBER_OPERATION_FAILED');
     }

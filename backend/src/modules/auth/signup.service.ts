@@ -1,10 +1,12 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
 import type { Request } from 'express';
 import { PrismaService } from '../../common/prisma/prisma.service.js';
 import { AuthError } from './auth-security.js';
 import { AuthService } from './auth.service.js';
 import { hashPassword } from './password.service.js';
 import { signupInput, SIGNUP_EVENT_REASON } from './signup-policy.js';
+import { createPendingMemberWithinTransaction } from '../members/pending-member.js';
 
 @Injectable()
 export class SignupService {
@@ -21,24 +23,13 @@ export class SignupService {
       throw new AuthError('SERVICE_NOT_READY', 503);
     }
     try {
-      await this.db.$transaction(async tx => {
-        const user = await tx.user.create({
-          data: {
-            ...member,
-            status: 'PENDING',
-            role: 'MEMBER'
-          }, select: { id: true }
-        });
-        await tx.passwordCredential.create({ data: { userId: user.id, passwordHash }, select: { userId: true } });
-        await tx.memberSecurityEvent.create({
-          data: {
-            userId: user.id,
-            kind: 'MEMBER_CREATED',
-            nextStatus: 'PENDING',
-            reasonCode: SIGNUP_EVENT_REASON
-          }, select: { id: true }
-        });
-      });
+      const correlation = request.res?.locals.requestId;
+      const requestId = typeof correlation === 'string' && /^[0-9a-f-]{36}$/.test(correlation)
+        ? correlation
+        : randomUUID();
+      await this.db.$transaction(tx =>
+        createPendingMemberWithinTransaction(tx, member, SIGNUP_EVENT_REASON, passwordHash, requestId)
+      );
     } catch (error) {
       throw new AuthError((error as { code?: string })?.code === 'P2002' ? 'SIGNUP_UNAVAILABLE' : 'SERVICE_NOT_READY', (error as { code?: string })?.code === 'P2002' ? 409 : 503);
     }
