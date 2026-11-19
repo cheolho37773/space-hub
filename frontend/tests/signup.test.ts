@@ -4,7 +4,7 @@ import { AuthError, SessionController } from '../src/features/auth/session.ts';
 import type { AuthState } from '../src/features/auth/session.ts';
 import { SIGNUP_NOTICE_VERSION, SignupController, signupMessage, validateSignup } from '../src/features/auth/signup.ts';
 import type { SignupFields } from '../src/features/auth/signup.ts';
-const anonymous: AuthState = { user: null, session: null, access: 'ANONYMOUS', assurance: 'NONE', csrfToken: 'synthetic-anonymous' };
+const anonymous: AuthState = { user: null, session: null, access: 'ANONYMOUS', assurance: 'NONE', mfa: { required: false, factorState: 'NONE', verified: false, freshUntil: null }, csrfToken: 'synthetic-anonymous' };
 const fields: SignupFields = { email: ' synthetic@example.invalid ', name: ' 합성 회원 ', department: '   ', password: '합성 비밀번호 예시만 사용합니다 😀', confirmation: '합성 비밀번호 예시만 사용합니다 😀' };
 async function session() { const value = new SessionController(async () => Response.json(anonymous)); await value.refresh(); return value; }
 
@@ -89,7 +89,7 @@ test('uncertain network and duplicate/rate/service errors remain failures withou
 });
 
 test('authenticated users cannot submit signup and keep their existing session', async () => {
-  const member: AuthState = { user: { id: 'synthetic', email: 'synthetic@example.invalid', name: '합성', status: 'ACTIVE', role: 'MEMBER' }, session: { absoluteExpiresAt: '2030-01-01T08:00:00Z', idleExpiresAt: '2030-01-01T00:30:00Z' }, access: 'MEMBER', assurance: 'PASSWORD_ONLY', csrfToken: 'synthetic-member' };
+  const member: AuthState = { user: { id: 'synthetic', email: 'synthetic@example.invalid', name: '합성', status: 'ACTIVE', role: 'MEMBER' }, session: { absoluteExpiresAt: '2030-01-01T08:00:00Z', idleExpiresAt: '2030-01-01T00:30:00Z' }, access: 'MEMBER', assurance: 'PASSWORD_ONLY', mfa: { required: false, factorState: 'NONE', verified: false, freshUntil: null }, csrfToken: 'synthetic-member' };
   const auth = new SessionController(async () => Response.json(member)); await auth.refresh();
   let posts = 0;
   const controller = new SignupController(auth, async () => { ++posts; throw new Error('Must not submit'); });

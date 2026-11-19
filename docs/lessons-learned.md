@@ -96,6 +96,22 @@ F07 test deploy1회차 실패 뒤 파일 이동 전의 자체 생성 빈 디렉�
 
 Chrome 가입 통합1회차는 붙여넣기 단계에서 가입 POST 전에 실패했다. 2회차는 합성 비밀번호를 clipboard.writeText로 쓰고 CDP paste 편집명령으로 실제 paste 이벤트/값을 확인해 통과했다. 원래 사용자 클립보드는 읽지 않아 복원할 수 없으며 root가 사용자에게 변경 사실을 알렸다. 이후 클립보드 접근/권한 코드를 제거하고 나머지 오류·경합 시험은 Input.insertText로 실행해 통과했다. 격리 Chrome 프로필도 OS 클립보드를 격리하지 않는다는 점을 놓쳤다. 앞으로 클립보드를 읽거나 덮어쓰지 않고 자동 모의 입력과 실제 붙여넣기를 구분하며 실제 동작은 사용자 수동 AC로 보완한다. 성공한 가입 시험은 반복하지 않았다. 상세 회차/수정 경계는 QA의 `qa/reports/F07/runs.md`에 기록한다.
 
+### F17-FIXTURE-01. 합성 INSERT 컬럼·값 수 불일치
+
+첫 HTTP smoke는 HTTP 요청 전에 합성 User INSERT의6개 컬럼/5개 값 불일치로 실패했다. updatedAt의 now() 한 값을 추가한2회차가 통과했고 제품 API는 수정하지 않았다. fixture SQL의 컬럼·값을 실행 전에 대조하고 고정 실패 단계/숫자 status/허용 SQLSTATE만 남겨 준비 실패와 제품 실패를 구분한다. [backend 원본](../backend/docs/f17-verification.md)
+
+### F17-CRYPTO-01. 느슨한 Base64 디코딩과 변조 검증
+
+Node Base64url 디코더가 비문자 suffix를 무시할 수 있어 ciphertext/nonce/tag의 canonical 형식을 먼저 검사하도록 보완했다. GCM 영향 검사2회차에서 suffix 변조 차단을 확인했다. 암호 검증에 앞서 표현 형식도 검증하며 정상 복호화만으로 입력의 canonical 여부를 가정하지 않는다. [backend 원본](../backend/docs/f17-verification.md)
+
+### F17-FRESH-01. 최초 MFA 검증으로 재인증을 우회하지 않기
+
+이미 MFA인 세션에 OTP만으로 verify를 허용하면 비밀번호+OTP reauth 없이 중요 작업의 freshness를 갱신할 수 있는 경로가 있었다. verify를 PASSWORD_ONLY 최초 승격에 한정하고 기존 MFA는409로 거절하도록 보완했다. 단위1회·실제 HTTP 영향 검증(누적3회)에서 verify 차단과 같은 미소비 OTP+비밀번호 reauth 성공·절대기한 보존을 확인했다. 동일 보안 상태를 갱신하는 다른 엔드포인트가 더 약한 증명을 받지 않는지 함께 검토한다. [backend 원본](../backend/docs/f17-verification.md)
+
+### F17-QA-READY-01. 입력란 존재와 입력 가능 상태 구분
+
+Chrome 기기 교체/복구1회차는 초기 등록 후 입력 단계에서 실패했다. readonly 상태 조회 중 비활성 입력란을 기다리지 않은 하네스 문제를 가설로 기록했고, 해당 폼의 enabled 조건을 기다리도록 보완한2회차가 통과했다. 최초 원인을 확정 사실로 확대하지 않으며 성공한 최초 등록 묶음은 반복하지 않았다. UI 자동화는 요소 존재뿐 아니라 표시/활성·해당 폼의 준비 조건까지 확인한다. 상세 누적 회차는 QA의 `qa/reports/F17/runs.md`에 남긴다.
+
 ## 기록 양식
 
 ### 문제 ID: 작업별 고유 식별자

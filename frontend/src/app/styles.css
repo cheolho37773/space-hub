@@ -317,3 +317,16 @@ h1, h2, p { margin: 0; }
 .signup-notice small { display: block; margin-top: 14px; color: var(--muted); overflow-wrap: anywhere; }
 .signup-blocked { margin-top: 24px; }
 .auth-help a { color: var(--accent-deep); font-weight: 700; text-underline-offset: 3px; }
+
+.mfa-card, .mfa-enrollment { display: grid; gap: 24px; min-width: 0; }
+.mfa-card h2 { font-size: 1.15rem; letter-spacing: -.025em; }
+.mfa-form, .mfa-operation { border-top: 1px solid var(--line); padding-top: 24px; }
+.mfa-operation { display: grid; gap: 16px; }
+.mfa-operation .mfa-form { border: 0; padding-top: 0; }
+.mfa-qr { width: min(100%, 256px); height: auto; justify-self: center; background: white; }
+.mfa-secret { display: block; overflow-wrap: anywhere; padding: 16px; border-radius: 9px; background: var(--canvas); font-size: 1rem; line-height: 1.6; }
+.mfa-mode { display: flex; flex-wrap: wrap; gap: 12px; }
+.mfa-mode [aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.recovery-code-list { display: grid; gap: 14px; padding-left: 28px; margin: 0; font-variant-numeric: tabular-nums; }
+.recovery-code-list li { padding-left: 6px; }
+.recovery-code-list code { overflow-wrap: anywhere; font-size: .95rem; }

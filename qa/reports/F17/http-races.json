@@ -1,0 +1,20 @@
+{
+  "scope": "races",
+  "at": "2026-11-18T08:41:12.740Z",
+  "retry": 0,
+  "results": [
+    {
+      "name": "reauth-member-state-role-credential-races-cannot-restore-proof",
+      "result": "PASS"
+    },
+    {
+      "name": "synthetic-cleanup-preservation",
+      "result": "PASS",
+      "budget": {
+        "mfaIpCount": 70,
+        "mfaIpRemaining": 30,
+        "resetAt": "2026-11-18T08:45:00.000Z"
+      }
+    }
+  ]
+}

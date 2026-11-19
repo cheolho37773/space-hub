@@ -12,6 +12,7 @@ import { databaseUrl } from '../scripts/settings.mjs';
 export function syntheticConfig(): RuntimeConfig {
   return readRuntimeConfig({ DATABASE_URL: databaseUrl('test', 'space_hub_app', 'SYNTHETIC_password_only_for_unit_tests'), API_HOST: '127.0.0.1', API_PORT: '3001', NODE_ENV: 'test' });
 }
+export function syntheticMfaConfig() {return{target:'test' as const,keyId:'local-test-v1',encryptionKey:'A'.repeat(43),recoverySecret:'E'.repeat(43)};}
 class FixtureDto {
   @IsString() @MaxLength(32) label!: string;
   @IsInt() @Min(0) @Max(10) count!: number;
@@ -24,7 +25,7 @@ class FixtureController {
 @Module({ controllers: [FixtureController] })
 class FixtureModule {}
 export async function unitHttpApp(sink: LogSink): Promise<NestExpressApplication> {
-  const module = await Test.createTestingModule({ imports: [AppModule.register(syntheticConfig(), { target:'test',secret:'A'.repeat(43),origin:'http://127.0.0.1:5174',secure:false }), FixtureModule] })
+  const module = await Test.createTestingModule({ imports: [AppModule.register(syntheticConfig(), { target:'test',secret:'A'.repeat(43),origin:'http://127.0.0.1:5174',secure:false },syntheticMfaConfig()), FixtureModule] })
     .overrideProvider(PrismaService).useValue({ isReady: async () => true }).compile();
   const app = module.createNestApplication<NestExpressApplication>({ bodyParser: false, logger: false, forceCloseConnections: true });
   configureHttp(app, sink);

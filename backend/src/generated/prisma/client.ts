@@ -76,3 +76,28 @@ export type Session = Prisma.SessionModel
  *
  */
 export type AuthThrottle = Prisma.AuthThrottleModel
+/**
+ * Model MfaFactor
+ *
+ */
+export type MfaFactor = Prisma.MfaFactorModel
+/**
+ * Model MfaEnrollment
+ *
+ */
+export type MfaEnrollment = Prisma.MfaEnrollmentModel
+/**
+ * Model MfaRecoveryCode
+ *
+ */
+export type MfaRecoveryCode = Prisma.MfaRecoveryCodeModel
+/**
+ * Model OfflineMfaRecoveryRequest
+ *
+ */
+export type OfflineMfaRecoveryRequest = Prisma.OfflineMfaRecoveryRequestModel
+/**
+ * Model MfaSecurityEvent
+ *
+ */
+export type MfaSecurityEvent = Prisma.MfaSecurityEventModel

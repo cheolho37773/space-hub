@@ -4,19 +4,15 @@ import { SessionController } from './session.ts';
 
 const AuthContext = createContext<SessionController | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [controller] = useState(() => new SessionController(fetch, () => {
-    if (typeof BroadcastChannel !== 'undefined') {
-      const signal = new BroadcastChannel('space-hub-auth');
-      signal.postMessage('changed');
-      signal.close();
-    }
-  }));
+  const channelRef = useRef<BroadcastChannel | null>(null);
+  const [controller] = useState(() => new SessionController(fetch, () => { channelRef.current?.postMessage('changed'); }));
   const checkedExpiry = useRef<string | null>(null);
   const view = useSyncExternalStore(controller.subscribe, controller.getSnapshot, controller.getSnapshot);
   useEffect(() => {
     void controller.refresh(true);
     const onFocus = () => { if (document.visibilityState === 'visible') void controller.refresh(); };
     const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('space-hub-auth') : null;
+    channelRef.current = channel;
     if (channel) channel.onmessage = (event: MessageEvent<unknown>) => { if (event.data === 'changed') void controller.refresh(true); };
     window.addEventListener('focus', onFocus);
     document.addEventListener('visibilitychange', onFocus);
@@ -25,6 +21,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       window.removeEventListener('focus', onFocus);
       document.removeEventListener('visibilitychange', onFocus);
       channel?.close();
+      channelRef.current = null;
     };
   }, [controller]);
   useEffect(() => {

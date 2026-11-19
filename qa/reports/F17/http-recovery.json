@@ -1,0 +1,24 @@
+{
+  "scope": "recovery",
+  "at": "2026-11-18T08:35:58.568Z",
+  "retry": 0,
+  "results": [
+    {
+      "name": "concurrent-code-single-use-recovery-expiry-and-restart",
+      "result": "PASS"
+    },
+    {
+      "name": "code-generation-rotation-preserves-other-verified-session",
+      "result": "PASS"
+    },
+    {
+      "name": "synthetic-cleanup-preservation",
+      "result": "PASS",
+      "budget": {
+        "mfaIpCount": 48,
+        "mfaIpRemaining": 52,
+        "resetAt": "2026-11-18T08:45:00.000Z"
+      }
+    }
+  ]
+}

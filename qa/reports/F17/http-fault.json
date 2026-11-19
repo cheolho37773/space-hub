@@ -1,0 +1,20 @@
+{
+  "scope": "fault",
+  "at": "2026-11-18T08:34:19.817Z",
+  "retry": 0,
+  "results": [
+    {
+      "name": "actual-envelope-faults-fail-closed-and-audit-persists",
+      "result": "PASS"
+    },
+    {
+      "name": "synthetic-cleanup-preservation",
+      "result": "PASS",
+      "budget": {
+        "mfaIpCount": 22,
+        "mfaIpRemaining": 78,
+        "resetAt": "2026-11-18T08:45:00.000Z"
+      }
+    }
+  ]
+}

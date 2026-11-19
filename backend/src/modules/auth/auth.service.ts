@@ -8,7 +8,7 @@ import { verifyPassword } from './password.service.js';
 import { AUTH_CONFIG, AuthError, AuthSecurity, tokenHash, type AuthConfig } from './auth-security.js';
 
 type Tx = Prisma.TransactionClient;
-export type Actor = { id: string; email: string; name: string; status: string; role: string; authVersion: number; absoluteExpiresAt: Date; idleExpiresAt: Date; tokenHash: string; revokedAt: Date | null; issuedVersion: number; mfaVerifiedAt: Date | null };
+export type Actor = { id: string; email: string; name: string; status: string; role: string; authVersion: number; absoluteExpiresAt: Date; idleExpiresAt: Date; tokenHash: string; revokedAt: Date | null; issuedVersion: number; mfaVerifiedAt: Date | null; mfaFactorVersion?:string|null; mfaRecoveryUntil?:Date|null; factorState?:string|null; factorVersion?:string|null };
 const IDLE=1800000, ABSOLUTE=28800000, WINDOW=900000;
 // A valid PHC with the identical F05 work factors; never represents an account.
 const DUMMY='$argon2id$v=19$m=19456,t=2,p=1$AAAAAAAAAAAAAAAAAAAAAA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
@@ -22,19 +22,31 @@ export class AuthService {
     const owner=await tx.$queryRaw<{id:string}[]>`SELECT "userId" AS id FROM app.sessions WHERE "tokenHash"=${hash}`;
     if(!owner[0]) return null;
     await tx.$queryRaw`SELECT id FROM app.users WHERE id=${owner[0].id}::uuid FOR UPDATE`;
-    const rows=await tx.$queryRaw<Actor[]>`SELECT u.id,u.email,u.name,u.status,u.role,u."authVersion",s."absoluteExpiresAt",s."idleExpiresAt",s."tokenHash",s."revokedAt",s."authVersion" AS "issuedVersion",s."mfaVerifiedAt" FROM app.sessions s JOIN app.users u ON u.id=s."userId" WHERE s."tokenHash"=${hash} FOR UPDATE OF s`;
+    await this.lockMfaRows(tx,owner[0].id);
+    const rows=await tx.$queryRaw<Actor[]>`SELECT u.id,u.email,u.name,u.status,u.role,u."authVersion",s."absoluteExpiresAt",s."idleExpiresAt",s."tokenHash",s."revokedAt",s."authVersion" AS "issuedVersion",s."mfaVerifiedAt",s."mfaFactorVersion",s."mfaRecoveryUntil",f.state AS "factorState",f."factorVersion" FROM app.sessions s JOIN app.users u ON u.id=s."userId" LEFT JOIN app.mfa_factors f ON f."userId"=u.id WHERE s."tokenHash"=${hash} FOR UPDATE OF s`;
     const row=rows[0], now=new Date();
-    if (!row || row.revokedAt || row.authVersion!==row.issuedVersion || row.absoluteExpiresAt<=now || row.idleExpiresAt<=now || !['ACTIVE','PENDING','REJECTED'].includes(row.status)) return null;
+    if (!row || row.revokedAt || row.authVersion!==row.issuedVersion || row.absoluteExpiresAt<=now || row.idleExpiresAt<=now || (row.mfaRecoveryUntil&&row.mfaRecoveryUntil<=now) || !['ACTIVE','PENDING','REJECTED'].includes(row.status)) return null;
     if(touch) {
-      const idle=new Date(Math.min(now.getTime()+IDLE,row.absoluteExpiresAt.getTime()));
+      const idle=new Date(Math.min(now.getTime()+IDLE,row.absoluteExpiresAt.getTime(),row.mfaRecoveryUntil?.getTime()??Infinity));
       const updated=await tx.$executeRaw`UPDATE app.sessions SET "lastSeenAt"=${now},"idleExpiresAt"=${idle} WHERE "tokenHash"=${hash} AND "revokedAt" IS NULL AND "idleExpiresAt">${now} AND "absoluteExpiresAt">${now} AND "authVersion"=${row.authVersion}`;
       if(updated!==1) return null; row.idleExpiresAt=idle;
     }
     return row;
   }
-  private state(actor:Actor|null,csrfToken:string) {
-    return actor ? { user:{ id:actor.id,email:actor.email,name:actor.name,status:actor.status,role:actor.role }, session:{ absoluteExpiresAt:actor.absoluteExpiresAt.toISOString(),idleExpiresAt:actor.idleExpiresAt.toISOString() }, access:actor.status==='ACTIVE'?'MEMBER':'SELF_ONLY',assurance:'PASSWORD_ONLY',csrfToken } : { user:null,session:null,access:'ANONYMOUS',assurance:'NONE',csrfToken };
+  async lockMfaRows(tx:Tx,userId:string):Promise<void> {
+    await tx.$queryRaw`SELECT "userId" FROM app.mfa_factors WHERE "userId"=${userId}::uuid FOR UPDATE`;
+    await tx.$queryRaw`SELECT id FROM app.mfa_enrollments WHERE "userId"=${userId}::uuid FOR UPDATE`;
+    await tx.$queryRaw`SELECT id FROM app.mfa_recovery_codes WHERE "userId"=${userId}::uuid ORDER BY id FOR UPDATE`;
+    await tx.$queryRaw`SELECT id FROM app.offline_mfa_recovery_requests WHERE "userId"=${userId}::uuid ORDER BY id FOR UPDATE`;
   }
+  async actorInTransaction(tx:Tx,hash:string):Promise<Actor> {const actor=await this.actor(tx,hash,false);if(!actor)throw new AuthError('SESSION_INVALID',401);return actor;}
+  private state(actor:Actor|null,csrfToken:string) {
+    const required=actor?.status==='ACTIVE'&&actor.role==='SUPER_ADMIN',recovery=Boolean(actor?.mfaRecoveryUntil);
+    const verified=Boolean(required&&!recovery&&actor?.factorState==='ACTIVE'&&actor.factorVersion===actor.mfaFactorVersion&&actor.mfaVerifiedAt&&actor.mfaVerifiedAt.getTime()<=Date.now());
+    const mfa={required,factorState:required?(actor?.factorState??'NONE'):'NONE',verified,freshUntil:verified?new Date(Math.min(actor!.mfaVerifiedAt!.getTime()+300000,actor!.absoluteExpiresAt.getTime())).toISOString():null};
+    return actor ? { user:{ id:actor.id,email:actor.email,name:actor.name,status:actor.status,role:actor.role }, session:{ absoluteExpiresAt:actor.absoluteExpiresAt.toISOString(),idleExpiresAt:actor.idleExpiresAt.toISOString() }, access:actor.status==='ACTIVE'?'MEMBER':'SELF_ONLY',assurance:recovery?'RECOVERY_ONLY':verified?'PASSWORD_TOTP':'PASSWORD_ONLY',mfa,csrfToken } : { user:null,session:null,access:'ANONYMOUS',assurance:'NONE',mfa,csrfToken };
+  }
+  stateFor(actor:Actor) {return this.state(actor,this.security.sessionCsrf(actor.tokenHash));}
   async authenticate(request:Request,touch=true):Promise<Actor> {
     const token=this.security.sessionToken(request);
     if(!token) throw new AuthError('SESSION_REQUIRED',401);
@@ -60,11 +72,12 @@ export class AuthService {
     this.security.csrf(request);
   }
   async reserveSignup(email:string,ip:string):Promise<void> { await this.reserve(email,ip,true); }
+  async reserveMfa(userId:string,ip:string):Promise<string> {return this.reserve(userId,ip,false,true);}
   private throttleKey(domain:string,value:string,bucket:number):string { return tokenHash(this.security.hmac(domain,`${bucket}:${value}`)); }
-  private async reserve(email:string,ip:string,signup=false):Promise<string> {
+  private async reserve(email:string,ip:string,signup=false,mfa=false):Promise<string> {
     const now=Date.now(),bucket=Math.floor(now/WINDOW), expires=new Date((bucket+1)*WINDOW);
-    const emailKey=this.throttleKey(signup?'signup-email':'throttle-email',email,bucket);
-    const keys=[{key:emailKey,limit:signup?3:5},{key:this.throttleKey(signup?'signup-ip':'throttle-ip',ip,bucket),limit:signup?10:100}].sort((a,b)=>a.key.localeCompare(b.key));
+    const emailKey=this.throttleKey(mfa?'mfa-account':signup?'signup-email':'throttle-email',email,bucket);
+    const keys=[{key:emailKey,limit:signup?3:5},{key:this.throttleKey(mfa?'mfa-ip':signup?'signup-ip':'throttle-ip',ip,bucket),limit:signup?10:100}].sort((a,b)=>a.key.localeCompare(b.key));
     const blocked=await this.safe(()=>this.db.$transaction(async tx=>{
       let blocked=false;
       for(const item of keys) {
@@ -97,6 +110,7 @@ export class AuthService {
       const prior=previous?await tx.$queryRaw<{id:string}[]>`SELECT "userId" AS id FROM app.sessions WHERE "tokenHash"=${tokenHash(previous)}`:[];
       const priorId=prior[0]?.id??found.id;
       await tx.$queryRaw`SELECT id FROM app.users WHERE id IN (${found.id}::uuid,${priorId}::uuid) ORDER BY id FOR UPDATE`;
+      for(const id of [...new Set([found.id,priorId])].sort()) await this.lockMfaRows(tx,id);
       // Credential changes must pass their version trigger's User lock before commit.
       // Do not lock Credential after User: its UPDATE trigger would invert that order.
       const current=await tx.$queryRaw<{id:string;status:string;authVersion:number;passwordHash:string}[]>`SELECT u.id,u.status,u."authVersion",c."passwordHash" FROM app.users u JOIN app.password_credentials c ON c."userId"=u.id WHERE u.id=${found.id}::uuid FOR UPDATE OF u`;

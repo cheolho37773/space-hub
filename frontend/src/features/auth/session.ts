@@ -2,7 +2,8 @@ export type AuthState = {
   user: null | { id: string; email: string; name: string; status: 'ACTIVE' | 'PENDING' | 'REJECTED'; role: 'MEMBER' | 'SUPER_ADMIN' };
   session: null | { absoluteExpiresAt: string; idleExpiresAt: string };
   access: 'ANONYMOUS' | 'SELF_ONLY' | 'MEMBER';
-  assurance: 'NONE' | 'PASSWORD_ONLY';
+  assurance: 'NONE' | 'PASSWORD_ONLY' | 'PASSWORD_TOTP' | 'RECOVERY_ONLY';
+  mfa: { required: boolean; factorState: 'NONE' | 'ACTIVE' | 'RECOVERY_REQUIRED'; verified: boolean; freshUntil: string | null };
   csrfToken: string;
 };
 export type AuthView = { auth: AuthState | null; busy: boolean; ready: boolean; message: string; logoutUncertain: boolean };
@@ -41,19 +42,26 @@ export function authMessage(error: unknown): string {
 export function allowedReturnTo(value: string | null): string {
   return value === '/' || value === '/status' ? value : '/';
 }
-function parseAuth(value: unknown): AuthState {
+export function parseAuth(value: unknown): AuthState {
   if (!value || typeof value !== 'object') throw new Error('Invalid authentication response');
   const state = value as AuthState;
   if (typeof state.csrfToken !== 'string' || !state.csrfToken || state.csrfToken.length > 2048) throw new Error('Invalid authentication response');
-  if (state.access === 'ANONYMOUS' && state.user === null && state.session === null && state.assurance === 'NONE') return state;
+  const mfa = state.mfa;
+  if (!mfa || typeof mfa.required !== 'boolean' || typeof mfa.verified !== 'boolean' || !['NONE', 'ACTIVE', 'RECOVERY_REQUIRED'].includes(mfa.factorState)
+    || !(mfa.freshUntil === null || (typeof mfa.freshUntil === 'string' && Number.isFinite(Date.parse(mfa.freshUntil))))) throw new Error('Invalid authentication response');
+  if (state.access === 'ANONYMOUS' && state.user === null && state.session === null && state.assurance === 'NONE' && !mfa.required && !mfa.verified && mfa.freshUntil === null) return state;
   const user = state.user;
   const session = state.session;
   if (!user || !session || typeof user.id !== 'string' || typeof user.email !== 'string' || typeof user.name !== 'string'
-    || !['MEMBER', 'SUPER_ADMIN'].includes(user.role) || state.assurance !== 'PASSWORD_ONLY'
+    || !['MEMBER', 'SUPER_ADMIN'].includes(user.role) || !['PASSWORD_ONLY', 'PASSWORD_TOTP', 'RECOVERY_ONLY'].includes(state.assurance)
     || !Number.isFinite(Date.parse(session.absoluteExpiresAt)) || !Number.isFinite(Date.parse(session.idleExpiresAt))
     || !((state.access === 'MEMBER' && user.status === 'ACTIVE') || (state.access === 'SELF_ONLY' && ['PENDING', 'REJECTED'].includes(user.status)))) {
     throw new Error('Invalid authentication response');
   }
+  const admin = user.role === 'SUPER_ADMIN' && user.status === 'ACTIVE';
+  if (mfa.required !== admin || (mfa.verified && (!admin || state.assurance !== 'PASSWORD_TOTP' || mfa.factorState !== 'ACTIVE'))
+    || (!mfa.verified && mfa.freshUntil !== null) || (state.assurance === 'PASSWORD_TOTP' && !mfa.verified)
+    || (state.assurance === 'RECOVERY_ONLY' && (!admin || mfa.verified || mfa.factorState !== 'RECOVERY_REQUIRED'))) throw new Error('Invalid authentication response');
   return state;
 }
 export type AuthTransport = (path: string, init: RequestInit) => Promise<Response>;
@@ -87,6 +95,12 @@ export class SessionController {
   private transport: AuthTransport;
   private changed: () => void;
   constructor(transport: AuthTransport = fetch, changed: () => void = () => {}) { this.transport = transport; this.changed = changed; }
+  acceptAuth(value: unknown) {
+    const auth = parseAuth(value);
+    this.begin(); this.logoutToken = null;
+    this.update({ auth, busy: false, ready: true, message: '', logoutUncertain: false });
+    this.changed();
+  }
   getSnapshot = () => this.view;
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };
   private update(view: AuthView) { this.view = view; this.listeners.forEach((listener) => listener()); }
