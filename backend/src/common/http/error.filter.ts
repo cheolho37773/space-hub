@@ -5,6 +5,7 @@ const AUTH_ERRORS: Record<string,[number,string]> = {
  INVALID_CREDENTIALS:[401,'Invalid credentials'], SESSION_REQUIRED:[401,'Session required'], SESSION_EXPIRED:[401,'Session expired'], SESSION_INVALID:[401,'Session invalid'],
  MEMBER_UNAVAILABLE:[403,'Member unavailable'], CSRF_INVALID:[403,'CSRF validation failed'], ORIGIN_FORBIDDEN:[403,'Origin forbidden'], FORBIDDEN:[403,'Access forbidden'], MFA_REQUIRED:[403,'MFA required'], AUTH_RATE_LIMITED:[429,'Authentication rate limited'],
  PASSWORD_POLICY_FAILED:[400,'Password policy requirements not met'], NOTICE_VERSION_MISMATCH:[400,'Signup notice version mismatch'], SIGNUP_UNAVAILABLE:[409,'Signup unavailable'], SIGNUP_NOT_ALLOWED:[409,'Signup not allowed while authenticated'],
+ MFA_INVALID:[401,'MFA authentication failed'],MFA_FRESH_REQUIRED:[403,'Recent MFA authentication required'],MFA_RECOVERY_RESTRICTED:[403,'Recovery session restricted'],MFA_STATE_CONFLICT:[409,'MFA state conflict'],MFA_ENROLLMENT_EXPIRED:[409,'MFA enrollment expired or unavailable'],
 };
 const ERRORS: Record<number, [string, string]> = {
   400: ['VALIDATION_FAILED', 'Request validation failed'],

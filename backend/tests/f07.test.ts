@@ -12,7 +12,7 @@ import { AuthService } from '../src/modules/auth/auth.service.js';
 import { SignupService } from '../src/modules/auth/signup.service.js';
 import { signupInput } from '../src/modules/auth/signup-policy.js';
 import { verifyPassword } from '../src/modules/auth/password.service.js';
-import { fetchClosed, syntheticConfig } from './fixtures.js';
+import { fetchClosed, syntheticConfig,syntheticMfaConfig } from './fixtures.js';
 
 const config: AuthConfig = { target: 'test', secret: 'A'.repeat(43), origin: 'http://127.0.0.1:5174', secure: false };
 const base = { email: 'signup.fixture@space-hub.invalid', name: 'Synthetic signup', password: 'Synthetic phrase 15+', noticeVersion: 'local-signup-v1' };
@@ -96,7 +96,7 @@ test('F07 HTTP contract: 201 no cookie, fixed policy/notice/409/503, parser/no-s
     user: { create: async () => { if (mode === 'duplicate') throw Object.assign(new Error('PRIVATE_DB_SENTINEL'),{code:'P2002'}); return {id:'synthetic'}; } },
     passwordCredential: { create: async () => {} }, memberSecurityEvent: { create: async () => { if (mode === 'down') throw new Error('PRIVATE_DB_SENTINEL'); } },
   };
-  const module = await Test.createTestingModule({ imports:[AppModule.register(syntheticConfig(),config)] }).overrideProvider(PrismaService).useValue({isReady:async()=>true,$transaction:async(work:(tx:unknown)=>unknown)=>work(tx)}).compile();
+  const module = await Test.createTestingModule({ imports:[AppModule.register(syntheticConfig(),config,syntheticMfaConfig())] }).overrideProvider(PrismaService).useValue({isReady:async()=>true,$transaction:async(work:(tx:unknown)=>unknown)=>work(tx)}).compile();
   const app=module.createNestApplication<NestExpressApplication>({bodyParser:false,logger:false,forceCloseConnections:true});configureHttp(app,record=>logs.push(record));await app.listen(0,'127.0.0.1');
   try {
     const url=(await app.getUrl())+'/api/auth/signup',anon=anonymous();

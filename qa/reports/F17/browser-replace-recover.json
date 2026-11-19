@@ -1,0 +1,23 @@
+{
+  "scope": "replace-recover",
+  "at": "2026-11-18T08:38:30.080Z",
+  "retry": 0,
+  "results": [
+    {
+      "name": "actual-pending-expiry-device-replacement-recovery-expiry-restart",
+      "result": "FAIL",
+      "step": "fill-password",
+      "reason": "ASSERTION_OR_FIXTURE",
+      "values": "hidden"
+    },
+    {
+      "name": "cleanup-preservation-no-secret-console-external-requests",
+      "result": "PASS",
+      "budget": {
+        "mfaIpCount": 54,
+        "mfaIpRemaining": 46,
+        "resetAt": "2026-11-18T08:45:00.000Z"
+      }
+    }
+  ]
+}

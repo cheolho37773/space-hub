@@ -403,7 +403,12 @@ export const ModelName = {
   MemberSecurityEvent: 'MemberSecurityEvent',
   BootstrapState: 'BootstrapState',
   Session: 'Session',
-  AuthThrottle: 'AuthThrottle'
+  AuthThrottle: 'AuthThrottle',
+  MfaFactor: 'MfaFactor',
+  MfaEnrollment: 'MfaEnrollment',
+  MfaRecoveryCode: 'MfaRecoveryCode',
+  OfflineMfaRecoveryRequest: 'OfflineMfaRecoveryRequest',
+  MfaSecurityEvent: 'MfaSecurityEvent'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -419,7 +424,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "foundationProbe" | "user" | "passwordCredential" | "memberSecurityEvent" | "bootstrapState" | "session" | "authThrottle"
+    modelProps: "foundationProbe" | "user" | "passwordCredential" | "memberSecurityEvent" | "bootstrapState" | "session" | "authThrottle" | "mfaFactor" | "mfaEnrollment" | "mfaRecoveryCode" | "offlineMfaRecoveryRequest" | "mfaSecurityEvent"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -941,6 +946,376 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    MfaFactor: {
+      payload: Prisma.$MfaFactorPayload<ExtArgs>
+      fields: Prisma.MfaFactorFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MfaFactorFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MfaFactorPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MfaFactorFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MfaFactorPayload>
+        }
+        findFirst: {
+          args: Prisma.MfaFactorFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MfaFactorPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MfaFactorFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MfaFactorPayload>
+        }
+        findMany: {
+          args: Prisma.MfaFactorFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MfaFactorPayload>[]
+        }
+        create: {
+          args: Prisma.MfaFactorCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MfaFactorPayload>
+        }
+        createMany: {
+          args: Prisma.MfaFactorCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MfaFactorCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MfaFactorPayload>[]
+        }
+        delete: {
+          args: Prisma.MfaFactorDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MfaFactorPayload>
+        }
+        update: {
+          args: Prisma.MfaFactorUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MfaFactorPayload>
+        }
+        deleteMany: {
+          args: Prisma.MfaFactorDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MfaFactorUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MfaFactorUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MfaFactorPayload>[]
+        }
+        upsert: {
+          args: Prisma.MfaFactorUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MfaFactorPayload>
+        }
+        aggregate: {
+          args: Prisma.MfaFactorAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMfaFactor>
+        }
+        groupBy: {
+          args: Prisma.MfaFactorGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MfaFactorGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MfaFactorCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MfaFactorCountAggregateOutputType> | number
+        }
+      }
+    }
+    MfaEnrollment: {
+      payload: Prisma.$MfaEnrollmentPayload<ExtArgs>
+      fields: Prisma.MfaEnrollmentFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MfaEnrollmentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MfaEnrollmentPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MfaEnrollmentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MfaEnrollmentPayload>
+        }
+        findFirst: {
+          args: Prisma.MfaEnrollmentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MfaEnrollmentPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MfaEnrollmentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MfaEnrollmentPayload>
+        }
+        findMany: {
+          args: Prisma.MfaEnrollmentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MfaEnrollmentPayload>[]
+        }
+        create: {
+          args: Prisma.MfaEnrollmentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MfaEnrollmentPayload>
+        }
+        createMany: {
+          args: Prisma.MfaEnrollmentCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MfaEnrollmentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MfaEnrollmentPayload>[]
+        }
+        delete: {
+          args: Prisma.MfaEnrollmentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MfaEnrollmentPayload>
+        }
+        update: {
+          args: Prisma.MfaEnrollmentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MfaEnrollmentPayload>
+        }
+        deleteMany: {
+          args: Prisma.MfaEnrollmentDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MfaEnrollmentUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MfaEnrollmentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MfaEnrollmentPayload>[]
+        }
+        upsert: {
+          args: Prisma.MfaEnrollmentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MfaEnrollmentPayload>
+        }
+        aggregate: {
+          args: Prisma.MfaEnrollmentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMfaEnrollment>
+        }
+        groupBy: {
+          args: Prisma.MfaEnrollmentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MfaEnrollmentGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MfaEnrollmentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MfaEnrollmentCountAggregateOutputType> | number
+        }
+      }
+    }
+    MfaRecoveryCode: {
+      payload: Prisma.$MfaRecoveryCodePayload<ExtArgs>
+      fields: Prisma.MfaRecoveryCodeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MfaRecoveryCodeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MfaRecoveryCodePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MfaRecoveryCodeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MfaRecoveryCodePayload>
+        }
+        findFirst: {
+          args: Prisma.MfaRecoveryCodeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MfaRecoveryCodePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MfaRecoveryCodeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MfaRecoveryCodePayload>
+        }
+        findMany: {
+          args: Prisma.MfaRecoveryCodeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MfaRecoveryCodePayload>[]
+        }
+        create: {
+          args: Prisma.MfaRecoveryCodeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MfaRecoveryCodePayload>
+        }
+        createMany: {
+          args: Prisma.MfaRecoveryCodeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MfaRecoveryCodeCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MfaRecoveryCodePayload>[]
+        }
+        delete: {
+          args: Prisma.MfaRecoveryCodeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MfaRecoveryCodePayload>
+        }
+        update: {
+          args: Prisma.MfaRecoveryCodeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MfaRecoveryCodePayload>
+        }
+        deleteMany: {
+          args: Prisma.MfaRecoveryCodeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MfaRecoveryCodeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MfaRecoveryCodeUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MfaRecoveryCodePayload>[]
+        }
+        upsert: {
+          args: Prisma.MfaRecoveryCodeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MfaRecoveryCodePayload>
+        }
+        aggregate: {
+          args: Prisma.MfaRecoveryCodeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMfaRecoveryCode>
+        }
+        groupBy: {
+          args: Prisma.MfaRecoveryCodeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MfaRecoveryCodeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MfaRecoveryCodeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MfaRecoveryCodeCountAggregateOutputType> | number
+        }
+      }
+    }
+    OfflineMfaRecoveryRequest: {
+      payload: Prisma.$OfflineMfaRecoveryRequestPayload<ExtArgs>
+      fields: Prisma.OfflineMfaRecoveryRequestFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.OfflineMfaRecoveryRequestFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OfflineMfaRecoveryRequestPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.OfflineMfaRecoveryRequestFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OfflineMfaRecoveryRequestPayload>
+        }
+        findFirst: {
+          args: Prisma.OfflineMfaRecoveryRequestFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OfflineMfaRecoveryRequestPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.OfflineMfaRecoveryRequestFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OfflineMfaRecoveryRequestPayload>
+        }
+        findMany: {
+          args: Prisma.OfflineMfaRecoveryRequestFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OfflineMfaRecoveryRequestPayload>[]
+        }
+        create: {
+          args: Prisma.OfflineMfaRecoveryRequestCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OfflineMfaRecoveryRequestPayload>
+        }
+        createMany: {
+          args: Prisma.OfflineMfaRecoveryRequestCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.OfflineMfaRecoveryRequestCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OfflineMfaRecoveryRequestPayload>[]
+        }
+        delete: {
+          args: Prisma.OfflineMfaRecoveryRequestDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OfflineMfaRecoveryRequestPayload>
+        }
+        update: {
+          args: Prisma.OfflineMfaRecoveryRequestUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OfflineMfaRecoveryRequestPayload>
+        }
+        deleteMany: {
+          args: Prisma.OfflineMfaRecoveryRequestDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.OfflineMfaRecoveryRequestUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.OfflineMfaRecoveryRequestUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OfflineMfaRecoveryRequestPayload>[]
+        }
+        upsert: {
+          args: Prisma.OfflineMfaRecoveryRequestUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OfflineMfaRecoveryRequestPayload>
+        }
+        aggregate: {
+          args: Prisma.OfflineMfaRecoveryRequestAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateOfflineMfaRecoveryRequest>
+        }
+        groupBy: {
+          args: Prisma.OfflineMfaRecoveryRequestGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OfflineMfaRecoveryRequestGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.OfflineMfaRecoveryRequestCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OfflineMfaRecoveryRequestCountAggregateOutputType> | number
+        }
+      }
+    }
+    MfaSecurityEvent: {
+      payload: Prisma.$MfaSecurityEventPayload<ExtArgs>
+      fields: Prisma.MfaSecurityEventFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MfaSecurityEventFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MfaSecurityEventPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MfaSecurityEventFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MfaSecurityEventPayload>
+        }
+        findFirst: {
+          args: Prisma.MfaSecurityEventFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MfaSecurityEventPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MfaSecurityEventFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MfaSecurityEventPayload>
+        }
+        findMany: {
+          args: Prisma.MfaSecurityEventFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MfaSecurityEventPayload>[]
+        }
+        create: {
+          args: Prisma.MfaSecurityEventCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MfaSecurityEventPayload>
+        }
+        createMany: {
+          args: Prisma.MfaSecurityEventCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MfaSecurityEventCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MfaSecurityEventPayload>[]
+        }
+        delete: {
+          args: Prisma.MfaSecurityEventDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MfaSecurityEventPayload>
+        }
+        update: {
+          args: Prisma.MfaSecurityEventUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MfaSecurityEventPayload>
+        }
+        deleteMany: {
+          args: Prisma.MfaSecurityEventDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MfaSecurityEventUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MfaSecurityEventUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MfaSecurityEventPayload>[]
+        }
+        upsert: {
+          args: Prisma.MfaSecurityEventUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MfaSecurityEventPayload>
+        }
+        aggregate: {
+          args: Prisma.MfaSecurityEventAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMfaSecurityEvent>
+        }
+        groupBy: {
+          args: Prisma.MfaSecurityEventGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MfaSecurityEventGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MfaSecurityEventCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MfaSecurityEventCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1045,7 +1420,9 @@ export const SessionScalarFieldEnum = {
   idleExpiresAt: 'idleExpiresAt',
   absoluteExpiresAt: 'absoluteExpiresAt',
   revokedAt: 'revokedAt',
-  mfaVerifiedAt: 'mfaVerifiedAt'
+  mfaVerifiedAt: 'mfaVerifiedAt',
+  mfaFactorVersion: 'mfaFactorVersion',
+  mfaRecoveryUntil: 'mfaRecoveryUntil'
 } as const
 
 export type SessionScalarFieldEnum = (typeof SessionScalarFieldEnum)[keyof typeof SessionScalarFieldEnum]
@@ -1058,6 +1435,86 @@ export const AuthThrottleScalarFieldEnum = {
 } as const
 
 export type AuthThrottleScalarFieldEnum = (typeof AuthThrottleScalarFieldEnum)[keyof typeof AuthThrottleScalarFieldEnum]
+
+
+export const MfaFactorScalarFieldEnum = {
+  userId: 'userId',
+  state: 'state',
+  factorVersion: 'factorVersion',
+  recoveryGeneration: 'recoveryGeneration',
+  ciphertext: 'ciphertext',
+  nonce: 'nonce',
+  tag: 'tag',
+  keyId: 'keyId',
+  enabledAt: 'enabledAt',
+  lastAcceptedStep: 'lastAcceptedStep'
+} as const
+
+export type MfaFactorScalarFieldEnum = (typeof MfaFactorScalarFieldEnum)[keyof typeof MfaFactorScalarFieldEnum]
+
+
+export const MfaEnrollmentScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  sessionHash: 'sessionHash',
+  authVersion: 'authVersion',
+  purpose: 'purpose',
+  ciphertext: 'ciphertext',
+  nonce: 'nonce',
+  tag: 'tag',
+  keyId: 'keyId',
+  expiresAt: 'expiresAt',
+  consumedAt: 'consumedAt',
+  cancelledAt: 'cancelledAt'
+} as const
+
+export type MfaEnrollmentScalarFieldEnum = (typeof MfaEnrollmentScalarFieldEnum)[keyof typeof MfaEnrollmentScalarFieldEnum]
+
+
+export const MfaRecoveryCodeScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  factorVersion: 'factorVersion',
+  recoveryGeneration: 'recoveryGeneration',
+  codeHash: 'codeHash',
+  createdAt: 'createdAt',
+  usedAt: 'usedAt',
+  revokedAt: 'revokedAt'
+} as const
+
+export type MfaRecoveryCodeScalarFieldEnum = (typeof MfaRecoveryCodeScalarFieldEnum)[keyof typeof MfaRecoveryCodeScalarFieldEnum]
+
+
+export const OfflineMfaRecoveryRequestScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  target: 'target',
+  factorVersion: 'factorVersion',
+  preparedAuthVersion: 'preparedAuthVersion',
+  approvedAuthVersion: 'approvedAuthVersion',
+  grantHash: 'grantHash',
+  createdAt: 'createdAt',
+  expiresAt: 'expiresAt',
+  approvedAt: 'approvedAt',
+  usedAt: 'usedAt',
+  actorType: 'actorType',
+  reasonCode: 'reasonCode'
+} as const
+
+export type OfflineMfaRecoveryRequestScalarFieldEnum = (typeof OfflineMfaRecoveryRequestScalarFieldEnum)[keyof typeof OfflineMfaRecoveryRequestScalarFieldEnum]
+
+
+export const MfaSecurityEventScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  kind: 'kind',
+  reasonCode: 'reasonCode',
+  actorType: 'actorType',
+  requestId: 'requestId',
+  createdAt: 'createdAt'
+} as const
+
+export type MfaSecurityEventScalarFieldEnum = (typeof MfaSecurityEventScalarFieldEnum)[keyof typeof MfaSecurityEventScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1345,6 +1802,11 @@ export type GlobalOmitConfig = {
   bootstrapState?: Prisma.BootstrapStateOmit
   session?: Prisma.SessionOmit
   authThrottle?: Prisma.AuthThrottleOmit
+  mfaFactor?: Prisma.MfaFactorOmit
+  mfaEnrollment?: Prisma.MfaEnrollmentOmit
+  mfaRecoveryCode?: Prisma.MfaRecoveryCodeOmit
+  offlineMfaRecoveryRequest?: Prisma.OfflineMfaRecoveryRequestOmit
+  mfaSecurityEvent?: Prisma.MfaSecurityEventOmit
 }
 
 /* Types for Logging */

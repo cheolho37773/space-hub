@@ -51,6 +51,11 @@ model User {
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
   authVersion Int @default(0)
   sessions Session[]
+  mfaFactor MfaFactor?
+  mfaEnrollment MfaEnrollment?
+  mfaRecoveryCodes MfaRecoveryCode[]
+  offlineMfaRequests OfflineMfaRecoveryRequest[]
+  mfaEvents MfaSecurityEvent[]
   credential PasswordCredential?
   events MemberSecurityEvent[] @relation("SubjectEvents")
   performedEvents MemberSecurityEvent[] @relation("ActorEvents")
@@ -104,6 +109,8 @@ model Session {
   absoluteExpiresAt DateTime @db.Timestamptz(3)
   revokedAt DateTime? @db.Timestamptz(3)
   mfaVerifiedAt DateTime? @db.Timestamptz(3)
+  mfaFactorVersion String? @db.Uuid
+  mfaRecoveryUntil DateTime? @db.Timestamptz(3)
   user User @relation(fields: [userId], references: [id], onDelete: Restrict)
   @@index([userId])
   @@index([absoluteExpiresAt])
@@ -118,4 +125,83 @@ model AuthThrottle {
   @@index([expiresAt])
   @@map("auth_throttles")
   @@schema("app")
+}
+
+model MfaFactor {
+ userId String @id @db.Uuid
+ state String @db.VarChar(32)
+ factorVersion String @db.Uuid
+ recoveryGeneration String @db.Uuid
+ ciphertext String
+ nonce String @db.VarChar(32)
+ tag String @db.VarChar(32)
+ keyId String @db.VarChar(64)
+ enabledAt DateTime @db.Timestamptz(3)
+ lastAcceptedStep Int
+ user User @relation(fields:[userId],references:[id],onDelete:Restrict)
+ @@map("mfa_factors")
+ @@schema("app")
+}
+model MfaEnrollment {
+ id String @id @db.Uuid
+ userId String @unique @db.Uuid
+ sessionHash String @db.VarChar(64)
+ authVersion Int
+ purpose String @db.VarChar(16)
+ ciphertext String
+ nonce String @db.VarChar(32)
+ tag String @db.VarChar(32)
+ keyId String @db.VarChar(64)
+ expiresAt DateTime @db.Timestamptz(3)
+ consumedAt DateTime? @db.Timestamptz(3)
+ cancelledAt DateTime? @db.Timestamptz(3)
+ user User @relation(fields:[userId],references:[id],onDelete:Restrict)
+ @@map("mfa_enrollments")
+ @@schema("app")
+}
+model MfaRecoveryCode {
+ id String @id @db.Uuid
+ userId String @db.Uuid
+ factorVersion String @db.Uuid
+ recoveryGeneration String @db.Uuid
+ codeHash String @unique @db.VarChar(64)
+ createdAt DateTime @default(now()) @db.Timestamptz(3)
+ usedAt DateTime? @db.Timestamptz(3)
+ revokedAt DateTime? @db.Timestamptz(3)
+ user User @relation(fields:[userId],references:[id],onDelete:Restrict)
+ @@index([userId])
+ @@map("mfa_recovery_codes")
+ @@schema("app")
+}
+model OfflineMfaRecoveryRequest {
+ id String @id @db.Uuid
+ userId String @db.Uuid
+ target String @db.VarChar(8)
+ factorVersion String @db.Uuid
+ preparedAuthVersion Int
+ approvedAuthVersion Int?
+ grantHash String @unique @db.VarChar(64)
+ createdAt DateTime @default(now()) @db.Timestamptz(3)
+ expiresAt DateTime @db.Timestamptz(3)
+ approvedAt DateTime? @db.Timestamptz(3)
+ usedAt DateTime? @db.Timestamptz(3)
+ actorType String @db.VarChar(32)
+ reasonCode String @db.VarChar(64)
+ user User @relation(fields:[userId],references:[id],onDelete:Restrict)
+ @@index([userId])
+ @@map("offline_mfa_recovery_requests")
+ @@schema("app")
+}
+model MfaSecurityEvent {
+ id String @id @default(uuid()) @db.Uuid
+ userId String @db.Uuid
+ kind String @db.VarChar(40)
+ reasonCode String @db.VarChar(64)
+ actorType String @db.VarChar(32)
+ requestId String @db.Uuid
+ createdAt DateTime @default(now()) @db.Timestamptz(3)
+ user User @relation(fields:[userId],references:[id],onDelete:Restrict)
+ @@index([userId,createdAt])
+ @@map("mfa_security_events")
+ @@schema("app")
 }

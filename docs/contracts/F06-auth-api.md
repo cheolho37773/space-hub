@@ -1,5 +1,7 @@
 # F06 인증 API 계약
 
+후속 호환 확장: F17 구현으로 현재 AuthState의 `assurance`와 `mfa` 요약은 [F17 계약](F17-mfa-api.md)을 함께 적용한다. 아래 F06의 원래 필드/경로·쿠키·오류 기준은 유지하며, MFA 완료 미발급 설명은 F06 단계의 범위다.
+
 버전: **v1.0 승인 기준** · 2026-11-18 KST · [PLAN-007](../plans/PLAN-007-F06-direct-auth-sessions.md)과 함께 승인됨. backend/frontend 구현·독립 자동 QA·dev/test 적용·사용자 IntelliJ 확인 완료. 검증 범위와 근거는 [QA 기록](../../qa/reports/F06/runs.md)을 따른다.
 
 ## 대상·공통 규칙

@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { AuthError, SessionController, allowedReturnTo, authMessage, authRequest } from '../src/features/auth/session.ts';
 import type { AuthState } from '../src/features/auth/session.ts';
-const anonymous: AuthState = { user: null, session: null, access: 'ANONYMOUS', assurance: 'NONE', csrfToken: 'synthetic-anonymous' };
+const anonymous: AuthState = { user: null, session: null, access: 'ANONYMOUS', assurance: 'NONE', mfa: { required: false, factorState: 'NONE', verified: false, freshUntil: null }, csrfToken: 'synthetic-anonymous' };
 const member: AuthState = {
   user: { id: 'synthetic', name: '합성 회원', email: 'synthetic@example.invalid', status: 'ACTIVE', role: 'MEMBER' },
   session: { absoluteExpiresAt: '2030-01-01T08:00:00Z', idleExpiresAt: '2030-01-01T00:30:00Z' },
-  access: 'MEMBER', assurance: 'PASSWORD_ONLY', csrfToken: 'synthetic-session',
+  access: 'MEMBER', assurance: 'PASSWORD_ONLY', mfa: { required: false, factorState: 'NONE', verified: false, freshUntil: null }, csrfToken: 'synthetic-session',
 };
 function deferred() {
   let resolve!: (response: Response) => void;

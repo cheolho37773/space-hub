@@ -1,14 +1,17 @@
 import { useEffect, useRef } from 'react';
-import { matchPath, NavLink, Outlet, Route, Routes, useLocation } from 'react-router';
+import { matchPath, Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router';
 import { StatusPage } from '../features/status/StatusPage.tsx';
 import { LinkButton } from '../shared/ui/Button.tsx';
 import { Feedback } from '../shared/ui/Feedback.tsx';
 import { SignupCompletePage, SignupFlowProvider, SignupPage } from '../features/auth/SignupPages.tsx';
-import { AuthProvider } from '../features/auth/AuthProvider.tsx';
+import { MfaPage, MfaProvider, MfaRecoverPage, RecoveryCodesPage } from '../features/auth/MfaPages.tsx';
+import { needsMfa } from '../features/auth/mfa.ts';
+import { AuthProvider, useAuth } from '../features/auth/AuthProvider.tsx';
 import { AccountStatusPage, AuthNavigation, AuthNotice, LoginPage } from '../features/auth/AuthPages.tsx';
 
 function Shell() {
   const { pathname } = useLocation();
+  const { auth } = useAuth();
   const main = useRef<HTMLElement>(null);
   const previousPath = useRef(pathname);
 
@@ -16,6 +19,7 @@ function Shell() {
     const name = matchPath('/', pathname) ? '홈'
       : matchPath('/status', pathname) ? '서비스 상태'
       : matchPath('/login', pathname) ? '로그인'
+      : pathname.startsWith('/security/') ? '계정 보안'
       : matchPath('/signup', pathname) ? '회원가입'
       : matchPath('/signup-complete', pathname) ? '가입 신청 안내'
       : matchPath('/account-status', pathname) ? '내 계정 상태' : '페이지를 찾을 수 없음';
@@ -25,6 +29,8 @@ function Shell() {
       main.current?.focus();
     }
   }, [pathname]);
+
+  if (needsMfa(auth) && !['/security/mfa', '/security/mfa/recover', '/security/recovery-codes', '/account-status'].includes(pathname)) return <Navigate replace to="/security/mfa" />;
 
   return (
     <div className="shell">
@@ -84,10 +90,14 @@ function MissingPage() {
 export function App() {
   return (
     <AuthProvider>
+    <MfaProvider>
     <SignupFlowProvider>
     <Routes>
       <Route element={<Shell />}>
         <Route index element={<Home />} />
+        <Route path="security/mfa" element={<MfaPage />} />
+        <Route path="security/mfa/recover" element={<MfaRecoverPage />} />
+        <Route path="security/recovery-codes" element={<RecoveryCodesPage />} />
         <Route path="signup" element={<SignupPage />} />
         <Route path="signup-complete" element={<SignupCompletePage />} />
         <Route path="login" element={<LoginPage />} />
@@ -97,6 +107,7 @@ export function App() {
       </Route>
     </Routes>
     </SignupFlowProvider>
+    </MfaProvider>
     </AuthProvider>
   );
 }

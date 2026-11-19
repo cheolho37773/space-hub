@@ -30,7 +30,11 @@
     "test:f06": "node scripts/backend.mjs test dist/tests/f06.test.js tests/f06-settings.test.mjs",
     "qa:f06": "node scripts/f06-qa-driver.mjs",
     "test:f07": "node scripts/backend.mjs test dist/tests/f07.test.js",
-    "qa:f07": "node scripts/f07-qa-driver.mjs"
+    "qa:f07": "node scripts/f07-qa-driver.mjs",
+    "mfa:prepare": "node scripts/mfa-prepare.mjs",
+    "mfa:recovery": "node scripts/mfa-recovery.mjs",
+    "test:f17": "node scripts/backend.mjs test dist/tests/f17.test.js tests/f17-settings.test.mjs",
+    "qa:f17": "node scripts/f17-qa-driver.mjs"
   },
   "dependencies": {
     "@nestjs/common": "12.5.1",
@@ -41,7 +45,9 @@
     "class-transformer": "0.5.1",
     "class-validator": "0.15.1",
     "helmet": "8.3.0",
+    "otplib": "13.5.0",
     "pg": "8.23.1",
+    "qrcode": "1.5.4",
     "reflect-metadata": "0.2.2",
     "rxjs": "7.8.2"
   },
@@ -51,6 +57,7 @@
     "@types/express": "5.0.5",
     "@types/node": "24.10.1",
     "@types/pg": "8.15.6",
+    "@types/qrcode": "1.5.2",
     "prisma": "7.10.1",
     "typescript": "6.0.3"
   },

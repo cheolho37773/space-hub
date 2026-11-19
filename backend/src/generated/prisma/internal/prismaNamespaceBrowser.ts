@@ -57,7 +57,12 @@ export const ModelName = {
   MemberSecurityEvent: 'MemberSecurityEvent',
   BootstrapState: 'BootstrapState',
   Session: 'Session',
-  AuthThrottle: 'AuthThrottle'
+  AuthThrottle: 'AuthThrottle',
+  MfaFactor: 'MfaFactor',
+  MfaEnrollment: 'MfaEnrollment',
+  MfaRecoveryCode: 'MfaRecoveryCode',
+  OfflineMfaRecoveryRequest: 'OfflineMfaRecoveryRequest',
+  MfaSecurityEvent: 'MfaSecurityEvent'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -141,7 +146,9 @@ export const SessionScalarFieldEnum = {
   idleExpiresAt: 'idleExpiresAt',
   absoluteExpiresAt: 'absoluteExpiresAt',
   revokedAt: 'revokedAt',
-  mfaVerifiedAt: 'mfaVerifiedAt'
+  mfaVerifiedAt: 'mfaVerifiedAt',
+  mfaFactorVersion: 'mfaFactorVersion',
+  mfaRecoveryUntil: 'mfaRecoveryUntil'
 } as const
 
 export type SessionScalarFieldEnum = (typeof SessionScalarFieldEnum)[keyof typeof SessionScalarFieldEnum]
@@ -154,6 +161,86 @@ export const AuthThrottleScalarFieldEnum = {
 } as const
 
 export type AuthThrottleScalarFieldEnum = (typeof AuthThrottleScalarFieldEnum)[keyof typeof AuthThrottleScalarFieldEnum]
+
+
+export const MfaFactorScalarFieldEnum = {
+  userId: 'userId',
+  state: 'state',
+  factorVersion: 'factorVersion',
+  recoveryGeneration: 'recoveryGeneration',
+  ciphertext: 'ciphertext',
+  nonce: 'nonce',
+  tag: 'tag',
+  keyId: 'keyId',
+  enabledAt: 'enabledAt',
+  lastAcceptedStep: 'lastAcceptedStep'
+} as const
+
+export type MfaFactorScalarFieldEnum = (typeof MfaFactorScalarFieldEnum)[keyof typeof MfaFactorScalarFieldEnum]
+
+
+export const MfaEnrollmentScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  sessionHash: 'sessionHash',
+  authVersion: 'authVersion',
+  purpose: 'purpose',
+  ciphertext: 'ciphertext',
+  nonce: 'nonce',
+  tag: 'tag',
+  keyId: 'keyId',
+  expiresAt: 'expiresAt',
+  consumedAt: 'consumedAt',
+  cancelledAt: 'cancelledAt'
+} as const
+
+export type MfaEnrollmentScalarFieldEnum = (typeof MfaEnrollmentScalarFieldEnum)[keyof typeof MfaEnrollmentScalarFieldEnum]
+
+
+export const MfaRecoveryCodeScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  factorVersion: 'factorVersion',
+  recoveryGeneration: 'recoveryGeneration',
+  codeHash: 'codeHash',
+  createdAt: 'createdAt',
+  usedAt: 'usedAt',
+  revokedAt: 'revokedAt'
+} as const
+
+export type MfaRecoveryCodeScalarFieldEnum = (typeof MfaRecoveryCodeScalarFieldEnum)[keyof typeof MfaRecoveryCodeScalarFieldEnum]
+
+
+export const OfflineMfaRecoveryRequestScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  target: 'target',
+  factorVersion: 'factorVersion',
+  preparedAuthVersion: 'preparedAuthVersion',
+  approvedAuthVersion: 'approvedAuthVersion',
+  grantHash: 'grantHash',
+  createdAt: 'createdAt',
+  expiresAt: 'expiresAt',
+  approvedAt: 'approvedAt',
+  usedAt: 'usedAt',
+  actorType: 'actorType',
+  reasonCode: 'reasonCode'
+} as const
+
+export type OfflineMfaRecoveryRequestScalarFieldEnum = (typeof OfflineMfaRecoveryRequestScalarFieldEnum)[keyof typeof OfflineMfaRecoveryRequestScalarFieldEnum]
+
+
+export const MfaSecurityEventScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  kind: 'kind',
+  reasonCode: 'reasonCode',
+  actorType: 'actorType',
+  requestId: 'requestId',
+  createdAt: 'createdAt'
+} as const
+
+export type MfaSecurityEventScalarFieldEnum = (typeof MfaSecurityEventScalarFieldEnum)[keyof typeof MfaSecurityEventScalarFieldEnum]
 
 
 export const SortOrder = {

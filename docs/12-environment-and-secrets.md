@@ -29,6 +29,7 @@
 | 위치 | 용도 |
 | --- | --- |
 | `backend/.env` | 로컬 API·DB·연동 설정. 필요한 변수만 프로세스별 전달 |
+| `backend/.env.mfa.dev` / `.env.mfa.test` | F17의 target별 암호화/복구 hash 키. 0600·비추적·서로 다른 키, 기존 값 덮어쓰기 금지 |
 | `backend/infra/docker/dev/.env` 등 서버 환경 파일 | 개발계 Docker 실행, 서버에서 별도 생성하며 비추적 |
 | `frontend/.env` | 브라우저에 공개되어도 되는 설정만 |
 | `qa/.env` | QA 전용 테스트 설정, 운영 비밀 금지 |
@@ -79,6 +80,8 @@ SLACK_SIGNING_SECRET=__SET_LOCALLY_IF_USED__
 ```
 
 필수 변수의 누락·자리표시자·잘못된 형식은 시작 시 검증하고 값이 아닌 변수명·안내만 출력한다. 미설정 연동은 가짜 성공으로 처리하지 않는다. 로컬 API의 호스트 DB 주소와 개발계 내부 DB 서비스 이름을 구분한다. Docker 치환용 파일과 컨테이너 변수 전달도 별도로 확인한다.
+
+F17 승인된 MFA 변수는 `MFA_TARGET`, `MFA_KEY_ID`, `MFA_ENCRYPTION_KEY`, `MFA_RECOVERY_SECRET`이다. 실제 키는 backend 소유 준비 도구로 생성/검증하며 값을 채팅·문서·실행 인자에 복사하지 않는다. 암호화 키가 맞지 않는 기존 seed를 자동 초기화하거나 새 키로 덮어쓰지 않는다. QR/사용자별 TOTP seed는 고정 환경 설정이 아니므로 DB에 암호화하고 복구 코드는 hash로 저장한다. 상세 구현 상태는 [PLAN-009](plans/PLAN-009-F17-admin-mfa-recovery.md)을 따른다. 오프라인 일회용 grant 요청 파일도 비추적0600 `.env`로 한정하고 실제 dev 초기화는 별도 승인/사용자 직접 실행을 따른다.
 
 ## 7. 교체·사고 대응·완료 확인
 
