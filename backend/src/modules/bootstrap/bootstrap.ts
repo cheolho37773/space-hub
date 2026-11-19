@@ -4,16 +4,39 @@ import { pendingMemberInput } from '../members/member-policy.js';
 import { hashPassword } from '../auth/password.service.js';
 
 export class BootstrapError extends Error {
-  constructor(readonly code: 'BOOTSTRAP_COMPLETE' | 'EXISTING_MEMBERS' | 'INVALID_BOOTSTRAP' | 'BOOTSTRAP_FAILED' | 'BOOTSTRAP_EXPIRED') { super(code); this.name = 'BootstrapError'; }
+  constructor(readonly code: 'BOOTSTRAP_COMPLETE' | 'EXISTING_MEMBERS' | 'INVALID_BOOTSTRAP' | 'BOOTSTRAP_FAILED' | 'BOOTSTRAP_EXPIRED') {
+    super(code);
+    this.name = 'BootstrapError';
+  }
 }
-export interface BootstrapInput { email: string; name: string; password: string; expiresAt: number }
-export async function prepareBootstrap(input: BootstrapInput): Promise<{ email: string; name: string; passwordHash: string; expiresAt: number }> {
+export interface BootstrapInput {
+  email: string;
+  name: string;
+  password: string;
+  expiresAt: number
+}
+export async function prepareBootstrap(input: BootstrapInput): Promise<{
+  email: string;
+  name: string;
+  passwordHash: string;
+  expiresAt: number
+}> {
   try {
     const member = pendingMemberInput({ email: input.email, name: input.name });
-    if (!Number.isFinite(input.expiresAt) || input.expiresAt <= Date.now() || input.expiresAt - Date.now() > 3600000) throw new Error();
-    if (!/^[A-Za-z0-9_-]{43}$/.test(input.password) || Buffer.from(input.password, 'base64url').length !== 32 || Buffer.from(input.password, 'base64url').toString('base64url') !== input.password) throw new Error();
-    return { email: member.email, name: member.name, passwordHash: await hashPassword(input.password), expiresAt: input.expiresAt };
-  } catch { throw new BootstrapError('INVALID_BOOTSTRAP'); }
+    if (!Number.isFinite(input.expiresAt) || input.expiresAt <= Date.now()
+      || input.expiresAt - Date.now() > 3600000) throw new Error();
+    if (!/^[A-Za-z0-9_-]{43}$/.test(input.password)
+      || Buffer.from(input.password, 'base64url').length !== 32
+      || Buffer.from(input.password, 'base64url').toString('base64url') !== input.password) throw new Error();
+    return {
+      email: member.email,
+      name: member.name,
+      passwordHash: await hashPassword(input.password),
+      expiresAt: input.expiresAt
+    };
+  } catch {
+    throw new BootstrapError('INVALID_BOOTSTRAP');
+  }
 }
 // Caller owns BEGIN/COMMIT/ROLLBACK; also reusable in an uncommitted QA transaction.
 export async function bootstrapWithinTransaction(client: Client, prepared: Awaited<ReturnType<typeof prepareBootstrap>>): Promise<void> {
@@ -35,9 +58,12 @@ export async function bootstrapWithinTransaction(client: Client, prepared: Await
 export async function bootstrapAdmin(client: Client, input: BootstrapInput): Promise<void> {
   const prepared = await prepareBootstrap(input);
   await client.query('BEGIN');
-  try { await bootstrapWithinTransaction(client, prepared); await client.query('COMMIT'); }
+  try {
+    await bootstrapWithinTransaction(client, prepared);
+    await client.query('COMMIT');
+  }
   catch (error) {
-    await client.query('ROLLBACK').catch(() => {});
+    await client.query('ROLLBACK').catch(() => { });
     throw error instanceof BootstrapError ? error : new BootstrapError('BOOTSTRAP_FAILED');
   }
 }

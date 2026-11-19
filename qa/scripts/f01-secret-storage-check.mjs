@@ -18,7 +18,9 @@ assert.ok(secrets[0] !== secrets[1], 'Passwords must differ; values hidden');
 // are not test inputs. Include ignored logs; exclude dependencies and .git.
 const candidates = ['AGENTS.md', 'README.md', 'frontend', 'backend', 'qa', 'docs', 'workflows', 'tools'];
 const inputs = candidates.filter(path => existsSync(new URL(`../../${path}`, import.meta.url)));
-const list = spawnSync('rg', ['--files', '--hidden', '--no-ignore', '-g', '!**/node_modules/**', '-g', '!**/.git/**', ...inputs], { cwd: root, encoding: 'utf8' });
+const list = spawnSync('rg',
+  ['--files', '--hidden', '--no-ignore', '-g', '!**/node_modules/**', '-g', '!**/.git/**', ...inputs],
+  { cwd: root, encoding: 'utf8' });
 assert.equal(list.status, 0, 'Repository file enumeration failed; raw output withheld');
 const files = [...new Set([...list.stdout.trim().split('\n'), '.gitignore', 'backend/.env.example'])].filter(path => {
   const name = basename(path);
@@ -28,4 +30,15 @@ const leaks = files.filter(path => secrets.some(secret => readFileSync(new URL(`
 assert.equal(leaks.length, 0, 'Actual password found in ordinary repository file; paths withheld');
 const example = parseEnv(readFileSync(new URL('../../backend/.env.example', import.meta.url), 'utf8'));
 assert.ok(Object.values(example).every(v => v.startsWith('REPLACE_WITH_')));
-console.log(JSON.stringify({ scope: 'F01-AC08-secret-storage', mode: '0600', distinctPasswords: true, ordinaryFilesScanned: files.length, logFilesScanned: files.filter(p => p.endsWith('.log')).length, actualPasswordMatches: leaks.length, examplePlaceholdersOnly: true, gitInitialized: existsSync(new URL('../../.git', import.meta.url)), gitTrackingVerified: false, imageBuild: 'none in F01' }));
+console.log(JSON.stringify({
+  scope: 'F01-AC08-secret-storage',
+  mode: '0600',
+  distinctPasswords: true,
+  ordinaryFilesScanned: files.length,
+  logFilesScanned: files.filter(p => p.endsWith('.log')).length,
+  actualPasswordMatches: leaks.length,
+  examplePlaceholdersOnly: true,
+  gitInitialized: existsSync(new URL('../../.git', import.meta.url)),
+  gitTrackingVerified: false,
+  imageBuild: 'none in F01'
+}));

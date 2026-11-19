@@ -8,133 +8,407 @@ import { verifyPassword } from './password.service.js';
 import { AUTH_CONFIG, AuthError, AuthSecurity, tokenHash, type AuthConfig } from './auth-security.js';
 
 type Tx = Prisma.TransactionClient;
-export type Actor = { id: string; email: string; name: string; status: string; role: string; authVersion: number; absoluteExpiresAt: Date; idleExpiresAt: Date; tokenHash: string; revokedAt: Date | null; issuedVersion: number; mfaVerifiedAt: Date | null; mfaFactorVersion?:string|null; mfaRecoveryUntil?:Date|null; factorState?:string|null; factorVersion?:string|null };
-const IDLE=1800000, ABSOLUTE=28800000, WINDOW=900000;
+
+export type Actor = {
+  id: string;
+  email: string;
+  name: string;
+  status: string;
+  role: string;
+  authVersion: number;
+  absoluteExpiresAt: Date;
+  idleExpiresAt: Date;
+  tokenHash: string;
+  revokedAt: Date | null;
+  issuedVersion: number;
+  mfaVerifiedAt: Date | null;
+  mfaFactorVersion?: string | null;
+  mfaRecoveryUntil?: Date | null;
+  factorState?: string | null;
+  factorVersion?: string | null
+};
+
+const IDLE = 1800000,
+  ABSOLUTE = 28800000,
+  WINDOW = 900000;
+
 // A valid PHC with the identical F05 work factors; never represents an account.
-const DUMMY='$argon2id$v=19$m=19456,t=2,p=1$AAAAAAAAAAAAAAAAAAAAAA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
+const DUMMY = '$argon2id$v=19$m=19456,t=2,p=1$AAAAAAAAAAAAAAAAAAAAAA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
+
 @Injectable()
 export class AuthService {
   readonly security: AuthSecurity;
-  constructor(@Inject(PrismaService) private readonly db: PrismaService, @Inject(AUTH_CONFIG) config: AuthConfig) { this.security=new AuthSecurity(config); }
-  private async safe<T>(work:()=>Promise<T>):Promise<T> { try { return await work(); } catch(error) { if(error instanceof AuthError) throw error; throw new AuthError('SERVICE_NOT_READY',503); } }
-  private async actor(tx:Tx, hash:string, touch:boolean):Promise<Actor|null> {
-    // Discover without locking, then always lock User before Session.
-    const owner=await tx.$queryRaw<{id:string}[]>`SELECT "userId" AS id FROM app.sessions WHERE "tokenHash"=${hash}`;
-    if(!owner[0]) return null;
-    await tx.$queryRaw`SELECT id FROM app.users WHERE id=${owner[0].id}::uuid FOR UPDATE`;
-    await this.lockMfaRows(tx,owner[0].id);
-    const rows=await tx.$queryRaw<Actor[]>`SELECT u.id,u.email,u.name,u.status,u.role,u."authVersion",s."absoluteExpiresAt",s."idleExpiresAt",s."tokenHash",s."revokedAt",s."authVersion" AS "issuedVersion",s."mfaVerifiedAt",s."mfaFactorVersion",s."mfaRecoveryUntil",f.state AS "factorState",f."factorVersion" FROM app.sessions s JOIN app.users u ON u.id=s."userId" LEFT JOIN app.mfa_factors f ON f."userId"=u.id WHERE s."tokenHash"=${hash} FOR UPDATE OF s`;
-    const row=rows[0], now=new Date();
-    if (!row || row.revokedAt || row.authVersion!==row.issuedVersion || row.absoluteExpiresAt<=now || row.idleExpiresAt<=now || (row.mfaRecoveryUntil&&row.mfaRecoveryUntil<=now) || !['ACTIVE','PENDING','REJECTED'].includes(row.status)) return null;
-    if(touch) {
-      const idle=new Date(Math.min(now.getTime()+IDLE,row.absoluteExpiresAt.getTime(),row.mfaRecoveryUntil?.getTime()??Infinity));
-      const updated=await tx.$executeRaw`UPDATE app.sessions SET "lastSeenAt"=${now},"idleExpiresAt"=${idle} WHERE "tokenHash"=${hash} AND "revokedAt" IS NULL AND "idleExpiresAt">${now} AND "absoluteExpiresAt">${now} AND "authVersion"=${row.authVersion}`;
-      if(updated!==1) return null; row.idleExpiresAt=idle;
+
+  constructor(
+    @Inject(PrismaService) private readonly db: PrismaService,
+    @Inject(AUTH_CONFIG) config: AuthConfig
+  ) {
+    this.security = new AuthSecurity(config);
+  }
+
+  private async safe<T>(work: () => Promise<T>): Promise<T> {
+    try {
+      return await work();
+    } catch (error) {
+      if (error instanceof AuthError)
+        throw error;
+
+      throw new AuthError('SERVICE_NOT_READY', 503);
     }
+  }
+
+  private async actor(tx: Tx, hash: string, touch: boolean): Promise<Actor | null> {
+    // Discover without locking, then always lock User before Session.
+    const owner = await tx.$queryRaw<{
+      id: string
+    }[]>`SELECT "userId" AS id FROM app.sessions WHERE "tokenHash"=${hash}`;
+
+    if (!owner[0])
+      return null;
+
+    await tx.$queryRaw`SELECT id FROM app.users WHERE id=${owner[0].id}::uuid FOR UPDATE`;
+    await this.lockMfaRows(tx, owner[0].id);
+
+    const rows = await tx.$queryRaw<Actor[]>`SELECT u.id,u.email,u.name,u.status,u.role,u."authVersion",s."absoluteExpiresAt",s."idleExpiresAt",s."tokenHash",s."revokedAt",s."authVersion" AS "issuedVersion",s."mfaVerifiedAt",s."mfaFactorVersion",s."mfaRecoveryUntil",f.state AS "factorState",f."factorVersion" FROM app.sessions s JOIN app.users u ON u.id=s."userId" LEFT JOIN app.mfa_factors f ON f."userId"=u.id WHERE s."tokenHash"=${hash} FOR UPDATE OF s`;
+    const row = rows[0],
+      now = new Date();
+
+    if (
+      !row ||
+      row.revokedAt ||
+      row.authVersion !== row.issuedVersion ||
+      row.absoluteExpiresAt <= now ||
+      row.idleExpiresAt <= now ||
+      (row.mfaRecoveryUntil && row.mfaRecoveryUntil <= now) ||
+      !['ACTIVE', 'PENDING', 'REJECTED'].includes(row.status)
+    )
+      return null;
+
+    if (touch) {
+      const idle = new Date(
+        Math.min(
+          now.getTime() + IDLE,
+          row.absoluteExpiresAt.getTime(),
+          row.mfaRecoveryUntil?.getTime() ?? Infinity
+        )
+      );
+      const updated = await tx.$executeRaw`UPDATE app.sessions SET "lastSeenAt"=${now},"idleExpiresAt"=${idle} WHERE "tokenHash"=${hash} AND "revokedAt" IS NULL AND "idleExpiresAt">${now} AND "absoluteExpiresAt">${now} AND "authVersion"=${row.authVersion}`;
+
+      if (updated !== 1)
+        return null;
+
+      row.idleExpiresAt = idle;
+    }
+
     return row;
   }
-  async lockMfaRows(tx:Tx,userId:string):Promise<void> {
+
+  async lockMfaRows(tx: Tx, userId: string): Promise<void> {
     await tx.$queryRaw`SELECT "userId" FROM app.mfa_factors WHERE "userId"=${userId}::uuid FOR UPDATE`;
     await tx.$queryRaw`SELECT id FROM app.mfa_enrollments WHERE "userId"=${userId}::uuid FOR UPDATE`;
     await tx.$queryRaw`SELECT id FROM app.mfa_recovery_codes WHERE "userId"=${userId}::uuid ORDER BY id FOR UPDATE`;
     await tx.$queryRaw`SELECT id FROM app.offline_mfa_recovery_requests WHERE "userId"=${userId}::uuid ORDER BY id FOR UPDATE`;
   }
-  async actorInTransaction(tx:Tx,hash:string):Promise<Actor> {const actor=await this.actor(tx,hash,false);if(!actor)throw new AuthError('SESSION_INVALID',401);return actor;}
-  private state(actor:Actor|null,csrfToken:string) {
-    const required=actor?.status==='ACTIVE'&&actor.role==='SUPER_ADMIN',recovery=Boolean(actor?.mfaRecoveryUntil);
-    const verified=Boolean(required&&!recovery&&actor?.factorState==='ACTIVE'&&actor.factorVersion===actor.mfaFactorVersion&&actor.mfaVerifiedAt&&actor.mfaVerifiedAt.getTime()<=Date.now());
-    const mfa={required,factorState:required?(actor?.factorState??'NONE'):'NONE',verified,freshUntil:verified?new Date(Math.min(actor!.mfaVerifiedAt!.getTime()+300000,actor!.absoluteExpiresAt.getTime())).toISOString():null};
-    return actor ? { user:{ id:actor.id,email:actor.email,name:actor.name,status:actor.status,role:actor.role }, session:{ absoluteExpiresAt:actor.absoluteExpiresAt.toISOString(),idleExpiresAt:actor.idleExpiresAt.toISOString() }, access:actor.status==='ACTIVE'?'MEMBER':'SELF_ONLY',assurance:recovery?'RECOVERY_ONLY':verified?'PASSWORD_TOTP':'PASSWORD_ONLY',mfa,csrfToken } : { user:null,session:null,access:'ANONYMOUS',assurance:'NONE',mfa,csrfToken };
+
+  async actorInTransaction(tx: Tx, hash: string): Promise<Actor> {
+    const actor = await this.actor(tx, hash, false);
+
+    if (!actor)
+      throw new AuthError('SESSION_INVALID', 401);
+
+    return actor;
   }
-  stateFor(actor:Actor) {return this.state(actor,this.security.sessionCsrf(actor.tokenHash));}
-  async authenticate(request:Request,touch=true):Promise<Actor> {
-    const token=this.security.sessionToken(request);
-    if(!token) throw new AuthError('SESSION_REQUIRED',401);
-    const actor=await this.safe(()=>this.db.$transaction(tx=>this.actor(tx,tokenHash(token),touch)));
-    if(!actor) throw new AuthError('SESSION_INVALID',401); return actor;
+
+  private state(actor: Actor | null, csrfToken: string) {
+    const required = actor?.status === 'ACTIVE' && actor.role === 'SUPER_ADMIN',
+      recovery = Boolean(actor?.mfaRecoveryUntil);
+    const verified = Boolean(
+      required &&
+      !recovery &&
+      actor?.factorState === 'ACTIVE' &&
+      actor.factorVersion === actor.mfaFactorVersion &&
+      actor.mfaVerifiedAt &&
+      actor.mfaVerifiedAt.getTime() <= Date.now()
+    );
+    const mfa = {
+      required,
+      factorState: required ? (actor?.factorState ?? 'NONE') : 'NONE',
+      verified,
+      freshUntil: verified
+        ? new Date(
+          Math.min(
+            actor!.mfaVerifiedAt!.getTime() + 300000,
+            actor!.absoluteExpiresAt.getTime()
+          )
+        ).toISOString()
+        : null
+    };
+
+    return actor
+      ? {
+        user: {
+          id: actor.id,
+          email: actor.email,
+          name: actor.name,
+          status: actor.status,
+          role: actor.role
+        },
+        session: {
+          absoluteExpiresAt: actor.absoluteExpiresAt.toISOString(),
+          idleExpiresAt: actor.idleExpiresAt.toISOString()
+        },
+        access: actor.status === 'ACTIVE' ? 'MEMBER' : 'SELF_ONLY',
+        assurance: recovery
+          ? 'RECOVERY_ONLY'
+          : verified ? 'PASSWORD_TOTP' : 'PASSWORD_ONLY',
+        mfa,
+        csrfToken
+      }
+      : {
+        user: null,
+        session: null,
+        access: 'ANONYMOUS',
+        assurance: 'NONE',
+        mfa,
+        csrfToken
+      };
   }
-  async session(request:Request,response:Response) {
-    const token=this.security.sessionToken(request);
+
+  stateFor(actor: Actor) {
+    return this.state(actor, this.security.sessionCsrf(actor.tokenHash));
+  }
+
+  async authenticate(request: Request, touch = true): Promise<Actor> {
+    const token = this.security.sessionToken(request);
+
+    if (!token)
+      throw new AuthError('SESSION_REQUIRED', 401);
+
+    const actor = await this.safe(
+      () => this.db.$transaction(tx => this.actor(tx, tokenHash(token), touch))
+    );
+
+    if (!actor)
+      throw new AuthError('SESSION_INVALID', 401);
+
+    return actor;
+  }
+
+  async session(request: Request, response: Response) {
+    const token = this.security.sessionToken(request);
+
     // Even anonymous bootstrap probes the database: an outage must never look logged out.
-    const actor=await this.safe(()=>this.db.$transaction(async tx=>{
-      if(token) return this.actor(tx,tokenHash(token),false);
-      await tx.$queryRaw`SELECT 1 FROM app.auth_throttles LIMIT 1`; return null;
+    const actor = await this.safe(() => this.db.$transaction(async tx => {
+      if (token)
+        return this.actor(tx, tokenHash(token), false);
+
+      await tx.$queryRaw`SELECT 1 FROM app.auth_throttles LIMIT 1`;
+      return null;
     }));
-    if(!actor && token) this.security.clearSession(response);
-    return this.state(actor,actor?this.security.sessionCsrf(actor.tokenHash):this.security.anonymous(response));
+
+    if (!actor && token)
+      this.security.clearSession(response);
+
+    return this.state(
+      actor,
+      actor ? this.security.sessionCsrf(actor.tokenHash) : this.security.anonymous(response)
+    );
   }
-  async me(request:Request) { const actor=await this.authenticate(request); return this.state(actor,this.security.sessionCsrf(actor.tokenHash)); }
-  async requireAnonymousSignup(request:Request):Promise<void> {
+
+  async me(request: Request) {
+    const actor = await this.authenticate(request);
+    return this.state(actor, this.security.sessionCsrf(actor.tokenHash));
+  }
+
+  async requireAnonymousSignup(request: Request): Promise<void> {
     this.security.origin(request);
-    const token=this.security.sessionToken(request);
-    const actor=token?await this.safe(()=>this.db.$transaction(tx=>this.actor(tx,tokenHash(token),false))):null;
-    if(actor) throw new AuthError('SIGNUP_NOT_ALLOWED',409);
+    const token = this.security.sessionToken(request);
+    const actor = token
+      ? await this.safe(() => this.db.$transaction(tx => this.actor(tx, tokenHash(token), false)))
+      : null;
+
+    if (actor)
+      throw new AuthError('SIGNUP_NOT_ALLOWED', 409);
+
     this.security.csrf(request);
   }
-  async reserveSignup(email:string,ip:string):Promise<void> { await this.reserve(email,ip,true); }
-  async reserveMfa(userId:string,ip:string):Promise<string> {return this.reserve(userId,ip,false,true);}
-  private throttleKey(domain:string,value:string,bucket:number):string { return tokenHash(this.security.hmac(domain,`${bucket}:${value}`)); }
-  private async reserve(email:string,ip:string,signup=false,mfa=false):Promise<string> {
-    const now=Date.now(),bucket=Math.floor(now/WINDOW), expires=new Date((bucket+1)*WINDOW);
-    const emailKey=this.throttleKey(mfa?'mfa-account':signup?'signup-email':'throttle-email',email,bucket);
-    const keys=[{key:emailKey,limit:signup?3:5},{key:this.throttleKey(mfa?'mfa-ip':signup?'signup-ip':'throttle-ip',ip,bucket),limit:signup?10:100}].sort((a,b)=>a.key.localeCompare(b.key));
-    const blocked=await this.safe(()=>this.db.$transaction(async tx=>{
-      let blocked=false;
-      for(const item of keys) {
-        const row=await tx.$queryRaw<{count:number}[]>`INSERT INTO app.auth_throttles(key,count,"expiresAt") VALUES(${item.key},1,${expires}) ON CONFLICT(key) DO UPDATE SET count=LEAST(app.auth_throttles.count+1,${item.limit+1}) RETURNING count`;
-        if(row[0]!.count>item.limit) blocked=true;
+
+  async reserveSignup(email: string, ip: string): Promise<void> {
+    await this.reserve(email, ip, true);
+  }
+
+  async reserveMfa(userId: string, ip: string): Promise<string> {
+    return this.reserve(userId, ip, false, true);
+  }
+
+  private throttleKey(domain: string, value: string, bucket: number): string {
+    return tokenHash(this.security.hmac(domain, `${bucket}:${value}`));
+  }
+
+  private async reserve(email: string, ip: string, signup = false, mfa = false): Promise<string> {
+    const now = Date.now(),
+      bucket = Math.floor(now / WINDOW),
+      expires = new Date((bucket + 1) * WINDOW);
+    const emailKey = this.throttleKey(
+      mfa ? 'mfa-account' : signup ? 'signup-email' : 'throttle-email',
+      email,
+      bucket
+    );
+    const keys = [
+      { key: emailKey, limit: signup ? 3 : 5 },
+      {
+        key: this.throttleKey(
+          mfa ? 'mfa-ip' : signup ? 'signup-ip' : 'throttle-ip',
+          ip,
+          bucket
+        ),
+        limit: signup ? 10 : 100
       }
+    ].sort((a, b) => a.key.localeCompare(b.key));
+    const blocked = await this.safe(() => this.db.$transaction(async tx => {
+      let blocked = false;
+
+      for (const item of keys) {
+        const row = await tx.$queryRaw<{
+          count: number
+        }[]>`INSERT INTO app.auth_throttles(key,count,"expiresAt") VALUES(${item.key},1,${expires}) ON CONFLICT(key) DO UPDATE SET count=LEAST(app.auth_throttles.count+1,${item.limit+1}) RETURNING count`;
+
+        if (row[0]!.count > item.limit)
+          blocked = true;
+      }
+
       await tx.$executeRaw`DELETE FROM app.auth_throttles WHERE key IN (SELECT key FROM app.auth_throttles WHERE "expiresAt"<${new Date(now)} ORDER BY key LIMIT 100)`;
       return blocked;
     }));
-    if(blocked) throw new AuthError('AUTH_RATE_LIMITED',429,Math.max(1,Math.ceil((expires.getTime()-Date.now())/1000)));
+
+    if (blocked)
+      throw new AuthError(
+        'AUTH_RATE_LIMITED',
+        429,
+        Math.max(1, Math.ceil((expires.getTime() - Date.now()) / 1000))
+      );
+
     return emailKey;
   }
-  async login(request:Request,response:Response,body:unknown) {
+
+  async login(request: Request, response: Response, body: unknown) {
     this.security.origin(request);
-    const previous=this.security.sessionToken(request);
+    const previous = this.security.sessionToken(request);
+
     // A valid authenticated browser must use its session-bound token on re-login.
-    const old=previous?await this.safe(()=>this.db.$transaction(tx=>this.actor(tx,tokenHash(previous),false))):null;
-    this.security.csrf(request,old?.tokenHash);
-    if(!body || typeof body!=='object' || Array.isArray(body) || Object.keys(body).length!==2 || Object.keys(body).some(k=>!['email','password'].includes(k))) throw new AuthError('VALIDATION_FAILED',400);
-    const data=body as Record<string,unknown>; let email:string;
-    try { email=normalizeEmail(data.email); } catch { throw new AuthError('VALIDATION_FAILED',400); }
-    if(typeof data.password!=='string' || Buffer.byteLength(data.password,'utf8')<1 || Buffer.byteLength(data.password,'utf8')>1024 || data.password.includes('\0')) throw new AuthError('VALIDATION_FAILED',400);
-    const emailKey=await this.reserve(email,request.ip??request.socket.remoteAddress??'unknown');
-    const rows=await this.safe(()=>this.db.$queryRaw<{id:string;passwordHash:string;authVersion:number}[]>`SELECT u.id,u."authVersion",c."passwordHash" FROM app.users u JOIN app.password_credentials c ON c."userId"=u.id WHERE u.email=${email}`);
-    const found=rows[0]; const valid=await verifyPassword(data.password,found?.passwordHash??DUMMY);
-    if(!found || !valid) throw new AuthError('INVALID_CREDENTIALS',401);
-    const token=randomBytes(32).toString('base64url'),hash=tokenHash(token);
-    const actor=await this.safe(()=>this.db.$transaction(async tx=>{
+    const old = previous
+      ? await this.safe(() => this.db.$transaction(tx => this.actor(tx, tokenHash(previous), false)))
+      : null;
+    this.security.csrf(request, old?.tokenHash);
+
+    if (
+      !body ||
+      typeof body !== 'object' ||
+      Array.isArray(body) ||
+      Object.keys(body).length !== 2 ||
+      Object.keys(body).some(k => !['email', 'password'].includes(k))
+    )
+      throw new AuthError('VALIDATION_FAILED', 400);
+
+    const data = body as Record<string, unknown>;
+    let email: string;
+
+    try {
+      email = normalizeEmail(data.email);
+    } catch {
+      throw new AuthError('VALIDATION_FAILED', 400);
+    }
+
+    if (
+      typeof data.password !== 'string' ||
+      Buffer.byteLength(data.password, 'utf8') < 1 ||
+      Buffer.byteLength(data.password, 'utf8') > 1024 ||
+      data.password.includes('\0')
+    )
+      throw new AuthError('VALIDATION_FAILED', 400);
+
+    const emailKey = await this.reserve(email, request.ip ?? request.socket.remoteAddress ?? 'unknown');
+    const rows = await this.safe(() => this.db.$queryRaw<{
+      id: string;
+      passwordHash: string;
+      authVersion: number
+    }[]>`SELECT u.id,u."authVersion",c."passwordHash" FROM app.users u JOIN app.password_credentials c ON c."userId"=u.id WHERE u.email=${email}`);
+    const found = rows[0];
+    const valid = await verifyPassword(data.password, found?.passwordHash ?? DUMMY);
+
+    if (!found || !valid)
+      throw new AuthError('INVALID_CREDENTIALS', 401);
+
+    const token = randomBytes(32).toString('base64url'),
+      hash = tokenHash(token);
+    const actor = await this.safe(() => this.db.$transaction(async tx => {
       // Stable User lock ordering includes the prior browser identity during account switches.
-      const prior=previous?await tx.$queryRaw<{id:string}[]>`SELECT "userId" AS id FROM app.sessions WHERE "tokenHash"=${tokenHash(previous)}`:[];
-      const priorId=prior[0]?.id??found.id;
+      const prior = previous
+        ? await tx.$queryRaw<{
+          id: string
+        }[]>`SELECT "userId" AS id FROM app.sessions WHERE "tokenHash"=${tokenHash(previous)}`
+        : [];
+      const priorId = prior[0]?.id ?? found.id;
       await tx.$queryRaw`SELECT id FROM app.users WHERE id IN (${found.id}::uuid,${priorId}::uuid) ORDER BY id FOR UPDATE`;
-      for(const id of [...new Set([found.id,priorId])].sort()) await this.lockMfaRows(tx,id);
+
+      for (const id of [...new Set([found.id, priorId])].sort())
+        await this.lockMfaRows(tx, id);
+
       // Credential changes must pass their version trigger's User lock before commit.
       // Do not lock Credential after User: its UPDATE trigger would invert that order.
-      const current=await tx.$queryRaw<{id:string;status:string;authVersion:number;passwordHash:string}[]>`SELECT u.id,u.status,u."authVersion",c."passwordHash" FROM app.users u JOIN app.password_credentials c ON c."userId"=u.id WHERE u.id=${found.id}::uuid FOR UPDATE OF u`;
-      const row=current[0];
-      if(!row || row.authVersion!==found.authVersion || row.passwordHash!==found.passwordHash) throw new AuthError('INVALID_CREDENTIALS',401);
-      if(!['ACTIVE','PENDING','REJECTED'].includes(row.status)) throw new AuthError('MEMBER_UNAVAILABLE',403);
-      const now=new Date(),absolute=new Date(now.getTime()+ABSOLUTE),idle=new Date(now.getTime()+IDLE);
-      if(previous) await tx.$executeRaw`UPDATE app.sessions SET "revokedAt"=${now} WHERE "tokenHash"=${tokenHash(previous)} AND "revokedAt" IS NULL`;
+      const current = await tx.$queryRaw<{
+        id: string;
+        status: string;
+        authVersion: number;
+        passwordHash: string
+      }[]>`SELECT u.id,u.status,u."authVersion",c."passwordHash" FROM app.users u JOIN app.password_credentials c ON c."userId"=u.id WHERE u.id=${found.id}::uuid FOR UPDATE OF u`;
+      const row = current[0];
+
+      if (
+        !row ||
+        row.authVersion !== found.authVersion ||
+        row.passwordHash !== found.passwordHash
+      )
+        throw new AuthError('INVALID_CREDENTIALS', 401);
+
+      if (!['ACTIVE', 'PENDING', 'REJECTED'].includes(row.status))
+        throw new AuthError('MEMBER_UNAVAILABLE', 403);
+
+      const now = new Date(),
+        absolute = new Date(now.getTime() + ABSOLUTE),
+        idle = new Date(now.getTime() + IDLE);
+
+      if (previous)
+        await tx.$executeRaw`UPDATE app.sessions SET "revokedAt"=${now} WHERE "tokenHash"=${tokenHash(previous)} AND "revokedAt" IS NULL`;
+
       await tx.$executeRaw`INSERT INTO app.sessions(id,"userId","tokenHash","authVersion","lastSeenAt","idleExpiresAt","absoluteExpiresAt") VALUES(${randomUUID()}::uuid,${row.id}::uuid,${hash},${row.authVersion},${now},${idle},${absolute})`;
       await tx.$executeRaw`UPDATE app.auth_throttles SET count=0 WHERE key=${emailKey}`;
-      return (await this.actor(tx,hash,false))!;
+      return (await this.actor(tx, hash, false))!;
     }));
-    this.security.setSession(response,token,actor.absoluteExpiresAt);
-    return this.state(actor,this.security.sessionCsrf(hash));
+
+    this.security.setSession(response, token, actor.absoluteExpiresAt);
+    return this.state(actor, this.security.sessionCsrf(hash));
   }
-  async logout(request:Request,response:Response):Promise<void> {
+
+  async logout(request: Request, response: Response): Promise<void> {
     this.security.origin(request);
-    const token=this.security.sessionToken(request);
-    await this.safe(()=>this.db.$transaction(async tx=>{
-      if(!token) { await tx.$queryRaw`SELECT 1 FROM app.auth_throttles LIMIT 1`; return; }
-      const hash=tokenHash(token),actor=await this.actor(tx,hash,false);
-      if(actor) this.security.csrf(request,hash);
+    const token = this.security.sessionToken(request);
+
+    await this.safe(() => this.db.$transaction(async tx => {
+      if (!token) {
+        await tx.$queryRaw`SELECT 1 FROM app.auth_throttles LIMIT 1`;
+        return;
+      }
+
+      const hash = tokenHash(token),
+        actor = await this.actor(tx, hash, false);
+
+      if (actor)
+        this.security.csrf(request, hash);
+
       await tx.$executeRaw`UPDATE app.sessions SET "revokedAt"=COALESCE("revokedAt",${new Date()}) WHERE "tokenHash"=${hash}`;
     }));
+
     this.security.clearSession(response);
   }
 }

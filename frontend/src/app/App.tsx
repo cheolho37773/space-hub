@@ -15,29 +15,44 @@ function Shell() {
   const main = useRef<HTMLElement>(null);
   const previousPath = useRef(pathname);
 
-  useEffect(() => {
-    const name = matchPath('/', pathname) ? '홈'
-      : matchPath('/status', pathname) ? '서비스 상태'
-      : matchPath('/login', pathname) ? '로그인'
-      : pathname.startsWith('/security/') ? '계정 보안'
-      : matchPath('/signup', pathname) ? '회원가입'
-      : matchPath('/signup-complete', pathname) ? '가입 신청 안내'
-      : matchPath('/account-status', pathname) ? '내 계정 상태' : '페이지를 찾을 수 없음';
-    document.title = `${name} · space-hub`;
-    if (previousPath.current !== pathname) {
-      previousPath.current = pathname;
-      main.current?.focus();
-    }
-  }, [pathname]);
+  useEffect(
+    () => {
+      const name = matchPath('/', pathname)
+        ? '홈'
+        : matchPath('/status', pathname)
+          ? '서비스 상태'
+          : matchPath('/login', pathname)
+            ? '로그인'
+            : pathname.startsWith('/security/')
+              ? '계정 보안'
+              : matchPath('/signup', pathname)
+                ? '회원가입'
+                : matchPath('/signup-complete', pathname)
+                  ? '가입 신청 안내'
+                  : matchPath('/account-status', pathname) ? '내 계정 상태' : '페이지를 찾을 수 없음';
+      document.title = `${name} · space-hub`;
+      if (previousPath.current !== pathname) {
+        previousPath.current = pathname;
+        main.current?.focus();
+      }
+    },
+    [pathname]
+  );
 
-  if (needsMfa(auth) && !['/security/mfa', '/security/mfa/recover', '/security/recovery-codes', '/account-status'].includes(pathname)) return <Navigate replace to="/security/mfa" />;
+  if (needsMfa(auth)
+    && !['/security/mfa', '/security/mfa/recover', '/security/recovery-codes', '/account-status'].includes(pathname)) return <Navigate replace to="/security/mfa" />;
 
   return (
     <div className="shell">
       <a className="skip-link" href="#main-content">본문 바로가기</a>
       <header className="sidebar">
         <div className="brand">
-          <span className="brand-symbol" aria-hidden="true"><i /><i /><i /><i /></span>
+          <span className="brand-symbol" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+            <i />
+          </span>
           <span>space-hub</span>
         </div>
         <nav className="navigation" aria-label="주 메뉴">
@@ -46,7 +61,12 @@ function Shell() {
         </nav>
         <AuthNavigation />
       </header>
-      <main className="main" id="main-content" ref={main} tabIndex={-1}>
+      <main
+        className="main"
+        id="main-content"
+        ref={main}
+        tabIndex={-1}
+      >
         <AuthNotice />
         <Outlet />
       </main>
@@ -90,24 +110,24 @@ function MissingPage() {
 export function App() {
   return (
     <AuthProvider>
-    <MfaProvider>
-    <SignupFlowProvider>
-    <Routes>
-      <Route element={<Shell />}>
-        <Route index element={<Home />} />
-        <Route path="security/mfa" element={<MfaPage />} />
-        <Route path="security/mfa/recover" element={<MfaRecoverPage />} />
-        <Route path="security/recovery-codes" element={<RecoveryCodesPage />} />
-        <Route path="signup" element={<SignupPage />} />
-        <Route path="signup-complete" element={<SignupCompletePage />} />
-        <Route path="login" element={<LoginPage />} />
-        <Route path="account-status" element={<AccountStatusPage />} />
-        <Route path="status" element={<StatusPage />} />
-        <Route path="*" element={<MissingPage />} />
-      </Route>
-    </Routes>
-    </SignupFlowProvider>
-    </MfaProvider>
+      <MfaProvider>
+        <SignupFlowProvider>
+          <Routes>
+            <Route element={<Shell />}>
+              <Route index element={<Home />} />
+              <Route path="security/mfa" element={<MfaPage />} />
+              <Route path="security/mfa/recover" element={<MfaRecoverPage />} />
+              <Route path="security/recovery-codes" element={<RecoveryCodesPage />} />
+              <Route path="signup" element={<SignupPage />} />
+              <Route path="signup-complete" element={<SignupCompletePage />} />
+              <Route path="login" element={<LoginPage />} />
+              <Route path="account-status" element={<AccountStatusPage />} />
+              <Route path="status" element={<StatusPage />} />
+              <Route path="*" element={<MissingPage />} />
+            </Route>
+          </Routes>
+        </SignupFlowProvider>
+      </MfaProvider>
     </AuthProvider>
   );
 }

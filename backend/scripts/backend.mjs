@@ -16,26 +16,55 @@ try {
     case 'engines': file = 'pnpm'; childArgs = ['--config.ignore-scripts=false', 'rebuild', '@prisma/engines']; break;
     case 'typecheck': file = bin('tsc'); childArgs = ['--noEmit']; break;
     case 'build': file = bin('tsc'); childArgs = []; break;
-    case 'test': file = process.execPath; childArgs = ['--test', '--test-concurrency=1', ...(args.slice(1).length ? args.slice(1) : readdirSync(join(BACKEND, 'dist/tests')).filter(name => name.endsWith('.test.js')).sort().map(name => join(BACKEND, 'dist/tests', name)))]; break;
+    case 'test': file = process.execPath; childArgs = ['--test', '--test-concurrency=1', ...(args.slice(1).length
+      ? args.slice(1)
+      : readdirSync(join(BACKEND, 'dist/tests')).filter(name => name.endsWith('.test.js')).sort().map(name => join(BACKEND, 'dist/tests', name)))]; break;
     case 'start': case 'debug': case 'watch': case 'seed':
       env = toolEnvironment(loadTargetEnv('app', target));
-      if (command !== 'seed') { loadAuthSettings(target); loadMfaSettings(target); } // Validate conflicts before sanitizing the child environment.
-      if (command === 'watch') { file = bin('nest'); childArgs = ['start', '--watch']; }
-      else { file = process.execPath; childArgs = [...(command === 'debug' ? ['--inspect=127.0.0.1:9229'] : []), join(BACKEND, command === 'seed' ? 'dist/prisma/seed.js' : 'dist/src/main.js')]; }
+      if (command !== 'seed') {
+        loadAuthSettings(target);
+        loadMfaSettings(target);
+
+      } // Validate conflicts before sanitizing the child environment.
+      if (command === 'watch') {
+        file = bin('nest');
+        childArgs = ['start', '--watch'];
+
+      }
+      else {
+        file = process.execPath;
+        childArgs = [...(command === 'debug' ? ['--inspect=127.0.0.1:9229'] : []), join(BACKEND, command === 'seed' ? 'dist/prisma/seed.js' : 'dist/src/main.js')];
+
+      }
       break;
     default: throw new Error('Unknown backend command');
   }
   const grouped = process.platform !== 'win32';
-  const child = spawn(file, childArgs, { cwd: BACKEND, env, stdio: 'inherit', detached: grouped });
+  const child = spawn(file, childArgs, {
+    cwd: BACKEND,
+    env,
+    stdio: 'inherit',
+    detached: grouped
+  });
   let stopping = false;
   for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => {
     if (!stopping) {
       stopping = true;
-      try { if (grouped && typeof child.pid === 'number') process.kill(-child.pid, signal); else child.kill(signal); } catch { /* Child already exited. */ }
+      try {
+        if (grouped && typeof child.pid === 'number') process.kill(-child.pid, signal); else child.kill(signal);
+
+      } catch { /* Child already exited. */ }
     }
   });
-  child.on('error', () => { console.error('Backend command could not start; credentials hidden'); process.exitCode = 1; });
-  child.on('exit', (code, signal) => { process.exitCode = stopping && (signal === 'SIGINT' || signal === 'SIGTERM') ? 0 : code ?? (signal ? 1 : 0); });
+  child.on('error', () => {
+    console.error('Backend command could not start; credentials hidden');
+    process.exitCode = 1;
+
+  });
+  child.on('exit', (code, signal) => {
+    process.exitCode = stopping && (signal === 'SIGINT' || signal === 'SIGTERM') ? 0 : code ?? (signal ? 1 : 0);
+
+  });
 } catch (error) {
   console.error(error.code ? `Backend command failed (${error.code}); values hidden` : error.message);
   process.exitCode = 1;

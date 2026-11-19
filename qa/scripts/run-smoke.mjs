@@ -16,8 +16,19 @@ try {
     if (results.some(result => result.status !== 'passed')) results.push({ scope: 'e2e', status: 'not-run', reason: 'QA_PREREQUISITE_FAILED', checks: [] });
     else results.push(await executeScope('e2e', checks => e2e(checks, run.directory)));
   }
-  const status = results.every(result => result.status === 'passed') ? 'passed' : results.some(result => result.status === 'failed') ? 'failed' : 'blocked';
-  const report = { runId: run.runId, startedAt, finishedAt: new Date().toISOString(), scope, targets: TARGETS, retries: 0, status, results };
+  const status = results.every(result => result.status === 'passed')
+    ? 'passed'
+    : results.some(result => result.status === 'failed') ? 'failed' : 'blocked';
+  const report = {
+    runId: run.runId,
+    startedAt,
+    finishedAt: new Date().toISOString(),
+    scope,
+    targets: TARGETS,
+    retries: 0,
+    status,
+    results
+  };
   const resultPath = writeResult(run.directory, report);
   console.log(JSON.stringify({ runId: run.runId, status, scopes: results.map(({ scope, status }) => ({ scope, status })), resultPath }));
   if (status !== 'passed') process.exitCode = 1;

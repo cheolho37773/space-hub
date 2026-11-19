@@ -43,6 +43,8 @@ space-hub는 한 회사의 여러 건물에 있는 회의실·상담실을 예�
 | [F07 가입 API 계약](contracts/F07-signup-api.md) | 가입 요청/응답·중복·오류·세션/CSRF·로컬 범위 |
 | [PLAN-009 · F17 운영자 MFA·복구](plans/PLAN-009-F17-admin-mfa-recovery.md) | 구현·자동 QA·dev/test·사용자 인증 앱 확인 완료 |
 | [F17 MFA API 계약](contracts/F17-mfa-api.md) | 등록/검증/재인증·복구·AuthState 변경·권한/오류 |
+| [PLAN-010 · REF01 코드 가독성](plans/PLAN-010-REF01-auth-readability.md) | 사용자 검토/2차 승인 후 공백 정리 완료, 원문·구문 불변 검증 |
+| [REF01 전체 파일 목록](plans/PLAN-010-REF01-stage2-files.md) | 110개 분류: 94개 정리·14개 미변경·기존2개 보존 |
 | [F02 API 계약](contracts/F02-foundation-api.md) · [토큰 기록](usage/F02-token-usage.md) | health·공통 오류·요청 ID·보안 계약과 역할별 사용량/측정 제한 |
 | [로컬 DB 실행 안내](../backend/docs/local-database.md) · [F01 QA 결과](../qa/reports/F01/runs.md) | PostgreSQL 18.7, 개발 15432·QA 15433 실행·중지·검증·제한 사항 |
 

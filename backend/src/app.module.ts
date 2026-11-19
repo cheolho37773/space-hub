@@ -9,16 +9,47 @@ import { AUTH_CONFIG, type AuthConfig } from './modules/auth/auth-security.js';
 import { AuthService } from './modules/auth/auth.service.js';
 import { AuthController } from './modules/auth/auth.controller.js';
 import { SignupService } from './modules/auth/signup.service.js';
-import { SessionGuard, ActiveMemberGuard, AdminMfaGuard, FreshAdminMfaGuard,ReadonlyAdminMfaGuard } from './modules/auth/auth.guards.js';
+import { SessionGuard, ActiveMemberGuard, AdminMfaGuard, FreshAdminMfaGuard, ReadonlyAdminMfaGuard } from './modules/auth/auth.guards.js';
 import { loadAuthSettings } from '../scripts/auth-settings.mjs';
-import {loadMfaSettings} from '../scripts/mfa-settings.mjs';
-import {MFA_CONFIG,type MfaConfig} from './modules/auth/mfa-crypto.js';
-import {MfaService} from './modules/auth/mfa.service.js';
-import {MfaController} from './modules/auth/mfa.controller.js';
+import { loadMfaSettings } from '../scripts/mfa-settings.mjs';
+import { MFA_CONFIG, type MfaConfig } from './modules/auth/mfa-crypto.js';
+import { MfaService } from './modules/auth/mfa.service.js';
+import { MfaController } from './modules/auth/mfa.controller.js';
 
 @Module({})
 export class AppModule {
-  static register(config: RuntimeConfig, authConfig: AuthConfig = loadAuthSettings(config.target) as AuthConfig, mfaConfig:MfaConfig=loadMfaSettings(config.target) as MfaConfig): DynamicModule {
-    return { module: AppModule, controllers: [HealthController, AuthController,MfaController], providers: [{ provide:MFA_CONFIG,useValue:mfaConfig },MfaService,FreshAdminMfaGuard,ReadonlyAdminMfaGuard,{ provide: AUTH_CONFIG, useValue: authConfig }, AuthService, SignupService, SessionGuard, ActiveMemberGuard, AdminMfaGuard, { provide: APP_CONFIG, useValue: config }, PrismaService, MembersService, PasswordCredentialsService], exports: [AuthService, SignupService, SessionGuard, ActiveMemberGuard, AdminMfaGuard,FreshAdminMfaGuard,ReadonlyAdminMfaGuard, PrismaService, MembersService, PasswordCredentialsService] };
+  static register(config: RuntimeConfig, authConfig: AuthConfig = loadAuthSettings(config.target) as AuthConfig, mfaConfig: MfaConfig = loadMfaSettings(config.target) as MfaConfig): DynamicModule {
+    return {
+      module: AppModule,
+      controllers: [HealthController, AuthController, MfaController],
+      providers: [
+        { provide: MFA_CONFIG, useValue: mfaConfig },
+        MfaService,
+        FreshAdminMfaGuard,
+        ReadonlyAdminMfaGuard,
+        { provide: AUTH_CONFIG, useValue: authConfig },
+        AuthService,
+        SignupService,
+        SessionGuard,
+        ActiveMemberGuard,
+        AdminMfaGuard,
+        { provide: APP_CONFIG, useValue: config },
+        PrismaService,
+        MembersService,
+        PasswordCredentialsService
+      ],
+      exports: [
+        AuthService,
+        SignupService,
+        SessionGuard,
+        ActiveMemberGuard,
+        AdminMfaGuard,
+        FreshAdminMfaGuard,
+        ReadonlyAdminMfaGuard,
+        PrismaService,
+        MembersService,
+        PasswordCredentialsService
+      ]
+    };
   }
 }

@@ -28,7 +28,10 @@ export function assertQaPath(path) {
 export function validateOutput(path) {
   const absolute = assertQaPath(path);
   if (dirname(absolute) !== artifactRoot || !/^[A-Za-z0-9][A-Za-z0-9_-]{5,100}$/.test(absolute.slice(artifactRoot.length + 1))) throw new Error('QA_OUTPUT_REJECTED');
-  try { lstatSync(absolute); throw new Error('QA_OUTPUT_EXISTS'); }
+  try {
+    lstatSync(absolute);
+    throw new Error('QA_OUTPUT_EXISTS');
+  }
   catch (error) { if (error.code !== 'ENOENT') throw error; }
   return absolute;
 }

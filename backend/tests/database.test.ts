@@ -16,7 +16,11 @@ test('actual dev/test PostgreSQL: Prisma CRUD, least privilege and distinct synt
   for (const target of ['dev', 'test'] as const) {
     const config = readRuntimeConfig(loadTargetEnv('app', target));
     const prisma = new PrismaService(config);
-    const client = new pg.Client({ connectionString: config.databaseUrl, connectionTimeoutMillis: 2000, statement_timeout: 2000 });
+    const client = new pg.Client({
+      connectionString: config.databaseUrl,
+      connectionTimeoutMillis: 2000,
+      statement_timeout: 2000
+    });
     const id = `F02-test-${randomUUID()}`;
     try {
       await client.connect();
@@ -32,28 +36,46 @@ test('actual dev/test PostgreSQL: Prisma CRUD, least privilege and distinct synt
       assert.equal(roles.rows.every(row => !row.rolsuper && !row.rolcreatedb && !row.rolcreaterole && !row.rolreplication && !row.rolbypassrls), true);
       const member = await client.query("SELECT pg_has_role('space_hub_app','space_hub_migrator','MEMBER') AS member");
       assert.equal(member.rows[0].member, false);
-      for (const sql of ['SELECT * FROM public.f01_probe', 'SELECT * FROM app._prisma_migrations', 'CREATE TABLE app.f02_denied_probe(id integer)', 'CREATE SCHEMA f02_denied_schema']) {
+      for (const sql of [
+        'SELECT * FROM public.f01_probe',
+        'SELECT * FROM app._prisma_migrations',
+        'CREATE TABLE app.f02_denied_probe(id integer)',
+        'CREATE SCHEMA f02_denied_schema'
+      ]) {
         await client.query('BEGIN');
         let denied = false;
-        try { await client.query(sql); } catch (error) { denied = (error as { code?: string }).code === '42501'; }
-        finally { await client.query('ROLLBACK'); }
+        try {
+          await client.query(sql);
+        } catch (error) {
+          denied = (error as { code?: string }).code === '42501';
+        }
+        finally {
+          await client.query('ROLLBACK');
+        }
         assert.equal(denied, true, 'App operation must fail with insufficient privilege');
       }
       if (target === 'dev') {
-        const shadowUrl = new URL(config.databaseUrl); shadowUrl.pathname = '/space_hub_shadow';
+        const shadowUrl = new URL(config.databaseUrl);
+        shadowUrl.pathname = '/space_hub_shadow';
         const shadow = new pg.Client({ connectionString: shadowUrl.toString(), connectionTimeoutMillis: 2000 });
         let denied = false;
-        try { await shadow.connect(); } catch (error) { denied = (error as { code?: string }).code === '42501'; }
-        finally { await shadow.end().catch(() => {}); }
+        try {
+          await shadow.connect();
+        } catch (error) {
+          denied = (error as { code?: string }).code === '42501';
+        }
+        finally {
+          await shadow.end().catch(() => { });
+        }
         assert.equal(denied, true, 'App must not connect to dedicated shadow DB');
       }
     } catch (error) {
       if (error instanceof assert.AssertionError) throw error;
       throw new Error(`Actual ${target} DB verification failed; driver details hidden`);
     } finally {
-      await prisma.foundationProbe.deleteMany({ where: { id } }).catch(() => {});
+      await prisma.foundationProbe.deleteMany({ where: { id } }).catch(() => { });
       await prisma.$disconnect();
-      await client.end().catch(() => {});
+      await client.end().catch(() => { });
     }
   }
 });
@@ -63,8 +85,12 @@ test('actual Prisma connection failure: liveness stays 200, readiness returns sa
   const wrong = new URL(readRuntimeConfig(values).databaseUrl);
   wrong.password = 'SYNTHETIC_wrong_password_for_readiness';
   const config = readRuntimeConfig({ ...values, DATABASE_URL: wrong.toString() });
-  const app = await NestFactory.create<NestExpressApplication>(AppModule.register(config), { bodyParser: false, logger: false, forceCloseConnections: true });
-  configureHttp(app, () => {});
+  const app = await NestFactory.create<NestExpressApplication>(AppModule.register(config), {
+    bodyParser: false,
+    logger: false,
+    forceCloseConnections: true
+  });
+  configureHttp(app, () => { });
   try {
     await app.listen(0, '127.0.0.1');
     const base = await app.getUrl();
@@ -78,5 +104,7 @@ test('actual Prisma connection failure: liveness stays 200, readiness returns sa
     assert.equal(body.error.code, 'SERVICE_NOT_READY');
     assert.equal(body.requestId, ready.headers.get('x-request-id'));
     assert.equal(/postgresql|password|space_hub|127\.0\.0\.1/.test(JSON.stringify(body)), false);
-  } finally { await app.close(); }
+  } finally {
+    await app.close();
+  }
 });

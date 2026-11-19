@@ -20,13 +20,15 @@ POSTGRES_TEST_PASSWORD='synthetic-qa-$# \\"=;!@%&-different'
 assert.equal(fixture.POSTGRES_DEV_PASSWORD, 'synthetic-dev-$# \\"=;!@%&-password');
 assert.deepEqual(validateSettings(fixture), fixture);
 let cases = 1;
-function rejects(change, inherited = {}) {
+function rejects(change,
+  inherited = {}) {
   const input = { ...fixture, ...change };
-  assert.throws(() => validateSettings(input, inherited), error => {
-    assert.ok(!error.message.includes(fixture.POSTGRES_DEV_PASSWORD));
-    assert.ok(!error.message.includes(fixture.POSTGRES_TEST_PASSWORD));
-    return true;
-  });
+  assert.throws(() => validateSettings(input, inherited),
+    error => {
+      assert.ok(!error.message.includes(fixture.POSTGRES_DEV_PASSWORD));
+      assert.ok(!error.message.includes(fixture.POSTGRES_TEST_PASSWORD));
+      return true;
+    });
   cases++;
 }
 for (const key of KEYS) {
@@ -45,14 +47,27 @@ rejects({ POSTGRES_TEST_DB: fixture.POSTGRES_DEV_DB });
 rejects({ POSTGRES_TEST_USER: fixture.POSTGRES_DEV_USER });
 rejects({ POSTGRES_IMAGE: 'postgres:latest' });
 rejects({}, { POSTGRES_DEV_PASSWORD: 'synthetic-conflicting-secret' });
-for (const key of ['COMPOSE_FILE', 'COMPOSE_PROJECT_NAME', 'COMPOSE_PROFILES', 'COMPOSE_ENV_FILES', 'DOCKER_HOST', 'DOCKER_CONTEXT', 'DOCKER_TLS_VERIFY', 'DOCKER_CERT_PATH', 'SPACE_HUB_DB_OWNER']) rejects({}, { [key]: 'synthetic-override' });
+for (const key of ['COMPOSE_FILE',
+  'COMPOSE_PROJECT_NAME',
+  'COMPOSE_PROFILES',
+  'COMPOSE_ENV_FILES',
+  'DOCKER_HOST',
+  'DOCKER_CONTEXT',
+  'DOCKER_TLS_VERIFY',
+  'DOCKER_CERT_PATH',
+  'SPACE_HUB_DB_OWNER']) rejects({}, { [key]: 'synthetic-override' });
 assert.deepEqual(validateSettings(fixture, fixture), fixture);
 cases++;
-const child = childEnvironment(fixture, {
-  PATH: '/synthetic/bin', HOME: '/synthetic/home', DOCKER_CONFIG: '/synthetic/docker',
-  PGPASSWORD: 'synthetic-unrelated', DATABASE_URL: 'synthetic-unrelated',
-  COMPOSE_FILE: 'synthetic-unrelated', DOCKER_HOST: 'synthetic-unrelated',
-});
+const child = childEnvironment(fixture,
+  {
+    PATH: '/synthetic/bin',
+    HOME: '/synthetic/home',
+    DOCKER_CONFIG: '/synthetic/docker',
+    PGPASSWORD: 'synthetic-unrelated',
+    DATABASE_URL: 'synthetic-unrelated',
+    COMPOSE_FILE: 'synthetic-unrelated',
+    DOCKER_HOST: 'synthetic-unrelated',
+  });
 for (const key of ['PGPASSWORD', 'DATABASE_URL', 'COMPOSE_FILE', 'DOCKER_HOST']) assert.equal(child[key], undefined);
 for (const key of KEYS) assert.equal(child[key], fixture[key]);
 assert.equal(child.PATH, '/synthetic/bin');
@@ -70,7 +85,9 @@ for (const [file, own, other] of [['compose.yaml', 'DEV', 'TEST'], ['compose.tes
   cases++;
 }
 const script = fileURLToPath(new URL('../../backend/scripts/local-db.mjs', import.meta.url));
-const invalid = spawnSync(process.execPath, [script, 'up', 'not-a-target'], { encoding: 'utf8', env: { PATH: process.env.PATH }, timeout: 5000 });
+const invalid = spawnSync(process.execPath,
+  [script, 'up', 'not-a-target'],
+  { encoding: 'utf8', env: { PATH: process.env.PATH }, timeout: 5000 });
 assert.equal(invalid.status, 1);
 assert.equal(invalid.stderr.trim(), 'Unknown target; use dev or test');
 assert.equal(invalid.stdout, '');
