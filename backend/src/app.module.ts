@@ -18,14 +18,26 @@ import { MfaController } from './modules/auth/mfa.controller.js';
 import { MembershipReviewService } from './modules/membership-review/review.service.js';
 import { ReviewThrottleService } from './modules/membership-review/review-throttle.service.js';
 import { AdminMembershipReviewController, SelfMembershipReviewController } from './modules/membership-review/review.controller.js';
+import { MemberAdministrationController } from './modules/member-administration/member-admin.controller.js';
+import { MemberAdministrationService } from './modules/member-administration/member-admin.service.js';
+import { MemberAdminThrottleService } from './modules/member-administration/member-admin-throttle.service.js';
 
 @Module({})
 export class AppModule {
   static register(config: RuntimeConfig, authConfig: AuthConfig = loadAuthSettings(config.target) as AuthConfig, mfaConfig: MfaConfig = loadMfaSettings(config.target) as MfaConfig): DynamicModule {
     return {
       module: AppModule,
-      controllers: [HealthController, AuthController, MfaController, AdminMembershipReviewController, SelfMembershipReviewController],
+      controllers: [
+        HealthController,
+        AuthController,
+        MfaController,
+        AdminMembershipReviewController,
+        SelfMembershipReviewController,
+        MemberAdministrationController
+      ],
       providers: [
+        MemberAdministrationService,
+        MemberAdminThrottleService,
         MembershipReviewService,
         ReviewThrottleService,
         { provide: MFA_CONFIG, useValue: mfaConfig },

@@ -353,3 +353,7 @@ h1, h2, p { margin: 0; }
 @media (max-width: 1000px) {
   .review-layout { grid-template-columns: minmax(0, 1fr); }
 }
+
+.member-search { display: grid; gap: 12px; }
+.member-search .review-actions { margin-block: 0; }
+.member-search .field { min-width: 0; }

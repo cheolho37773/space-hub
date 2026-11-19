@@ -36,7 +36,9 @@
     "test:f17": "node scripts/backend.mjs test dist/tests/f17.test.js tests/f17-settings.test.mjs",
     "qa:f17": "node scripts/f17-qa-driver.mjs",
     "test:f08": "node scripts/backend.mjs test dist/tests/f08.test.js",
-    "qa:f08": "node scripts/f08-qa-driver.mjs"
+    "qa:f08": "node scripts/f08-qa-driver.mjs",
+    "test:f09": "node scripts/backend.mjs test dist/tests/f09.test.js",
+    "qa:f09": "node scripts/f09-qa-driver.mjs"
   },
   "dependencies": {
     "@nestjs/common": "12.5.1",

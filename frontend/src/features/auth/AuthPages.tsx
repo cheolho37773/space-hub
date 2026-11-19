@@ -189,7 +189,10 @@ export function AuthNavigation() {
             <small>{auth.user.email}</small>
           </p>
           <LinkButton to="/account-status">내 계정 상태</LinkButton>
-          {canManage(auth) && <LinkButton to="/admin/membership-applications">가입 신청 심사</LinkButton>}
+          {canManage(auth) && <>
+            <LinkButton to="/admin/membership-applications">가입 신청 심사</LinkButton>
+            <LinkButton to="/admin/members">회원 관리</LinkButton>
+          </>}
           {auth.mfa.required && <LinkButton to="/security/mfa">계정 보안</LinkButton>}
           <Button
             className="button--secondary"
