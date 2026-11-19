@@ -6,8 +6,20 @@ import { parseEnv } from 'node:util';
 const here = dirname(fileURLToPath(import.meta.url));
 export const BACKEND = realpathSync(existsSync(join(here, '../package.json')) ? resolve(here, '..') : resolve(here, '../..'));
 export const TARGETS = Object.freeze({
-  dev: { db: 'space_hub_dev', dbPort: '15432', apiPort: '3000', nodeEnv: 'development', project: 'space-hub-local' },
-  test: { db: 'space_hub_test', dbPort: '15433', apiPort: '3001', nodeEnv: 'test', project: 'space-hub-qa' },
+  dev: {
+    db: 'space_hub_dev',
+    dbPort: '15432',
+    apiPort: '3000',
+    nodeEnv: 'development',
+    project: 'space-hub-local'
+  },
+  test: {
+    db: 'space_hub_test',
+    dbPort: '15433',
+    apiPort: '3001',
+    nodeEnv: 'test',
+    project: 'space-hub-qa'
+  },
 });
 export function targetOf(name) {
   if (!Object.hasOwn(TARGETS, name ?? '')) throw new Error('Explicit dev or test target required');
@@ -21,10 +33,28 @@ export function readPrivateEnv(path) {
 export function validateUrl(value, target, role, shadow = false) {
   const t = targetOf(target);
   let url;
-  try { url = new URL(value); } catch { throw new Error('Invalid database URL; value hidden'); }
+  try {
+    url = new URL(value);
+  } catch {
+    throw new Error('Invalid database URL; value hidden');
+  }
   let user, password, database;
-  try { user = decodeURIComponent(url.username); password = decodeURIComponent(url.password); database = decodeURIComponent(url.pathname.slice(1)); } catch { throw new Error('Invalid database URL encoding; value hidden'); }
-  if (url.protocol !== 'postgresql:' || url.hostname !== '127.0.0.1' || url.port !== t.dbPort || database !== (shadow ? 'space_hub_shadow' : t.db) || user !== role || password.length < 24 || /REPLACE_|CHANGE_ME|[\r\n\0]/i.test(password) || url.hash || url.searchParams.size !== 1 || url.searchParams.get('schema') !== 'app' || (shadow && target !== 'dev')) throw new Error('Unapproved database URL target, role or schema; value hidden');
+  try {
+    user = decodeURIComponent(url.username);
+    password = decodeURIComponent(url.password);
+    database = decodeURIComponent(url.pathname.slice(1));
+  } catch {
+    throw new Error('Invalid database URL encoding; value hidden');
+  }
+  if (url.protocol !== 'postgresql:' || url.hostname !== '127.0.0.1' || url.port !== t.dbPort
+    || database !== (shadow ? 'space_hub_shadow' : t.db)
+    || user !== role
+    || password.length < 24
+    || /REPLACE_|CHANGE_ME|[\r\n\0]/i.test(password)
+    || url.hash
+    || url.searchParams.size !== 1
+    || url.searchParams.get('schema') !== 'app'
+    || (shadow && target !== 'dev')) throw new Error('Unapproved database URL target, role or schema; value hidden');
   return value;
 }
 export function databaseUrl(target, role, password, shadow = false) {
@@ -37,7 +67,13 @@ export function runtimeConfig(input) {
   const t = targetOf(target);
   if (input.API_HOST !== '127.0.0.1' || input.API_PORT !== t.apiPort) throw new Error('Unapproved API host/port');
   validateUrl(input.DATABASE_URL, target, 'space_hub_app');
-  return Object.freeze({ target, host: input.API_HOST, port: Number(input.API_PORT), databaseUrl: input.DATABASE_URL, marker: `F02-${target}` });
+  return Object.freeze({
+    target,
+    host: input.API_HOST,
+    port: Number(input.API_PORT),
+    databaseUrl: input.DATABASE_URL,
+    marker: `F02-${target}`
+  });
 }
 export function loadTargetEnv(kind, target, inherited = process.env) {
   targetOf(target);
@@ -48,7 +84,9 @@ export function loadTargetEnv(kind, target, inherited = process.env) {
 export function validateTargetEnv(kind, target, values, inherited = {}) {
   targetOf(target);
   if (!['app', 'migrate'].includes(kind)) throw new Error('Unknown environment kind');
-  const keys = kind === 'app' ? ['DATABASE_URL', 'API_HOST', 'API_PORT', 'NODE_ENV'] : ['MIGRATION_DATABASE_URL', ...(target === 'dev' ? ['SHADOW_DATABASE_URL'] : [])];
+  const keys = kind === 'app'
+    ? ['DATABASE_URL', 'API_HOST', 'API_PORT', 'NODE_ENV']
+    : ['MIGRATION_DATABASE_URL', ...(target === 'dev' ? ['SHADOW_DATABASE_URL'] : [])];
   if (Object.keys(values).some(k => !keys.includes(k))) throw new Error('Unexpected setting in selected environment file');
   for (const key of keys) {
     if (!values[key] || /REPLACE_|CHANGE_ME/.test(values[key])) throw new Error(`Missing setting: ${key}`);
@@ -68,5 +106,19 @@ export function toolEnvironment(values = {}, inherited = process.env) {
   const safe = Object.fromEntries(['PATH', 'HOME', 'USER', 'LANG', 'LC_ALL', 'DOCKER_CONFIG'].filter(k => inherited[k] !== undefined).map(k => [k, inherited[k]]));
   const cache = join(BACKEND, '.cache');
   for (const sub of ['tmp', 'pnpm', 'npm', 'xdg']) mkdirSync(join(cache, sub), { recursive: true, mode: 0o700 });
-  return { ...safe, ...values, TMPDIR: join(cache, 'tmp'), TMP: join(cache, 'tmp'), TEMP: join(cache, 'tmp'), XDG_CACHE_HOME: join(cache, 'xdg'), XDG_DATA_HOME: join(cache, 'xdg/data'), XDG_CONFIG_HOME: join(cache, 'xdg/config'), npm_config_cache: join(cache, 'npm'), PNPM_HOME: join(cache, 'pnpm/home'), CHECKPOINT_DISABLE: '1', PRISMA_HIDE_UPDATE_MESSAGE: '1', PRISMA_GENERATE_SKIP_AUTOINSTALL: '1' };
+  return {
+    ...safe,
+    ...values,
+    TMPDIR: join(cache, 'tmp'),
+    TMP: join(cache, 'tmp'),
+    TEMP: join(cache, 'tmp'),
+    XDG_CACHE_HOME: join(cache, 'xdg'),
+    XDG_DATA_HOME: join(cache, 'xdg/data'),
+    XDG_CONFIG_HOME: join(cache, 'xdg/config'),
+    npm_config_cache: join(cache, 'npm'),
+    PNPM_HOME: join(cache, 'pnpm/home'),
+    CHECKPOINT_DISABLE: '1',
+    PRISMA_HIDE_UPDATE_MESSAGE: '1',
+    PRISMA_GENERATE_SKIP_AUTOINSTALL: '1'
+  };
 }

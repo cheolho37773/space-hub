@@ -1,9 +1,20 @@
 export type AuthState = {
-  user: null | { id: string; email: string; name: string; status: 'ACTIVE' | 'PENDING' | 'REJECTED'; role: 'MEMBER' | 'SUPER_ADMIN' };
+  user: null | {
+    id: string;
+    email: string;
+    name: string;
+    status: 'ACTIVE' | 'PENDING' | 'REJECTED';
+    role: 'MEMBER' | 'SUPER_ADMIN'
+  };
   session: null | { absoluteExpiresAt: string; idleExpiresAt: string };
   access: 'ANONYMOUS' | 'SELF_ONLY' | 'MEMBER';
   assurance: 'NONE' | 'PASSWORD_ONLY' | 'PASSWORD_TOTP' | 'RECOVERY_ONLY';
-  mfa: { required: boolean; factorState: 'NONE' | 'ACTIVE' | 'RECOVERY_REQUIRED'; verified: boolean; freshUntil: string | null };
+  mfa: {
+    required: boolean;
+    factorState: 'NONE' | 'ACTIVE' | 'RECOVERY_REQUIRED';
+    verified: boolean;
+    freshUntil: string | null
+  };
   csrfToken: string;
 };
 export type AuthView = { auth: AuthState | null; busy: boolean; ready: boolean; message: string; logoutUncertain: boolean };
@@ -13,7 +24,9 @@ export class AuthError extends Error {
   readonly retryAfter?: number;
   constructor(status: number, code: string, retryAfter?: number) {
     super('Authentication request failed');
-    this.status = status; this.code = code; this.retryAfter = retryAfter;
+    this.status = status;
+    this.code = code;
+    this.retryAfter = retryAfter;
   }
 }
 const messages: Record<string, string> = {
@@ -47,30 +60,53 @@ export function parseAuth(value: unknown): AuthState {
   const state = value as AuthState;
   if (typeof state.csrfToken !== 'string' || !state.csrfToken || state.csrfToken.length > 2048) throw new Error('Invalid authentication response');
   const mfa = state.mfa;
-  if (!mfa || typeof mfa.required !== 'boolean' || typeof mfa.verified !== 'boolean' || !['NONE', 'ACTIVE', 'RECOVERY_REQUIRED'].includes(mfa.factorState)
+  if (!mfa || typeof mfa.required !== 'boolean' || typeof mfa.verified !== 'boolean'
+    || !['NONE', 'ACTIVE', 'RECOVERY_REQUIRED'].includes(mfa.factorState)
     || !(mfa.freshUntil === null || (typeof mfa.freshUntil === 'string' && Number.isFinite(Date.parse(mfa.freshUntil))))) throw new Error('Invalid authentication response');
-  if (state.access === 'ANONYMOUS' && state.user === null && state.session === null && state.assurance === 'NONE' && !mfa.required && !mfa.verified && mfa.freshUntil === null) return state;
+  if (state.access === 'ANONYMOUS' && state.user === null && state.session === null && state.assurance === 'NONE'
+    && !mfa.required
+    && !mfa.verified
+    && mfa.freshUntil === null) return state;
   const user = state.user;
   const session = state.session;
-  if (!user || !session || typeof user.id !== 'string' || typeof user.email !== 'string' || typeof user.name !== 'string'
-    || !['MEMBER', 'SUPER_ADMIN'].includes(user.role) || !['PASSWORD_ONLY', 'PASSWORD_TOTP', 'RECOVERY_ONLY'].includes(state.assurance)
-    || !Number.isFinite(Date.parse(session.absoluteExpiresAt)) || !Number.isFinite(Date.parse(session.idleExpiresAt))
-    || !((state.access === 'MEMBER' && user.status === 'ACTIVE') || (state.access === 'SELF_ONLY' && ['PENDING', 'REJECTED'].includes(user.status)))) {
+  if (!user || !session || typeof user.id !== 'string' || typeof user.email !== 'string'
+    || typeof user.name !== 'string'
+    || !['MEMBER', 'SUPER_ADMIN'].includes(user.role)
+    || !['PASSWORD_ONLY', 'PASSWORD_TOTP', 'RECOVERY_ONLY'].includes(state.assurance)
+    || !Number.isFinite(Date.parse(session.absoluteExpiresAt))
+    || !Number.isFinite(Date.parse(session.idleExpiresAt))
+    || !((state.access === 'MEMBER' && user.status === 'ACTIVE')
+      || (state.access === 'SELF_ONLY' && ['PENDING', 'REJECTED'].includes(user.status)))) {
     throw new Error('Invalid authentication response');
   }
   const admin = user.role === 'SUPER_ADMIN' && user.status === 'ACTIVE';
-  if (mfa.required !== admin || (mfa.verified && (!admin || state.assurance !== 'PASSWORD_TOTP' || mfa.factorState !== 'ACTIVE'))
-    || (!mfa.verified && mfa.freshUntil !== null) || (state.assurance === 'PASSWORD_TOTP' && !mfa.verified)
+  if (mfa.required !== admin
+    || (mfa.verified && (!admin || state.assurance !== 'PASSWORD_TOTP' || mfa.factorState !== 'ACTIVE'))
+    || (!mfa.verified && mfa.freshUntil !== null)
+    || (state.assurance === 'PASSWORD_TOTP' && !mfa.verified)
     || (state.assurance === 'RECOVERY_ONLY' && (!admin || mfa.verified || mfa.factorState !== 'RECOVERY_REQUIRED'))) throw new Error('Invalid authentication response');
   return state;
 }
 export type AuthTransport = (path: string, init: RequestInit) => Promise<Response>;
 export async function authResponse(transport: AuthTransport, path: string, init: RequestInit): Promise<Response> {
-  const response = await transport(`/api/auth/${path}`, { ...init, signal: init.signal ? AbortSignal.any([init.signal, AbortSignal.timeout(12_000)]) : AbortSignal.timeout(12_000), credentials: 'same-origin', cache: 'no-store', redirect: 'error' });
+  const response = await transport(
+    `/api/auth/${path}`,
+    {
+      ...init,
+      signal: init.signal ? AbortSignal.any([init.signal, AbortSignal.timeout(12_000)]) : AbortSignal.timeout(12_000),
+      credentials: 'same-origin',
+      cache: 'no-store',
+      redirect: 'error'
+    }
+  );
   if (!response.ok) {
     const body: unknown = await response.json().catch(() => null);
     const code = body && typeof body === 'object' && 'error' in body
-      && body.error && typeof body.error === 'object' && 'code' in body.error && typeof body.error.code === 'string' ? body.error.code : 'UNKNOWN';
+      && body.error && typeof body.error === 'object'
+      && 'code' in body.error
+      && typeof body.error.code === 'string'
+      ? body.error.code
+      : 'UNKNOWN';
     const retry = response.headers.get('Retry-After');
     const seconds = retry && /^\d{1,6}$/.test(retry) ? Number(retry) : undefined;
     throw new AuthError(response.status, code, seconds);
@@ -94,22 +130,38 @@ export class SessionController {
   private logoutToken: string | null = null;
   private transport: AuthTransport;
   private changed: () => void;
-  constructor(transport: AuthTransport = fetch, changed: () => void = () => {}) { this.transport = transport; this.changed = changed; }
+  constructor(transport: AuthTransport = fetch, changed: () => void = () => {}) {
+    this.transport = transport;
+    this.changed = changed;
+  }
   acceptAuth(value: unknown) {
     const auth = parseAuth(value);
-    this.begin(); this.logoutToken = null;
+    this.begin();
+    this.logoutToken = null;
     this.update({ auth, busy: false, ready: true, message: '', logoutUncertain: false });
     this.changed();
   }
   getSnapshot = () => this.view;
-  subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };
-  private update(view: AuthView) { this.view = view; this.listeners.forEach((listener) => listener()); }
+  subscribe = (listener: () => void) => {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  };
+  private update(view: AuthView) {
+    this.view = view;
+    this.listeners.forEach((listener) => listener());
+  }
   private begin() {
     this.request?.abort();
     this.request = new AbortController();
     return { generation: ++this.generation, signal: this.request.signal };
   }
-  dispose() { this.request?.abort(); ++this.generation; this.logoutToken = null; }
+  dispose() {
+    this.request?.abort();
+    ++this.generation;
+    this.logoutToken = null;
+  }
   async refresh(force = false) {
     if (!force && (this.view.busy || this.view.logoutUncertain)) return;
     const run = this.begin();
@@ -128,9 +180,16 @@ export class SessionController {
     const run = this.begin();
     this.update({ auth: null, busy: true, ready: false, message: '', logoutUncertain: false });
     try {
-      const auth = await authRequest(this.transport, 'login', {
-        method: 'POST', signal: run.signal, headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf }, body: JSON.stringify({ email, password }),
-      });
+      const auth = await authRequest(
+        this.transport,
+        'login',
+        {
+          method: 'POST',
+          signal: run.signal,
+          headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+          body: JSON.stringify({ email, password }),
+        }
+      );
       if (run.generation !== this.generation) return null;
       this.update({ auth, busy: false, ready: true, message: '', logoutUncertain: false });
       this.changed();
@@ -167,8 +226,13 @@ export class SessionController {
           this.logoutToken = state?.csrfToken ?? null;
         } catch { /* Remain unconfirmed; never replay the POST. */ }
       }
-      this.update({ auth: null, busy: false, ready: false, logoutUncertain: true,
-        message: `로그아웃 완료를 확인하지 못했습니다. 개인 정보 표시를 숨겼습니다. ${authMessage(error)}` });
+      this.update({
+        auth: null,
+        busy: false,
+        ready: false,
+        logoutUncertain: true,
+        message: `로그아웃 완료를 확인하지 못했습니다. 개인 정보 표시를 숨겼습니다. ${authMessage(error)}`
+      });
     }
   }
 }

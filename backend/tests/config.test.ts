@@ -8,17 +8,29 @@ test('configuration: exact loopback/role/schema and encoded credentials; no valu
   const password = 'SYNTHETIC special:@#/$%?\\word with spaces';
   const value = databaseUrl('dev', 'space_hub_app', password);
   assert.equal(decodeURIComponent(new URL(value).password) === password, true);
-  const base = { DATABASE_URL: value, API_HOST: '127.0.0.1', API_PORT: '3000', NODE_ENV: 'development' };
+  const base = {
+    DATABASE_URL: value,
+    API_HOST: '127.0.0.1',
+    API_PORT: '3000',
+    NODE_ENV: 'development'
+  };
   assert.equal(runtimeConfig(base).marker, 'F02-dev');
   for (const input of [
-    { ...base, DATABASE_URL: undefined }, { ...base, DATABASE_URL: value.replace('15432', '15433') },
+    { ...base, DATABASE_URL: undefined },
+    { ...base, DATABASE_URL: value.replace('15432', '15433') },
     { ...base, DATABASE_URL: value.replace('space_hub_app', 'space_hub_migrator') },
     { ...base, DATABASE_URL: value.replace('schema=app', 'schema=public') },
     { ...base, DATABASE_URL: value.replace('127.0.0.1', 'example.com') },
-    { ...base, API_HOST: '0.0.0.0' }, { ...base, API_PORT: '3001' }, { ...base, NODE_ENV: 'production' },
+    { ...base, API_HOST: '0.0.0.0' },
+    { ...base, API_PORT: '3001' },
+    { ...base, NODE_ENV: 'production' },
   ]) {
     let message = '';
-    try { runtimeConfig(input); } catch (error) { message = (error as Error).message; }
+    try {
+      runtimeConfig(input);
+    } catch (error) {
+      message = (error as Error).message;
+    }
     assert.equal(Boolean(message), true);
     assert.equal(message.includes(password) || message.includes(value), false);
   }
@@ -27,15 +39,27 @@ test('configuration: exact loopback/role/schema and encoded credentials; no valu
 });
 
 test('private environment contract: missing/placeholders/conflicts and file permissions', () => {
-  const base = { DATABASE_URL: databaseUrl('test', 'space_hub_app', 'SYNTHETIC_app_password_32_characters'), API_HOST: '127.0.0.1', API_PORT: '3001', NODE_ENV: 'test' };
+  const base = {
+    DATABASE_URL: databaseUrl('test', 'space_hub_app', 'SYNTHETIC_app_password_32_characters'),
+    API_HOST: '127.0.0.1',
+    API_PORT: '3001',
+    NODE_ENV: 'test'
+  };
   assert.equal(validateTargetEnv('app', 'test', base).API_PORT, '3001');
   assert.throws(() => validateTargetEnv('app', 'dev', base), /does not match/);
   for (const [values, inherited] of [
-    [{ ...base, DATABASE_URL: '' }, {}], [{ ...base, DATABASE_URL: 'REPLACE_ME' }, {}],
-    [{ ...base, MIGRATION_DATABASE_URL: 'SYNTHETIC_extra_setting' }, {}], [base, { API_PORT: '3000' }],
+    [{ ...base, DATABASE_URL: '' }, {}],
+    [{ ...base, DATABASE_URL: 'REPLACE_ME' }, {}],
+    [{ ...base, MIGRATION_DATABASE_URL: 'SYNTHETIC_extra_setting' }, {}],
+    [base, { API_PORT: '3000' }],
   ] as [Record<string, string>, Record<string, string>][]) {
     let rejected = false;
-    try { validateTargetEnv('app', 'test', values, inherited); } catch (error) { rejected = true; assert.equal((error as Error).message.includes(base.DATABASE_URL), false); }
+    try {
+      validateTargetEnv('app', 'test', values, inherited);
+    } catch (error) {
+      rejected = true;
+      assert.equal((error as Error).message.includes(base.DATABASE_URL), false);
+    }
     assert.equal(rejected, true);
   }
   mkdirSync(join(BACKEND, '.cache'), { recursive: true });
@@ -46,5 +70,7 @@ test('private environment contract: missing/placeholders/conflicts and file perm
     assert.equal(readPrivateEnv(path).VALUE === 'synthetic$#:@%quoted', true);
     chmodSync(path, 0o644);
     assert.throws(() => readPrivateEnv(path), /0600/);
-  } finally { rmSync(directory, { recursive: true }); }
+  } finally {
+    rmSync(directory, { recursive: true });
+  }
 });

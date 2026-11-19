@@ -4,10 +4,28 @@ export type FactorState = 'NONE' | 'ACTIVE' | 'RECOVERY_REQUIRED';
 export type Enrollment = { enrollmentId: string; expiresAt: string; secret: string; otpauthUri: string; qrDataUrl: string };
 export type MfaStatus = { factorState: FactorState; enrollmentRequired: boolean; recoveryExpiresAt: string | null };
 export type MfaSecurity = { factorState: 'ACTIVE'; recoveryCodesRemaining: number; freshUntil: string | null };
-export type MfaView = { busy: boolean; message: string; enrollment: Enrollment | null; codes: string[] | null; status: MfaStatus | null; security: MfaSecurity | null; recoveryExpiresAt: string | null };
+export type MfaView = {
+  busy: boolean;
+  message: string;
+  enrollment: Enrollment | null;
+  codes: string[] | null;
+  status: MfaStatus | null;
+  security: MfaSecurity | null;
+  recoveryExpiresAt: string | null
+};
 export type MfaAction = 'enrollment/start' | 'enrollment/confirm' | 'enrollment/cancel' | 'verify' | 'reauth' | 'recovery-codes/rotate' | 'recover' | 'recover-offline';
-const empty = (): MfaView => ({ busy: false, message: '', enrollment: null, codes: null, status: null, security: null, recoveryExpiresAt: null });
-export function needsMfa(auth: AuthState | null): boolean { return !!auth?.mfa.required && (!auth.mfa.verified || auth.assurance === 'RECOVERY_ONLY'); }
+const empty = (): MfaView => ({
+  busy: false,
+  message: '',
+  enrollment: null,
+  codes: null,
+  status: null,
+  security: null,
+  recoveryExpiresAt: null
+});
+export function needsMfa(auth: AuthState | null): boolean {
+  return !!auth?.mfa.required && (!auth.mfa.verified || auth.assurance === 'RECOVERY_ONLY');
+}
 export function mfaMessage(error: unknown): string {
   if (error instanceof AuthError) {
     const messages: Record<string, string> = {
@@ -25,15 +43,31 @@ export function mfaMessage(error: unknown): string {
   }
   return '인증 요청 결과를 확인하지 못했습니다. 자동으로 다시 제출하지 않습니다. 상태를 확인한 뒤 직접 다시 시도해 주세요.';
 }
-function record(value: unknown): Record<string, unknown> { if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid MFA response'); return value as Record<string, unknown>; }
-function date(value: unknown): value is string { return typeof value === 'string' && Number.isFinite(Date.parse(value)); }
-function factor(value: unknown): value is FactorState { return value === 'NONE' || value === 'ACTIVE' || value === 'RECOVERY_REQUIRED'; }
-function codes(value: unknown): string[] { if (!Array.isArray(value) || value.length !== 10 || value.some((item) => typeof item !== 'string' || item.length < 8 || item.length > 200)) throw new Error('Invalid MFA response'); return value; }
+function record(value: unknown): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid MFA response');
+  return value as Record<string, unknown>;
+}
+function date(value: unknown): value is string {
+  return typeof value === 'string' && Number.isFinite(Date.parse(value));
+}
+function factor(value: unknown): value is FactorState {
+  return value === 'NONE' || value === 'ACTIVE' || value === 'RECOVERY_REQUIRED';
+}
+function codes(value: unknown): string[] {
+  if (!Array.isArray(value) || value.length !== 10
+    || value.some((item) => typeof item !== 'string' || item.length < 8 || item.length > 200)) throw new Error('Invalid MFA response');
+  return value;
+}
 export function parseEnrollment(value: unknown): Enrollment {
   const body = record(value);
-  if (typeof body.enrollmentId !== 'string' || !body.enrollmentId || !date(body.expiresAt) || typeof body.secret !== 'string' || !/^[A-Z2-7]{16,128}$/.test(body.secret)
-    || typeof body.otpauthUri !== 'string' || !body.otpauthUri.startsWith('otpauth://totp/') || typeof body.qrDataUrl !== 'string'
-    || body.qrDataUrl.length > 300_000 || !/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(body.qrDataUrl)) throw new Error('Invalid MFA response');
+  if (typeof body.enrollmentId !== 'string' || !body.enrollmentId || !date(body.expiresAt)
+    || typeof body.secret !== 'string'
+    || !/^[A-Z2-7]{16,128}$/.test(body.secret)
+    || typeof body.otpauthUri !== 'string'
+    || !body.otpauthUri.startsWith('otpauth://totp/')
+    || typeof body.qrDataUrl !== 'string'
+    || body.qrDataUrl.length > 300_000
+    || !/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(body.qrDataUrl)) throw new Error('Invalid MFA response');
   return body as Enrollment;
 }
 export class MfaController {
@@ -46,32 +80,80 @@ export class MfaController {
   private transport: AuthTransport;
   private unsubscribe: () => void;
   constructor(session: SessionController, transport: AuthTransport = fetch) {
-    this.session = session; this.transport = transport;
-    this.unsubscribe = session.subscribe(() => { if (!this.applying) this.clear(); });
+    this.session = session;
+    this.transport = transport;
+    this.unsubscribe = session.subscribe(() => {
+      if (!this.applying) this.clear();
+    });
   }
   getSnapshot = () => this.view;
-  subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };
-  private update(value: MfaView) { this.view = value; this.listeners.forEach((listener) => listener()); }
-  clear() { ++this.generation; this.request?.abort(); this.request = null; this.update(empty()); }
-  clearEnrollment() { ++this.generation; this.request?.abort(); this.request = null; this.update({ ...this.view, busy: false, enrollment: null }); }
-  clearCodes() { this.update({ ...this.view, codes: null }); }
-  dispose() { this.clear(); this.unsubscribe(); }
-  private allowed() { const view = this.session.getSnapshot(); return !view.busy && !view.logoutUncertain && view.auth?.user?.role === 'SUPER_ADMIN' && view.auth.user.status === 'ACTIVE' ? view.auth : null; }
-  private begin() { this.request?.abort(); this.request = new AbortController(); return { generation: ++this.generation, signal: this.request.signal }; }
+  subscribe = (listener: () => void) => {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  };
+  private update(value: MfaView) {
+    this.view = value;
+    this.listeners.forEach((listener) => listener());
+  }
+  clear() {
+    ++this.generation;
+    this.request?.abort();
+    this.request = null;
+    this.update(empty());
+  }
+  clearEnrollment() {
+    ++this.generation;
+    this.request?.abort();
+    this.request = null;
+    this.update({ ...this.view, busy: false, enrollment: null });
+  }
+  clearCodes() {
+    this.update({ ...this.view, codes: null });
+  }
+  dispose() {
+    this.clear();
+    this.unsubscribe();
+  }
+  private allowed() {
+    const view = this.session.getSnapshot();
+    return !view.busy && !view.logoutUncertain && view.auth?.user?.role === 'SUPER_ADMIN'
+      && view.auth.user.status === 'ACTIVE'
+      ? view.auth
+      : null;
+  }
+  private begin() {
+    this.request?.abort();
+    this.request = new AbortController();
+    return { generation: ++this.generation, signal: this.request.signal };
+  }
   async read() {
-    const auth = this.allowed(); if (!auth || this.view.busy) return;
-    const run = this.begin(); this.update({ ...this.view, busy: true, message: '' });
+    const auth = this.allowed();
+    if (!auth || this.view.busy) return;
+    const run = this.begin();
+    this.update({ ...this.view, busy: true, message: '' });
     try {
       const response = await authResponse(this.transport, 'mfa/status', { signal: run.signal });
       const body = record(await response.json());
-      if (!factor(body.factorState) || typeof body.enrollmentRequired !== 'boolean' || !(body.recoveryExpiresAt === null || date(body.recoveryExpiresAt))) throw new Error('Invalid MFA response');
+      if (!factor(body.factorState) || typeof body.enrollmentRequired !== 'boolean'
+        || !(body.recoveryExpiresAt === null || date(body.recoveryExpiresAt))) throw new Error('Invalid MFA response');
       let security: MfaSecurity | null = null;
       if (auth.mfa.verified && auth.assurance === 'PASSWORD_TOTP') {
         const summary = record(await (await authResponse(this.transport, 'mfa/security', { signal: run.signal })).json());
-        if (summary.factorState !== 'ACTIVE' || !Number.isInteger(summary.recoveryCodesRemaining) || Number(summary.recoveryCodesRemaining) < 0 || Number(summary.recoveryCodesRemaining) > 10 || !(summary.freshUntil === null || date(summary.freshUntil))) throw new Error('Invalid MFA response');
+        if (summary.factorState !== 'ACTIVE' || !Number.isInteger(summary.recoveryCodesRemaining)
+          || Number(summary.recoveryCodesRemaining) < 0
+          || Number(summary.recoveryCodesRemaining) > 10
+          || !(summary.freshUntil === null || date(summary.freshUntil))) throw new Error('Invalid MFA response');
         security = summary as MfaSecurity;
       }
-      if (run.generation === this.generation) this.update({ ...this.view, busy: false, status: body as MfaStatus, security, recoveryExpiresAt: body.recoveryExpiresAt as string | null });
+      if (run.generation === this.generation) this.update({
+        ...this.view,
+        busy: false,
+        status: body as MfaStatus,
+        security,
+        recoveryExpiresAt: body.recoveryExpiresAt as string | null
+      });
     } catch (error) {
       if (run.generation !== this.generation) return;
       const message = mfaMessage(error);
@@ -80,34 +162,64 @@ export class MfaController {
     }
   }
   async action(action: MfaAction, input?: Record<string, string>): Promise<boolean> {
-    const auth = this.allowed(); if (!auth || this.view.busy) return false;
-    const run = this.begin(); this.update({ ...this.view, busy: true, message: '', codes: null });
+    const auth = this.allowed();
+    if (!auth || this.view.busy) return false;
+    const run = this.begin();
+    this.update({ ...this.view, busy: true, message: '', codes: null });
     try {
-      const response = await authResponse(this.transport, `mfa/${action}`, { method: 'POST', signal: run.signal,
-        headers: { 'X-CSRF-Token': auth.csrfToken, ...(input ? { 'Content-Type': 'application/json' } : {}) }, ...(input ? { body: JSON.stringify(input) } : {}) });
+      const response = await authResponse(
+        this.transport,
+        `mfa/${action}`,
+        {
+          method: 'POST',
+          signal: run.signal,
+          headers: { 'X-CSRF-Token': auth.csrfToken, ...(input ? { 'Content-Type': 'application/json' } : {}) },
+          ...(input ? { body: JSON.stringify(input) } : {})
+        }
+      );
       if (action === 'enrollment/cancel') {
         if (run.generation !== this.generation) return false;
         if (response.status !== 204) throw new Error('Invalid MFA response');
-        this.update({ ...this.view, busy: false, enrollment: null }); return true;
+        this.update({ ...this.view, busy: false, enrollment: null });
+        return true;
       }
       const body = record(await response.json());
       if (run.generation !== this.generation) return false;
-      if (action === 'enrollment/start') { const enrollment = parseEnrollment(body); this.update({ ...this.view, busy: false, enrollment }); return true; }
+      if (action === 'enrollment/start') {
+        const enrollment = parseEnrollment(body);
+        this.update({ ...this.view, busy: false, enrollment });
+        return true;
+      }
       let recoveryCodes: string[] | null = null;
       if (action === 'enrollment/confirm' || action === 'recovery-codes/rotate') recoveryCodes = codes(body.recoveryCodes);
       if (action !== 'recovery-codes/rotate') {
         const nextAuth = parseAuth(body.auth);
-        if ((action === 'recover' || action === 'recover-offline') && (!date(body.recoveryExpiresAt) || nextAuth.assurance !== 'RECOVERY_ONLY')) throw new Error('Invalid MFA response');
+        if ((action === 'recover' || action === 'recover-offline')
+          && (!date(body.recoveryExpiresAt) || nextAuth.assurance !== 'RECOVERY_ONLY')) throw new Error('Invalid MFA response');
         this.applying = true;
-        try { this.session.acceptAuth(nextAuth); } finally { this.applying = false; }
+        try {
+          this.session.acceptAuth(nextAuth);
+        } finally {
+          this.applying = false;
+        }
       }
-      this.update({ ...empty(), codes: recoveryCodes, recoveryExpiresAt: date(body.recoveryExpiresAt) ? body.recoveryExpiresAt : null });
+      this.update({
+        ...empty(),
+        codes: recoveryCodes,
+        recoveryExpiresAt: date(body.recoveryExpiresAt) ? body.recoveryExpiresAt : null
+      });
       return true;
     } catch (error) {
       if (run.generation !== this.generation) return false;
       const message = mfaMessage(error);
-      this.update({ ...this.view, busy: false, message, enrollment: action === 'enrollment/confirm' ? null : this.view.enrollment });
-      if (error instanceof AuthError && (error.status === 401 || error.code === 'CSRF_INVALID' || error.code === 'MFA_STATE_CONFLICT')) {
+      this.update({
+        ...this.view,
+        busy: false,
+        message,
+        enrollment: action === 'enrollment/confirm' ? null : this.view.enrollment
+      });
+      if (error instanceof AuthError
+        && (error.status === 401 || error.code === 'CSRF_INVALID' || error.code === 'MFA_STATE_CONFLICT')) {
         await this.session.refresh(true);
         this.update({ ...this.view, message });
       }

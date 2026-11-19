@@ -23,13 +23,16 @@ const requestEvents = new Map();
 const loadingFailures = [];
 const results = [];
 function check(condition, description) { assert.ok(Boolean(condition), description); }
-async function inspect(fn, ...args) {
+async function inspect(fn,
+  ...args) {
   const expression = `(${fn.toString()})(...${JSON.stringify(args)})`;
   const result = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
   if (result.exceptionDetails) throw new Error('Browser inspection failed');
   return result.result.value;
 }
-async function waitFor(description, condition, timeout = 8000) {
+async function waitFor(description,
+  condition,
+  timeout = 8000) {
   const deadline = performance.now() + timeout;
   while (performance.now() < deadline) {
     try { if (await condition()) return; }
@@ -44,10 +47,13 @@ async function navigate(path) {
   const before = await inspect(() => performance.timeOrigin);
   const result = await send('Page.navigate', { url: web + path });
   check(!result.errorText, 'Chrome could not navigate to the prepared web');
-  await waitFor('document navigation', async () => await at(path) && await inspect(origin => performance.timeOrigin !== origin, before));
+  await waitFor('document navigation',
+    async () => await at(path) && await inspect(origin => performance.timeOrigin !== origin, before));
 }
-async function click(selector, name) {
-  check(await inspect((target, label) => {
+async function click(selector,
+  name) {
+  check(await inspect((target,
+    label) => {
     const element = [...document.querySelectorAll(target)].find(node => {
       const copy = node.cloneNode(true);
       copy.querySelectorAll('[aria-hidden="true"]').forEach(child => child.remove());
@@ -56,12 +62,16 @@ async function click(selector, name) {
     if (!element) return false;
     element.click();
     return true;
-  }, selector, name), `Missing control: ${name}`);
+  },
+    selector,
+    name),
+    `Missing control: ${name}`);
 }
 const clickStatus = () => click('nav a', '서비스 상태');
 const refresh = () => click('main button', '다시 확인');
 const waitHealthy = () => waitFor('healthy status', () => status('연결됨', '준비 완료'));
-async function scenario(name, run) {
+async function scenario(name,
+  run) {
   if (!selected.includes(name)) return;
   const startedAt = new Date().toISOString();
   try { results.push({ name, startedAt, result: 'passed', evidence: await run() }); }
@@ -69,19 +79,22 @@ async function scenario(name, run) {
 }
 async function setup() {
   await browser.attach();
-  listeners.set('Network.responseReceived', ({ response }) => {
-    const healthPath = healthPaths.find(path => response.url === web + path);
-    if (!healthPath) return;
-    const rid = Object.entries(response.headers).find(([key]) => key.toLowerCase() === 'x-request-id')?.[1];
-    responseEvents.push({ path: healthPath, url: response.url, status: response.status, requestId: rid });
-  });
-  listeners.set('Network.requestWillBeSent', ({ requestId, request }) => {
-    const path = healthPaths.find(value => request.url === web + value);
-    if (path) requestEvents.set(requestId, path);
-  });
-  listeners.set('Network.loadingFailed', ({ requestId, canceled }) => {
-    if (requestEvents.has(requestId)) loadingFailures.push({ path: requestEvents.get(requestId), canceled });
-  });
+  listeners.set('Network.responseReceived',
+    ({ response }) => {
+      const healthPath = healthPaths.find(path => response.url === web + path);
+      if (!healthPath) return;
+      const rid = Object.entries(response.headers).find(([key]) => key.toLowerCase() === 'x-request-id')?.[1];
+      responseEvents.push({ path: healthPath, url: response.url, status: response.status, requestId: rid });
+    });
+  listeners.set('Network.requestWillBeSent',
+    ({ requestId, request }) => {
+      const path = healthPaths.find(value => request.url === web + value);
+      if (path) requestEvents.set(requestId, path);
+    });
+  listeners.set('Network.loadingFailed',
+    ({ requestId, canceled }) => {
+      if (requestEvents.has(requestId)) loadingFailures.push({ path: requestEvents.get(requestId), canceled });
+    });
   await send('Page.enable');
   await send('Network.enable');
   await send('Network.setCacheDisabled', { cacheDisabled: true });
@@ -95,19 +108,25 @@ async function verifyErrors() {
   const evidence = [];
   let mode = 'not-ready';
   const held = [];
-  const fulfill = (requestId, responseCode, body, id) => send('Fetch.fulfillRequest', {
-    requestId, responseCode,
-    responseHeaders: [{ name: 'content-type', value: 'application/json' }, ...(id ? [{ name: 'X-Request-ID', value: id }] : [])],
-    body: Buffer.from(JSON.stringify(body)).toString('base64'),
-  });
-  listeners.set('Fetch.requestPaused', async ({ requestId, request }) => {
-    if (mode === 'real') return send('Fetch.continueRequest', { requestId });
-    if (mode === 'network') return send('Fetch.failRequest', { requestId, errorReason: 'ConnectionRefused' });
-    if (request.url.endsWith('/live')) return fulfill(requestId, 200, { status: 'ok' });
-    if (mode === 'not-ready') return fulfill(requestId, 503, { error: { code: 'SERVICE_NOT_READY', message: sentinel }, requestId: errorId }, errorId);
-    if (mode === 'malformed') return fulfill(requestId, 200, { status: sentinel }, sentinel);
-    held.push(requestId);
-  });
+  const fulfill = (requestId,
+    responseCode,
+    body,
+    id) => send('Fetch.fulfillRequest',
+      {
+        requestId,
+        responseCode,
+        responseHeaders: [{ name: 'content-type', value: 'application/json' }, ...(id ? [{ name: 'X-Request-ID', value: id }] : [])],
+        body: Buffer.from(JSON.stringify(body)).toString('base64'),
+      });
+  listeners.set('Fetch.requestPaused',
+    async ({ requestId, request }) => {
+      if (mode === 'real') return send('Fetch.continueRequest', { requestId });
+      if (mode === 'network') return send('Fetch.failRequest', { requestId, errorReason: 'ConnectionRefused' });
+      if (request.url.endsWith('/live')) return fulfill(requestId, 200, { status: 'ok' });
+      if (mode === 'not-ready') return fulfill(requestId, 503, { error: { code: 'SERVICE_NOT_READY', message: sentinel }, requestId: errorId }, errorId);
+      if (mode === 'malformed') return fulfill(requestId, 200, { status: sentinel }, sentinel);
+      held.push(requestId);
+    });
   await send('Fetch.enable', { patterns: healthPaths.map(path => ({ urlPattern: web + path, requestStage: 'Request' })) });
   const noLeak = () => inspect(value => !document.body.innerText.includes(value), sentinel);
   try {
@@ -134,9 +153,11 @@ async function verifyErrors() {
     check(await inspect(() => {
       const button = document.querySelector('main button');
       return button && (button.disabled || button.getAttribute('aria-disabled') === 'true');
-    }), 'Recheck button enabled while request is active');
+    }),
+      'Recheck button enabled while request is active');
     await refresh();
-    await waitFor('timeout and aborted request', async () => await status('시간이 초과') && loadingFailures.slice(timedOut).some(item => item.path.endsWith('/ready') && item.canceled));
+    await waitFor('timeout and aborted request',
+      async () => await status('시간이 초과') && loadingFailures.slice(timedOut).some(item => item.path.endsWith('/ready') && item.canceled));
     check(held.length === 1, 'Duplicate click started overlapping readiness requests');
     evidence.push('loading, duplicate click suppression and timeout cancellation');
 
@@ -144,7 +165,8 @@ async function verifyErrors() {
     await refresh();
     await waitFor('request held before navigation', () => held.length === 2);
     await click('nav a', '홈');
-    await waitFor('leave route and cancel outstanding ready request', async () => await at('/') && loadingFailures.slice(canceled).some(item => item.path.endsWith('/ready') && item.canceled));
+    await waitFor('leave route and cancel outstanding ready request',
+      async () => await at('/') && loadingFailures.slice(canceled).some(item => item.path.endsWith('/ready') && item.canceled));
     evidence.push('leaving status cancels pending browser request');
 
     mode = 'real';
@@ -163,134 +185,167 @@ async function verifyErrors() {
 
 try {
   await setup();
-  await scenario('routes', async () => {
-    await navigate('/');
-    await clickStatus();
-    await waitFor('status route', () => at('/status'));
-    await click('nav a', '홈');
-    await waitFor('home route', () => at('/'));
-    await navigate('/status');
-    const before = await inspect(() => performance.timeOrigin);
-    await send('Page.reload');
-    await waitFor('status reload', async () => await at('/status') && await inspect(origin => performance.timeOrigin !== origin, before));
-    const unknown = '/qa-f03-unregistered-sentinel';
-    await navigate(unknown);
-    check(await inspect(value => !document.body.innerText.includes(value), unknown), 'Unknown path echoed on screen');
-    check(await inspect(() => [...document.querySelectorAll('main a')].some(link => link.getAttribute('href') === '/')), 'Missing recovery link in not-found page');
-    await inspect(() => document.querySelector('main a[href="/"]')?.click());
-    await waitFor('404 home recovery', () => at('/'));
-    return { homeToStatus: true, statusToHome: true, directAndReload: true, unknownRecovered: true };
-  });
-  await scenario('real-api', async () => {
-    await navigate('/');
-    const first = responseEvents.length;
-    await clickStatus();
-    await waitHealthy();
-    const actual = responseEvents.slice(first);
-    const log = readFileSync(new URL('../../backend/.cache/f02/api-test.log', import.meta.url), 'utf8');
-    const records = log.split(/\r?\n/).filter(Boolean).flatMap(line => {
-      try { return [JSON.parse(line)]; } catch { return []; }
+  await scenario('routes',
+    async () => {
+      await navigate('/');
+      await clickStatus();
+      await waitFor('status route', () => at('/status'));
+      await click('nav a', '홈');
+      await waitFor('home route', () => at('/'));
+      await navigate('/status');
+      const before = await inspect(() => performance.timeOrigin);
+      await send('Page.reload');
+      await waitFor('status reload',
+        async () => await at('/status') && await inspect(origin => performance.timeOrigin !== origin, before));
+      const unknown = '/qa-f03-unregistered-sentinel';
+      await navigate(unknown);
+      check(await inspect(value => !document.body.innerText.includes(value), unknown), 'Unknown path echoed on screen');
+      check(await inspect(() => [...document.querySelectorAll('main a')].some(link => link.getAttribute('href') === '/')),
+        'Missing recovery link in not-found page');
+      await inspect(() => document.querySelector('main a[href="/"]')?.click());
+      await waitFor('404 home recovery', () => at('/'));
+      return { homeToStatus: true, statusToHome: true, directAndReload: true, unknownRecovered: true };
     });
-    const evidence = healthPaths.map(path => {
-      const matches = actual.filter(event => event.path === path && event.status === 200 && /^[a-f0-9-]{36}$/i.test(event.requestId ?? ''));
-      check(matches.length > 0, 'Missing same-origin health response or request ID');
-      const response = matches[0];
-      check(records.some(row => row.requestId === response.requestId && row.route === path && row.status === 200 && row.method === 'GET'), 'Browser response did not match QA backend request record');
-      return { ...response, backendPort: 3001, backendLogMatched: true };
+  await scenario('real-api',
+    async () => {
+      await navigate('/');
+      const first = responseEvents.length;
+      await clickStatus();
+      await waitHealthy();
+      const actual = responseEvents.slice(first);
+      const log = readFileSync(new URL('../../backend/.cache/f02/api-test.log', import.meta.url), 'utf8');
+      const records = log.split(/\r?\n/).filter(Boolean).flatMap(line => {
+        try { return [JSON.parse(line)]; } catch { return []; }
+      });
+      const evidence = healthPaths.map(path => {
+        const matches = actual.filter(event => event.path === path && event.status === 200 && /^[a-f0-9-]{36}$/i.test(event.requestId ?? ''));
+        check(matches.length > 0, 'Missing same-origin health response or request ID');
+        const response = matches[0];
+        check(records.some(row => row.requestId === response.requestId && row.route === path && row.status === 200 && row.method === 'GET'),
+          'Browser response did not match QA backend request record');
+        return { ...response, backendPort: 3001, backendLogMatched: true };
+      });
+      check(await inspect(() => Boolean(document.querySelector('main time[datetime]'))),
+        'Missing last health check timestamp');
+      return evidence;
     });
-    check(await inspect(() => Boolean(document.querySelector('main time[datetime]'))), 'Missing last health check timestamp');
-    return evidence;
-  });
-  await scenario('layout', async () => {
-    const widths = [];
-    for (const width of [360, 768, 1440]) {
-      await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
+  await scenario('layout',
+    async () => {
+      const widths = [];
+      for (const width of [360, 768, 1440]) {
+        await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
+        await navigate('/status');
+        await waitHealthy();
+        const metrics = await inspect(() => ({
+          viewport: innerWidth,
+          content: document.documentElement.scrollWidth,
+          visible: [...document.querySelectorAll('nav a, main h1, main button')].every(node => {
+            const rect = node.getBoundingClientRect();
+            return rect.width > 0 && rect.left >= 0 && rect.right <= innerWidth;
+          }),
+          liveAnnouncement: Boolean(document.querySelector('[role="status"], [aria-live]')),
+        }));
+        check(metrics.viewport === width && metrics.content <= width && metrics.visible && metrics.liveAnnouncement,
+          `Layout or announcement at ${width}px`);
+        widths.push(metrics);
+        if (width !== 768) {
+          const { data } = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
+          writeFileSync(join(artifacts, `status-${width}-${startAt.replace(/[:.]/g, '-')}.png`),
+            Buffer.from(data, 'base64'),
+            { flag: 'wx', mode: 0o600 });
+        }
+      }
+      await send('Emulation.setDeviceMetricsOverride', { width: 360, height: 900, deviceScaleFactor: 1, mobile: false });
       await navigate('/status');
       await waitHealthy();
-      const metrics = await inspect(() => ({
-        viewport: innerWidth, content: document.documentElement.scrollWidth,
-        visible: [...document.querySelectorAll('nav a, main h1, main button')].every(node => {
-          const rect = node.getBoundingClientRect();
-          return rect.width > 0 && rect.left >= 0 && rect.right <= innerWidth;
-        }),
-        liveAnnouncement: Boolean(document.querySelector('[role="status"], [aria-live]')),
-      }));
-      check(metrics.viewport === width && metrics.content <= width && metrics.visible && metrics.liveAnnouncement, `Layout or announcement at ${width}px`);
-      widths.push(metrics);
-      if (width !== 768) {
-        const { data } = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
-        writeFileSync(join(artifacts, `status-${width}-${startAt.replace(/[:.]/g, '-')}.png`), Buffer.from(data, 'base64'), { flag: 'wx', mode: 0o600 });
+      async function key(keyName,
+        code,
+        number,
+        text) {
+        // CDP nativeVirtualKeyCode is platform-specific. Use the portable fields,
+        // as Puppeteer's CDP keyboard does, instead of passing a Windows value
+        // as the macOS native key code.
+        const params = { key: keyName, code, windowsVirtualKeyCode: number };
+        const keyDown = text ? { type: 'keyDown', text, unmodifiedText: text } : { type: 'rawKeyDown' };
+        await send('Input.dispatchKeyEvent', { ...keyDown, ...params });
+        await send('Input.dispatchKeyEvent', { type: 'keyUp', ...params });
       }
-    }
-    await send('Emulation.setDeviceMetricsOverride', { width: 360, height: 900, deviceScaleFactor: 1, mobile: false });
-    await navigate('/status');
-    await waitHealthy();
-    async function key(keyName, code, number, text) {
-      // CDP nativeVirtualKeyCode is platform-specific. Use the portable fields,
-      // as Puppeteer's CDP keyboard does, instead of passing a Windows value
-      // as the macOS native key code.
-      const params = { key: keyName, code, windowsVirtualKeyCode: number };
-      const keyDown = text ? { type: 'keyDown', text, unmodifiedText: text } : { type: 'rawKeyDown' };
-      await send('Input.dispatchKeyEvent', { ...keyDown, ...params });
-      await send('Input.dispatchKeyEvent', { type: 'keyUp', ...params });
-    }
-    const order = [];
-    for (let i = 0; i < 8; i++) {
-      await key('Tab', 'Tab', 9);
-      const focus = await inspect(() => {
-        const element = document.activeElement;
-        const copy = element.cloneNode(true);
-        copy.querySelectorAll('[aria-hidden="true"]').forEach(child => child.remove());
-        const style = getComputedStyle(element);
-        const rect = element.getBoundingClientRect();
-        return { name: copy.textContent.trim().slice(0, 55), tag: element.tagName, href: element.getAttribute('href'), visible: (style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0) || style.boxShadow !== 'none', onScreen: rect.left >= 0 && rect.right <= innerWidth && rect.top >= 0 && rect.bottom <= innerHeight };
+      const order = [];
+      for (let i = 0; i < 8; i++) {
+        await key('Tab', 'Tab', 9);
+        const focus = await inspect(() => {
+          const element = document.activeElement;
+          const copy = element.cloneNode(true);
+          copy.querySelectorAll('[aria-hidden="true"]').forEach(child => child.remove());
+          const style = getComputedStyle(element);
+          const rect = element.getBoundingClientRect();
+          return {
+            name: copy.textContent.trim().slice(0, 55),
+            tag: element.tagName,
+            href: element.getAttribute('href'),
+            visible: (style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0) || style.boxShadow !== 'none',
+            onScreen: rect.left >= 0 && rect.right <= innerWidth && rect.top >= 0 && rect.bottom <= innerHeight
+          };
+        });
+        order.push(focus);
+        if (focus.tag === 'BUTTON' && focus.name === '다시 확인') break;
+      }
+      check(order[0]?.href?.startsWith('#') && order[0].onScreen,
+        'Skip-to-main link missing as first visible keyboard control');
+      check(order.findIndex(item => item.href === '/') >= 1
+        && order.findIndex(item => item.href === '/status') > order.findIndex(item => item.href === '/'),
+        'Keyboard navigation order');
+      const last = order.at(-1);
+      check(last?.tag === 'BUTTON' && last.name === '다시 확인' && last.visible && last.onScreen,
+        'Visible keyboard focus on retry button');
+      await inspect(() => {
+        window.__f03KeyEvidence = [];
+        const button = document.activeElement;
+        for (const type of ['keydown', 'keypress', 'keyup', 'click']) {
+          button.addEventListener(type, event => window.__f03KeyEvidence.push({ type, key: event.key, trusted: event.isTrusted }));
+        }
       });
-      order.push(focus);
-      if (focus.tag === 'BUTTON' && focus.name === '다시 확인') break;
-    }
-    check(order[0]?.href?.startsWith('#') && order[0].onScreen, 'Skip-to-main link missing as first visible keyboard control');
-    check(order.findIndex(item => item.href === '/') >= 1 && order.findIndex(item => item.href === '/status') > order.findIndex(item => item.href === '/'), 'Keyboard navigation order');
-    const last = order.at(-1);
-    check(last?.tag === 'BUTTON' && last.name === '다시 확인' && last.visible && last.onScreen, 'Visible keyboard focus on retry button');
-    await inspect(() => {
-      window.__f03KeyEvidence = [];
-      const button = document.activeElement;
-      for (const type of ['keydown', 'keypress', 'keyup', 'click']) {
-        button.addEventListener(type, event => window.__f03KeyEvidence.push({ type, key: event.key, trusted: event.isTrusted }));
+      const first = responseEvents.length;
+      await key('Enter', 'Enter', 13, '\r');
+      try {
+        await waitFor('keyboard recheck', () => responseEvents.length >= first + 2);
+      } catch (error) {
+        const events = await inspect(() => window.__f03KeyEvidence);
+        throw new Error(`${error.message}; events=${JSON.stringify(events)}`);
       }
+      await waitHealthy();
+      const keyboardEvents = await inspect(() => window.__f03KeyEvidence);
+      check(keyboardEvents.some(event => event.type === 'click' && event.trusted),
+        'Keyboard activation did not produce a trusted click');
+      return { widths, keyboardFocusOrder: order.map(({ name, tag }) => ({ name, tag })), keyboardEvents, keyboardRecheck: true };
     });
-    const first = responseEvents.length;
-    await key('Enter', 'Enter', 13, '\r');
-    try {
-      await waitFor('keyboard recheck', () => responseEvents.length >= first + 2);
-    } catch (error) {
-      const events = await inspect(() => window.__f03KeyEvidence);
-      throw new Error(`${error.message}; events=${JSON.stringify(events)}`);
-    }
-    await waitHealthy();
-    const keyboardEvents = await inspect(() => window.__f03KeyEvidence);
-    check(keyboardEvents.some(event => event.type === 'click' && event.trusted), 'Keyboard activation did not produce a trusted click');
-    return { widths, keyboardFocusOrder: order.map(({ name, tag }) => ({ name, tag })), keyboardEvents, keyboardRecheck: true };
-  });
-  await scenario('storage', async () => {
-    await navigate('/status');
-    await waitHealthy();
-    const storage = await inspect(() => ({ local: localStorage.length, session: sessionStorage.length, cookie: document.cookie.length }));
-    check(Object.values(storage).every(count => count === 0), 'Status UI persisted data to browser storage');
-    const stores = await send('Storage.getUsageAndQuota', { origin: web });
-    const persisted = stores.usageBreakdown.filter(item => ['indexeddb', 'cache_storage', 'service_workers'].includes(item.storageType));
-    check(persisted.every(item => item.usage === 0), 'Status UI persisted IndexedDB or Cache Storage data');
-    const dist = new URL('../../frontend/dist/', import.meta.url);
-    const files = readdirSync(dist, { recursive: true, withFileTypes: true }).filter(file => file.isFile());
-    check(files.some(file => file.name.endsWith('.js')), 'No built JavaScript found');
-    const denied = /postgres(?:ql)?:\/\/|DATABASE_URL|POSTGRES_[A-Z_]*PASSWORD|SLACK_(?:BOT|SIGNING|WEBHOOK)|OAUTH_CLIENT_SECRET|API_PROXY_TARGET|127\.0\.0\.1:300[01]|F02-(?:dev|test)/i;
-    for (const file of files) {
-      check(!denied.test(readFileSync(join(file.parentPath, file.name), 'utf8')), 'Server configuration or credential pattern found in build');
-    }
-    const publicExampleStatus = await inspect(async () => (await fetch('/.env.example', { method: 'HEAD', cache: 'no-store', redirect: 'error' })).status);
-    check([403, 404].includes(publicExampleStatus), 'Vite served the placeholder environment file');
-    return { ...storage, indexedDBAndAppCacheEmpty: true, distFilesChecked: files.length, knownPrivatePatternsFound: 0, placeholderEnvHead: publicExampleStatus };
-  });
+  await scenario('storage',
+    async () => {
+      await navigate('/status');
+      await waitHealthy();
+      const storage = await inspect(() => ({ local: localStorage.length, session: sessionStorage.length, cookie: document.cookie.length }));
+      check(Object.values(storage).every(count => count === 0), 'Status UI persisted data to browser storage');
+      const stores = await send('Storage.getUsageAndQuota', { origin: web });
+      const persisted = stores.usageBreakdown.filter(item => ['indexeddb', 'cache_storage', 'service_workers'].includes(item.storageType));
+      check(persisted.every(item => item.usage === 0), 'Status UI persisted IndexedDB or Cache Storage data');
+      const dist = new URL('../../frontend/dist/', import.meta.url);
+      const files = readdirSync(dist, { recursive: true, withFileTypes: true }).filter(file => file.isFile());
+      check(files.some(file => file.name.endsWith('.js')), 'No built JavaScript found');
+      const denied = /postgres(?:ql)?:\/\/|DATABASE_URL|POSTGRES_[A-Z_]*PASSWORD|SLACK_(?:BOT|SIGNING|WEBHOOK)|OAUTH_CLIENT_SECRET|API_PROXY_TARGET|127\.0\.0\.1:300[01]|F02-(?:dev|test)/i;
+      for (const file of files) {
+        check(!denied.test(readFileSync(join(file.parentPath, file.name), 'utf8')),
+          'Server configuration or credential pattern found in build');
+      }
+      const publicExampleStatus = await inspect(async () => (await fetch('/.env.example', { method: 'HEAD', cache: 'no-store', redirect: 'error' })).status);
+      check([403, 404].includes(publicExampleStatus), 'Vite served the placeholder environment file');
+      return {
+        ...storage,
+        indexedDBAndAppCacheEmpty: true,
+        distFilesChecked: files.length,
+        knownPrivatePatternsFound: 0,
+        placeholderEnvHead: publicExampleStatus
+      };
+    });
   // Scenario args let a failed scope be rechecked without invoking passed ones.
   await scenario('simulated-errors', async () => verifyErrors());
 } catch (error) {
@@ -299,6 +354,8 @@ try {
   await browser.close();
 }
 const report = { startedAt: startAt, finishedAt: new Date().toISOString(), qaWeb: web, browser: 'Google Chrome CDP headless', results };
-writeFileSync(join(artifacts, `browser-${startAt.replace(/[:.]/g, '-')}.json`), `${JSON.stringify(report, null, 2)}\n`, { flag: 'wx', mode: 0o600 });
+writeFileSync(join(artifacts, `browser-${startAt.replace(/[:.]/g, '-')}.json`),
+  `${JSON.stringify(report, null, 2)}\n`,
+  { flag: 'wx', mode: 0o600 });
 console.log(JSON.stringify(report));
 if (results.some(row => row.result === 'failed')) process.exitCode = 1;

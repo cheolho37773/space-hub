@@ -14,9 +14,18 @@ export function Input({ id, label, error, ...props }: InputProps) {
 
   return (
     <div className="field">
-      <label htmlFor={inputId}>{label}</label>
-      <input {...props} id={inputId} aria-invalid={error ? true : props['aria-invalid']} aria-describedby={describedBy} />
-      {error && <p id={errorId} className="field-error">{error}</p>}
+      <label htmlFor={inputId}>
+        {label}
+      </label>
+      <input
+        {...props}
+        id={inputId}
+        aria-invalid={error ? true : props['aria-invalid']}
+        aria-describedby={describedBy}
+      />
+      {error && <p id={errorId} className="field-error">
+        {error}
+      </p>}
     </div>
   );
 }
