@@ -33,7 +33,12 @@ export function configureHttp(app: NestExpressApplication, sink: LogSink = jsonL
     const requestId = randomUUID();
     response.locals.requestId = requestId;
     response.setHeader('X-Request-ID', requestId);
-    const privatePrefixes = ['/api/auth', '/api/admin/membership-applications', '/api/membership/application'];
+    const privatePrefixes = [
+      '/api/auth',
+      '/api/admin/membership-applications',
+      '/api/membership/application',
+      '/api/admin/members'
+    ];
     if (privatePrefixes.some(prefix => request.path === prefix || request.path.startsWith(prefix + '/'))) {
       response.setHeader('Cache-Control', 'no-store');
     }

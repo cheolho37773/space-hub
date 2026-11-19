@@ -1,0 +1,36 @@
+{
+  "scope": "browser-real",
+  "attempt": 3,
+  "timestamp": "2026-11-19T07:24:52.276Z",
+  "retry": 0,
+  "screenshots": 0,
+  "har": 0,
+  "clipboardAccess": 0,
+  "observations": {
+    "cookieMetadataNamePathDomainAndCountCorrect": true,
+    "lastReasonRendering": {
+      "exactText": true,
+      "positiveRectCount": true,
+      "computedDisplayVisible": true,
+      "computedVisibilityVisible": true
+    }
+  },
+  "results": [
+    {
+      "name": "actual-chrome-search-active-member-and-two-old-sessions",
+      "result": "PASS"
+    },
+    {
+      "name": "keyboard-suspend-reason-plain-text-and-old-session-new-login-denied",
+      "result": "PASS"
+    },
+    {
+      "name": "keyboard-reactivate-old-session-stays-denied-new-login-only",
+      "result": "PASS"
+    },
+    {
+      "name": "own-fixtures-cleaned-baselines-preserved-profiles-removed",
+      "result": "PASS"
+    }
+  ]
+}

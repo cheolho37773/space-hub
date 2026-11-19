@@ -46,6 +46,8 @@ space-hub는 한 회사의 여러 건물에 있는 회의실·상담실을 예�
 | [PLAN-010 · REF01 코드 가독성](plans/PLAN-010-REF01-auth-readability.md) | 사용자 검토/2차 승인 후 공백 정리 완료, 원문·구문 불변 검증 |
 | [REF01 전체 파일 목록](plans/PLAN-010-REF01-stage2-files.md) | 110개 분류: 94개 정리·14개 미변경·기존2개 보존 |
 | [PLAN-011 · F08 가입 심사·재신청](plans/PLAN-011-F08-membership-review.md) | 구현·QA·dev·사용자 확인·사용량 분석 완료, push 미실행 |
+| [PLAN-012 · F09 회원 관리](plans/PLAN-012-F09-member-administration.md) | 구현·QA·dev·사용자 확인·사용량 분석 완료, push 미실행 |
+| [F09 회원 관리 API 계약](contracts/F09-member-administration-api.md) | 검색/상세·상태 이력·정지/재활성화·운영자 보호 초안 |
 | [F08 가입 심사 API 계약](contracts/F08-membership-review-api.md) | 승인·반려·본인 재신청/이력·버전·권한 초안 |
 | [F02 API 계약](contracts/F02-foundation-api.md) · [토큰 기록](usage/F02-token-usage.md) | health·공통 오류·요청 ID·보안 계약과 역할별 사용량/측정 제한 |
 | [로컬 DB 실행 안내](../backend/docs/local-database.md) · [F01 QA 결과](../qa/reports/F01/runs.md) | PostgreSQL 18.7, 개발 15432·QA 15433 실행·중지·검증·제한 사항 |
@@ -77,7 +79,7 @@ space-hub는 한 회사의 여러 건물에 있는 회의실·상담실을 예�
 
 서비스 범위 확인은 01 → 02 → 08, 디자인은 01 → 03 → 04, 구현은 02 → 04 → 05 → 06 → 07 순서를 권장한다.
 
-실제 기능 선택은 [11 순차 체크리스트](11-implementation-checklist.md)에서 시작한다. 사용자가 선택한 한 기능의 상세 계획 승인 → 구현 → QA → 완료 보고 순서로 진행한다. 현재 F00~F08 및 F17을 완료했고 다음 후보는 F09 회원 조회·이용 정지·재활성화다. GitHub push는 별도 승인 후 실행한다.
+실제 기능 선택은 [11 순차 체크리스트](11-implementation-checklist.md)에서 시작한다. 사용자가 선택한 한 기능의 상세 계획 승인 → 구현 → QA → 완료 보고 순서로 진행한다. 현재 F00~F09 및 F17을 완료했고 다음 후보는 F10 관리자 권한·담당 범위 관리다. GitHub push는 별도 승인 후 실행한다.
 
 업무 처리 구조는 **Workflow(매뉴얼) → Agent(판단·조율) → Tool(실제 실행)**이다. 구현 업무는 매뉴얼과 도구 확인 후 상세 계획을 제시해 승인받고, 실제 실행·검증·보고한다. `workflows/`와 공통 `tools/`는 오케스트레이터만 수정하며 실행 도구·출력은 각 역할의 쓰기 경계를 지킨다.
 

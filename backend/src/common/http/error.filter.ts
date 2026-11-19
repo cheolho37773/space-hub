@@ -24,6 +24,12 @@ const AUTH_ERRORS: Record<string, [number, string]> = {
   APPLICATION_NOT_FOUND: [404, 'Membership application not found'],
   APPLICATION_CONFLICT: [409, 'Membership application changed'],
   APPLICATION_STATE_INVALID: [409, 'Membership application state unavailable'],
+  MEMBER_NOT_FOUND: [404, 'Member not found'],
+  MEMBER_STATUS_CONFLICT: [409, 'Member status changed'],
+  MEMBER_STATE_INVALID: [409, 'Member state unavailable'],
+  SELF_SUSPENSION_FORBIDDEN: [409, 'Self suspension forbidden'],
+  LAST_ADMIN_PROTECTED: [409, 'Last active administrator protected'],
+  STATUS_ORIGIN_UNKNOWN: [409, 'Suspension origin unknown'],
 };
 const ERRORS: Record<number, [string, string]> = {
   400: ['VALIDATION_FAILED', 'Request validation failed'],

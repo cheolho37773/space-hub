@@ -64,7 +64,8 @@ export const ModelName = {
   OfflineMfaRecoveryRequest: 'OfflineMfaRecoveryRequest',
   MfaSecurityEvent: 'MfaSecurityEvent',
   MembershipReview: 'MembershipReview',
-  MembershipReviewEvent: 'MembershipReviewEvent'
+  MembershipReviewEvent: 'MembershipReviewEvent',
+  MemberStatusEvent: 'MemberStatusEvent'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -100,7 +101,8 @@ export const UserScalarFieldEnum = {
   role: 'role',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
-  authVersion: 'authVersion'
+  authVersion: 'authVersion',
+  statusVersion: 'statusVersion'
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
@@ -280,6 +282,23 @@ export const MembershipReviewEventScalarFieldEnum = {
 } as const
 
 export type MembershipReviewEventScalarFieldEnum = (typeof MembershipReviewEventScalarFieldEnum)[keyof typeof MembershipReviewEventScalarFieldEnum]
+
+
+export const MemberStatusEventScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  actorId: 'actorId',
+  action: 'action',
+  previousStatus: 'previousStatus',
+  nextStatus: 'nextStatus',
+  previousVersion: 'previousVersion',
+  nextVersion: 'nextVersion',
+  reason: 'reason',
+  createdAt: 'createdAt',
+  requestId: 'requestId'
+} as const
+
+export type MemberStatusEventScalarFieldEnum = (typeof MemberStatusEventScalarFieldEnum)[keyof typeof MemberStatusEventScalarFieldEnum]
 
 
 export const SortOrder = {

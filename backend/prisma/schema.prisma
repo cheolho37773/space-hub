@@ -50,6 +50,7 @@ model User {
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
   authVersion Int @default(0)
+  statusVersion Int @default(1)
   sessions Session[]
   mfaFactor MfaFactor?
   mfaEnrollment MfaEnrollment?
@@ -60,6 +61,8 @@ model User {
   reviewedMemberships MembershipReview[] @relation("MembershipReviewer")
   membershipReviewEvents MembershipReviewEvent[] @relation("MembershipEventSubject")
   performedMembershipEvents MembershipReviewEvent[] @relation("MembershipEventActor")
+  statusEvents MemberStatusEvent[] @relation("MemberStatusSubject")
+  performedStatusEvents MemberStatusEvent[] @relation("MemberStatusActor")
   credential PasswordCredential?
   events MemberSecurityEvent[] @relation("SubjectEvents")
   performedEvents MemberSecurityEvent[] @relation("ActorEvents")
@@ -254,5 +257,26 @@ model MembershipReviewEvent {
 
   @@index([userId, createdAt])
   @@map("membership_review_events")
+  @@schema("app")
+}
+
+model MemberStatusEvent {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  actorId String @db.Uuid
+  action String @db.VarChar(16)
+  previousStatus MemberStatus
+  nextStatus MemberStatus
+  previousVersion Int
+  nextVersion Int
+  reason String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  requestId String @db.Uuid
+  subject User @relation("MemberStatusSubject", fields: [userId], references: [id], onDelete: Restrict)
+  actor User @relation("MemberStatusActor", fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, nextVersion])
+  @@index([userId, createdAt, id])
+  @@map("member_status_events")
   @@schema("app")
 }

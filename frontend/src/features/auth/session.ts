@@ -53,7 +53,10 @@ export function authMessage(error: unknown): string {
   return '네트워크 연결을 확인하고 직접 다시 시도해 주세요.';
 }
 export function allowedReturnTo(value: string | null): string {
-  return value === '/' || value === '/status' || value === '/admin/membership-applications' ? value : '/';
+  return value === '/' || value === '/status'
+    || value === '/admin/membership-applications' || value === '/admin/members'
+    ? value
+    : '/';
 }
 export function parseAuth(value: unknown): AuthState {
   if (!value || typeof value !== 'object') throw new Error('Invalid authentication response');
