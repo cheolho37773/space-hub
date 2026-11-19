@@ -1,0 +1,28 @@
+{
+  "scope": "independent-http",
+  "attempt": 3,
+  "timestamp": "2026-11-19T05:03:18.213Z",
+  "retry": 0,
+  "results": [
+    {
+      "name": "500-unicode-boundary-plain-reason-and-simultaneous-resubmit",
+      "result": "PASS"
+    },
+    {
+      "name": "lock-wait-rechecks-five-minute-freshness-in-real-db",
+      "result": "PASS"
+    },
+    {
+      "name": "lock-wait-rechecks-role-revocation-with-no-decision",
+      "result": "PASS"
+    },
+    {
+      "name": "resubmit-member-throttle-does-not-block-other-member-or-login",
+      "result": "PASS"
+    },
+    {
+      "name": "own-fixtures-cleaned-existing-baseline-preserved",
+      "result": "PASS"
+    }
+  ]
+}

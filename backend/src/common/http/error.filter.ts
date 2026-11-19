@@ -21,6 +21,9 @@ const AUTH_ERRORS: Record<string, [number, string]> = {
   MFA_RECOVERY_RESTRICTED: [403, 'Recovery session restricted'],
   MFA_STATE_CONFLICT: [409, 'MFA state conflict'],
   MFA_ENROLLMENT_EXPIRED: [409, 'MFA enrollment expired or unavailable'],
+  APPLICATION_NOT_FOUND: [404, 'Membership application not found'],
+  APPLICATION_CONFLICT: [409, 'Membership application changed'],
+  APPLICATION_STATE_INVALID: [409, 'Membership application state unavailable'],
 };
 const ERRORS: Record<number, [string, string]> = {
   400: ['VALIDATION_FAILED', 'Request validation failed'],

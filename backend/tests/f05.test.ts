@@ -125,12 +125,24 @@ test('F05 member creation uses a single transaction, fixed state, safe select an
             calls.push('event');
             return { id: 'event-id' };
           }
+        },
+        membershipReview: {
+          create: async () => {
+            calls.push('review');
+            return { id: 'review-id', round: 1, version: 1 };
+          }
+        },
+        membershipReviewEvent: {
+          create: async () => {
+            calls.push('review-event');
+            return { id: 'review-event-id' };
+          }
         }
       });
     }
   };
   const member = await new MembersService(fake as unknown as PrismaService).createPendingMember({ email: 'a@example.invalid', name: 'Member' });
-  assert.deepEqual(calls, ['transaction', 'user', 'event']);
+  assert.deepEqual(calls, ['transaction', 'user', 'event', 'review', 'review-event']);
   assert.equal('passwordHash' in member, false);
   assert.equal('credential' in PUBLIC_MEMBER_SELECT, false);
   await assert.rejects(new MembersService({

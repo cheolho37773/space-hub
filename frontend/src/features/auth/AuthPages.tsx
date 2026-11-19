@@ -1,3 +1,5 @@
+import { SelfMembership } from '../membership/ReviewPages.tsx';
+import { canManage } from '../membership/review.ts';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
@@ -158,7 +160,7 @@ export function AccountStatusPage() {
         ? <Feedback
             tone="warning"
             title={pending ? '운영자 승인을 기다리고 있습니다' : '가입이 반려되었습니다'}
-            description="현재는 본인 상태 확인과 로그아웃만 이용할 수 있습니다."
+            description="본인 신청 이력과 사유를 확인할 수 있습니다. 반려된 신청은 이름·부서를 수정해 재신청할 수 있습니다."
           />
         : <Feedback
             title="로그인되었습니다"
@@ -172,6 +174,7 @@ export function AccountStatusPage() {
           />}
       <LinkButton to="/">홈으로 돌아가기</LinkButton>
     </section>
+    <SelfMembership />
   </div>;
 }
 
@@ -186,6 +189,7 @@ export function AuthNavigation() {
             <small>{auth.user.email}</small>
           </p>
           <LinkButton to="/account-status">내 계정 상태</LinkButton>
+          {canManage(auth) && <LinkButton to="/admin/membership-applications">가입 신청 심사</LinkButton>}
           {auth.mfa.required && <LinkButton to="/security/mfa">계정 보안</LinkButton>}
           <Button
             className="button--secondary"

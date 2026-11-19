@@ -1,0 +1,40 @@
+{
+  "scope": "browser-real",
+  "attempt": 2,
+  "timestamp": "2026-11-19T05:07:10.733Z",
+  "retry": 0,
+  "screenshots": 0,
+  "har": 0,
+  "clipboardAccess": 0,
+  "results": [
+    {
+      "name": "input-email",
+      "phase": "first-pending-login",
+      "result": "FAIL",
+      "reason": "Browser condition timed out",
+      "diagnostics": [
+        {
+          "route": "/admin/membership-applications",
+          "currentUser": true,
+          "fields": [],
+          "blockedSignup": false,
+          "authUncertain": false,
+          "sessionError": false
+        },
+        {
+          "route": "/account-status",
+          "currentUser": true,
+          "fields": [],
+          "blockedSignup": false,
+          "authUncertain": false,
+          "sessionError": false
+        }
+      ],
+      "values": "hidden"
+    },
+    {
+      "name": "own-fixtures-cleaned-baseline-preserved-profiles-removed",
+      "result": "PASS"
+    }
+  ]
+}

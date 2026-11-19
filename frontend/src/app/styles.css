@@ -330,3 +330,26 @@ h1, h2, p { margin: 0; }
 .recovery-code-list { display: grid; gap: 14px; padding-left: 28px; margin: 0; font-variant-numeric: tabular-nums; }
 .recovery-code-list li { padding-left: 6px; }
 .recovery-code-list code { overflow-wrap: anywhere; font-size: .95rem; }
+
+.review-page { max-width: 1450px; }
+.review-layout { display: grid; grid-template-columns: minmax(230px, .8fr) minmax(0, 1.4fr); gap: 24px; margin-top: 24px; }
+.review-actions { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-block: 18px; }
+.review-actions select { min-height: 44px; padding: 8px 12px; border: 1px solid #91aaa1; border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; }
+.review-list, .review-detail, .review-history, .review-record { display: grid; align-content: start; gap: 20px; min-width: 0; }
+.review-list-item { display: grid; gap: 8px; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+.review-list-item small { font-weight: 400; }
+.review-list-item[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.review-record { border-bottom: 1px solid var(--line); padding-bottom: 20px; }
+.review-record h3 { font-size: 1rem; line-height: 1.6; }
+.review-record dl { display: grid; grid-template-columns: 82px minmax(0, 1fr); gap: 12px; margin: 0; }
+.review-record dt { color: var(--muted); }
+.review-record dd { margin: 0; overflow-wrap: anywhere; }
+.review-reason { padding: 16px; border-radius: 8px; background: var(--canvas); }
+.review-reason p { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; }
+.review-decision { border-top: 1px solid var(--line); padding-top: 22px; }
+.review-decision textarea { width: 100%; min-width: 0; padding: 12px; border: 1px solid #91aaa1; border-radius: 8px; resize: vertical; color: var(--ink); font: inherit; }
+.review-decision textarea[aria-invalid="true"] { border-color: #a14138; }
+.auth-page > .review-detail { margin-top: 24px; }
+@media (max-width: 1000px) {
+  .review-layout { grid-template-columns: minmax(0, 1fr); }
+}

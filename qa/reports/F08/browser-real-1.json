@@ -1,0 +1,21 @@
+{
+  "scope": "browser-real",
+  "attempt": 1,
+  "timestamp": "2026-11-19T05:06:06.518Z",
+  "retry": 0,
+  "screenshots": 0,
+  "har": 0,
+  "clipboardAccess": 0,
+  "results": [
+    {
+      "name": "input-email",
+      "result": "FAIL",
+      "reason": "Browser condition timed out",
+      "values": "hidden"
+    },
+    {
+      "name": "own-fixtures-cleaned-baseline-preserved-profiles-removed",
+      "result": "PASS"
+    }
+  ]
+}

@@ -15,14 +15,19 @@ import { loadMfaSettings } from '../scripts/mfa-settings.mjs';
 import { MFA_CONFIG, type MfaConfig } from './modules/auth/mfa-crypto.js';
 import { MfaService } from './modules/auth/mfa.service.js';
 import { MfaController } from './modules/auth/mfa.controller.js';
+import { MembershipReviewService } from './modules/membership-review/review.service.js';
+import { ReviewThrottleService } from './modules/membership-review/review-throttle.service.js';
+import { AdminMembershipReviewController, SelfMembershipReviewController } from './modules/membership-review/review.controller.js';
 
 @Module({})
 export class AppModule {
   static register(config: RuntimeConfig, authConfig: AuthConfig = loadAuthSettings(config.target) as AuthConfig, mfaConfig: MfaConfig = loadMfaSettings(config.target) as MfaConfig): DynamicModule {
     return {
       module: AppModule,
-      controllers: [HealthController, AuthController, MfaController],
+      controllers: [HealthController, AuthController, MfaController, AdminMembershipReviewController, SelfMembershipReviewController],
       providers: [
+        MembershipReviewService,
+        ReviewThrottleService,
         { provide: MFA_CONFIG, useValue: mfaConfig },
         MfaService,
         FreshAdminMfaGuard,

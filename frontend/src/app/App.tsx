@@ -1,3 +1,4 @@
+import { AdminMembershipPage } from '../features/membership/ReviewPages.tsx';
 import { useEffect, useRef } from 'react';
 import { matchPath, Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router';
 import { StatusPage } from '../features/status/StatusPage.tsx';
@@ -17,7 +18,9 @@ function Shell() {
 
   useEffect(
     () => {
-      const name = matchPath('/', pathname)
+      const name = matchPath('/admin/membership-applications', pathname)
+        ? '가입 신청 심사'
+        : matchPath('/', pathname)
         ? '홈'
         : matchPath('/status', pathname)
           ? '서비스 상태'
@@ -121,6 +124,7 @@ export function App() {
               <Route path="signup" element={<SignupPage />} />
               <Route path="signup-complete" element={<SignupCompletePage />} />
               <Route path="login" element={<LoginPage />} />
+              <Route path="admin/membership-applications" element={<AdminMembershipPage />} />
               <Route path="account-status" element={<AccountStatusPage />} />
               <Route path="status" element={<StatusPage />} />
               <Route path="*" element={<MissingPage />} />

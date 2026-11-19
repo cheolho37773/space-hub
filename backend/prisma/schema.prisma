@@ -56,6 +56,10 @@ model User {
   mfaRecoveryCodes MfaRecoveryCode[]
   offlineMfaRequests OfflineMfaRecoveryRequest[]
   mfaEvents MfaSecurityEvent[]
+  membershipReviews MembershipReview[] @relation("MembershipApplicant")
+  reviewedMemberships MembershipReview[] @relation("MembershipReviewer")
+  membershipReviewEvents MembershipReviewEvent[] @relation("MembershipEventSubject")
+  performedMembershipEvents MembershipReviewEvent[] @relation("MembershipEventActor")
   credential PasswordCredential?
   events MemberSecurityEvent[] @relation("SubjectEvents")
   performedEvents MemberSecurityEvent[] @relation("ActorEvents")
@@ -204,4 +208,51 @@ model MfaSecurityEvent {
  @@index([userId,createdAt])
  @@map("mfa_security_events")
  @@schema("app")
+}
+
+model MembershipReview {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  round Int
+  version Int @default(1)
+  status String @db.VarChar(16)
+  snapshotName String @db.VarChar(100)
+  snapshotDepartment String? @db.VarChar(100)
+  source String @db.VarChar(20)
+  submittedAt DateTime? @db.Timestamptz(3)
+  importedAt DateTime? @db.Timestamptz(3)
+  sortAt DateTime @db.Timestamptz(3)
+  reviewerId String? @db.Uuid
+  reviewedAt DateTime? @db.Timestamptz(3)
+  rejectionReason String?
+  legacyDecisionUnknown Boolean @default(false)
+  applicant User @relation("MembershipApplicant", fields: [userId], references: [id], onDelete: Restrict)
+  reviewer User? @relation("MembershipReviewer", fields: [reviewerId], references: [id], onDelete: Restrict)
+  events MembershipReviewEvent[]
+
+  @@unique([userId, round])
+  @@unique([id, userId, round])
+  @@index([status, sortAt, id])
+  @@map("membership_reviews")
+  @@schema("app")
+}
+
+model MembershipReviewEvent {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  reviewId String @db.Uuid
+  round Int
+  kind String @db.VarChar(16)
+  previousStatus MemberStatus?
+  nextStatus MemberStatus
+  actorId String? @db.Uuid
+  requestId String @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  subject User @relation("MembershipEventSubject", fields: [userId], references: [id], onDelete: Restrict)
+  actor User? @relation("MembershipEventActor", fields: [actorId], references: [id], onDelete: Restrict)
+  review MembershipReview @relation(fields: [reviewId, userId, round], references: [id, userId, round], onDelete: Restrict)
+
+  @@index([userId, createdAt])
+  @@map("membership_review_events")
+  @@schema("app")
 }

@@ -1,0 +1,146 @@
+{
+  "scope": "browser-edges",
+  "attempt": 1,
+  "timestamp": "2026-11-19T05:55:34.045Z",
+  "retry": 0,
+  "screenshots": 0,
+  "har": 0,
+  "clipboardAccess": 0,
+  "observations": {
+    "delayedListAndSyntheticEmptyDto": true,
+    "synthetic503SinglePostAndDatabaseUnchanged": true,
+    "actualSeparateSessionStale409SinglePostLatestResult": true,
+    "actualNetworkCancellation": true
+  },
+  "results": [
+    {
+      "name": "cdp-delayed-list-loading-and-synthetic-empty-list",
+      "result": "PASS"
+    },
+    {
+      "name": "503-response-shows-uncertain-result-with-single-post",
+      "result": "PASS"
+    },
+    {
+      "name": "real-stale-decision-refreshes-without-post-retry",
+      "result": "PASS"
+    },
+    {
+      "name": "wait-alternate-account-own-record",
+      "phase": "delayed-detail-logout-login-other-account",
+      "result": "FAIL",
+      "reason": "Browser condition timed out",
+      "diagnostics": [
+        {
+          "route": "/account-status",
+          "currentUser": false,
+          "fields": [],
+          "blockedSignup": false,
+          "authUncertain": true,
+          "sessionError": false,
+          "selfHeading": false,
+          "reviewError": false,
+          "reviewLoading": false,
+          "reviewRecords": 0,
+          "pendingRecord": false,
+          "listButtons": 0,
+          "responses": [
+            {
+              "kind": "auth",
+              "status": 200
+            },
+            {
+              "kind": "admin-review",
+              "status": 200
+            },
+            {
+              "kind": "admin-review",
+              "status": 200
+            },
+            {
+              "kind": "admin-review",
+              "status": 200
+            },
+            {
+              "kind": "admin-review",
+              "status": 200
+            },
+            {
+              "kind": "admin-review",
+              "status": 200
+            },
+            {
+              "kind": "admin-review",
+              "status": 503
+            },
+            {
+              "kind": "admin-review",
+              "status": 200
+            },
+            {
+              "kind": "admin-review",
+              "status": 200
+            },
+            {
+              "kind": "admin-review",
+              "status": 200
+            },
+            {
+              "kind": "admin-review",
+              "status": 200
+            },
+            {
+              "kind": "admin-review",
+              "status": 200
+            },
+            {
+              "kind": "admin-review",
+              "status": 409
+            },
+            {
+              "kind": "admin-review",
+              "status": 200
+            },
+            {
+              "kind": "admin-review",
+              "status": 200
+            },
+            {
+              "kind": "auth",
+              "status": 204
+            },
+            {
+              "kind": "auth",
+              "status": 200
+            },
+            {
+              "kind": "auth",
+              "status": 200
+            },
+            {
+              "kind": "auth",
+              "status": 200
+            },
+            {
+              "kind": "self-review",
+              "status": 401
+            },
+            {
+              "kind": "self-review",
+              "status": 401
+            },
+            {
+              "kind": "auth",
+              "status": 401
+            }
+          ]
+        }
+      ],
+      "values": "hidden"
+    },
+    {
+      "name": "own-fixtures-cleaned-baseline-preserved-profiles-removed",
+      "result": "PASS"
+    }
+  ]
+}
