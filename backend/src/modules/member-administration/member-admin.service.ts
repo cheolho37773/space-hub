@@ -5,7 +5,7 @@ import type { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../common/prisma/prisma.service.js';
 import { AuthService, type Actor } from '../auth/auth.service.js';
 import { AuthError, tokenHash } from '../auth/auth-security.js';
-import { requireFreshMfa, validMfa } from '../auth/auth.guards.js';
+import { validMfa } from '../auth/mfa-freshness.js';
 import { rejectionReason, reviewObject, reviewUuid, reviewVersion } from '../membership-review/review-policy.js';
 import { MemberAdminThrottleService } from './member-admin-throttle.service.js';
 import { literalMemberPattern, memberCursor, memberHistoryPage, memberPage, memberSearch } from './member-admin-policy.js';
@@ -220,7 +220,7 @@ export class MemberAdministrationService {
       return this.db.$transaction(async tx => {
         await lockMemberAdministration(tx, this.auth, [initialActor.id, id]);
         const actor = await this.actor(tx, request);
-        requireFreshMfa(actor);
+        this.auth.requireFreshMfa(actor);
         const row = await this.member(tx, id);
         if (row.statusVersion !== expectedVersion) throw new AuthError('MEMBER_STATUS_CONFLICT', 409);
         if (!reactivate && id === actor.id) throw new AuthError('SELF_SUSPENSION_FORBIDDEN', 409);

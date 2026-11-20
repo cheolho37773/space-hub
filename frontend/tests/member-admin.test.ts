@@ -35,7 +35,7 @@ const admin: AuthState = {
   },
   access: 'MEMBER',
   assurance: 'PASSWORD_TOTP',
-  mfa: { required: true, factorState: 'ACTIVE', verified: true, freshUntil: '2030-01-01T00:05:00Z' },
+  mfa: { freshnessPolicy: 'RECENT' as const, required: true, factorState: 'ACTIVE', verified: true, freshUntil: '2030-01-01T00:05:00Z' },
   csrfToken: 'synthetic-csrf',
 };
 
@@ -151,7 +151,7 @@ test('fresh and allowedActions restrictions prevent outgoing mutations', async (
   await controller.select(id);
   assert.equal(await controller.change('SUSPEND', '합성'), false);
   assert.equal(posts, 0);
-  assert.match(controller.getSnapshot().message, /최근 5분/);
+  assert.match(controller.getSnapshot().message, /추가 인증의 유효 상태/);
   controller.dispose();
 
   const restricted = await setup(async (path) => response(path, {
@@ -191,12 +191,12 @@ test('ordinary and recovery sessions never start member administration requests'
       ...admin,
       user: { ...admin.user!, role: 'MEMBER' as const },
       assurance: 'PASSWORD_ONLY' as const,
-      mfa: { required: false, factorState: 'NONE' as const, verified: false, freshUntil: null },
+      mfa: { freshnessPolicy: 'RECENT' as const, required: false, factorState: 'NONE' as const, verified: false, freshUntil: null },
     },
     {
       ...admin,
       assurance: 'RECOVERY_ONLY' as const,
-      mfa: { required: true, factorState: 'RECOVERY_REQUIRED' as const, verified: false, freshUntil: null },
+      mfa: { freshnessPolicy: 'RECENT' as const, required: true, factorState: 'RECOVERY_REQUIRED' as const, verified: false, freshUntil: null },
     },
   ]) {
     let calls = 0;

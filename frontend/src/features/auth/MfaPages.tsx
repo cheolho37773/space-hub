@@ -3,6 +3,7 @@ import type { FormEvent, ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useAuth } from './AuthProvider.tsx';
 import { MfaController } from './mfa.ts';
+import type { FreshnessPolicy } from './session.ts';
 import { Button, LinkButton } from '../../shared/ui/Button.tsx';
 import { Feedback } from '../../shared/ui/Feedback.tsx';
 import { Icon } from '../../shared/ui/Icon.tsx';
@@ -173,6 +174,36 @@ export function Otp({ value, onChange, disabled }: {
     disabled={disabled}
   />;
 }
+export function VerifiedMfaContent({
+  policy,
+  fresh,
+  recoveryCodesRemaining,
+  children,
+}: {
+  policy: FreshnessPolicy;
+  fresh: boolean;
+  recoveryCodesRemaining?: number;
+  children: ReactNode;
+}) {
+  const developmentSession = policy === 'DEV_SESSION';
+
+  return <>
+    <Feedback
+      tone="success"
+      title="추가 인증 완료"
+      description={developmentSession
+        ? '개발용: 현재 로그인 세션 동안 추가 인증 유지'
+        : fresh
+          ? '최근 5분 이내 인증이 유효합니다. 중요 작업 재인증은 5분 동안 유지됩니다.'
+          : '현재 세션은 추가 인증되었습니다. 중요 작업 전 비밀번호와 새 번호로 재인증하세요. 재인증은 5분 동안 유지됩니다.'}
+    />
+    {recoveryCodesRemaining !== undefined && <p className="security-code-count">
+      남은 복구 코드: <strong>{recoveryCodesRemaining}개</strong>
+    </p>}
+    {!developmentSession && children}
+  </>;
+}
+
 export function MfaPage() {
   const session = useAuth();
   const mfa = useMfa();
@@ -358,22 +389,20 @@ export function MfaPage() {
                 className="auth-card security-primary"
                 aria-label="현재 인증과 재인증"
               >
-                <Feedback
-                  tone="success"
-                  title="추가 인증 완료"
-                  description={fresh ? '현재 세션에서 중요 작업을 위한 최근 인증이 유효합니다.' : '현재 세션은 추가 인증되었습니다. 중요 작업 전 비밀번호와 새 번호로 재인증하세요.'}
-                />
-                {mfa.security && <p
-                  className="security-code-count"
-                >남은 복구 코드: <strong>{mfa.security.recoveryCodesRemaining}개</strong></p>}
-                <PasswordForm
-                  title="중요 작업 재인증"
-                  codeRequired
-                  disabled={disabled}
-                  onSubmit={async (password, otp) => {
-                    await controller.action('reauth', { password, code: otp });
-                  }}
-                />
+                <VerifiedMfaContent
+                  policy={auth.mfa.freshnessPolicy}
+                  fresh={fresh}
+                  recoveryCodesRemaining={mfa.security?.recoveryCodesRemaining}
+                >
+                  <PasswordForm
+                    title="중요 작업 재인증"
+                    codeRequired
+                    disabled={disabled}
+                    onSubmit={async (password, otp) => {
+                      await controller.action('reauth', { password, code: otp });
+                    }}
+                  />
+                </VerifiedMfaContent>
               </section>
               <aside
                 className="auth-card security-tools"

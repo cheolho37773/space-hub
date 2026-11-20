@@ -1,5 +1,7 @@
 # F17 운영자 MFA·복구 API 계약
 
+후속 DEV01 확장: 사용자 승인된 [DEV01 freshness 계약](DEV01-mfa-freshness.md)이 AuthState.mfa/보안 요약에 `freshnessPolicy`를 추가한다. 기본5분은 유지하고 개발 전용 명시 설정만 세션 한정 예외를 허용한다. DEV01 구현/검증 상태는 PLAN-015를 따르며 아래 F17 완료 기록과 구분한다.
+
 버전 **v1.0 승인 기준** · 2026-11-18 KST · 2026-11-19 사용자 확인 완료 · [PLAN-009](../plans/PLAN-009-F17-admin-mfa-recovery.md)과 함께 승인됨. 구현·독립 자동 QA·dev/test 적용·사용자 인증 앱 확인 완료. F06 AuthState의 아래 호환 변경과 MFA API를 하나의 계약으로 적용한다.
 
 ## 공통·AuthState 변경

@@ -26,6 +26,8 @@
 
 ## 3. 역할별 파일 위치·로딩
 
+DEV01의 `DEV_MFA_SESSION_FRESHNESS`는 비밀이 아닌 서버 정책 설정이지만, 다른 서버 설정과 함께 비추적 `backend/.env.app.dev`에서 관리한다. 정확한true를 검증된 loopback dev에서만 허용하고 미지정/false는 기본5분이다. test true/오타/상속 충돌은 시작 거절한다. frontend 환경 변수로 옮기지 않는다. 변경 후 IntelliJ backend를 다시 시작해야 하며 false/키 삭제 후 재시작으로 해제한다. [DEV01 계획](plans/PLAN-015-DEV01-development-mfa-session.md)·[실행 안내](../backend/docs/dev01-mfa-freshness.md)를 따른다.
+
 | 위치 | 용도 |
 | --- | --- |
 | `backend/.env` | 로컬 API·DB·연동 설정. 필요한 변수만 프로세스별 전달 |

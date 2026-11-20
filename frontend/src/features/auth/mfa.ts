@@ -1,9 +1,26 @@
-import { AuthError, SessionController, authMessage, authResponse, parseAuth } from './session.ts';
-import type { AuthState, AuthTransport } from './session.ts';
+import { AuthError, SessionController, authMessage, authResponse, parseAuth, parseFreshnessPolicy } from './session.ts';
+import type { AuthState, AuthTransport, FreshnessPolicy } from './session.ts';
 export type FactorState = 'NONE' | 'ACTIVE' | 'RECOVERY_REQUIRED';
 export type Enrollment = { enrollmentId: string; expiresAt: string; secret: string; otpauthUri: string; qrDataUrl: string };
 export type MfaStatus = { factorState: FactorState; enrollmentRequired: boolean; recoveryExpiresAt: string | null };
-export type MfaSecurity = { factorState: 'ACTIVE'; recoveryCodesRemaining: number; freshUntil: string | null };
+export type MfaSecurity = {
+  factorState: 'ACTIVE';
+  recoveryCodesRemaining: number;
+  freshUntil: string | null;
+  freshnessPolicy: FreshnessPolicy;
+};
+export function parseMfaSecurity(value: unknown): MfaSecurity {
+  const summary = record(value);
+  if (summary.factorState !== 'ACTIVE'
+    || !Number.isInteger(summary.recoveryCodesRemaining)
+    || Number(summary.recoveryCodesRemaining) < 0
+    || Number(summary.recoveryCodesRemaining) > 10
+    || !(summary.freshUntil === null || date(summary.freshUntil))) {
+    throw new Error('Invalid MFA response');
+  }
+  return { ...summary, freshnessPolicy: parseFreshnessPolicy(summary) } as MfaSecurity;
+}
+
 export type MfaView = {
   busy: boolean;
   message: string;
@@ -141,11 +158,7 @@ export class MfaController {
       let security: MfaSecurity | null = null;
       if (auth.mfa.verified && auth.assurance === 'PASSWORD_TOTP') {
         const summary = record(await (await authResponse(this.transport, 'mfa/security', { signal: run.signal })).json());
-        if (summary.factorState !== 'ACTIVE' || !Number.isInteger(summary.recoveryCodesRemaining)
-          || Number(summary.recoveryCodesRemaining) < 0
-          || Number(summary.recoveryCodesRemaining) > 10
-          || !(summary.freshUntil === null || date(summary.freshUntil))) throw new Error('Invalid MFA response');
-        security = summary as MfaSecurity;
+        security = parseMfaSecurity(summary);
       }
       if (run.generation === this.generation) this.update({
         ...this.view,

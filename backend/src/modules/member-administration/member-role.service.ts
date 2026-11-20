@@ -4,7 +4,6 @@ import type { Request, Response } from 'express';
 import { PrismaService } from '../../common/prisma/prisma.service.js';
 import { AuthService } from '../auth/auth.service.js';
 import { AuthError } from '../auth/auth-security.js';
-import { requireFreshMfa } from '../auth/auth.guards.js';
 import { reviewUuid } from '../membership-review/review-policy.js';
 import { MemberAdministrationService } from './member-admin.service.js';
 import { MemberAdminThrottleService } from './member-admin-throttle.service.js';
@@ -84,7 +83,7 @@ export class MemberRoleService {
       return this.db.$transaction(async tx => {
         await lockMemberAdministration(tx, this.auth, [initialActor.id, id]);
         const actor = await this.members.actor(tx, request);
-        requireFreshMfa(actor);
+        this.auth.requireFreshMfa(actor);
         const row = await this.members.member(tx, id);
         if (row.statusVersion !== data.expectedVersion) throw new AuthError('MEMBER_ROLE_CONFLICT', 409);
         if (row.id === actor.id) throw new AuthError('SELF_ROLE_CHANGE_FORBIDDEN', 409);

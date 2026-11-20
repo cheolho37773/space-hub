@@ -185,7 +185,7 @@ export function memberMessage(error: unknown): string {
       SELF_SUSPENSION_FORBIDDEN: '본인 계정은 정지할 수 없습니다.',
       LAST_ADMIN_PROTECTED: '이용 가능한 전체 운영자를 최소 1명 유지해야 합니다.',
       STATUS_ORIGIN_UNKNOWN: '정지 출처를 확인할 수 없어 재활성화할 수 없습니다.',
-      MFA_FRESH_REQUIRED: '최근 5분 이내 재인증이 필요합니다. 계정 보안에서 재인증한 뒤 직접 다시 결정해 주세요.',
+      MFA_FRESH_REQUIRED: '추가 인증의 유효 상태를 확인해야 합니다. 계정 보안에서 확인한 뒤 직접 다시 결정해 주세요.',
       MFA_REQUIRED: '운영자 추가 인증이 필요합니다.',
       MFA_RECOVERY_RESTRICTED: '복구 전용 세션에서는 회원 관리를 이용할 수 없습니다.',
       VALIDATION_FAILED: '검색 조건·사유·회원 상태 버전을 확인해 주세요.',

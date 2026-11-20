@@ -7,6 +7,7 @@ import { AppModule } from '../src/app.module.js';
 import { PrismaService } from '../src/common/prisma/prisma.service.js';
 import { configureHttp } from '../src/common/http/configure.js';
 import { AuthError } from '../src/modules/auth/auth-security.js';
+import { requireFreshMfa } from '../src/modules/auth/mfa-freshness.js';
 import type { Actor, AuthService } from '../src/modules/auth/auth.service.js';
 import { MemberAdministrationService } from '../src/modules/member-administration/member-admin.service.js';
 import { MemberAdminThrottleService } from '../src/modules/member-administration/member-admin-throttle.service.js';
@@ -123,6 +124,7 @@ test('F10 role transaction shares advisory order, rechecks actor/fresh and rolls
     }
   } as unknown as PrismaService;
   const auth = {
+    requireFreshMfa,
     authenticate: async () => ({ ...actor(), role: 'SUPER_ADMIN' }),
     actorInTransaction: async () => {
       order.push('actor-recheck');

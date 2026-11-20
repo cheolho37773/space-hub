@@ -9,7 +9,7 @@ const anonymous: AuthState = {
   session: null,
   access: 'ANONYMOUS',
   assurance: 'NONE',
-  mfa: { required: false, factorState: 'NONE', verified: false, freshUntil: null },
+  mfa: { freshnessPolicy: 'RECENT' as const, required: false, factorState: 'NONE', verified: false, freshUntil: null },
   csrfToken: 'synthetic-anonymous'
 };
 const fields: SignupFields = {
@@ -163,7 +163,7 @@ test(
       session: { absoluteExpiresAt: '2030-01-01T08:00:00Z', idleExpiresAt: '2030-01-01T00:30:00Z' },
       access: 'MEMBER',
       assurance: 'PASSWORD_ONLY',
-      mfa: { required: false, factorState: 'NONE', verified: false, freshUntil: null },
+      mfa: { freshnessPolicy: 'RECENT' as const, required: false, factorState: 'NONE', verified: false, freshUntil: null },
       csrfToken: 'synthetic-member'
     };
     const auth = new SessionController(async () => Response.json(member));
