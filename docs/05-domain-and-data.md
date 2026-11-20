@@ -30,7 +30,7 @@ erDiagram
 | AuthIdentity | 회원 ID, 제공자, 제공자 subject. `(provider, subject)` 유일. 초기 OAuth 제공자는 Google만 허용하고 Kakao·Naver는 고도화 시 확장 |
 | Session | 회원 ID, 세션 식별자 해시, 만료·철회 시각, 보안상 필요한 최소 메타데이터 |
 | MembershipReview | 회원 ID, 신청 차수, 처리 결과·처리자·처리 시각·반려 사유 |
-| RoleAssignment | F10 권한 관리에서 구체화할 역할·담당 범위. F05 초기 역할은 SUPER_ADMIN/MEMBER, 건물 관리자 채택은 미정 |
+| RoleAssignment / MemberRoleEvent | F10은 기존 User.role의 SUPER_ADMIN/MEMBER와 지정·회수 이력을 구체화. 건물 관리자/담당 관계는 D-56에 따라 고도화 H09, 초기 범위 테이블은 생성하지 않음 |
 | PasswordResetToken | 토큰 해시, 회원 ID, 만료·사용 시각. 발급·소비 횟수 제한 |
 | PrivacyRequest | 본인 확인 결과 참조, 요청 유형·대상·담당자·처리 결과. 불필요한 신분증 원본 저장 금지 |
 | RetentionPolicy / PurgeRun | 데이터별 기준·기간·예외, 정리 실행 결과. 원문 개인정보를 파기 이력에 복제하지 않음 |

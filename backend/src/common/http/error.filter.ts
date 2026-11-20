@@ -30,6 +30,9 @@ const AUTH_ERRORS: Record<string, [number, string]> = {
   SELF_SUSPENSION_FORBIDDEN: [409, 'Self suspension forbidden'],
   LAST_ADMIN_PROTECTED: [409, 'Last active administrator protected'],
   STATUS_ORIGIN_UNKNOWN: [409, 'Suspension origin unknown'],
+  MEMBER_ROLE_CONFLICT: [409, 'Member role changed'],
+  SELF_ROLE_CHANGE_FORBIDDEN: [409, 'Self role change forbidden'],
+  ADMIN_LOGIN_METHOD_UNSUPPORTED: [409, 'Administrator login method unsupported'],
 };
 const ERRORS: Record<number, [string, string]> = {
   400: ['VALIDATION_FAILED', 'Request validation failed'],

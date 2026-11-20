@@ -63,6 +63,8 @@ model User {
   performedMembershipEvents MembershipReviewEvent[] @relation("MembershipEventActor")
   statusEvents MemberStatusEvent[] @relation("MemberStatusSubject")
   performedStatusEvents MemberStatusEvent[] @relation("MemberStatusActor")
+  roleEvents MemberRoleEvent[] @relation("MemberRoleSubject")
+  performedRoleEvents MemberRoleEvent[] @relation("MemberRoleActor")
   credential PasswordCredential?
   events MemberSecurityEvent[] @relation("SubjectEvents")
   performedEvents MemberSecurityEvent[] @relation("ActorEvents")
@@ -278,5 +280,27 @@ model MemberStatusEvent {
   @@unique([userId, nextVersion])
   @@index([userId, createdAt, id])
   @@map("member_status_events")
+  @@schema("app")
+}
+
+model MemberRoleEvent {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  actorId String @db.Uuid
+  action String @db.VarChar(16)
+  previousRole MemberRole
+  nextRole MemberRole
+  memberStatusAtChange MemberStatus
+  previousVersion Int
+  nextVersion Int
+  reason String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  requestId String @db.Uuid
+  subject User @relation("MemberRoleSubject", fields: [userId], references: [id], onDelete: Restrict)
+  actor User @relation("MemberRoleActor", fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, nextVersion])
+  @@index([userId, createdAt, id])
+  @@map("member_role_events")
   @@schema("app")
 }

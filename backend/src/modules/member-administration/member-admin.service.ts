@@ -9,6 +9,8 @@ import { requireFreshMfa, validMfa } from '../auth/auth.guards.js';
 import { rejectionReason, reviewObject, reviewUuid, reviewVersion } from '../membership-review/review-policy.js';
 import { MemberAdminThrottleService } from './member-admin-throttle.service.js';
 import { literalMemberPattern, memberCursor, memberHistoryPage, memberPage, memberSearch } from './member-admin-policy.js';
+import { lockMemberAdministration } from './member-admin-lock.js';
+import { roleAvailability } from './member-role-policy.js';
 
 const MEMBER_SELECT = {
   id: true,
@@ -57,13 +59,13 @@ export class MemberAdministrationService {
     }
   }
 
-  private admin(actor: Actor): void {
+  admin(actor: Actor): void {
     if (actor.mfaRecoveryUntil) throw new AuthError('MFA_RECOVERY_RESTRICTED', 403);
     if (actor.status !== 'ACTIVE' || actor.role !== 'SUPER_ADMIN') throw new AuthError('FORBIDDEN', 403);
     if (!validMfa(actor)) throw new AuthError('MFA_REQUIRED', 403);
   }
 
-  private async actor(tx: Tx, request: Request): Promise<Actor> {
+  async actor(tx: Tx, request: Request): Promise<Actor> {
     const token = this.auth.security.sessionToken(request);
     if (!token) throw new AuthError('SESSION_REQUIRED', 401);
     const actor = await this.auth.actorInTransaction(tx, tokenHash(token));
@@ -71,7 +73,7 @@ export class MemberAdministrationService {
     return actor;
   }
 
-  private async member(tx: Tx, id: string): Promise<MemberRow> {
+  async member(tx: Tx, id: string): Promise<MemberRow> {
     const row = await tx.user.findUnique({ where: { id }, select: MEMBER_SELECT });
     if (!row) throw new AuthError('MEMBER_NOT_FOUND', 404);
     return row;
@@ -90,7 +92,7 @@ export class MemberAdministrationService {
       && latest.nextStatus === 'SUSPENDED';
   }
 
-  private async detailDto(tx: Tx, row: MemberRow, actorId: string) {
+  async detailDto(tx: Tx, row: MemberRow, actorId: string) {
     const originKnown = await this.originKnown(tx, row);
     let restrictionCode: string | null = null;
     let allowedActions: ('SUSPEND' | 'REACTIVATE')[] = [];
@@ -113,7 +115,8 @@ export class MemberAdministrationService {
       ...summary(row),
       allowedActions,
       restrictionCode,
-      suspensionOrigin: row.status !== 'SUSPENDED' ? 'NOT_SUSPENDED' : originKnown ? 'F09' : 'UNKNOWN'
+      suspensionOrigin: row.status !== 'SUSPENDED' ? 'NOT_SUSPENDED' : originKnown ? 'F09' : 'UNKNOWN',
+      ...await roleAvailability(tx, row, actorId)
     };
   }
 
@@ -202,21 +205,6 @@ export class MemberAdministrationService {
     }));
   }
 
-  private async lockForChange(tx: Tx, ids: string[]): Promise<void> {
-    // F09 (and future F10) must acquire this transaction lock before any User lock.
-    await tx.$queryRaw`SELECT 1 AS locked FROM pg_advisory_xact_lock(193674,9)`;
-    const sorted = [...new Set(ids)].sort();
-    for (const id of sorted) {
-      await tx.$queryRaw`SELECT id FROM app.users WHERE id=${id}::uuid FOR UPDATE`;
-    }
-    for (const id of sorted) {
-      await this.auth.lockMfaRows(tx, id);
-    }
-    for (const id of sorted) {
-      await tx.$queryRaw`SELECT id FROM app.sessions WHERE "userId"=${id}::uuid ORDER BY id FOR UPDATE`;
-    }
-  }
-
   async changeStatus(request: Request, response: Response, idValue: unknown, value: unknown, reactivate: boolean) {
     const id = reviewUuid(idValue);
     const data = reviewObject(value, ['expectedVersion', 'reason']);
@@ -230,7 +218,7 @@ export class MemberAdministrationService {
     return this.safe(async () => {
       await this.throttle.reserve(initialActor.id, false);
       return this.db.$transaction(async tx => {
-        await this.lockForChange(tx, [initialActor.id, id]);
+        await lockMemberAdministration(tx, this.auth, [initialActor.id, id]);
         const actor = await this.actor(tx, request);
         requireFreshMfa(actor);
         const row = await this.member(tx, id);

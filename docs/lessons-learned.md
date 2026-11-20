@@ -136,6 +136,12 @@ F09 Chrome REAL1·2회차는 정지/재활성화 API와 이력 렌더가 정상�
 
 예방: 탐색 대상 URL과 인증/권한에 따른 최종 URL을 구분하고, 요청·helper 진입마다 대기 단계명을 갱신한다. 상태 API의 성공적인 익명 응답과 보호 API의401을 계약표에서 대조한 후 실행한다. 사유/쿠키 원문을 진단에 복사하지 않는다.
 
+### F10-TYPE-MOCK-01. 검증 객체의 union 반환형과 조회 대역의 ID 구분
+
+F10 backend 첫 build는 검증된 role을 담은 반환 객체 속성이 string으로 넓어져 TS2322로 실패했다. `memberRoleInput`의 반환형을 MEMBER/SUPER_ADMIN union으로 명시해 build2회차가 통과했다. 첫 transaction unit은 자기 ID 조회에도 대상 row를 반환하는 대역 오류로 실패했다. 요청 ID별 actor/subject를 구분하도록 대역 한 곳만 고치고 테스트 컴파일을 반영한 build3회차·실패 unit만2회차에 통과했다. 제품 정책/검증 기준은 바꾸지 않았고 성공한 다른3개 unit/F09 영향/이관 검사는 반복하지 않았다. [실행 순서·회차 근거](../backend/docs/f10-role-administration.md)를 재사용한다.
+
+예방: 경계 validator는 객체 속성의 리터럴 union도 명시해 widening을 확인하고, 조회 대역은 actor/subject ID와 실제 조회 시점의 snapshot 의미를 보존한다. 새 의미 없는 테스트를 추가하기보다 기존 선택 테스트 fixture/타입을 첫 빌드 전에 대조한다.
+
 ## 기록 양식
 
 ### 문제 ID: 작업별 고유 식별자

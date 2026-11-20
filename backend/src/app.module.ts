@@ -21,6 +21,8 @@ import { AdminMembershipReviewController, SelfMembershipReviewController } from 
 import { MemberAdministrationController } from './modules/member-administration/member-admin.controller.js';
 import { MemberAdministrationService } from './modules/member-administration/member-admin.service.js';
 import { MemberAdminThrottleService } from './modules/member-administration/member-admin-throttle.service.js';
+import { MemberRoleController } from './modules/member-administration/member-role.controller.js';
+import { MemberRoleService } from './modules/member-administration/member-role.service.js';
 
 @Module({})
 export class AppModule {
@@ -33,9 +35,11 @@ export class AppModule {
         MfaController,
         AdminMembershipReviewController,
         SelfMembershipReviewController,
-        MemberAdministrationController
+        MemberAdministrationController,
+        MemberRoleController
       ],
       providers: [
+        MemberRoleService,
         MemberAdministrationService,
         MemberAdminThrottleService,
         MembershipReviewService,

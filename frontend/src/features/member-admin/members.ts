@@ -24,6 +24,8 @@ export type MemberDetail = MemberSummary & {
   allowedActions: MemberAction[];
   restrictionCode: string | null;
   suspensionOrigin: 'F09' | 'UNKNOWN' | 'NOT_SUSPENDED';
+  allowedRoleChanges: MemberRole[];
+  roleRestrictionCode: string | null;
 };
 export type StatusEvent = {
   id: string;
@@ -39,7 +41,22 @@ export type StatusEvent = {
   };
   createdAt: string;
 };
-type Page<T> = {
+export type RoleEvent = {
+  id: string;
+  action: 'GRANTED' | 'REVOKED';
+  previousRole: MemberRole;
+  nextRole: MemberRole;
+  memberStatusAtChange: 'ACTIVE';
+  previousVersion: number;
+  nextVersion: number;
+  reason: string;
+  actor: {
+    id: string;
+    name: string;
+  };
+  createdAt: string;
+};
+export type Page<T> = {
   items: T[];
   nextCursor: string | null;
 };
@@ -50,6 +67,7 @@ export type MembersView = {
   list: Page<MemberSummary> | null;
   selected: MemberDetail | null;
   history: (Page<StatusEvent> & { originKnown: boolean }) | null;
+  roleHistory: Page<RoleEvent> | null;
 };
 
 const prefix = '/api/admin/members';
@@ -62,6 +80,7 @@ const defaults = (): MembersView => ({
   list: null,
   selected: null,
   history: null,
+  roleHistory: null,
 });
 
 function record(value: unknown): Record<string, unknown> {
@@ -92,7 +111,10 @@ function member(value: unknown, detail = false): MemberSummary | MemberDetail {
   if (detail && (!Array.isArray(body.allowedActions)
     || !body.allowedActions.every((action) => ['SUSPEND', 'REACTIVATE'].includes(String(action)))
     || !(body.restrictionCode === null || typeof body.restrictionCode === 'string')
-    || !['F09', 'UNKNOWN', 'NOT_SUSPENDED'].includes(String(body.suspensionOrigin)))) {
+    || !['F09', 'UNKNOWN', 'NOT_SUSPENDED'].includes(String(body.suspensionOrigin))
+    || !Array.isArray(body.allowedRoleChanges)
+    || !body.allowedRoleChanges.every((role) => ['MEMBER', 'SUPER_ADMIN'].includes(String(role)))
+    || !(body.roleRestrictionCode === null || typeof body.roleRestrictionCode === 'string'))) {
     throw new Error('Invalid member administration response');
   }
   return body as MemberSummary | MemberDetail;
@@ -110,6 +132,22 @@ function event(value: unknown): StatusEvent {
     throw new Error('Invalid member status history');
   }
   return body as StatusEvent;
+}
+
+function roleEvent(value: unknown): RoleEvent {
+  const body = record(value);
+  const actor = record(body.actor);
+  if (typeof body.id !== 'string' || !uuid.test(body.id)
+    || !['GRANTED', 'REVOKED'].includes(String(body.action))
+    || !['MEMBER', 'SUPER_ADMIN'].includes(String(body.previousRole))
+    || !['MEMBER', 'SUPER_ADMIN'].includes(String(body.nextRole))
+    || body.memberStatusAtChange !== 'ACTIVE'
+    || !positive(body.previousVersion) || !positive(body.nextVersion)
+    || typeof body.reason !== 'string' || !date(body.createdAt)
+    || typeof actor.id !== 'string' || !uuid.test(actor.id) || typeof actor.name !== 'string') {
+    throw new Error('Invalid member role history');
+  }
+  return body as RoleEvent;
 }
 
 function page<T>(value: unknown, decode: (item: unknown) => T): Page<T> {
@@ -156,6 +194,20 @@ export function memberMessage(error: unknown): string {
     return messages[error.code] ?? authMessage(error);
   }
   return '결과를 확인하지 못했습니다. 자동으로 다시 제출하지 않습니다. 최신 상태를 확인한 뒤 직접 다시 결정해 주세요.';
+}
+
+export function roleMessage(error: unknown): string {
+  if (error instanceof AuthError) {
+    const messages: Record<string, string> = {
+      MEMBER_ROLE_CONFLICT: '권한이나 회원 상태가 바뀌었습니다. 최신 정보를 확인한 뒤 직접 다시 결정해 주세요.',
+      MEMBER_STATE_INVALID: '이용 가능한 다른 회원만 권한을 변경할 수 있습니다.',
+      SELF_ROLE_CHANGE_FORBIDDEN: '본인 계정의 권한은 변경할 수 없습니다.',
+      LAST_ADMIN_PROTECTED: '이용 가능한 전체 운영자를 최소 1명 유지해야 합니다.',
+      ADMIN_LOGIN_METHOD_UNSUPPORTED: '직접 로그인 자격이 확인되지 않아 운영자로 지정할 수 없습니다.',
+    };
+    if (messages[error.code]) return messages[error.code];
+  }
+  return memberMessage(error);
 }
 
 export class MembersController {
@@ -282,7 +334,14 @@ export class MembersController {
   async select(id: string, message = '') {
     if (!this.available() || !uuid.test(id)) return;
     const run = this.begin();
-    this.update({ ...this.view, selected: null, history: null, busy: true, message });
+    this.update({
+      ...this.view,
+      selected: null,
+      history: null,
+      roleHistory: null,
+      busy: true,
+      message
+    });
     try {
       const [detail, history] = await Promise.all([
         this.send(`${prefix}/${id}`, run.signal),
@@ -379,4 +438,91 @@ export class MembersController {
       return false;
     }
   }
+
+  async loadRoleHistory(more = false) {
+    const selected = this.view.selected;
+    const current = this.view.roleHistory;
+    if (!this.available() || this.view.busy || !selected) return;
+    if (more && !current?.nextCursor) return;
+    const run = this.begin();
+    this.update({ ...this.view, busy: true });
+    try {
+      const query = new URLSearchParams({ limit: '20' });
+      if (more) query.set('cursor', current!.nextCursor!);
+      const result = page(
+        await this.send(`${prefix}/${selected.id}/role-history?${query}`, run.signal),
+        roleEvent
+      );
+      if (run.generation !== this.generation) return;
+      this.update({
+        ...this.view,
+        busy: false,
+        roleHistory: {
+          ...result,
+          items: [...(more ? current!.items : []), ...result.items],
+        },
+      });
+    } catch (error) {
+      await this.failure(error, run.generation);
+    }
+  }
+
+  async changeRole(role: MemberRole, reason: string): Promise<boolean> {
+    const selected = this.view.selected;
+    const auth = this.session.getSnapshot().auth;
+    if (!this.available() || this.view.busy || !selected?.allowedRoleChanges.includes(role)
+      || selected.id === auth?.user?.id || statusReasonError(reason)) return false;
+    if (!isFresh(auth)) {
+      this.update({
+        ...this.view,
+        message: roleMessage(new AuthError(403, 'MFA_FRESH_REQUIRED'))
+      });
+      return false;
+    }
+    const showHistory = this.view.roleHistory !== null;
+    const run = this.begin();
+    this.update({ ...this.view, busy: true, message: '' });
+    try {
+      const result = record(await this.send(`${prefix}/${selected.id}/role`, run.signal, {
+        expectedVersion: selected.statusVersion,
+        role,
+        reason: normalizedReason(reason),
+      }));
+      const changed = member(result.member, true) as MemberDetail;
+      if (run.generation !== this.generation) return false;
+      const list = this.view.list;
+      this.update({
+        ...this.view,
+        busy: false,
+        selected: changed,
+        roleHistory: null,
+        list: list
+          ? {
+              ...list,
+              items: list.items.map((item) => item.id === changed.id ? changed : item)
+                .filter((item) => this.view.filters.role === 'ALL' || item.role === this.view.filters.role),
+            }
+          : null,
+      });
+      await this.select(changed.id, role === 'SUPER_ADMIN'
+        ? '전체 운영자로 지정했습니다. 대상은 새 로그인 후 인증 앱 등록 또는 추가 인증을 완료해야 합니다.'
+        : '운영자 권한을 회수했습니다. 기존 관리 세션은 종료되며 새 로그인 후 일반 회원으로 이용합니다.');
+      if (showHistory && this.generation === run.generation + 1
+        && this.view.selected?.id === changed.id) {
+        await this.loadRoleHistory();
+      }
+      return true;
+    } catch (error) {
+      if (run.generation !== this.generation) return false;
+      if (!(error instanceof AuthError) || error.status === 409 || error.status === 503) {
+        await this.select(selected.id, roleMessage(error));
+      } else if (error instanceof AuthError && error.code === 'MFA_FRESH_REQUIRED') {
+        this.update({ ...this.view, busy: false, message: roleMessage(error) });
+      } else {
+        await this.failure(error, run.generation);
+      }
+      return false;
+    }
+  }
+
 }
