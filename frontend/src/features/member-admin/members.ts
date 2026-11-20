@@ -439,13 +439,17 @@ export class MembersController {
     }
   }
 
-  async loadRoleHistory(more = false) {
+  async loadRoleHistory(more = false, preserveMessage = false) {
     const selected = this.view.selected;
     const current = this.view.roleHistory;
     if (!this.available() || this.view.busy || !selected) return;
     if (more && !current?.nextCursor) return;
     const run = this.begin();
-    this.update({ ...this.view, busy: true });
+    this.update({
+      ...this.view,
+      busy: true,
+      message: preserveMessage ? this.view.message : '',
+    });
     try {
       const query = new URLSearchParams({ limit: '20' });
       if (more) query.set('cursor', current!.nextCursor!);
@@ -509,7 +513,7 @@ export class MembersController {
         : '운영자 권한을 회수했습니다. 기존 관리 세션은 종료되며 새 로그인 후 일반 회원으로 이용합니다.');
       if (showHistory && this.generation === run.generation + 1
         && this.view.selected?.id === changed.id) {
-        await this.loadRoleHistory();
+        await this.loadRoleHistory(false, true);
       }
       return true;
     } catch (error) {

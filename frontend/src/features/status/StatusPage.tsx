@@ -3,6 +3,8 @@ import { checkHealth } from '../../shared/api/health.ts';
 import type { HealthResult } from '../../shared/api/health.ts';
 import { Button } from '../../shared/ui/Button.tsx';
 import { Feedback, StatusBadge } from '../../shared/ui/Feedback.tsx';
+import { Icon } from '../../shared/ui/Icon.tsx';
+import type { IconName } from '../../shared/ui/Icon.tsx';
 import type { Tone } from '../../shared/ui/Feedback.tsx';
 
 const statusCopy = {
@@ -37,8 +39,8 @@ function useServiceStatus() {
           setCheckedAt(new Date());
         }
       } catch {
-      // Leaving the route aborts its request.
-    } finally {
+        // Leaving the route aborts its request.
+      } finally {
         if (active.current === controller) active.current = null;
       }
     },
@@ -61,20 +63,25 @@ function ServiceCard({
   detail,
   tone,
   status,
+  icon,
 }: {
   name: string;
   detail: string;
   tone: Tone;
   status: string;
+  icon: IconName;
 }) {
   return (
-    <section className="service-card">
-      <h2>
-        {name}
-      </h2>
-      <p>
-        {detail}
-      </p>
+    <section className="service-card diagnostic-service-card">
+      <div className="diagnostic-service-heading">
+        <span className="diagnostic-service-icon">
+          <Icon name={icon} size={25} />
+        </span>
+        <div>
+          <h2>{name}</h2>
+          <p>{detail}</p>
+        </div>
+      </div>
       <StatusBadge tone={tone}>
         {status}
       </StatusBadge>
@@ -102,49 +109,75 @@ export function StatusPage() {
   const id = result && 'requestId' in result ? result.requestId : undefined;
 
   return (
-    <div className="page">
+    <div className="page diagnostic-page">
       <div className="page-heading">
         <div>
+          <p className="eyebrow">서비스 연결</p>
           <h1>서비스 상태</h1>
           <p>API 서버와 데이터베이스의 연결 상태를 확인합니다.</p>
         </div>
-        <Button className="button--secondary" aria-disabled={!result} onClick={() => {
-          if (result) void check();
-        }}>
-          <span className="refresh-icon" aria-hidden="true">↻</span>
+        <Button
+          className="button--secondary"
+          aria-disabled={!result}
+          onClick={() => {
+            if (result) void check();
+          }}
+        >
+          <span
+            className="refresh-icon"
+            aria-hidden="true"
+          >↻</span>
           다시 확인
         </Button>
       </div>
-      <div className="status-region" role="status" aria-atomic="true">
-        <Feedback title={copy.title} description={copy.description} tone={tone}>
-          {id && <p className="request-id">요청 ID <code>
-            {id}
-          </code></p>}
-        </Feedback>
+      <div className="diagnostic-summary">
+        <div className="diagnostic-summary-icon">
+          <Icon name="activity" size={27} />
+        </div>
+        <div
+          className="status-region"
+          role="status"
+          aria-atomic="true"
+        >
+          <Feedback
+            title={copy.title}
+            description={copy.description}
+            tone={tone}
+          >
+            {id && <p className="request-id">요청 ID <code>
+              {id}
+            </code></p>}
+          </Feedback>
+        </div>
       </div>
       <div className="service-list">
         <ServiceCard
           name="API 서버"
+          icon="activity"
           detail="웹 요청을 처리하는 서버"
           tone={connected ? 'success' : result ? 'error' : 'neutral'}
           status={apiStatus}
         />
         <ServiceCard
           name="데이터베이스"
+          icon="database"
           detail="서비스 데이터에 대한 접근"
           tone={result?.kind === 'ready' ? 'success' : result?.kind === 'not-ready' ? 'warning' : 'neutral'}
           status={dbStatus}
         />
       </div>
-      <p className="last-check">
-        마지막 확인 <span>
-          {checkedAt
-            ? <time dateTime={checkedAt.toISOString()}>
-              {timeFormat.format(checkedAt)}
-            </time>
-            : '확인 기록 없음'}
-        </span>
-      </p>
+      <div className="diagnostic-footer">
+        <p className="last-check">
+          마지막 확인 <span>
+            {checkedAt
+              ? <time dateTime={checkedAt.toISOString()}>
+                {timeFormat.format(checkedAt)}
+              </time>
+              : '확인 기록 없음'}
+          </span>
+        </p>
+        <span>필요할 때 ‘다시 확인’으로 최신 상태를 확인하세요.</span>
+      </div>
     </div>
   );
 }

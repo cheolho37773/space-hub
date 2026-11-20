@@ -1,3 +1,4 @@
+import { Icon } from '../../shared/ui/Icon.tsx';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Link } from 'react-router';
 import { useAuth } from '../auth/AuthProvider.tsx';
@@ -39,9 +40,15 @@ export function ApplicationRecord({ application }: {
 }) {
   const admin = 'applicant' in application ? application : null;
 
-  return <article className="review-record">
-    <h3>{application.round}차 신청 · {labels[application.status]}</h3>
-    <dl>
+  return <article className="review-record application-record">
+    <div className="application-record-heading">
+      <Icon
+        name="review"
+        size={21}
+      />
+      <h3>{application.round}차 신청 · {labels[application.status]}</h3>
+    </div>
+    <dl className="application-fields">
       <dt>신청 이름</dt>
       <dd>{application.snapshot.name}</dd>
       <dt>부서</dt>
@@ -78,22 +85,27 @@ function History({ items, more, busy, onMore }: {
   busy: boolean;
   onMore: () => void;
 }) {
-  return <section
-    className="review-history"
-    aria-label="신청 차수 이력"
-  >
-    <h2>신청 차수 이력</h2>
-    {items.length === 0 && <p className="auth-help">신청 이력이 없습니다.</p>}
-    {items.map((application) => <ApplicationRecord
-      key={application.id}
-      application={application}
-    />)}
-    {more && <Button
-      className="button--secondary"
-      disabled={busy}
-      onClick={onMore}
-    >이력 더 보기</Button>}
-  </section>;
+  return <details className="application-history">
+    <summary><span>신청 차수 이력</span><Icon
+      name="arrow"
+      size={17}
+    /></summary>
+    <div
+      className="application-history-content"
+      aria-label="신청 차수 이력"
+    >
+      {items.length === 0 && <p className="auth-help">신청 이력이 없습니다.</p>}
+      {items.map((application) => <ApplicationRecord
+        key={application.id}
+        application={application}
+      />)}
+      {more && <Button
+        className="button--secondary"
+        disabled={busy}
+        onClick={onMore}
+      >이력 더 보기</Button>}
+    </div>
+  </details>;
 }
 
 function DecisionForm({ application, controller, busy }: {
@@ -106,24 +118,24 @@ function DecisionForm({ application, controller, busy }: {
   const error = reasonError(reason);
 
   return <section
-    className="review-decision"
+    className="application-decision"
     aria-label="신청 심사"
   >
     <h2>신청 심사</h2>
     <p className="auth-help">결정하면 신청자의 기존 세션이 종료됩니다. 신청자는 다시 로그인해야 합니다.</p>
-    <div className="review-actions">
+    {!decision && <div className="review-actions">
       <Button
         disabled={busy}
         onClick={() => setDecision('approve')}
       >승인 준비</Button>
       <Button
-        className="button--secondary"
+        className="button--danger"
         disabled={busy}
         onClick={() => setDecision('reject')}
       >반려 준비</Button>
-    </div>
+    </div>}
     {decision && <form
-      className="auth-form"
+      className="auth-form application-confirmation"
       onSubmit={(event) => {
         event.preventDefault();
         void controller.decide(decision, reason).then((ok) => {
@@ -207,7 +219,7 @@ export function AdminMembershipPage() {
 
   const fresh = isFresh(session.auth, clock);
 
-  return <div className="page review-page">
+  return <div className="page review-page membership-page">
     <div className="page-heading">
       <div>
         <p className="eyebrow">MEMBERSHIP REVIEW</p>
@@ -243,7 +255,7 @@ export function AdminMembershipPage() {
             role="status"
             aria-live="polite"
           >{review.message || (review.busy ? '신청을 확인하고 있습니다…' : '최신 상태 확인은 아래 버튼을 이용하세요.')}</p>
-          <div className="review-actions">
+          <div className="review-actions membership-toolbar">
             <label
               className="field"
               htmlFor="review-status"
@@ -272,27 +284,36 @@ export function AdminMembershipPage() {
             >목록 새로 확인</Button>
           </div>
           <div
-            className="review-layout"
+            className="review-layout membership-review-layout"
             aria-busy={review.busy}
           >
             <section
-              className="auth-card review-list"
+              className="auth-card review-list membership-list"
               aria-label="가입 신청 목록"
             >
-              <h2>{labels[review.status]} 신청</h2>
+              <div className="membership-list-heading">
+                <h2>{labels[review.status]} 신청</h2>
+                {review.list && <span>{review.list.items.length}건 표시 중</span>}
+              </div>
               {review.list?.items.length === 0 && <p className="auth-help">해당 상태의 신청이 없습니다.</p>}
               {review.list?.items.map((application) => <Button
                 key={application.id}
-                className="button--secondary review-list-item"
+                className="button--secondary review-list-item membership-list-row"
                 disabled={review.busy}
                 aria-pressed={review.selected?.id === application.id}
                 onClick={() => {
                   void controller.select(application.id);
                 }}
               >
-                <span>{application.snapshot.name} · {application.round}차</span>
-                <small>{application.applicant.email}</small>
-                <small>{date(application.sortAt)}</small>
+                <span
+                  className="application-row-avatar"
+                  aria-hidden="true"
+                >{[...application.snapshot.name][0]}</span>
+                <span className="application-row-copy">
+                  <strong>{application.snapshot.name} · {application.round}차</strong>
+                  <small>{application.applicant.email}</small>
+                  <small>{date(application.sortAt)}</small>
+                </span>
               </Button>)}
               {review.list?.nextCursor && <Button
                 disabled={review.busy}
@@ -302,38 +323,50 @@ export function AdminMembershipPage() {
               >신청 더 보기</Button>}
             </section>
             <section
-              className="auth-card review-detail"
+              className="auth-card application-detail"
               aria-label="선택한 신청 상세"
             >
-              <h2>신청 상세</h2>
-              {!review.selected && <p className="auth-help">목록에서 신청을 선택하세요.</p>}
-              {review.selected && <>
-                <ApplicationRecord application={review.selected} />
-                {review.selected.canReview && fresh && <DecisionForm
-                  key={`${review.selected.id}/${review.selected.version}`}
-                  application={review.selected}
-                  controller={controller}
-                  busy={review.busy}
-                />}
-                {review.history && <History
-                  items={review.history.items}
-                  more={!!review.history.nextCursor}
-                  busy={review.busy}
-                  onMore={() => {
-                    void controller.historyMore();
-                  }}
-                />}
-              </>}
+              <div className="membership-list-heading">
+                <h2>신청 상세</h2>
+              </div>
+              <div className="application-detail-content">
+                {!review.selected && <div className="application-empty">
+                  <Icon
+                    name="review"
+                    size={30}
+                  />
+                  <h3>심사할 신청을 선택하세요</h3>
+                  <p>신청 정보와 과거 차수를 확인한 뒤 승인하거나 반려할 수 있습니다.</p>
+                </div>}
+                {review.selected && <>
+                  <ApplicationRecord application={review.selected} />
+                  {review.selected.canReview && fresh && <DecisionForm
+                    key={`${review.selected.id}/${review.selected.version}`}
+                    application={review.selected}
+                    controller={controller}
+                    busy={review.busy}
+                  />}
+                  {review.history && <History
+                    items={review.history.items}
+                    more={!!review.history.nextCursor}
+                    busy={review.busy}
+                    onMore={() => {
+                      void controller.historyMore();
+                    }}
+                  />}
+                </>}
+              </div>
             </section>
           </div>
         </>}
   </div>;
 }
 
-function ResubmitForm({ application, controller, busy }: {
+function ResubmitForm({ application, controller, busy, onCancel }: {
   application: Application;
   controller: ReviewController;
   busy: boolean;
+  onCancel: () => void;
 }) {
   const [name, setName] = useState(application.snapshot.name);
   const [department, setDepartment] = useState(application.snapshot.department || '');
@@ -341,7 +374,7 @@ function ResubmitForm({ application, controller, busy }: {
   const error = profileError(name, department);
 
   return <form
-    className="auth-form review-decision"
+    className="auth-form application-resubmit-form"
     aria-busy={busy}
     onSubmit={(event) => {
       event.preventDefault();
@@ -388,6 +421,11 @@ function ResubmitForm({ application, controller, busy }: {
         disabled={busy}
         onClick={() => setConfirming(false)}
       >수정으로 돌아가기</Button>}
+      <Button
+        className="button--secondary"
+        disabled={busy}
+        onClick={onCancel}
+      >재신청 취소</Button>
     </div>
   </form>;
 }
@@ -395,6 +433,13 @@ function ResubmitForm({ application, controller, busy }: {
 export function SelfMembership() {
   const review = useReview();
   const { controller, session } = review;
+  const [editing, setEditing] = useState(false);
+  const applicationId = review.self?.current?.id;
+  const applicationVersion = review.self?.current?.version;
+
+  useEffect(() => {
+    setEditing(false);
+  }, [session.auth?.user?.id, applicationId, applicationVersion]);
 
   useEffect(() => {
     if (session.auth?.user && !session.busy) void controller.loadSelf();
@@ -403,10 +448,19 @@ export function SelfMembership() {
   if (!session.auth?.user) return null;
 
   return <section
-    className="auth-card review-detail"
+    className="auth-card self-application"
     aria-label="본인 가입 신청"
   >
-    <h2>내 가입 신청</h2>
+    <div className="self-application-heading">
+      <div>
+        <h2>내 가입 신청</h2>
+        <p>현재 신청과 다음 단계를 확인하세요.</p>
+      </div>
+      <Icon
+        name="review"
+        size={22}
+      />
+    </div>
     <p
       role="status"
       aria-live="polite"
@@ -423,11 +477,24 @@ export function SelfMembership() {
       {review.self.current
         ? <ApplicationRecord application={review.self.current} />
         : <p className="auth-help">이 계정에는 가입 심사 이력이 없습니다.</p>}
-      {review.self.canResubmit && review.self.current && <ResubmitForm
+      {review.self.canResubmit && review.self.current && !editing && <div
+        className="application-next-action"
+      >
+        <div>
+          <h3>신청 정보를 다시 확인해 주세요</h3>
+          <p>반려 사유를 확인하고 이름·부서를 수정해 재신청할 수 있습니다.</p>
+        </div>
+        <Button
+          disabled={review.busy}
+          onClick={() => setEditing(true)}
+        >정보 수정 후 재신청</Button>
+      </div>}
+      {review.self.canResubmit && review.self.current && editing && <ResubmitForm
         key={`${review.self.current.id}/${review.self.current.version}`}
         application={review.self.current}
         controller={controller}
         busy={review.busy}
+        onCancel={() => setEditing(false)}
       />}
       {review.selfHistory && <History
         items={review.selfHistory.items}

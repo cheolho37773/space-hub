@@ -1,6 +1,6 @@
 import { MembersPage } from '../features/member-admin/MembersPage.tsx';
 import { AdminMembershipPage } from '../features/membership/ReviewPages.tsx';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { matchPath, Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router';
 import { StatusPage } from '../features/status/StatusPage.tsx';
 import { LinkButton } from '../shared/ui/Button.tsx';
@@ -9,6 +9,9 @@ import { SignupCompletePage, SignupFlowProvider, SignupPage } from '../features/
 import { MfaPage, MfaProvider, MfaRecoverPage, RecoveryCodesPage } from '../features/auth/MfaPages.tsx';
 import { needsMfa } from '../features/auth/mfa.ts';
 import { AuthProvider, useAuth } from '../features/auth/AuthProvider.tsx';
+import { Icon } from '../shared/ui/Icon.tsx';
+import type { IconName } from '../shared/ui/Icon.tsx';
+import { canManage } from '../features/membership/review.ts';
 import { AccountStatusPage, AuthNavigation, AuthNotice, LoginPage } from '../features/auth/AuthPages.tsx';
 
 function Shell() {
@@ -16,6 +19,8 @@ function Shell() {
   const { auth } = useAuth();
   const main = useRef<HTMLElement>(null);
   const previousPath = useRef(pathname);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
 
   useEffect(
     () => {
@@ -45,27 +50,104 @@ function Shell() {
     [pathname]
   );
 
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMenuOpen(false);
+        menuButton.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [menuOpen]);
+
   if (needsMfa(auth)
-    && !['/security/mfa', '/security/mfa/recover', '/security/recovery-codes', '/account-status'].includes(pathname)) return <Navigate replace to="/security/mfa" />;
+    && !['/security/mfa', '/security/mfa/recover', '/security/recovery-codes', '/account-status'].includes(pathname)) return <Navigate
+      replace
+      to="/security/mfa"
+    />;
 
   return (
     <div className="shell">
-      <a className="skip-link" href="#main-content">본문 바로가기</a>
-      <header className="sidebar">
-        <div className="brand">
-          <span className="brand-symbol" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-            <i />
-          </span>
-          <span>space-hub</span>
+      <a
+        className="skip-link"
+        href="#main-content"
+      >본문 바로가기</a>
+      <header
+        className="sidebar"
+        data-open={menuOpen}
+      >
+        <div className="sidebar-heading">
+          <NavLink
+            className="brand"
+            to="/"
+            aria-label="space-hub 홈"
+          >
+            <span
+              className="brand-symbol"
+              aria-hidden="true"
+            >
+              <i />
+              <i />
+              <i />
+              <i />
+            </span>
+            <span>space-hub<small>WORKSPACE</small></span>
+          </NavLink>
+          <button
+            className="menu-toggle"
+            type="button"
+            ref={menuButton}
+            aria-label={menuOpen ? '메뉴 닫기' : '메뉴 열기'}
+            aria-expanded={menuOpen}
+            aria-controls="workspace-navigation"
+            onClick={() => setMenuOpen(!menuOpen)}
+          >
+            <Icon name={menuOpen ? 'close' : 'menu'} />
+            <span>메뉴</span>
+          </button>
         </div>
-        <nav className="navigation" aria-label="주 메뉴">
-          <NavLink to="/" end><span className="nav-icon nav-icon--home" aria-hidden="true" />홈</NavLink>
-          <NavLink to="/status" end><span className="nav-icon nav-icon--status" aria-hidden="true" />서비스 상태</NavLink>
-        </nav>
-        <AuthNavigation />
+        <div
+          className="sidebar-content"
+          id="workspace-navigation"
+          onClick={(event) => {
+            if (event.target instanceof Element && event.target.closest('a')) setMenuOpen(false);
+          }}
+        >
+          <nav
+            className="navigation"
+            aria-label="주 메뉴"
+          >
+            <p className="navigation-label">워크스페이스</p>
+            <NavLink
+              to="/"
+              end
+            >
+              <Icon name="home" />
+              <span>홈</span>
+            </NavLink>
+          </nav>
+          <AuthNavigation />
+          <nav
+            className="navigation navigation--support"
+            aria-label="지원 메뉴"
+          >
+            <p className="navigation-label">도움말 및 지원</p>
+            <NavLink
+              to="/status"
+              end
+            >
+              <Icon name="activity" />
+              <span>서비스 상태</span>
+            </NavLink>
+          </nav>
+          <p className="sidebar-footer">우리 팀을 위한 공간, space-hub</p>
+        </div>
       </header>
       <main
         className="main"
@@ -73,6 +155,10 @@ function Shell() {
         ref={main}
         tabIndex={-1}
       >
+        <div className="workspace-bar">
+          <span><span className="workspace-dot" />회사 워크스페이스</span>
+          <span className="workspace-bar-caption">회의실과 상담실을 한곳에서</span>
+        </div>
         <AuthNotice />
         <Outlet />
       </main>
@@ -81,32 +167,140 @@ function Shell() {
 }
 
 function Home() {
-  return (
-    <div className="page">
-      <section className="hero" aria-labelledby="home-heading">
-        <div className="hero-copy">
-          <h1 id="home-heading">사내 공간 예약</h1>
-          <p>회의실과 상담실을 한곳에서 관리하는 공간 예약 서비스입니다. 서비스 상태에서 API와 데이터베이스 연결을 확인할 수 있습니다.</p>
-          <LinkButton to="/status">서비스 상태 확인</LinkButton>
-        </div>
-        <div className="hero-art" aria-hidden="true">
-          <div className="floor-plan">
-            <span className="room room--top" />
-            <span className="room room--middle" />
-            <span className="room room--bottom" />
-            <span className="room room--side" />
-          </div>
-        </div>
-      </section>
+  const { auth } = useAuth();
+  const actions: {
+    to: string;
+    title: string;
+    description: string;
+    icon: IconName;
+  }[] = canManage(auth)
+    ? [
+        {
+          to: '/admin/membership-applications',
+          title: '가입 신청 심사',
+          description: '새로운 가입 신청과 심사 이력을 확인하세요.',
+          icon: 'review',
+        },
+        {
+          to: '/admin/members',
+          title: '회원 관리',
+          description: '회원 정보와 이용 상태, 운영자 권한을 관리하세요.',
+          icon: 'users',
+        },
+        {
+          to: '/security/mfa',
+          title: '계정 보안',
+          description: '추가 인증과 계정 보안 설정을 확인하세요.',
+          icon: 'shield',
+        },
+      ]
+    : auth?.user
+      ? [
+          {
+            to: '/account-status',
+            title: '내 계정 상태',
+            description: '가입 승인 상태와 본인의 신청 이력을 확인하세요.',
+            icon: 'user',
+          },
+          {
+            to: '/status',
+            title: '서비스 상태',
+            description: '서비스 연결 상태와 이용 환경을 확인하세요.',
+            icon: 'activity',
+          },
+        ]
+      : [
+          {
+            to: '/login',
+            title: '로그인',
+            description: '회사 계정으로 로그인하고 내 계정 상태를 확인하세요.',
+            icon: 'login',
+          },
+          {
+            to: '/signup',
+            title: '가입 신청',
+            description: '처음 이용한다면 회사 이메일로 가입을 신청하세요.',
+            icon: 'user',
+          },
+          {
+            to: '/status',
+            title: '서비스 상태',
+            description: '서비스 연결 상태와 이용 환경을 확인하세요.',
+            icon: 'activity',
+          },
+        ];
+
+  return <div className="page home-page">
+    <div className="page-heading">
+      <div>
+        <p className="eyebrow">YOUR TEAM. YOUR SPACE.</p>
+        <h1>함께 쓰는 공간,<br />하나의 워크스페이스.</h1>
+        <p>회의실과 상담실을 더 편리하게 이용하기 위한 우리 회사의 공간 서비스입니다.</p>
+      </div>
     </div>
-  );
+    <section
+      className="home-introduction"
+      aria-label="이용 안내"
+    >
+      <div className="home-introduction-icon"><Icon
+        name="spaces"
+        size={32}
+      /></div>
+      <div>
+        <p className="section-kicker">SPACE-HUB</p>
+        <h2>좋은 협업은, 함께하는 공간에서.</h2>
+        <p>회사 계정으로 가입하고 승인 상태를 확인하세요. 승인된 회원은 모든 건물을 이용할 수 있습니다.</p>
+      </div>
+      <span className="availability-note"><span />예약 기능 준비 중</span>
+    </section>
+    <section
+      className="home-shortcuts"
+      aria-labelledby="shortcut-heading"
+    >
+      <div className="section-heading">
+        <h2 id="shortcut-heading">{canManage(auth) ? '운영 업무 바로가기' : '지금 이용할 수 있어요'}</h2>
+        <span>필요한 기능을 빠르게 찾아보세요</span>
+      </div>
+      <div className="shortcut-grid">
+        {actions.map((action) => <NavLink
+          className="shortcut-card"
+          to={action.to}
+          key={action.to}
+        >
+          <span className="shortcut-icon"><Icon
+            name={action.icon}
+            size={24}
+          /></span>
+          <h3>{action.title}</h3>
+          <p>{action.description}</p>
+          <span className="shortcut-link">바로가기 <Icon
+            name="arrow"
+            size={18}
+          /></span>
+        </NavLink>)}
+      </div>
+    </section>
+    <div className="home-guide">
+      <span className="home-guide-icon"><Icon
+        name="shield"
+        size={22}
+      /></span>
+      <div>
+        <h2>회사 계정으로 안전하게 이용하세요</h2>
+        <p>모든 가입 신청은 운영자 승인 후 이용할 수 있습니다. 운영 업무에는 추가 인증이 필요합니다.</p>
+      </div>
+    </div>
+  </div>;
 }
 
 function MissingPage() {
   return (
     <div className="page">
       <h1>페이지를 찾을 수 없습니다</h1>
-      <Feedback title="홈에서 다시 시작하세요" description="열 수 없는 주소입니다.">
+      <Feedback
+        title="홈에서 다시 시작하세요"
+        description="열 수 없는 주소입니다."
+      >
         <LinkButton to="/">홈으로 돌아가기</LinkButton>
       </Feedback>
     </div>
@@ -120,18 +314,54 @@ export function App() {
         <SignupFlowProvider>
           <Routes>
             <Route element={<Shell />}>
-              <Route index element={<Home />} />
-              <Route path="security/mfa" element={<MfaPage />} />
-              <Route path="security/mfa/recover" element={<MfaRecoverPage />} />
-              <Route path="security/recovery-codes" element={<RecoveryCodesPage />} />
-              <Route path="signup" element={<SignupPage />} />
-              <Route path="signup-complete" element={<SignupCompletePage />} />
-              <Route path="login" element={<LoginPage />} />
-              <Route path="admin/members" element={<MembersPage />} />
-              <Route path="admin/membership-applications" element={<AdminMembershipPage />} />
-              <Route path="account-status" element={<AccountStatusPage />} />
-              <Route path="status" element={<StatusPage />} />
-              <Route path="*" element={<MissingPage />} />
+              <Route
+                index
+                element={<Home />}
+              />
+              <Route
+                path="security/mfa"
+                element={<MfaPage />}
+              />
+              <Route
+                path="security/mfa/recover"
+                element={<MfaRecoverPage />}
+              />
+              <Route
+                path="security/recovery-codes"
+                element={<RecoveryCodesPage />}
+              />
+              <Route
+                path="signup"
+                element={<SignupPage />}
+              />
+              <Route
+                path="signup-complete"
+                element={<SignupCompletePage />}
+              />
+              <Route
+                path="login"
+                element={<LoginPage />}
+              />
+              <Route
+                path="admin/members"
+                element={<MembersPage />}
+              />
+              <Route
+                path="admin/membership-applications"
+                element={<AdminMembershipPage />}
+              />
+              <Route
+                path="account-status"
+                element={<AccountStatusPage />}
+              />
+              <Route
+                path="status"
+                element={<StatusPage />}
+              />
+              <Route
+                path="*"
+                element={<MissingPage />}
+              />
             </Route>
           </Routes>
         </SignupFlowProvider>
