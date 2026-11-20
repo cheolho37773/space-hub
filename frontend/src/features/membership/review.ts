@@ -164,7 +164,7 @@ export function reviewMessage(error: unknown): string {
       APPLICATION_NOT_FOUND: '신청을 찾을 수 없습니다. 목록에서 다시 확인해 주세요.',
       APPLICATION_CONFLICT: '이미 처리되었거나 신청 차수가 바뀌었습니다. 최신 결과를 확인한 뒤 직접 다시 결정해 주세요.',
       APPLICATION_STATE_INVALID: '현재 신청 상태에서는 이 작업을 할 수 없습니다. 최신 상태를 확인해 주세요.',
-      MFA_FRESH_REQUIRED: '최근 5분 이내 추가 인증이 필요합니다. 계정 보안에서 재인증한 뒤 직접 다시 결정해 주세요.',
+      MFA_FRESH_REQUIRED: '추가 인증의 유효 상태를 확인해야 합니다. 계정 보안에서 확인한 뒤 직접 다시 결정해 주세요.',
       MFA_REQUIRED: '운영자 추가 인증 후 신청을 확인해 주세요.',
       MFA_RECOVERY_RESTRICTED: '복구 전용 세션에서는 가입 심사를 할 수 없습니다.',
       VALIDATION_FAILED: '이름·부서 또는 반려 사유와 신청 버전을 확인해 주세요.',

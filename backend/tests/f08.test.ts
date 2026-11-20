@@ -8,6 +8,7 @@ import type { PrismaService } from '../src/common/prisma/prisma.service.js';
 import { PrismaService as PrismaProvider } from '../src/common/prisma/prisma.service.js';
 import { AuthService, type Actor } from '../src/modules/auth/auth.service.js';
 import { AuthError } from '../src/modules/auth/auth-security.js';
+import { requireFreshMfa } from '../src/modules/auth/mfa-freshness.js';
 import { MembershipReviewService } from '../src/modules/membership-review/review.service.js';
 import { ReviewThrottleService } from '../src/modules/membership-review/review-throttle.service.js';
 import {
@@ -112,6 +113,7 @@ test('F08 decisions: sorted User/auth/Session/Review locks, tx freshness, OCC an
     }
   } as unknown as PrismaService;
   const auth = {
+    requireFreshMfa,
     authenticate: async () => actor(),
     actorInTransaction: async () => { order.push('actor-recheck'); return actor(); },
     lockMfaRows: async (_tx: unknown, id: string) => { order.push('mfa:' + id); },

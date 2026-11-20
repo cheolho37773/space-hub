@@ -1,11 +1,13 @@
 import { randomBytes, randomUUID } from 'node:crypto';
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { PrismaService } from '../../common/prisma/prisma.service.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { normalizeEmail } from '../members/member-policy.js';
 import { verifyPassword } from './password.service.js';
 import { AUTH_CONFIG, AuthError, AuthSecurity, tokenHash, type AuthConfig } from './auth-security.js';
+import { APP_CONFIG, type RuntimeConfig } from '../../common/config/runtime.js';
+import { mfaFreshUntil, requireFreshMfa, validMfa, type MfaFreshnessPolicy } from './mfa-freshness.js';
 
 type Tx = Prisma.TransactionClient;
 
@@ -38,12 +40,27 @@ const DUMMY = '$argon2id$v=19$m=19456,t=2,p=1$AAAAAAAAAAAAAAAAAAAAAA$AAAAAAAAAAA
 @Injectable()
 export class AuthService {
   readonly security: AuthSecurity;
+  readonly freshnessPolicy: MfaFreshnessPolicy;
 
   constructor(
     @Inject(PrismaService) private readonly db: PrismaService,
-    @Inject(AUTH_CONFIG) config: AuthConfig
+    @Inject(AUTH_CONFIG) config: AuthConfig,
+    @Optional() @Inject(APP_CONFIG) runtime?: RuntimeConfig
   ) {
     this.security = new AuthSecurity(config);
+    this.freshnessPolicy = runtime?.mfaFreshnessPolicy ?? 'RECENT';
+    if (runtime && (runtime.target !== config.target
+      || !['RECENT', 'DEV_SESSION'].includes(this.freshnessPolicy))) {
+      throw new Error('Authentication runtime policy mismatch; values hidden');
+    }
+    if (this.freshnessPolicy === 'DEV_SESSION'
+      && (runtime?.target !== 'dev' || runtime.host !== '127.0.0.1' || runtime.port !== 3000)) {
+      throw new Error('Session MFA freshness requires loopback development; values hidden');
+    }
+  }
+
+  requireFreshMfa(actor: Actor, now = Date.now()): void {
+    requireFreshMfa(actor, now, this.freshnessPolicy);
   }
 
   private async safe<T>(work: () => Promise<T>): Promise<T> {
@@ -122,26 +139,14 @@ export class AuthService {
   private state(actor: Actor | null, csrfToken: string) {
     const required = actor?.status === 'ACTIVE' && actor.role === 'SUPER_ADMIN',
       recovery = Boolean(actor?.mfaRecoveryUntil);
-    const verified = Boolean(
-      required &&
-      !recovery &&
-      actor?.factorState === 'ACTIVE' &&
-      actor.factorVersion === actor.mfaFactorVersion &&
-      actor.mfaVerifiedAt &&
-      actor.mfaVerifiedAt.getTime() <= Date.now()
-    );
+    const now = Date.now();
+    const verified = actor ? validMfa(actor, now) : false;
     const mfa = {
       required,
       factorState: required ? (actor?.factorState ?? 'NONE') : 'NONE',
       verified,
-      freshUntil: verified
-        ? new Date(
-          Math.min(
-            actor!.mfaVerifiedAt!.getTime() + 300000,
-            actor!.absoluteExpiresAt.getTime()
-          )
-        ).toISOString()
-        : null
+      freshUntil: mfaFreshUntil(actor, this.freshnessPolicy, now)?.toISOString() ?? null,
+      freshnessPolicy: this.freshnessPolicy
     };
 
     return actor

@@ -28,7 +28,7 @@ const admin: AuthState = {
   session: { absoluteExpiresAt: '2030-01-01T08:00:00Z', idleExpiresAt: '2030-01-01T00:30:00Z' },
   access: 'MEMBER',
   assurance: 'PASSWORD_TOTP',
-  mfa: { required: true, factorState: 'ACTIVE', verified: true, freshUntil: '2030-01-01T00:05:00Z' },
+  mfa: { freshnessPolicy: 'RECENT' as const, required: true, factorState: 'ACTIVE', verified: true, freshUntil: '2030-01-01T00:05:00Z' },
   csrfToken: 'synthetic-csrf',
 };
 
@@ -153,7 +153,7 @@ test('resubmit sends only current id/version/name/department and clears session 
     user: { ...admin.user!, role: 'MEMBER', status: 'REJECTED' },
     access: 'SELF_ONLY',
     assurance: 'PASSWORD_ONLY',
-    mfa: { required: false, verified: false, factorState: 'NONE', freshUntil: null },
+    mfa: { freshnessPolicy: 'RECENT' as const, required: false, verified: false, factorState: 'NONE', freshUntil: null },
   };
   const session = new SessionController(async () => Response.json(state));
   await session.refresh();
@@ -190,7 +190,7 @@ test('pending/rejected missing current fails closed; ordinary user cannot read a
     access: 'SELF_ONLY',
     assurance: 'PASSWORD_ONLY',
     user: { ...admin.user!, role: 'MEMBER', status: 'PENDING' },
-    mfa: { required: false, factorState: 'NONE', verified: false, freshUntil: null },
+    mfa: { freshnessPolicy: 'RECENT' as const, required: false, factorState: 'NONE', verified: false, freshUntil: null },
   });
   await controller.list();
   assert.equal(reads, 0);

@@ -6,7 +6,7 @@ import { PrismaService } from '../../common/prisma/prisma.service.js';
 import type { Prisma, MfaFactor } from '../../generated/prisma/client.js';
 import { AuthError, tokenHash } from './auth-security.js';
 import { AuthService, type Actor } from './auth.service.js';
-import { requireFreshMfa, validMfa } from './auth.guards.js';
+import { validMfa } from './mfa-freshness.js';
 import { MFA_CONFIG, MfaCrypto, type MfaConfig } from './mfa-crypto.js';
 import { verifyPassword } from './password.service.js';
 type Tx = Prisma.TransactionClient;
@@ -155,7 +155,7 @@ data: {
           if (!actor.mfaRecoveryUntil) throw new AuthError('MFA_RECOVERY_RESTRICTED', 403);
           purpose = 'RECOVERY';
         } else if (factor) {
-          requireFreshMfa(actor);
+          this.auth.requireFreshMfa(actor);
           purpose = 'REPLACE';
         } else if (actor.mfaRecoveryUntil) throw new AuthError('MFA_STATE_CONFLICT', 409);
         const id = randomUUID(), secret = this.crypto.seed(), expiresAt = new Date(Math.min(Date.now() + 300000, actor.absoluteExpiresAt.getTime(), actor.mfaRecoveryUntil?.getTime() ?? Infinity)), sealed = this.crypto.encrypt(secret, actor.id, `enrollment:${purpose}:${id}`), otpauthUri = this.crypto.uri(secret, actor.email);
@@ -215,7 +215,7 @@ value: {
         if (pending.purpose === 'INITIAL' && old
           || pending.purpose === 'RECOVERY' && (!actor.mfaRecoveryUntil || old?.state !== 'RECOVERY_REQUIRED')) throw new AuthError('MFA_STATE_CONFLICT', 409);
         if (pending.purpose === 'REPLACE') {
-          requireFreshMfa(actor);
+          this.auth.requireFreshMfa(actor);
           if (old?.state !== 'ACTIVE') throw new AuthError('MFA_STATE_CONFLICT', 409);
         }
         const seed = this.crypto.decrypt(pending, actor.id, `enrollment:${pending.purpose}:${pending.id}`), step = this.crypto.step(seed, data.code!);
@@ -320,7 +320,8 @@ where: {
         return {
           factorState: 'ACTIVE',
           recoveryCodesRemaining: count,
-          freshUntil: this.auth.stateFor(actor).mfa.freshUntil
+          freshUntil: this.auth.stateFor(actor).mfa.freshUntil,
+          freshnessPolicy: this.auth.freshnessPolicy
         };
       });
     } catch (error) {
@@ -336,7 +337,7 @@ where: {
       response,
       'RECOVERY_CODES_ROTATED',
       async (tx, actor) => {
-        requireFreshMfa(actor);
+        this.auth.requireFreshMfa(actor);
         return { value: { recoveryCodes: await this.codes(tx, actor, actor.factorVersion!) } };
       }
     );

@@ -2,6 +2,8 @@ import { Inject, Injectable, type CanActivate, type ExecutionContext } from '@ne
 import type { Request } from 'express';
 import { AuthService, type Actor } from './auth.service.js';
 import { AuthError } from './auth-security.js';
+import { validMfa } from './mfa-freshness.js';
+export { requireFreshMfa, validMfa } from './mfa-freshness.js';
 export type AuthenticatedRequest = Request & { actor?: Actor };
 @Injectable()
 export class SessionGuard implements CanActivate {
@@ -33,24 +35,11 @@ export class AdminMfaGuard extends ActiveMemberGuard {
     return true;
   }
 }
-export function validMfa(actor: Actor, now = Date.now()): boolean {
-  return actor.status === 'ACTIVE' && actor.role === 'SUPER_ADMIN' && !actor.mfaRecoveryUntil
-    && actor.factorState === 'ACTIVE'
-    && Boolean(actor.factorVersion)
-    && actor.mfaFactorVersion === actor.factorVersion
-    && Boolean(actor.mfaVerifiedAt)
-    && actor.mfaVerifiedAt!.getTime() <= now;
-}
-export function requireFreshMfa(actor: Actor, now = Date.now()): void {
-  if (actor.mfaRecoveryUntil) throw new AuthError('MFA_RECOVERY_RESTRICTED', 403);
-  if (!validMfa(actor, now)) throw new AuthError('MFA_REQUIRED', 403);
-  if (now - actor.mfaVerifiedAt!.getTime() >= 300000) throw new AuthError('MFA_FRESH_REQUIRED', 403);
-}
 @Injectable()
 export class FreshAdminMfaGuard extends AdminMfaGuard {
   override async canActivate(context: ExecutionContext): Promise<boolean> {
     await super.canActivate(context);
-    requireFreshMfa(context.switchToHttp().getRequest<AuthenticatedRequest>().actor!);
+    this.auth.requireFreshMfa(context.switchToHttp().getRequest<AuthenticatedRequest>().actor!);
     return true;
   }
 }

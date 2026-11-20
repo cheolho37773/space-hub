@@ -72,7 +72,9 @@ export function MembersPage() {
           {!fresh && <Feedback
             tone="warning"
             title="중요 작업 전 재인증이 필요합니다"
-            description="최근 5분 이내 추가 인증이 필요합니다. 재인증 후 돌아와 회원을 선택하고 직접 다시 결정하세요."
+            description={session.auth?.mfa.freshnessPolicy === 'DEV_SESSION'
+              ? '현재 로그인 세션의 추가 인증 상태를 확인해 주세요. 계정 보안에서 확인한 뒤 돌아와 직접 다시 결정하세요.'
+              : '최근 5분 이내 추가 인증이 필요합니다. 재인증 후 돌아와 회원을 선택하고 직접 다시 결정하세요.'}
           >
             <LinkButton to="/security/mfa">계정 보안에서 재인증</LinkButton>
           </Feedback>}

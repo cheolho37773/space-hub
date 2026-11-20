@@ -67,12 +67,20 @@ export function runtimeConfig(input) {
   const t = targetOf(target);
   if (input.API_HOST !== '127.0.0.1' || input.API_PORT !== t.apiPort) throw new Error('Unapproved API host/port');
   validateUrl(input.DATABASE_URL, target, 'space_hub_app');
+  const freshness = input.DEV_MFA_SESSION_FRESHNESS;
+  if (freshness !== undefined && freshness !== 'true' && freshness !== 'false') {
+    throw new Error('Invalid development MFA freshness setting; values hidden');
+  }
+  if (freshness === 'true' && target !== 'dev') {
+    throw new Error('Session MFA freshness requires loopback development; values hidden');
+  }
   return Object.freeze({
     target,
     host: input.API_HOST,
     port: Number(input.API_PORT),
     databaseUrl: input.DATABASE_URL,
-    marker: `F02-${target}`
+    marker: `F02-${target}`,
+    mfaFreshnessPolicy: freshness === 'true' ? 'DEV_SESSION' : 'RECENT'
   });
 }
 export function loadTargetEnv(kind, target, inherited = process.env) {
@@ -87,12 +95,17 @@ export function validateTargetEnv(kind, target, values, inherited = {}) {
   const keys = kind === 'app'
     ? ['DATABASE_URL', 'API_HOST', 'API_PORT', 'NODE_ENV']
     : ['MIGRATION_DATABASE_URL', ...(target === 'dev' ? ['SHADOW_DATABASE_URL'] : [])];
-  if (Object.keys(values).some(k => !keys.includes(k))) throw new Error('Unexpected setting in selected environment file');
+  const allowed = kind === 'app' ? [...keys, 'DEV_MFA_SESSION_FRESHNESS'] : keys;
+  if (Object.keys(values).some(k => !allowed.includes(k))) throw new Error('Unexpected setting in selected environment file');
   for (const key of keys) {
     if (!values[key] || /REPLACE_|CHANGE_ME/.test(values[key])) throw new Error(`Missing setting: ${key}`);
     if (inherited[key] !== undefined && inherited[key] !== values[key]) throw new Error(`Conflicting inherited setting: ${key}`);
   }
   if (kind === 'app') {
+    const inheritedFreshness = inherited.DEV_MFA_SESSION_FRESHNESS;
+    if (inheritedFreshness !== undefined && inheritedFreshness !== (values.DEV_MFA_SESSION_FRESHNESS ?? 'false')) {
+      throw new Error('Conflicting development MFA freshness setting; values hidden');
+    }
     if (runtimeConfig(values).target !== target) throw new Error('Selected app environment does not match the explicit target');
   }
   else {

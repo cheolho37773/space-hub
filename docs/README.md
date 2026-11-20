@@ -50,7 +50,8 @@ space-hub는 한 회사의 여러 건물에 있는 회의실·상담실을 예�
 | [F09 회원 관리 API 계약](contracts/F09-member-administration-api.md) | 검색/상세·상태 이력·정지/재활성화·운영자 보호 계약 |
 | [PLAN-013 · F10 관리자 권한](plans/PLAN-013-F10-role-administration.md) | 구현·QA·dev·사용자 확인·사용량 분석 완료, push 미실행 |
 | [PLAN-014 · UI01 기존 화면 개선](plans/PLAN-014-UI01-scheddo-ui.md) | B/C 검증·심사/MFA 카드 정렬 수정 검증 완료, 사용자 최종 확인·사용량 분석 대기 |
-| [PLAN-015 · DEV01 개발 MFA 세션 유지](plans/PLAN-015-DEV01-development-mfa-session.md) | 개발 전용5분 재인증 예외·세션/권한 보호 유지 설계, 상세 계획 승인 대기 |
+| [PLAN-015 · DEV01 개발 MFA 세션 유지](plans/PLAN-015-DEV01-development-mfa-session.md) | 구현·자동 QA·사용자 IntelliJ 확인 완료, 독립 계측 불가/효율 회고 기록·push 미실행 |
+| [DEV01 MFA freshness 계약](contracts/DEV01-mfa-freshness.md) | 개발/기본 정책 enum·freshUntil·구버전 호환·설정 거절 경계 |
 | [F10 역할 관리 API 계약](contracts/F10-role-administration-api.md) | 역할 지정/회수·이력·운영자 보호·기존 세션 무효화 계약 |
 | [F08 가입 심사 API 계약](contracts/F08-membership-review-api.md) | 승인·반려·본인 재신청/이력·버전·권한 초안 |
 | [F02 API 계약](contracts/F02-foundation-api.md) · [토큰 기록](usage/F02-token-usage.md) | health·공통 오류·요청 ID·보안 계약과 역할별 사용량/측정 제한 |

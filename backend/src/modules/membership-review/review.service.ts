@@ -5,7 +5,7 @@ import type { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../common/prisma/prisma.service.js';
 import { AuthService, type Actor } from '../auth/auth.service.js';
 import { AuthError, tokenHash } from '../auth/auth-security.js';
-import { requireFreshMfa, validMfa } from '../auth/auth.guards.js';
+import { validMfa } from '../auth/mfa-freshness.js';
 import { createPendingReview } from '../members/pending-member.js';
 import { ReviewThrottleService } from './review-throttle.service.js';
 import {
@@ -261,7 +261,7 @@ export class MembershipReviewService {
         await tx.$queryRaw`SELECT id FROM app.membership_reviews WHERE id=${id}::uuid FOR UPDATE`;
         const actor = await this.actor(tx, request);
         this.admin(actor);
-        requireFreshMfa(actor);
+        this.auth.requireFreshMfa(actor);
 
         const row = await tx.membershipReview.findUnique({ where: { id }, select: ADMIN_SELECT });
         if (!row) throw new AuthError('APPLICATION_NOT_FOUND', 404);

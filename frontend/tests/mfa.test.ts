@@ -15,18 +15,18 @@ const passwordOnly: AuthState = {
   access: 'MEMBER',
   assurance: 'PASSWORD_ONLY',
   csrfToken: 'synthetic-csrf',
-  mfa: { required: true, factorState: 'NONE', verified: false, freshUntil: null }
+  mfa: { freshnessPolicy: 'RECENT' as const, required: true, factorState: 'NONE', verified: false, freshUntil: null }
 };
 const verified: AuthState = {
   ...passwordOnly,
   csrfToken: 'synthetic-rotated',
   assurance: 'PASSWORD_TOTP',
-  mfa: { required: true, factorState: 'ACTIVE', verified: true, freshUntil: '2030-01-01T00:05:00Z' }
+  mfa: { freshnessPolicy: 'RECENT' as const, required: true, factorState: 'ACTIVE', verified: true, freshUntil: '2030-01-01T00:05:00Z' }
 };
 const recovery: AuthState = {
   ...passwordOnly,
   assurance: 'RECOVERY_ONLY',
-  mfa: { required: true, factorState: 'RECOVERY_REQUIRED', verified: false, freshUntil: null }
+  mfa: { freshnessPolicy: 'RECENT' as const, required: true, factorState: 'RECOVERY_REQUIRED', verified: false, freshUntil: null }
 };
 const enrollment = {
   enrollmentId: 'synthetic-enrollment',

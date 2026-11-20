@@ -1,3 +1,5 @@
+export type FreshnessPolicy = 'RECENT' | 'DEV_SESSION';
+
 export type AuthState = {
   user: null | {
     id: string;
@@ -13,7 +15,8 @@ export type AuthState = {
     required: boolean;
     factorState: 'NONE' | 'ACTIVE' | 'RECOVERY_REQUIRED';
     verified: boolean;
-    freshUntil: string | null
+    freshUntil: string | null;
+    freshnessPolicy: FreshnessPolicy;
   };
   csrfToken: string;
 };
@@ -58,14 +61,27 @@ export function allowedReturnTo(value: string | null): string {
     ? value
     : '/';
 }
+export function parseFreshnessPolicy(value: object): FreshnessPolicy {
+  if (!Object.hasOwn(value, 'freshnessPolicy')) return 'RECENT';
+
+  const policy = (value as { freshnessPolicy: unknown }).freshnessPolicy;
+  if (policy !== 'RECENT' && policy !== 'DEV_SESSION') {
+    throw new Error('Invalid MFA freshness policy');
+  }
+  return policy;
+}
+
 export function parseAuth(value: unknown): AuthState {
   if (!value || typeof value !== 'object') throw new Error('Invalid authentication response');
-  const state = value as AuthState;
+  let state = value as AuthState;
   if (typeof state.csrfToken !== 'string' || !state.csrfToken || state.csrfToken.length > 2048) throw new Error('Invalid authentication response');
   const mfa = state.mfa;
-  if (!mfa || typeof mfa.required !== 'boolean' || typeof mfa.verified !== 'boolean'
+  if (!mfa || typeof mfa !== 'object' || typeof mfa.required !== 'boolean' || typeof mfa.verified !== 'boolean'
     || !['NONE', 'ACTIVE', 'RECOVERY_REQUIRED'].includes(mfa.factorState)
     || !(mfa.freshUntil === null || (typeof mfa.freshUntil === 'string' && Number.isFinite(Date.parse(mfa.freshUntil))))) throw new Error('Invalid authentication response');
+  const freshnessPolicy = parseFreshnessPolicy(mfa);
+  state = { ...state, mfa: { ...mfa, freshnessPolicy } };
+
   if (state.access === 'ANONYMOUS' && state.user === null && state.session === null && state.assurance === 'NONE'
     && !mfa.required
     && !mfa.verified
@@ -86,6 +102,9 @@ export function parseAuth(value: unknown): AuthState {
   if (mfa.required !== admin
     || (mfa.verified && (!admin || state.assurance !== 'PASSWORD_TOTP' || mfa.factorState !== 'ACTIVE'))
     || (!mfa.verified && mfa.freshUntil !== null)
+    || (mfa.verified && freshnessPolicy === 'DEV_SESSION'
+      && (mfa.freshUntil === null
+        || Date.parse(mfa.freshUntil) !== Date.parse(session.absoluteExpiresAt)))
     || (state.assurance === 'PASSWORD_TOTP' && !mfa.verified)
     || (state.assurance === 'RECOVERY_ONLY' && (!admin || mfa.verified || mfa.factorState !== 'RECOVERY_REQUIRED'))) throw new Error('Invalid authentication response');
   return state;

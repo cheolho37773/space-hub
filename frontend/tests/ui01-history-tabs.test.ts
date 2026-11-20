@@ -106,7 +106,7 @@ test('role-history retry clears failed feedback while post-change history refres
     },
     access: 'MEMBER',
     assurance: 'PASSWORD_TOTP',
-    mfa: { required: true, factorState: 'ACTIVE', verified: true, freshUntil: '2030-01-01T00:05:00Z' },
+    mfa: { freshnessPolicy: 'RECENT' as const, required: true, factorState: 'ACTIVE', verified: true, freshUntil: '2030-01-01T00:05:00Z' },
     csrfToken: 'ui01-synthetic-csrf',
   };
   const member: MemberDetail = {

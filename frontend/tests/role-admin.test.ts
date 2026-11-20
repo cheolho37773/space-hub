@@ -35,7 +35,7 @@ const admin: AuthState = {
   },
   access: 'MEMBER',
   assurance: 'PASSWORD_TOTP',
-  mfa: { required: true, factorState: 'ACTIVE', verified: true, freshUntil: '2030-01-01T00:05:00Z' },
+  mfa: { freshnessPolicy: 'RECENT' as const, required: true, factorState: 'ACTIVE', verified: true, freshUntil: '2030-01-01T00:05:00Z' },
   csrfToken: 'synthetic-role-csrf',
 };
 const roleEvent: RoleEvent = {
@@ -198,7 +198,7 @@ test('self, inactive, unsupported and stale-fresh role actions cannot send a POS
   });
   await controller.select(id);
   assert.equal(await controller.changeRole('SUPER_ADMIN', '합성 사유'), false);
-  assert.match(controller.getSnapshot().message, /최근 5분/);
+  assert.match(controller.getSnapshot().message, /추가 인증의 유효 상태/);
   controller.dispose();
 });
 

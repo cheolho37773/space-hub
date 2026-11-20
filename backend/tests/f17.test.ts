@@ -93,6 +93,7 @@ test('F17 Guard/AuthState: current factor proof only, five-minute exact boundary
   ]) assert.equal(validMfa(value, now), false);
   let current = actor(), touch: unknown;
   const auth = {
+    requireFreshMfa,
 authenticate: async (_req: unknown, value: unknown) => {
       touch = value;
       return current;
