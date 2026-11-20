@@ -1,3 +1,4 @@
+import { RoleAdministration } from './RoleAdministration.tsx';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Link } from 'react-router';
 import { useAuth } from '../auth/AuthProvider.tsx';
@@ -207,7 +208,7 @@ export function MembersPage() {
         : <>
           {!fresh && <Feedback
             tone="warning"
-            title="상태 변경 전 재인증이 필요합니다"
+            title="중요 작업 전 재인증이 필요합니다"
             description="최근 5분 이내 추가 인증이 필요합니다. 재인증 후 돌아와 회원을 선택하고 직접 다시 결정하세요."
           >
             <LinkButton to="/security/mfa">계정 보안에서 재인증</LinkButton>
@@ -322,6 +323,13 @@ export function MembersPage() {
                   controller={controller}
                   busy={view.busy}
                 />)}
+                <RoleAdministration
+                  member={view.selected}
+                  busy={view.busy}
+                  fresh={fresh}
+                  history={view.roleHistory}
+                  controller={controller}
+                />
                 {view.history && <section
                   className="review-history"
                   aria-label="회원 상태 변경 이력"

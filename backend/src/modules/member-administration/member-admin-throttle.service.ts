@@ -11,10 +11,16 @@ export class MemberAdminThrottleService {
   ) {}
 
   async reserve(actorId: string, search: boolean): Promise<void> {
+    return this.reservePurpose(actorId, search ? 'member-admin-search' : 'member-admin-status', search ? 60 : 100);
+  }
+
+  async reserveRole(actorId: string): Promise<void> {
+    return this.reservePurpose(actorId, 'member-admin-role', 100);
+  }
+
+  private async reservePurpose(actorId: string, domain: string, limit: number): Promise<void> {
     const bucket = Math.floor(Date.now() / 900000);
     const expiresAt = new Date((bucket + 1) * 900000);
-    const domain = search ? 'member-admin-search' : 'member-admin-status';
-    const limit = search ? 60 : 100;
     const key = tokenHash(this.auth.security.hmac(domain, `${bucket}:${actorId}`));
     let count: number;
     try {

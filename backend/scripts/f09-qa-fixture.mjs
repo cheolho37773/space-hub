@@ -6,19 +6,24 @@ import { verifyPassword } from '../dist/src/modules/auth/password.service.js';
 
 export const createMemberAdminBrowser = createReviewBrowser;
 
-export async function createMemberAdminFixture() {
+export async function createMemberAdminFixture({ roleEvents = false } = {}) {
   const client = createTargetClient('migrate', 'test');
   await client.connect();
   await assertDatabaseIdentity(client, 'test');
   const mfa = await createMfaFixture();
   const owned = new Map();
+  const eventTables = [...(roleEvents ? ['member_role_events'] : []), 'member_status_events'];
   let closed = false;
 
   async function eventBaseline() {
-    return JSON.stringify((await client.query(
-      'SELECT to_jsonb(t) AS value FROM app.member_status_events t WHERE NOT("userId"=ANY($1::uuid[]) OR "actorId"=ANY($1::uuid[])) ORDER BY to_jsonb(t)::text',
-      [[...owned.keys()]]
-    )).rows);
+    const result = {};
+    for (const table of eventTables) {
+      result[table] = (await client.query(
+        `SELECT to_jsonb(t) AS value FROM app.${table} t WHERE NOT("userId"=ANY($1::uuid[]) OR "actorId"=ANY($1::uuid[])) ORDER BY to_jsonb(t)::text`,
+        [[...owned.keys()]]
+      )).rows;
+    }
+    return JSON.stringify(result);
   }
   const beforeEvents = await eventBaseline();
   function own(value) {
@@ -28,16 +33,24 @@ export async function createMemberAdminFixture() {
   }
 
   const api = {
-    async create({ role = 'MEMBER', status = 'ACTIVE', name = 'F09 Synthetic member', department = 'Synthetic' } = {}) {
+    async create({
+      role = 'MEMBER',
+      status = 'ACTIVE',
+      name = 'F09 Synthetic member',
+      department = 'Synthetic',
+      credential = true
+    } = {}) {
       if (!['MEMBER', 'SUPER_ADMIN'].includes(role)
         || !['ACTIVE', 'PENDING', 'REJECTED', 'SUSPENDED', 'WITHDRAWN'].includes(status)
         || typeof name !== 'string' || !name.trim() || name.length > 100
-        || department !== null && (typeof department !== 'string' || department.length > 100)) {
+        || department !== null && (typeof department !== 'string' || department.length > 100)
+        || typeof credential !== 'boolean') {
         throw new Error('Invalid F09 synthetic member');
       }
       const value = await mfa.create({ role, status: status === 'REJECTED' ? 'PENDING' : status });
       owned.set(value.id, value);
       await client.query('UPDATE app.users SET name=$1,department=$2,status=$3 WHERE id=$4', [name, department, status, value.id]);
+      if (!credential) await client.query('DELETE FROM app.password_credentials WHERE "userId"=$1', [value.id]);
       return value;
     },
     otp(seed, offset = 0) {
@@ -51,7 +64,7 @@ export async function createMemberAdminFixture() {
     async inspect(value) {
       const user = own(value);
       const row = (await client.query(
-        'SELECT u.id,u.status,u.role,u."statusVersion",c."passwordHash" FROM app.users u JOIN app.password_credentials c ON c."userId"=u.id WHERE u.id=$1',
+        'SELECT u.id,u.status,u.role,u."statusVersion",c."passwordHash" FROM app.users u LEFT JOIN app.password_credentials c ON c."userId"=u.id WHERE u.id=$1',
         [user.id]
       )).rows[0];
       const events = (await client.query(
@@ -63,8 +76,12 @@ export async function createMemberAdminFixture() {
         status: row.status,
         role: row.role,
         statusVersion: row.statusVersion,
-        passwordOriginalMatches: await verifyPassword(user.password, row.passwordHash),
-        events
+        passwordOriginalMatches: row.passwordHash ? await verifyPassword(user.password, row.passwordHash) : false,
+        events,
+        ...(roleEvents ? { roleEvents: (await client.query(
+          'SELECT action,"previousRole","nextRole","memberStatusAtChange","previousVersion","nextVersion",reason FROM app.member_role_events WHERE "userId"=$1 ORDER BY "nextVersion"',
+          [user.id]
+        )).rows } : {})
       };
     },
     async identityDigest(value) {
@@ -96,7 +113,9 @@ export async function createMemberAdminFixture() {
     async close() {
       if (closed) return;
       try {
-        await client.query('DELETE FROM app.member_status_events WHERE "userId"=ANY($1::uuid[]) OR "actorId"=ANY($1::uuid[])', [[...owned.keys()]]);
+        for (const table of eventTables) {
+          await client.query(`DELETE FROM app.${table} WHERE "userId"=ANY($1::uuid[]) OR "actorId"=ANY($1::uuid[])`, [[...owned.keys()]]);
+        }
         if (await eventBaseline() !== beforeEvents) throw new Error('Existing F09 event baseline changed');
         await mfa.close();
       } catch {

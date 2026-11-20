@@ -19,6 +19,8 @@ const member: MemberDetail = {
   allowedActions: [],
   restrictionCode: 'STATUS_ORIGIN_UNKNOWN',
   suspensionOrigin: 'UNKNOWN',
+  allowedRoleChanges: [],
+  roleRestrictionCode: 'MEMBER_STATE_INVALID',
 };
 
 test('member route guards anonymous sessions, unknown suspension is truthful, status reasons are plain text', async () => {

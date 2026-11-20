@@ -116,3 +116,8 @@ export type MembershipReviewEvent = Prisma.MembershipReviewEventModel
  * 
  */
 export type MemberStatusEvent = Prisma.MemberStatusEventModel
+/**
+ * Model MemberRoleEvent
+ * 
+ */
+export type MemberRoleEvent = Prisma.MemberRoleEventModel

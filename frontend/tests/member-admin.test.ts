@@ -18,6 +18,8 @@ const detail: MemberDetail = {
   allowedActions: ['SUSPEND'],
   restrictionCode: null,
   suspensionOrigin: 'NOT_SUSPENDED',
+  allowedRoleChanges: ['SUPER_ADMIN'],
+  roleRestrictionCode: null,
 };
 const admin: AuthState = {
   user: {

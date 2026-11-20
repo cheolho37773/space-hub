@@ -411,7 +411,8 @@ export const ModelName = {
   MfaSecurityEvent: 'MfaSecurityEvent',
   MembershipReview: 'MembershipReview',
   MembershipReviewEvent: 'MembershipReviewEvent',
-  MemberStatusEvent: 'MemberStatusEvent'
+  MemberStatusEvent: 'MemberStatusEvent',
+  MemberRoleEvent: 'MemberRoleEvent'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -427,7 +428,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "foundationProbe" | "user" | "passwordCredential" | "memberSecurityEvent" | "bootstrapState" | "session" | "authThrottle" | "mfaFactor" | "mfaEnrollment" | "mfaRecoveryCode" | "offlineMfaRecoveryRequest" | "mfaSecurityEvent" | "membershipReview" | "membershipReviewEvent" | "memberStatusEvent"
+    modelProps: "foundationProbe" | "user" | "passwordCredential" | "memberSecurityEvent" | "bootstrapState" | "session" | "authThrottle" | "mfaFactor" | "mfaEnrollment" | "mfaRecoveryCode" | "offlineMfaRecoveryRequest" | "mfaSecurityEvent" | "membershipReview" | "membershipReviewEvent" | "memberStatusEvent" | "memberRoleEvent"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1541,6 +1542,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    MemberRoleEvent: {
+      payload: Prisma.$MemberRoleEventPayload<ExtArgs>
+      fields: Prisma.MemberRoleEventFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MemberRoleEventFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberRoleEventPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MemberRoleEventFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberRoleEventPayload>
+        }
+        findFirst: {
+          args: Prisma.MemberRoleEventFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberRoleEventPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MemberRoleEventFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberRoleEventPayload>
+        }
+        findMany: {
+          args: Prisma.MemberRoleEventFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberRoleEventPayload>[]
+        }
+        create: {
+          args: Prisma.MemberRoleEventCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberRoleEventPayload>
+        }
+        createMany: {
+          args: Prisma.MemberRoleEventCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MemberRoleEventCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberRoleEventPayload>[]
+        }
+        delete: {
+          args: Prisma.MemberRoleEventDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberRoleEventPayload>
+        }
+        update: {
+          args: Prisma.MemberRoleEventUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberRoleEventPayload>
+        }
+        deleteMany: {
+          args: Prisma.MemberRoleEventDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MemberRoleEventUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MemberRoleEventUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberRoleEventPayload>[]
+        }
+        upsert: {
+          args: Prisma.MemberRoleEventUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberRoleEventPayload>
+        }
+        aggregate: {
+          args: Prisma.MemberRoleEventAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMemberRoleEvent>
+        }
+        groupBy: {
+          args: Prisma.MemberRoleEventGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MemberRoleEventGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MemberRoleEventCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MemberRoleEventCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1795,6 +1870,24 @@ export const MemberStatusEventScalarFieldEnum = {
 } as const
 
 export type MemberStatusEventScalarFieldEnum = (typeof MemberStatusEventScalarFieldEnum)[keyof typeof MemberStatusEventScalarFieldEnum]
+
+
+export const MemberRoleEventScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  actorId: 'actorId',
+  action: 'action',
+  previousRole: 'previousRole',
+  nextRole: 'nextRole',
+  memberStatusAtChange: 'memberStatusAtChange',
+  previousVersion: 'previousVersion',
+  nextVersion: 'nextVersion',
+  reason: 'reason',
+  createdAt: 'createdAt',
+  requestId: 'requestId'
+} as const
+
+export type MemberRoleEventScalarFieldEnum = (typeof MemberRoleEventScalarFieldEnum)[keyof typeof MemberRoleEventScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -2097,6 +2190,7 @@ export type GlobalOmitConfig = {
   membershipReview?: Prisma.MembershipReviewOmit
   membershipReviewEvent?: Prisma.MembershipReviewEventOmit
   memberStatusEvent?: Prisma.MemberStatusEventOmit
+  memberRoleEvent?: Prisma.MemberRoleEventOmit
 }
 
 /* Types for Logging */
