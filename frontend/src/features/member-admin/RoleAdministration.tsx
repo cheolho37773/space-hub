@@ -28,11 +28,12 @@ export function RoleRecord({ event }: { event: RoleEvent }) {
   </article>;
 }
 
-export function RoleChangeForm({ member, role, busy, controller }: {
+export function RoleChangeForm({ member, role, busy, controller, onCancel }: {
   member: MemberDetail;
   role: MemberRole;
   busy: boolean;
   controller: MembersController;
+  onCancel: () => void;
 }) {
   const [reason, setReason] = useState('');
   const [confirming, setConfirming] = useState(false);
@@ -40,7 +41,7 @@ export function RoleChangeForm({ member, role, busy, controller }: {
   const label = role === 'SUPER_ADMIN' ? '전체 운영자 지정' : '운영자 권한 회수';
 
   return <form
-    className="auth-form review-decision"
+    className="auth-form member-operation-form"
     aria-label={`${label} 확인`}
     aria-busy={busy}
     onSubmit={(event) => {
@@ -57,7 +58,7 @@ export function RoleChangeForm({ member, role, busy, controller }: {
       });
     }}
   >
-    <h3>{label}</h3>
+    <h4>{label} 사유</h4>
     <p className="auth-help">
       {role === 'SUPER_ADMIN'
         ? '대상의 기존 세션이 종료됩니다. 새 로그인 후 추가 인증이 등록되어 있지 않으면 인증 앱을 등록하고, 이미 등록했다면 해당 기기로 추가 인증을 완료해야 관리 기능을 이용할 수 있습니다.'
@@ -108,46 +109,103 @@ export function RoleChangeForm({ member, role, busy, controller }: {
         disabled={busy}
         onClick={() => setConfirming(false)}
       >권한 변경 사유 수정</Button>}
+      <Button
+        className="button--secondary"
+        disabled={busy}
+        onClick={onCancel}
+      >작업 취소</Button>
     </div>
   </form>;
 }
 
-export function RoleAdministration({ member, busy, fresh, history, controller }: {
+export function RoleAdministration({ member, busy, fresh, controller }: {
   member: MemberDetail;
   busy: boolean;
   fresh: boolean;
+  controller: MembersController;
+}) {
+  const [startedRole, setStartedRole] = useState<MemberRole | null>(null);
+
+  return <div
+    className="member-section-content"
+    aria-label="운영자 권한 관리"
+  >
+    <div className="member-section-heading">
+      <h3>운영자 권한</h3>
+      <p>회사 전체를 관리하는 운영자 권한을 지정하거나 회수합니다.</p>
+    </div>
+    <div className="member-current-state">
+      <span>현재 권한</span>
+      <strong>{roleLabels[member.role]}</strong>
+    </div>
+    <dl className="member-role-scope">
+      <div>
+        <dt>관리 범위</dt>
+        <dd>회사 전체</dd>
+      </div>
+      <div>
+        <dt>예외 열람 권한</dt>
+        <dd>포함하지 않음</dd>
+      </div>
+    </dl>
+    <p className="auth-help">전체 운영자는 회사 전체를 관리합니다. 비공개 상세나 직접 입력 연락처의 예외 열람 권한은 포함되지 않습니다.</p>
+    {member.roleRestrictionCode && <p className="member-inline-restriction">
+      {roleMessage(new AuthError(409, member.roleRestrictionCode))}
+    </p>}
+    {fresh && !startedRole && <div className="member-operation-entry">
+      {member.allowedRoleChanges.map((role) => <Button
+        key={role}
+        className={role === 'MEMBER' ? 'button--danger' : ''}
+        disabled={busy}
+        onClick={() => setStartedRole(role)}
+      >{role === 'SUPER_ADMIN' ? '운영자 지정 시작' : '권한 회수 시작'}</Button>)}
+    </div>}
+    {fresh && startedRole && member.allowedRoleChanges.includes(startedRole) && <RoleChangeForm
+      member={member}
+      role={startedRole}
+      busy={busy}
+      controller={controller}
+      onCancel={() => setStartedRole(null)}
+    />}
+  </div>;
+}
+
+export function RoleHistoryPanel({ history, busy, controller }: {
   history: Page<RoleEvent> | null;
+  busy: boolean;
   controller: MembersController;
 }) {
   return <section
-    className="review-history"
-    aria-label="운영자 권한 관리"
+    className="member-history-list"
+    aria-label="권한 변경 이력"
+    aria-busy={busy}
   >
-    <h2>운영자 권한</h2>
-    <p className="auth-help">전체 운영자는 회사 전체를 관리합니다. 비공개 상세나 직접 입력 연락처의 예외 열람 권한은 포함되지 않습니다.</p>
-    {member.roleRestrictionCode && <p className="auth-help">
-      {roleMessage(new AuthError(409, member.roleRestrictionCode))}
-    </p>}
-    {fresh && member.allowedRoleChanges.map((role) => <RoleChangeForm
-      key={`${member.id}/${member.statusVersion}/${role}`}
-      member={member}
-      role={role}
-      busy={busy}
-      controller={controller}
-    />)}
+    <h4>운영자 권한 변경 이력</h4>
+    <p className="auth-help">최신 권한 변경 기록을 확인하세요.</p>
     <Button
       className="button--secondary"
       disabled={busy}
       onClick={() => {
         void controller.loadRoleHistory();
       }}
-    >{history ? '권한 변경 이력 새로 확인' : '권한 변경 이력 조회'}</Button>
-    {history && <section
-      className="review-history"
-      aria-label="권한 변경 이력"
+    >권한 변경 이력 새로고침</Button>
+    {busy && <p
+      className="auth-help"
+      role="status"
+      aria-live="polite"
     >
-      <h3>권한 변경 이력</h3>
-      {history.items.length === 0 && <p className="auth-help">권한 변경 이력이 없습니다.</p>}
+      {history
+        ? '기존 결과를 표시하며 최신 권한 변경 이력을 확인하고 있습니다…'
+        : '권한 변경 이력을 불러오고 있습니다…'}
+    </p>}
+    {!busy && !history && <p
+      className="member-inline-empty"
+      role="alert"
+    >
+      권한 변경 이력을 불러오지 못했습니다. 새로고침을 눌러 다시 시도해 주세요.
+    </p>}
+    {history && <>
+      {history.items.length === 0 && <p className="member-inline-empty">권한 변경 이력이 없습니다.</p>}
       {history.items.map((event) => <RoleRecord
         key={event.id}
         event={event}
@@ -159,6 +217,6 @@ export function RoleAdministration({ member, busy, fresh, history, controller }:
           void controller.loadRoleHistory(true);
         }}
       >권한 이력 더 보기</Button>}
-    </section>}
+    </>}
   </section>;
 }

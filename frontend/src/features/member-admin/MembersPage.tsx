@@ -1,156 +1,15 @@
-import { RoleAdministration } from './RoleAdministration.tsx';
+import { Icon } from '../../shared/ui/Icon.tsx';
+import { MemberDetailPanel, memberStatusLabels } from './MemberDetailPanel.tsx';
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { Link } from 'react-router';
 import { useAuth } from '../auth/AuthProvider.tsx';
-import { canManage, isFresh, normalizedReason } from '../membership/review.ts';
+import { canManage, isFresh } from '../membership/review.ts';
 import { Button, LinkButton } from '../../shared/ui/Button.tsx';
 import { Feedback } from '../../shared/ui/Feedback.tsx';
 import { Input } from '../../shared/ui/Input.tsx';
-import { MembersController, memberMessage, queryError, statusReasonError } from './members.ts';
-import type { MemberAction, MemberDetail, MemberRole, MemberStatus, StatusEvent } from './members.ts';
-import { AuthError } from '../auth/session.ts';
+import { MembersController, queryError } from './members.ts';
+import type { MemberRole, MemberStatus } from './members.ts';
 
-export const memberStatusLabels: Record<MemberStatus, string> = {
-  ACTIVE: '이용 가능',
-  PENDING: '가입 승인 대기',
-  REJECTED: '가입 반려',
-  SUSPENDED: '이용 정지',
-  WITHDRAWN: '탈퇴',
-};
-
-function time(value: string) {
-  return new Date(value).toLocaleString('ko-KR');
-}
-
-export function MemberInformation({ member }: { member: MemberDetail }) {
-  return <section
-    className="review-record"
-    aria-label="선택한 회원 정보"
-  >
-    <h3>{member.name} · {memberStatusLabels[member.status]}</h3>
-    <dl>
-      <dt>이메일</dt>
-      <dd>{member.email}</dd>
-      <dt>부서</dt>
-      <dd>{member.department || '입력 안 함'}</dd>
-      <dt>역할</dt>
-      <dd>{member.role === 'SUPER_ADMIN' ? '전체 운영자' : '일반 회원'}</dd>
-      <dt>가입 시각</dt>
-      <dd>{time(member.createdAt)}</dd>
-    </dl>
-    {member.restrictionCode && <p className="auth-help">
-      {memberMessage(new AuthError(409, member.restrictionCode))}
-    </p>}
-    {member.suspensionOrigin === 'UNKNOWN' && <p className="auth-help">
-      기존 정지 기록을 확인할 수 없어 재활성화할 수 없습니다.
-    </p>}
-    {['PENDING', 'REJECTED'].includes(member.status) && <p className="auth-help">
-      가입 승인은 <Link to="/admin/membership-applications">가입 신청 심사</Link>에서 진행하세요.
-    </p>}
-  </section>;
-}
-
-export function MemberStatusRecord({ event }: { event: StatusEvent }) {
-  return <article className="review-record">
-    <h3>{event.action === 'SUSPENDED' ? '이용 정지' : '재활성화'} · {time(event.createdAt)}</h3>
-    <dl>
-      <dt>상태 변경</dt>
-      <dd>{memberStatusLabels[event.previousStatus]} → {memberStatusLabels[event.nextStatus]}</dd>
-      <dt>처리 운영자</dt>
-      <dd>{event.actor.name}</dd>
-    </dl>
-    <div className="review-reason">
-      <strong>처리 사유</strong>
-      <p>{event.reason}</p>
-    </div>
-  </article>;
-}
-
-function StatusChangeForm({ member, action, busy, controller }: {
-  member: MemberDetail;
-  action: MemberAction;
-  busy: boolean;
-  controller: MembersController;
-}) {
-  const [reason, setReason] = useState('');
-  const [confirming, setConfirming] = useState(false);
-  const error = statusReasonError(reason);
-  const label = action === 'SUSPEND' ? '이용 정지' : '재활성화';
-
-  return <form
-    className="auth-form review-decision"
-    aria-label={`${label} 확인`}
-    aria-busy={busy}
-    onSubmit={(event) => {
-      event.preventDefault();
-      if (!confirming) {
-        setConfirming(true);
-        return;
-      }
-      void controller.change(action, reason).then((ok) => {
-        if (ok) {
-          setReason('');
-          setConfirming(false);
-        }
-      });
-    }}
-  >
-    <h2>{label}</h2>
-    <p className="auth-help">
-      {action === 'SUSPEND'
-        ? '기존 세션을 종료하고 새 로그인을 차단합니다.'
-        : '원래 역할·비밀번호·인증 기기는 유지합니다. 옛 세션은 복구되지 않으며 새 로그인이 필요합니다.'}
-    </p>
-    <div className="field">
-      <label htmlFor="member-status-reason">{label} 사유 (필수)</label>
-      <textarea
-        id="member-status-reason"
-        name="reason"
-        rows={5}
-        required
-        autoComplete="off"
-        value={reason}
-        disabled={busy || confirming}
-        aria-invalid={!!reason && !!error}
-        aria-describedby="member-reason-help member-reason-count"
-        onChange={(event) => setReason(event.target.value)}
-      />
-      <p
-        id="member-reason-count"
-        className="auth-help"
-        role="status"
-      >
-        {[...normalizedReason(reason)].length} / 500자
-      </p>
-      <p
-        id="member-reason-help"
-        className="auth-help"
-      >
-        처리 사유는 관리 권한이 있는 운영자에게만 표시됩니다. 민감한 개인정보를 입력하지 마세요. 줄바꿈을 포함해 최대 500자입니다.
-      </p>
-      {reason && error && <p
-        className="field-error"
-        role="alert"
-      >{error}</p>}
-    </div>
-    {confirming && <p role="status">
-      {member.name} 회원의 {label}를 확정하시겠습니까?
-    </p>}
-    <div className="review-actions">
-      <Button
-        type="submit"
-        disabled={busy || !!error}
-      >
-        {busy ? '처리 중…' : confirming ? `${label} 확정` : `${label} 내용 확인`}
-      </Button>
-      {confirming && <Button
-        className="button--secondary"
-        disabled={busy}
-        onClick={() => setConfirming(false)}
-      >사유 수정으로 돌아가기</Button>}
-    </div>
-  </form>;
-}
+export { MemberInformation, MemberStatusRecord } from './MemberDetailPanel.tsx';
 
 export function MembersPage() {
   const session = useAuth();
@@ -184,13 +43,17 @@ export function MembersPage() {
     return () => window.clearTimeout(timer);
   }, [freshUntil]);
 
-  return <div className="page review-page">
+  return <div className="page review-page member-page">
     <div className="page-heading">
       <div>
-        <p className="eyebrow">MEMBER ADMINISTRATION</p>
+        <p className="eyebrow">MEMBERS</p>
         <h1>회원 관리</h1>
-        <p>최소 회원 정보와 상태 이력을 확인하고 이용 정지·재활성화를 처리하세요.</p>
+        <p>회원 정보를 찾고 이용 상태와 운영자 권한을 관리하세요.</p>
       </div>
+      <span className="page-label"><Icon
+        name="shield"
+        size={16}
+      />운영자 전용</span>
     </div>
     {session.busy
       ? <p role="status">로그인 상태 확인 중…</p>
@@ -226,6 +89,7 @@ export function MembersPage() {
               label="이름·이메일·부서 검색"
               name="q"
               autoComplete="off"
+              placeholder="이름, 이메일 또는 부서"
               value={q}
               disabled={view.busy}
               error={error || undefined}
@@ -265,7 +129,7 @@ export function MembersPage() {
                 disabled={view.busy || !!error}
               >회원 검색</Button>
             </div>
-            <p className="auth-help">검색어를 비우면 전체 목록을 확인합니다. 검색은 로그인 유휴시간을 연장하지 않습니다.</p>
+            <p className="auth-help">2자 이상 입력하거나, 검색어를 비워 전체 목록을 확인하세요.</p>
           </form>
           <p
             className="auth-help"
@@ -282,7 +146,10 @@ export function MembersPage() {
               className="auth-card review-list"
               aria-label="회원 목록"
             >
-              <h2>회원 목록</h2>
+              <div className="members-list-heading">
+                <h2>회원 목록</h2>
+                {view.list && <span>{view.list.items.length}명 표시 중</span>}
+              </div>
               {view.list?.items.length === 0 && <p className="auth-help">조건에 맞는 회원이 없습니다.</p>}
               {view.list?.items.map((member) => <Button
                 key={member.id}
@@ -293,9 +160,18 @@ export function MembersPage() {
                   void controller.select(member.id);
                 }}
               >
-                <span>{member.name} · {memberStatusLabels[member.status]}</span>
-                <small>{member.email}</small>
-                <small>{member.department || '부서 입력 안 함'} · {member.role === 'SUPER_ADMIN' ? '전체 운영자' : '일반 회원'}</small>
+                <span
+                  className="member-avatar"
+                  aria-hidden="true"
+                >{member.name.slice(0, 1)}</span>
+                <span className="member-row-copy">
+                  <strong>{member.name}</strong>
+                  <small>{member.email}</small>
+                  <small>{member.department || '부서 입력 안 함'} · {member.role === 'SUPER_ADMIN' ? '전체 운영자' : '일반 회원'}</small>
+                </span>
+                <span className={`member-state member-state--${member.status.toLowerCase()}`}>
+                  <span />{memberStatusLabels[member.status]}
+                </span>
               </Button>)}
               {view.list?.nextCursor && <Button
                 disabled={view.busy}
@@ -305,53 +181,27 @@ export function MembersPage() {
               >회원 더 보기</Button>}
             </section>
             <section
-              className="auth-card review-detail"
+              className="member-detail-shell"
               aria-label="회원 상세와 상태 이력"
             >
-              <h2>회원 상세</h2>
-              {!view.selected && <p className="auth-help">목록에서 회원을 선택하세요.</p>}
-              {view.selected && <>
-                <MemberInformation member={view.selected} />
-                <Feedback
-                  title="예약 영향 안내"
-                  description="정지해도 예약은 자동 취소되지 않습니다. 예약 영향 조회 기능은 아직 제공되지 않습니다."
-                />
-                {fresh && view.selected.allowedActions.map((action) => <StatusChangeForm
-                  key={`${view.selected!.id}/${view.selected!.statusVersion}/${action}`}
-                  member={view.selected!}
-                  action={action}
-                  controller={controller}
-                  busy={view.busy}
-                />)}
-                <RoleAdministration
+              {view.selected
+                ? <MemberDetailPanel
+                  key={`${session.auth?.user?.id}/${view.selected.id}/${view.selected.statusVersion}`}
                   member={view.selected}
-                  busy={view.busy}
+                  history={view.history}
+                  roleHistory={view.roleHistory}
                   fresh={fresh}
-                  history={view.roleHistory}
+                  busy={view.busy}
                   controller={controller}
                 />
-                {view.history && <section
-                  className="review-history"
-                  aria-label="회원 상태 변경 이력"
-                >
-                  <h2>상태 변경 이력</h2>
-                  <p className="auth-help">가입 신청 차수와 별개인 이용 정지·재활성화 기록입니다.</p>
-                  {view.history.items.length === 0 && <p
-                    className="auth-help"
-                  >기록된 상태 변경 이력이 없습니다.</p>}
-                  {view.history.items.map((event) => <MemberStatusRecord
-                    key={event.id}
-                    event={event}
-                  />)}
-                  {view.history.nextCursor && <Button
-                    className="button--secondary"
-                    disabled={view.busy}
-                    onClick={() => {
-                      void controller.historyMore();
-                    }}
-                  >상태 이력 더 보기</Button>}
-                </section>}
-              </>}
+                : <div className="member-empty-detail">
+                    <span><Icon
+                      name="users"
+                      size={30}
+                    /></span>
+                    <h2>회원 정보를 확인하세요</h2>
+                    <p>목록에서 회원을 선택하면 상세 정보와 변경 이력을 확인할 수 있습니다.</p>
+                  </div>}
             </section>
           </div>
         </>}

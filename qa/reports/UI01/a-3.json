@@ -1,0 +1,110 @@
+{
+  "stage": "A-representative-only",
+  "attempt": 3,
+  "timestamp": "2026-11-20T04:51:54.213Z",
+  "retry": 0,
+  "syntheticApiFixture": true,
+  "databaseAccess": 0,
+  "backendFixtureImports": 0,
+  "realAuthIntegrationClaim": false,
+  "results": [
+    {
+      "name": "a3-history-subtabs-1440",
+      "result": "PASS"
+    },
+    {
+      "name": "a3-history-subtabs-360",
+      "result": "PASS"
+    }
+  ],
+  "measurements": [
+    {
+      "page": "a3-history-status",
+      "width": 1440,
+      "viewport": 1440,
+      "pageWidth": 1440,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "a3-history-role",
+      "width": 1440,
+      "viewport": 1440,
+      "pageWidth": 1440,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "a3-history-status",
+      "width": 360,
+      "viewport": 360,
+      "pageWidth": 360,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "a3-history-role",
+      "width": 360,
+      "viewport": 360,
+      "pageWidth": 360,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    }
+  ],
+  "captures": [
+    {
+      "file": "a3-members-history-status-1440.png",
+      "syntheticApiFixture": true,
+      "signedInEmailSuppressed": true,
+      "detailRegionOnly": false,
+      "maxHeight": 2600
+    },
+    {
+      "file": "a3-members-history-role-1440.png",
+      "syntheticApiFixture": true,
+      "signedInEmailSuppressed": true,
+      "detailRegionOnly": false,
+      "maxHeight": 2600
+    },
+    {
+      "file": "a3-members-history-status-360.png",
+      "syntheticApiFixture": true,
+      "signedInEmailSuppressed": true,
+      "detailRegionOnly": true,
+      "maxHeight": 2600
+    }
+  ],
+  "unexpectedApi": [],
+  "mutationAttempts": [],
+  "apiReads": [
+    {
+      "kind": "auth-session"
+    },
+    {
+      "kind": "detail"
+    },
+    {
+      "kind": "status-history"
+    },
+    {
+      "kind": "role-history"
+    },
+    {
+      "kind": "auth-session"
+    },
+    {
+      "kind": "detail"
+    },
+    {
+      "kind": "status-history"
+    },
+    {
+      "kind": "role-history"
+    }
+  ],
+  "externalRequests": false
+}
