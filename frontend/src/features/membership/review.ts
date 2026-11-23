@@ -7,7 +7,7 @@ export type Application = {
   round: number;
   version: number;
   status: ReviewStatus;
-  source: 'DIRECT_SIGNUP' | 'RESUBMISSION' | 'LEGACY_IMPORT';
+  source: 'GOOGLE_SIGNUP' | 'DIRECT_SIGNUP' | 'RESUBMISSION' | 'LEGACY_IMPORT';
   snapshot: {
     name: string;
     department: string | null
@@ -86,7 +86,7 @@ function application(value: unknown, admin = false): Application | AdminApplicat
     || !Number.isInteger(body.round) || Number(body.round) < 1
     || !Number.isInteger(body.version) || Number(body.version) < 1
     || !['PENDING', 'APPROVED', 'REJECTED'].includes(String(body.status))
-    || !['DIRECT_SIGNUP', 'RESUBMISSION', 'LEGACY_IMPORT'].includes(String(body.source))
+    || !['DIRECT_SIGNUP', 'GOOGLE_SIGNUP', 'RESUBMISSION', 'LEGACY_IMPORT'].includes(String(body.source))
     || typeof snapshot.name !== 'string'
     || !(snapshot.department === null || typeof snapshot.department === 'string')
     || typeof body.legacyDecisionUnknown !== 'boolean'

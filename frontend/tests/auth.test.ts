@@ -5,7 +5,7 @@ import type { AuthState } from '../src/features/auth/session.ts';
 const anonymous: AuthState = {
   user: null,
   session: null,
-  access: 'ANONYMOUS',
+  access: 'ANONYMOUS', authenticationMethod: null, loginMethods: { password: false, google: false },
   passwordChangeRequired: false,
   passwordChangeExpiresAt: null,
   assurance: 'NONE',
@@ -15,7 +15,7 @@ const anonymous: AuthState = {
 const member: AuthState = {
   user: { id: 'synthetic', name: '합성 회원', email: 'synthetic@example.invalid', status: 'ACTIVE', role: 'MEMBER' },
   session: { absoluteExpiresAt: '2030-01-01T08:00:00Z', idleExpiresAt: '2030-01-01T00:30:00Z' },
-  access: 'MEMBER',
+  access: 'MEMBER', authenticationMethod: 'PASSWORD' as const, loginMethods: { password: true, google: false },
   passwordChangeRequired: false,
   passwordChangeExpiresAt: null,
   assurance: 'PASSWORD_ONLY',

@@ -107,3 +107,23 @@ export type PasswordResetRequest = Prisma.PasswordResetRequestModel
  * 
  */
 export type PasswordResetEvent = Prisma.PasswordResetEventModel
+/**
+ * Model ProviderIdentity
+ * 
+ */
+export type ProviderIdentity = Prisma.ProviderIdentityModel
+/**
+ * Model AuthBrowserContext
+ * 
+ */
+export type AuthBrowserContext = Prisma.AuthBrowserContextModel
+/**
+ * Model GoogleAuthFlow
+ * 
+ */
+export type GoogleAuthFlow = Prisma.GoogleAuthFlowModel
+/**
+ * Model GoogleSignupProof
+ * 
+ */
+export type GoogleSignupProof = Prisma.GoogleSignupProofModel

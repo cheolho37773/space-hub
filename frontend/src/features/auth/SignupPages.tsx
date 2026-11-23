@@ -1,3 +1,4 @@
+import { GoogleSignIn } from '../google/GooglePages.tsx';
 import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { ChangeEvent, FormEvent, ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
@@ -84,6 +85,7 @@ export function SignupPage() {
         <p>계정을 신청한 후 운영자 승인을 기다려 주세요.</p>
       </div>
     </div>
+    <GoogleSignIn />
     <ProcessSteps
       label="회원가입 절차"
       steps={['정보 입력', '운영자 심사', '로그인 후 이용']}

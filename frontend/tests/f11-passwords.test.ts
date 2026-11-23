@@ -8,7 +8,7 @@ import { PasswordController, passwordError } from '../src/features/password/pass
 const normal = {
   user: { id: 'synthetic', name: '합성', email: 'user@example.invalid', status: 'ACTIVE', role: 'MEMBER' },
   session: { absoluteExpiresAt: '2030-01-01T08:00:00Z', idleExpiresAt: '2030-01-01T00:30:00Z' },
-  access: 'MEMBER', assurance: 'PASSWORD_ONLY',
+  access: 'MEMBER', authenticationMethod: 'PASSWORD' as const, loginMethods: { password: true, google: false }, assurance: 'PASSWORD_ONLY',
   mfa: { required: false, factorState: 'NONE', verified: false, freshUntil: null },
   csrfToken: 'synthetic-csrf',
 };
@@ -120,7 +120,7 @@ test('F11 validates Unicode passwords and successful change returns to anonymous
   const unicode = '공백 있는 유니코드 비밀번호 🧭🧭';
   assert.equal(passwordError({ ...fields, newPassword: unicode, newPasswordConfirmation: unicode }), null);
   const anonymous = {
-    ...normal, user: null, session: null, access: 'ANONYMOUS', assurance: 'NONE',
+    ...normal, user: null, session: null, access: 'ANONYMOUS', authenticationMethod: null, loginMethods: { password: false, google: false }, assurance: 'NONE',
   };
   const auth = new SessionController(async () => Response.json(anonymous));
   auth.acceptAuth(normal);

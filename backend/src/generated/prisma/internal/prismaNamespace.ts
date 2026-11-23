@@ -414,7 +414,11 @@ export const ModelName = {
   MemberStatusEvent: 'MemberStatusEvent',
   MemberRoleEvent: 'MemberRoleEvent',
   PasswordResetRequest: 'PasswordResetRequest',
-  PasswordResetEvent: 'PasswordResetEvent'
+  PasswordResetEvent: 'PasswordResetEvent',
+  ProviderIdentity: 'ProviderIdentity',
+  AuthBrowserContext: 'AuthBrowserContext',
+  GoogleAuthFlow: 'GoogleAuthFlow',
+  GoogleSignupProof: 'GoogleSignupProof'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -430,7 +434,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "foundationProbe" | "user" | "passwordCredential" | "memberSecurityEvent" | "bootstrapState" | "session" | "authThrottle" | "mfaFactor" | "mfaEnrollment" | "mfaRecoveryCode" | "offlineMfaRecoveryRequest" | "mfaSecurityEvent" | "membershipReview" | "membershipReviewEvent" | "memberStatusEvent" | "memberRoleEvent" | "passwordResetRequest" | "passwordResetEvent"
+    modelProps: "foundationProbe" | "user" | "passwordCredential" | "memberSecurityEvent" | "bootstrapState" | "session" | "authThrottle" | "mfaFactor" | "mfaEnrollment" | "mfaRecoveryCode" | "offlineMfaRecoveryRequest" | "mfaSecurityEvent" | "membershipReview" | "membershipReviewEvent" | "memberStatusEvent" | "memberRoleEvent" | "passwordResetRequest" | "passwordResetEvent" | "providerIdentity" | "authBrowserContext" | "googleAuthFlow" | "googleSignupProof"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1766,6 +1770,302 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ProviderIdentity: {
+      payload: Prisma.$ProviderIdentityPayload<ExtArgs>
+      fields: Prisma.ProviderIdentityFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ProviderIdentityFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProviderIdentityPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ProviderIdentityFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProviderIdentityPayload>
+        }
+        findFirst: {
+          args: Prisma.ProviderIdentityFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProviderIdentityPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ProviderIdentityFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProviderIdentityPayload>
+        }
+        findMany: {
+          args: Prisma.ProviderIdentityFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProviderIdentityPayload>[]
+        }
+        create: {
+          args: Prisma.ProviderIdentityCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProviderIdentityPayload>
+        }
+        createMany: {
+          args: Prisma.ProviderIdentityCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ProviderIdentityCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProviderIdentityPayload>[]
+        }
+        delete: {
+          args: Prisma.ProviderIdentityDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProviderIdentityPayload>
+        }
+        update: {
+          args: Prisma.ProviderIdentityUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProviderIdentityPayload>
+        }
+        deleteMany: {
+          args: Prisma.ProviderIdentityDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ProviderIdentityUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ProviderIdentityUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProviderIdentityPayload>[]
+        }
+        upsert: {
+          args: Prisma.ProviderIdentityUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProviderIdentityPayload>
+        }
+        aggregate: {
+          args: Prisma.ProviderIdentityAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateProviderIdentity>
+        }
+        groupBy: {
+          args: Prisma.ProviderIdentityGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProviderIdentityGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ProviderIdentityCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProviderIdentityCountAggregateOutputType> | number
+        }
+      }
+    }
+    AuthBrowserContext: {
+      payload: Prisma.$AuthBrowserContextPayload<ExtArgs>
+      fields: Prisma.AuthBrowserContextFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AuthBrowserContextFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthBrowserContextPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AuthBrowserContextFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthBrowserContextPayload>
+        }
+        findFirst: {
+          args: Prisma.AuthBrowserContextFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthBrowserContextPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AuthBrowserContextFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthBrowserContextPayload>
+        }
+        findMany: {
+          args: Prisma.AuthBrowserContextFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthBrowserContextPayload>[]
+        }
+        create: {
+          args: Prisma.AuthBrowserContextCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthBrowserContextPayload>
+        }
+        createMany: {
+          args: Prisma.AuthBrowserContextCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AuthBrowserContextCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthBrowserContextPayload>[]
+        }
+        delete: {
+          args: Prisma.AuthBrowserContextDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthBrowserContextPayload>
+        }
+        update: {
+          args: Prisma.AuthBrowserContextUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthBrowserContextPayload>
+        }
+        deleteMany: {
+          args: Prisma.AuthBrowserContextDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AuthBrowserContextUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AuthBrowserContextUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthBrowserContextPayload>[]
+        }
+        upsert: {
+          args: Prisma.AuthBrowserContextUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuthBrowserContextPayload>
+        }
+        aggregate: {
+          args: Prisma.AuthBrowserContextAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAuthBrowserContext>
+        }
+        groupBy: {
+          args: Prisma.AuthBrowserContextGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AuthBrowserContextGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AuthBrowserContextCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AuthBrowserContextCountAggregateOutputType> | number
+        }
+      }
+    }
+    GoogleAuthFlow: {
+      payload: Prisma.$GoogleAuthFlowPayload<ExtArgs>
+      fields: Prisma.GoogleAuthFlowFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.GoogleAuthFlowFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleAuthFlowPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.GoogleAuthFlowFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleAuthFlowPayload>
+        }
+        findFirst: {
+          args: Prisma.GoogleAuthFlowFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleAuthFlowPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.GoogleAuthFlowFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleAuthFlowPayload>
+        }
+        findMany: {
+          args: Prisma.GoogleAuthFlowFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleAuthFlowPayload>[]
+        }
+        create: {
+          args: Prisma.GoogleAuthFlowCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleAuthFlowPayload>
+        }
+        createMany: {
+          args: Prisma.GoogleAuthFlowCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.GoogleAuthFlowCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleAuthFlowPayload>[]
+        }
+        delete: {
+          args: Prisma.GoogleAuthFlowDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleAuthFlowPayload>
+        }
+        update: {
+          args: Prisma.GoogleAuthFlowUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleAuthFlowPayload>
+        }
+        deleteMany: {
+          args: Prisma.GoogleAuthFlowDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.GoogleAuthFlowUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.GoogleAuthFlowUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleAuthFlowPayload>[]
+        }
+        upsert: {
+          args: Prisma.GoogleAuthFlowUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleAuthFlowPayload>
+        }
+        aggregate: {
+          args: Prisma.GoogleAuthFlowAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGoogleAuthFlow>
+        }
+        groupBy: {
+          args: Prisma.GoogleAuthFlowGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GoogleAuthFlowGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.GoogleAuthFlowCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GoogleAuthFlowCountAggregateOutputType> | number
+        }
+      }
+    }
+    GoogleSignupProof: {
+      payload: Prisma.$GoogleSignupProofPayload<ExtArgs>
+      fields: Prisma.GoogleSignupProofFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.GoogleSignupProofFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleSignupProofPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.GoogleSignupProofFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleSignupProofPayload>
+        }
+        findFirst: {
+          args: Prisma.GoogleSignupProofFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleSignupProofPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.GoogleSignupProofFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleSignupProofPayload>
+        }
+        findMany: {
+          args: Prisma.GoogleSignupProofFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleSignupProofPayload>[]
+        }
+        create: {
+          args: Prisma.GoogleSignupProofCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleSignupProofPayload>
+        }
+        createMany: {
+          args: Prisma.GoogleSignupProofCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.GoogleSignupProofCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleSignupProofPayload>[]
+        }
+        delete: {
+          args: Prisma.GoogleSignupProofDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleSignupProofPayload>
+        }
+        update: {
+          args: Prisma.GoogleSignupProofUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleSignupProofPayload>
+        }
+        deleteMany: {
+          args: Prisma.GoogleSignupProofDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.GoogleSignupProofUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.GoogleSignupProofUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleSignupProofPayload>[]
+        }
+        upsert: {
+          args: Prisma.GoogleSignupProofUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleSignupProofPayload>
+        }
+        aggregate: {
+          args: Prisma.GoogleSignupProofAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGoogleSignupProof>
+        }
+        groupBy: {
+          args: Prisma.GoogleSignupProofGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GoogleSignupProofGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.GoogleSignupProofCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GoogleSignupProofCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1869,6 +2169,7 @@ export const SessionScalarFieldEnum = {
   userId: 'userId',
   tokenHash: 'tokenHash',
   authVersion: 'authVersion',
+  authenticationMethod: 'authenticationMethod',
   createdAt: 'createdAt',
   lastSeenAt: 'lastSeenAt',
   idleExpiresAt: 'idleExpiresAt',
@@ -2074,6 +2375,51 @@ export const PasswordResetEventScalarFieldEnum = {
 } as const
 
 export type PasswordResetEventScalarFieldEnum = (typeof PasswordResetEventScalarFieldEnum)[keyof typeof PasswordResetEventScalarFieldEnum]
+
+
+export const ProviderIdentityScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  provider: 'provider',
+  subject: 'subject',
+  createdAt: 'createdAt'
+} as const
+
+export type ProviderIdentityScalarFieldEnum = (typeof ProviderIdentityScalarFieldEnum)[keyof typeof ProviderIdentityScalarFieldEnum]
+
+
+export const AuthBrowserContextScalarFieldEnum = {
+  bindingHash: 'bindingHash',
+  generation: 'generation',
+  phase: 'phase',
+  expiresAt: 'expiresAt'
+} as const
+
+export type AuthBrowserContextScalarFieldEnum = (typeof AuthBrowserContextScalarFieldEnum)[keyof typeof AuthBrowserContextScalarFieldEnum]
+
+
+export const GoogleAuthFlowScalarFieldEnum = {
+  stateHash: 'stateHash',
+  bindingHash: 'bindingHash',
+  generation: 'generation',
+  sealed: 'sealed',
+  phase: 'phase',
+  expiresAt: 'expiresAt'
+} as const
+
+export type GoogleAuthFlowScalarFieldEnum = (typeof GoogleAuthFlowScalarFieldEnum)[keyof typeof GoogleAuthFlowScalarFieldEnum]
+
+
+export const GoogleSignupProofScalarFieldEnum = {
+  tokenHash: 'tokenHash',
+  bindingHash: 'bindingHash',
+  generation: 'generation',
+  sealed: 'sealed',
+  phase: 'phase',
+  expiresAt: 'expiresAt'
+} as const
+
+export type GoogleSignupProofScalarFieldEnum = (typeof GoogleSignupProofScalarFieldEnum)[keyof typeof GoogleSignupProofScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -2379,6 +2725,10 @@ export type GlobalOmitConfig = {
   memberRoleEvent?: Prisma.MemberRoleEventOmit
   passwordResetRequest?: Prisma.PasswordResetRequestOmit
   passwordResetEvent?: Prisma.PasswordResetEventOmit
+  providerIdentity?: Prisma.ProviderIdentityOmit
+  authBrowserContext?: Prisma.AuthBrowserContextOmit
+  googleAuthFlow?: Prisma.GoogleAuthFlowOmit
+  googleSignupProof?: Prisma.GoogleSignupProofOmit
 }
 
 /* Types for Logging */

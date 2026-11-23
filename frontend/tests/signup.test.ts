@@ -7,7 +7,7 @@ import type { SignupFields } from '../src/features/auth/signup.ts';
 const anonymous: AuthState = {
   user: null,
   session: null,
-  access: 'ANONYMOUS',
+  access: 'ANONYMOUS', authenticationMethod: null, loginMethods: { password: false, google: false },
   passwordChangeRequired: false,
   passwordChangeExpiresAt: null,
   assurance: 'NONE',
@@ -163,7 +163,7 @@ test(
     const member: AuthState = {
       user: { id: 'synthetic', email: 'synthetic@example.invalid', name: '합성', status: 'ACTIVE', role: 'MEMBER' },
       session: { absoluteExpiresAt: '2030-01-01T08:00:00Z', idleExpiresAt: '2030-01-01T00:30:00Z' },
-      access: 'MEMBER',
+      access: 'MEMBER', authenticationMethod: 'PASSWORD' as const, loginMethods: { password: true, google: false },
       passwordChangeRequired: false,
       passwordChangeExpiresAt: null,
       assurance: 'PASSWORD_ONLY',

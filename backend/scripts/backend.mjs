@@ -3,6 +3,7 @@ import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { BACKEND, loadTargetEnv, toolEnvironment } from './settings.mjs';
 import { loadAuthSettings } from './auth-settings.mjs';
+import { loadGoogleSettings } from './google-settings.mjs';
 import { loadMfaSettings } from './mfa-settings.mjs';
 
 const args = process.argv.slice(2).filter(a => a !== '--');
@@ -24,6 +25,7 @@ try {
       if (command !== 'seed') {
         loadAuthSettings(target);
         loadMfaSettings(target);
+        loadGoogleSettings(target);
 
       } // Validate conflicts before sanitizing the child environment.
       if (command === 'watch') {

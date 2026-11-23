@@ -83,6 +83,8 @@ SLACK_SIGNING_SECRET=__SET_LOCALLY_IF_USED__
 
 필수 변수의 누락·자리표시자·잘못된 형식은 시작 시 검증하고 값이 아닌 변수명·안내만 출력한다. 미설정 연동은 가짜 성공으로 처리하지 않는다. 로컬 API의 호스트 DB 주소와 개발계 내부 DB 서비스 이름을 구분한다. Docker 치환용 파일과 컨테이너 변수 전달도 별도로 확인한다.
 
+F12는 backend의 비추적 `.env.google.dev`/`.env.google.test`와 GOOGLE_OAUTH_ENABLED·GOOGLE_CLIENT_ID·GOOGLE_CLIENT_SECRET·GOOGLE_REDIRECT_URI·GOOGLE_FLOW_ENCRYPTION_KEY 로더를 구현했다. disabled 기본 상태는 직접 로그인을 막지 않으며 enabled=true일 때 Google 필수값·정확한 callback·전용 key를 검증한다. prepare가 생성한0600 파일/key는 사용자 입력 후 덮어쓰거나 재생성하지 않는다. 실제 client secret과 키는 frontend에 전달하지 않는다. dev migration/보존 완료 후 사용자가 enabled만 true로 바꿔 실제 연동을 확인하는 단계이며 [설정 안내](google-oauth-setup.md)·[PLAN-017](plans/PLAN-017-F12-google-signin.md)을 따른다.
+
 F17 승인된 MFA 변수는 `MFA_TARGET`, `MFA_KEY_ID`, `MFA_ENCRYPTION_KEY`, `MFA_RECOVERY_SECRET`이다. 실제 키는 backend 소유 준비 도구로 생성/검증하며 값을 채팅·문서·실행 인자에 복사하지 않는다. 암호화 키가 맞지 않는 기존 seed를 자동 초기화하거나 새 키로 덮어쓰지 않는다. QR/사용자별 TOTP seed는 고정 환경 설정이 아니므로 DB에 암호화하고 복구 코드는 hash로 저장한다. 상세 구현 상태는 [PLAN-009](plans/PLAN-009-F17-admin-mfa-recovery.md)을 따른다. 오프라인 일회용 grant 요청 파일도 비추적0600 `.env`로 한정하고 실제 dev 초기화는 별도 승인/사용자 직접 실행을 따른다.
 
 ## 7. 교체·사고 대응·완료 확인

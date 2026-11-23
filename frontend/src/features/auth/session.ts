@@ -12,7 +12,9 @@ export type AuthState = {
   access: 'ANONYMOUS' | 'SELF_ONLY' | 'MEMBER' | 'PASSWORD_CHANGE_ONLY';
   passwordChangeRequired: boolean;
   passwordChangeExpiresAt: string | null;
-  assurance: 'NONE' | 'PASSWORD_ONLY' | 'PASSWORD_TOTP' | 'RECOVERY_ONLY';
+  authenticationMethod: null | 'PASSWORD' | 'GOOGLE';
+  loginMethods: { password: boolean; google: boolean };
+  assurance: 'NONE' | 'PASSWORD_ONLY' | 'PASSWORD_TOTP' | 'RECOVERY_ONLY' | 'GOOGLE_ONLY';
   mfa: {
     required: boolean;
     factorState: 'NONE' | 'ACTIVE' | 'RECOVERY_REQUIRED';
@@ -78,6 +80,12 @@ export function parseAuth(value: unknown): AuthState {
   if (!value || typeof value !== 'object') throw new Error('Invalid authentication response');
   let state = value as AuthState;
   if (typeof state.csrfToken !== 'string' || !state.csrfToken || state.csrfToken.length > 2048) throw new Error('Invalid authentication response');
+  const methods = state.loginMethods;
+  if (!methods || typeof methods !== 'object' || Array.isArray(methods)
+    || typeof methods.password !== 'boolean' || typeof methods.google !== 'boolean'
+    || ![null, 'PASSWORD', 'GOOGLE'].includes(state.authenticationMethod)) {
+    throw new Error('Invalid authentication response');
+  }
   const mfa = state.mfa;
   if (!mfa || typeof mfa !== 'object' || typeof mfa.required !== 'boolean' || typeof mfa.verified !== 'boolean'
     || !['NONE', 'ACTIVE', 'RECOVERY_REQUIRED'].includes(mfa.factorState)
@@ -97,6 +105,7 @@ export function parseAuth(value: unknown): AuthState {
   state = { ...state, passwordChangeRequired, passwordChangeExpiresAt, mfa: { ...mfa, freshnessPolicy } };
 
   if (state.access === 'ANONYMOUS' && state.user === null && state.session === null && state.assurance === 'NONE'
+    && state.authenticationMethod === null && !methods.password && !methods.google
     && !mfa.required
     && !mfa.verified
     && mfa.freshUntil === null) return state;
@@ -105,12 +114,19 @@ export function parseAuth(value: unknown): AuthState {
   if (!user || !session || typeof user.id !== 'string' || typeof user.email !== 'string'
     || typeof user.name !== 'string'
     || !['MEMBER', 'SUPER_ADMIN'].includes(user.role)
-    || !['PASSWORD_ONLY', 'PASSWORD_TOTP', 'RECOVERY_ONLY'].includes(state.assurance)
+    || !['PASSWORD_ONLY', 'PASSWORD_TOTP', 'RECOVERY_ONLY', 'GOOGLE_ONLY'].includes(state.assurance)
     || !Number.isFinite(Date.parse(session.absoluteExpiresAt))
     || !Number.isFinite(Date.parse(session.idleExpiresAt))
     || !((state.access === 'MEMBER' && user.status === 'ACTIVE')
       || (state.access === 'SELF_ONLY' && ['PENDING', 'REJECTED'].includes(user.status))
       || (state.access === 'PASSWORD_CHANGE_ONLY' && ['ACTIVE', 'PENDING', 'REJECTED'].includes(user.status)))) {
+    throw new Error('Invalid authentication response');
+  }
+  if (state.authenticationMethod === null
+    || (state.authenticationMethod === 'PASSWORD' && (!methods.password || state.assurance === 'GOOGLE_ONLY'))
+    || (state.authenticationMethod === 'GOOGLE' && (!methods.google || state.assurance !== 'GOOGLE_ONLY'
+      || user.role !== 'MEMBER' || passwordChangeRequired || mfa.required || mfa.verified
+      || mfa.factorState !== 'NONE' || mfa.freshUntil !== null))) {
     throw new Error('Invalid authentication response');
   }
   if (passwordChangeRequired && (state.assurance !== 'PASSWORD_ONLY' || mfa.verified

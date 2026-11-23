@@ -30,6 +30,8 @@ erDiagram
 | PasswordResetRequest | F11 대상·요청/처리 상태·버전·시각·운영자/사유·authVersion snapshot·발급/만료. PENDING은회원별1건, EXPIRED는ISSUED와기한으로파생 |
 | PasswordResetEvent | F11 append-only 처리/변경 이력과actor+operationId 중복 방지키. 임시 비밀번호/hash를복사하지 않음 |
 | AuthIdentity | 회원 ID, 제공자, 제공자 subject. `(provider, subject)` 유일. 초기 OAuth 제공자는 Google만 허용하고 Kakao·Naver는 고도화 시 확장 |
+| AuthBrowserContext | 승인된 F12에서 익명 bootstrap·로그인/취소/완료의 같은 브라우저 의도를 generation/phase로 직렬화하는 단기 레코드. PII 미저장 |
+| GoogleAuthFlow / GoogleSignupProof | F12 state/binding hash·일회 단계·만료와 암호화한 nonce/PKCE 또는 최소 검증 claim. 제공자 token 원문은 저장하지 않음. 추가 정보 대기와 최종 소비 구분 |
 | Session | 회원 ID, 세션 식별자 해시, 만료·철회 시각, 보안상 필요한 최소 메타데이터 |
 | MembershipReview | 회원 ID, 신청 차수, 처리 결과·처리자·처리 시각·반려 사유 |
 | RoleAssignment / MemberRoleEvent | F10은 기존 User.role의 SUPER_ADMIN/MEMBER와 지정·회수 이력을 구체화. 건물 관리자/담당 관계는 D-56에 따라 고도화 H09, 초기 범위 테이블은 생성하지 않음 |
@@ -39,6 +41,8 @@ erDiagram
 | SensitiveAccessEvent | 비공개 상세 열람·예외 열람의 행위자·대상·사유·시각·결과 |
 
 MFA 방식 확정 시 자격 정보·복구 코드 모델을 추가한다. 고지·동의 이력은 확인된 처리 근거에 필요한 항목만 모델링한다. 보존 정책에 따라 세션·토큰·비활성 회원·예약 FK를 익명화/삭제할 수 있도록 데이터 구조를 검증한다.
+
+F12는 [PLAN-017](plans/PLAN-017-F12-google-signin.md)·[공통 계약](contracts/F12-google-auth-api.md)의 ProviderIdentity·단기 context/flow/proof·Session.authenticationMethod와 GOOGLE_SIGNUP 출처를 구현하고 test/dev migration·기존 row/권한 보존을 확인했다. 실제 Google/IntelliJ 수용도 사용자 보고로 완료했다. 이메일 자동 병합·기존 계정 자동 연결/승인·Google 인증의 로컬 MFA 대체는 허용하지 않으며 실제 적용 근거는 계획/QA 원본과 구분한다.
 
 ### 회원 상태
 

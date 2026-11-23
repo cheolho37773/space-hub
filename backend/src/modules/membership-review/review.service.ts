@@ -359,6 +359,7 @@ export class MembershipReviewService {
       }, { timeout: 10000 });
     });
     this.auth.security.clearSession(response);
+    this.auth.browser.clearBinding(response);
     return result;
   }
 }

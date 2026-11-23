@@ -21,7 +21,7 @@ export function passwordError(fields: PasswordFields): string | null {
 }
 
 export function canChangePassword(auth: AuthState | null): boolean {
-  return !!auth?.user && auth.assurance !== 'RECOVERY_ONLY'
+  return !!auth?.user && auth.loginMethods.password && auth.assurance !== 'RECOVERY_ONLY'
     && (auth.access === 'PASSWORD_CHANGE_ONLY' || auth.user.role !== 'SUPER_ADMIN' || isFresh(auth));
 }
 

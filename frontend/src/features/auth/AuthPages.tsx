@@ -1,3 +1,4 @@
+import { GoogleSignIn } from '../google/GooglePages.tsx';
 import { SelfMembership } from '../membership/ReviewPages.tsx';
 import { canManage } from '../membership/review.ts';
 import { useState } from 'react';
@@ -142,6 +143,7 @@ export function LoginPage() {
             : message || '승인 대기 또는 반려 계정은 본인 상태만 확인할 수 있습니다.'}
         </p>
       </form>
+      <GoogleSignIn />
       <div className="login-card-footer"><Link to="/forgot-password">비밀번호를 잊으셨나요?</Link></div>
       <div className="login-card-footer">처음 이용하시나요? <Link to="/signup">회원가입</Link></div>
     </section>
@@ -243,7 +245,7 @@ export function AuthNavigation() {
               <Icon name="user" />
               <span>내 계정 상태</span>
             </NavLink>
-            {auth.access !== 'PASSWORD_CHANGE_ONLY' && <NavLink to="/account/password">
+            {auth.access !== 'PASSWORD_CHANGE_ONLY' && auth.loginMethods.password && <NavLink to="/account/password">
               <Icon name="shield" />
               <span>비밀번호 변경</span>
             </NavLink>}

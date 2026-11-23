@@ -1,0 +1,282 @@
+{
+  "feature": "F12",
+  "scope": "independent-protocol-test-postgres",
+  "attempt": 1,
+  "only": "all",
+  "timestamp": "2026-11-23T06:07:43.647Z",
+  "retry": 0,
+  "results": [
+    {
+      "group": "context",
+      "result": "PASS"
+    },
+    {
+      "group": "context",
+      "result": "CLEANUP_BASELINE_PASS"
+    },
+    {
+      "group": "races",
+      "result": "PASS"
+    },
+    {
+      "group": "races",
+      "result": "CLEANUP_BASELINE_PASS"
+    },
+    {
+      "group": "states",
+      "result": "CLEANUP_BASELINE_PASS"
+    },
+    {
+      "stage": "states:resubmit-existing-browser-restart",
+      "result": "FAIL",
+      "category": "BOOLEAN_ASSERTION",
+      "rawValues": "hidden"
+    }
+  ],
+  "observations": [
+    {
+      "group": "context",
+      "stage": "budget-before",
+      "resetAt": "2026-11-23T06:15:00.000Z",
+      "start": {
+        "count": 0,
+        "remaining": 10,
+        "limit": 10
+      },
+      "callback": {
+        "count": 0,
+        "remaining": 30,
+        "limit": 30
+      },
+      "finish": {
+        "count": 0,
+        "remaining": 30,
+        "limit": 30
+      },
+      "bootstrap": {
+        "count": 0,
+        "remaining": 100,
+        "limit": 100
+      },
+      "signup": {
+        "count": 0,
+        "remaining": 10,
+        "limit": 10
+      },
+      "mfa": {
+        "count": 0,
+        "remaining": 100,
+        "limit": 100
+      },
+      "passwordLogin": {
+        "count": 0,
+        "remaining": 100,
+        "limit": 100
+      }
+    },
+    {
+      "group": "context",
+      "exchangeEntryObserved": true,
+      "lateCallbackRejected": true,
+      "currentPasswordAccountPreserved": true
+    },
+    {
+      "group": "context",
+      "stage": "budget-after",
+      "resetAt": "2026-11-23T06:15:00.000Z",
+      "start": {
+        "count": 5,
+        "remaining": 5,
+        "limit": 10
+      },
+      "callback": {
+        "count": 7,
+        "remaining": 23,
+        "limit": 30
+      },
+      "finish": {
+        "count": 4,
+        "remaining": 26,
+        "limit": 30
+      },
+      "bootstrap": {
+        "count": 3,
+        "remaining": 97,
+        "limit": 100
+      },
+      "signup": {
+        "count": 0,
+        "remaining": 10,
+        "limit": 10
+      },
+      "mfa": {
+        "count": 0,
+        "remaining": 100,
+        "limit": 100
+      },
+      "passwordLogin": {
+        "count": 1,
+        "remaining": 99,
+        "limit": 100
+      }
+    },
+    {
+      "group": "context",
+      "stage": "safe-log-schema",
+      "rawSecretsAbsent": true,
+      "fixedRoutesOnly": true
+    },
+    {
+      "group": "races",
+      "stage": "budget-before",
+      "resetAt": "2026-11-23T06:15:00.000Z",
+      "start": {
+        "count": 0,
+        "remaining": 10,
+        "limit": 10
+      },
+      "callback": {
+        "count": 0,
+        "remaining": 30,
+        "limit": 30
+      },
+      "finish": {
+        "count": 0,
+        "remaining": 30,
+        "limit": 30
+      },
+      "bootstrap": {
+        "count": 0,
+        "remaining": 100,
+        "limit": 100
+      },
+      "signup": {
+        "count": 0,
+        "remaining": 10,
+        "limit": 10
+      },
+      "mfa": {
+        "count": 0,
+        "remaining": 100,
+        "limit": 100
+      },
+      "passwordLogin": {
+        "count": 0,
+        "remaining": 100,
+        "limit": 100
+      }
+    },
+    {
+      "group": "races",
+      "simultaneousRequests": true,
+      "exactOneSuccessfulSessionIntent": true,
+      "orderingNotAssumed": true,
+      "identityRaceSingleWinner": true
+    },
+    {
+      "group": "races",
+      "stage": "budget-after",
+      "resetAt": "2026-11-23T06:15:00.000Z",
+      "start": {
+        "count": 6,
+        "remaining": 4,
+        "limit": 10
+      },
+      "callback": {
+        "count": 6,
+        "remaining": 24,
+        "limit": 30
+      },
+      "finish": {
+        "count": 6,
+        "remaining": 24,
+        "limit": 30
+      },
+      "bootstrap": {
+        "count": 6,
+        "remaining": 94,
+        "limit": 100
+      },
+      "signup": {
+        "count": 5,
+        "remaining": 5,
+        "limit": 10
+      },
+      "mfa": {
+        "count": 0,
+        "remaining": 100,
+        "limit": 100
+      },
+      "passwordLogin": {
+        "count": 2,
+        "remaining": 98,
+        "limit": 100
+      }
+    },
+    {
+      "group": "races",
+      "stage": "safe-log-schema",
+      "rawSecretsAbsent": true,
+      "fixedRoutesOnly": true
+    },
+    {
+      "group": "states",
+      "stage": "budget-before",
+      "resetAt": "2026-11-23T06:15:00.000Z",
+      "start": {
+        "count": 0,
+        "remaining": 10,
+        "limit": 10
+      },
+      "callback": {
+        "count": 0,
+        "remaining": 30,
+        "limit": 30
+      },
+      "finish": {
+        "count": 0,
+        "remaining": 30,
+        "limit": 30
+      },
+      "bootstrap": {
+        "count": 0,
+        "remaining": 100,
+        "limit": 100
+      },
+      "signup": {
+        "count": 0,
+        "remaining": 10,
+        "limit": 10
+      },
+      "mfa": {
+        "count": 0,
+        "remaining": 100,
+        "limit": 100
+      },
+      "passwordLogin": {
+        "count": 0,
+        "remaining": 100,
+        "limit": 100
+      }
+    },
+    {
+      "group": "states",
+      "name": "resubmit-restart-contract",
+      "anonymousUser": true,
+      "browserPhase": "SIGNED_IN",
+      "startStatus": 409,
+      "errorCode": "SIGNIN_NOT_ALLOWED"
+    },
+    {
+      "name": "last-http-safe-metadata",
+      "method": "POST",
+      "route": "/api/auth/google/start",
+      "status": 409,
+      "expectedStatus": 200,
+      "errorCode": "SIGNIN_NOT_ALLOWED"
+    }
+  ],
+  "remoteGoogle": false,
+  "signedOidc": true,
+  "realTestDatabase": true
+}

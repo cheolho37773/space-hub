@@ -59,6 +59,7 @@ export class PasswordChangeService {
       throw new AuthError('SERVICE_NOT_READY', 503);
     }
     this.auth.security.clearSession(response);
+    this.auth.browser.clearBinding(response);
     return { changed: true, nextAction: 'LOGIN' };
   }
 }

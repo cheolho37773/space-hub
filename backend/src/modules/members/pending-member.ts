@@ -18,7 +18,8 @@ export async function createPendingMemberWithinTransaction(
   member: { email: string; name: string; department?: string },
   reasonCode: 'SIGNUP_PENDING_APPROVAL' | 'DIRECT_SIGNUP_LOCAL_V1',
   passwordHash?: string,
-  requestId: string = randomUUID()
+  requestId: string = randomUUID(),
+  source: 'DIRECT_SIGNUP' | 'GOOGLE_SIGNUP' = 'DIRECT_SIGNUP'
 ) {
   const user = await tx.user.create({
     data: { ...member, status: 'PENDING', role: 'MEMBER' },
@@ -37,7 +38,7 @@ export async function createPendingMemberWithinTransaction(
     select: { id: true }
   });
 
-  await createPendingReview(tx, user, 1, requestId);
+  await createPendingReview(tx, user, 1, requestId, source);
   return user;
 }
 
@@ -45,7 +46,8 @@ export async function createPendingReview(
   tx: Prisma.TransactionClient,
   member: { id: string; name: string; department: string | null },
   round: number,
-  requestId: string
+  requestId: string,
+  source: 'DIRECT_SIGNUP' | 'GOOGLE_SIGNUP' = 'DIRECT_SIGNUP'
 ) {
   const submittedAt = new Date();
   const review = await tx.membershipReview.create({
@@ -55,7 +57,7 @@ export async function createPendingReview(
       status: 'PENDING',
       snapshotName: member.name,
       snapshotDepartment: member.department,
-      source: round === 1 ? 'DIRECT_SIGNUP' : 'RESUBMISSION',
+      source: round === 1 ? source : 'RESUBMISSION',
       submittedAt,
       sortAt: submittedAt
     },

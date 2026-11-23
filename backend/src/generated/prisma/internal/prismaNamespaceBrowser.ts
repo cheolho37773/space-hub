@@ -68,7 +68,11 @@ export const ModelName = {
   MemberStatusEvent: 'MemberStatusEvent',
   MemberRoleEvent: 'MemberRoleEvent',
   PasswordResetRequest: 'PasswordResetRequest',
-  PasswordResetEvent: 'PasswordResetEvent'
+  PasswordResetEvent: 'PasswordResetEvent',
+  ProviderIdentity: 'ProviderIdentity',
+  AuthBrowserContext: 'AuthBrowserContext',
+  GoogleAuthFlow: 'GoogleAuthFlow',
+  GoogleSignupProof: 'GoogleSignupProof'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -151,6 +155,7 @@ export const SessionScalarFieldEnum = {
   userId: 'userId',
   tokenHash: 'tokenHash',
   authVersion: 'authVersion',
+  authenticationMethod: 'authenticationMethod',
   createdAt: 'createdAt',
   lastSeenAt: 'lastSeenAt',
   idleExpiresAt: 'idleExpiresAt',
@@ -356,6 +361,51 @@ export const PasswordResetEventScalarFieldEnum = {
 } as const
 
 export type PasswordResetEventScalarFieldEnum = (typeof PasswordResetEventScalarFieldEnum)[keyof typeof PasswordResetEventScalarFieldEnum]
+
+
+export const ProviderIdentityScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  provider: 'provider',
+  subject: 'subject',
+  createdAt: 'createdAt'
+} as const
+
+export type ProviderIdentityScalarFieldEnum = (typeof ProviderIdentityScalarFieldEnum)[keyof typeof ProviderIdentityScalarFieldEnum]
+
+
+export const AuthBrowserContextScalarFieldEnum = {
+  bindingHash: 'bindingHash',
+  generation: 'generation',
+  phase: 'phase',
+  expiresAt: 'expiresAt'
+} as const
+
+export type AuthBrowserContextScalarFieldEnum = (typeof AuthBrowserContextScalarFieldEnum)[keyof typeof AuthBrowserContextScalarFieldEnum]
+
+
+export const GoogleAuthFlowScalarFieldEnum = {
+  stateHash: 'stateHash',
+  bindingHash: 'bindingHash',
+  generation: 'generation',
+  sealed: 'sealed',
+  phase: 'phase',
+  expiresAt: 'expiresAt'
+} as const
+
+export type GoogleAuthFlowScalarFieldEnum = (typeof GoogleAuthFlowScalarFieldEnum)[keyof typeof GoogleAuthFlowScalarFieldEnum]
+
+
+export const GoogleSignupProofScalarFieldEnum = {
+  tokenHash: 'tokenHash',
+  bindingHash: 'bindingHash',
+  generation: 'generation',
+  sealed: 'sealed',
+  phase: 'phase',
+  expiresAt: 'expiresAt'
+} as const
+
+export type GoogleSignupProofScalarFieldEnum = (typeof GoogleSignupProofScalarFieldEnum)[keyof typeof GoogleSignupProofScalarFieldEnum]
 
 
 export const SortOrder = {

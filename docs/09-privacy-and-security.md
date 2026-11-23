@@ -112,6 +112,8 @@
 
 ### 5.3 OAuth·Slack 연결
 
+F12 Google 인증은 승인된 [PLAN-017](plans/PLAN-017-F12-google-signin.md)·[API 계약](contracts/F12-google-auth-api.md)의 구현·독립 자동 QA·test/dev 보존을 완료했고 실제 Google/IntelliJ 전체 수용은 사용자 보고로 완료했다. 콜백 GET은 바로 서비스 세션을 발급하지 않고 단기 증명 후 현재 익명 상태·공유 브라우저 generation을 POST 완료에서 확인한다. Google 인증과 현재 연락 이메일의 소유·운영자 승인·로컬 MFA는 별개다. 클라이언트 값은 사용자가 로컬에 입력했다고 보고했으며 root/QA는 이를 열람하지 않고 대역을 실제 외부 인증 통과로 표시하지 않는다.
+
 - 제공자별 authorization code 흐름, 일회성 state 검증, 지원되는 PKCE 적용.
 - OIDC 제공자는 issuer·audience·서명·만료·nonce를 검증한다. 모든 제공자가 동일한 OIDC 기능을 지원한다고 가정하지 않는다.
 - 허용된 정확한 콜백 URL 사용, 소유하지 않은 리다이렉트 주소 금지.
