@@ -2,6 +2,13 @@ import { Catch, HttpException, type ArgumentsHost, type ExceptionFilter } from '
 import type { Response } from 'express';
 
 const AUTH_ERRORS: Record<string, [number, string]> = {
+  OAUTH_FLOW_INVALID: [400, 'Google flow invalid'],
+  OAUTH_EXPIRED: [400, 'Google flow expired'],
+  OAUTH_LOGIN_METHOD_UNSUPPORTED: [403, 'Google login method unsupported'],
+  SIGNIN_NOT_ALLOWED: [409, 'Sign in not allowed'],
+  OAUTH_RESTART_REQUIRED: [409, 'Google flow restart required'],
+  OAUTH_NOT_CONFIGURED: [503, 'Google login not configured'],
+  OAUTH_PROVIDER_UNAVAILABLE: [503, 'Google provider unavailable'],
   INVALID_CREDENTIALS: [401, 'Invalid credentials'],
   SESSION_REQUIRED: [401, 'Session required'],
   SESSION_EXPIRED: [401, 'Session expired'],

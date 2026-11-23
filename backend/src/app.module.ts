@@ -1,3 +1,7 @@
+import { GoogleAuthController } from './modules/auth/google.controller.js';
+import { GoogleAuthService } from './modules/auth/google.service.js';
+import { GoogleOidcProvider, GOOGLE_CONFIG, type GoogleConfig } from './modules/auth/google-provider.js';
+import { loadGoogleSettings } from '../scripts/google-settings.mjs';
 import { Module, type DynamicModule } from '@nestjs/common';
 import { APP_CONFIG, type RuntimeConfig } from './common/config/runtime.js';
 import { PrismaService } from './common/prisma/prisma.service.js';
@@ -30,10 +34,11 @@ import { PasswordResetThrottleService } from './modules/auth/password-reset-thro
 
 @Module({})
 export class AppModule {
-  static register(config: RuntimeConfig, authConfig: AuthConfig = loadAuthSettings(config.target) as AuthConfig, mfaConfig: MfaConfig = loadMfaSettings(config.target) as MfaConfig): DynamicModule {
+  static register(config: RuntimeConfig, authConfig: AuthConfig = loadAuthSettings(config.target) as AuthConfig, mfaConfig: MfaConfig = loadMfaSettings(config.target) as MfaConfig, googleConfig: GoogleConfig = loadGoogleSettings(config.target) as GoogleConfig): DynamicModule {
     return {
       module: AppModule,
       controllers: [
+        GoogleAuthController,
         HealthController,
         AuthController,
         MfaController,
@@ -45,6 +50,9 @@ export class AppModule {
         AdminPasswordResetController
       ],
       providers: [
+        { provide: GOOGLE_CONFIG, useValue: googleConfig },
+        GoogleAuthService,
+        GoogleOidcProvider,
         PasswordResetService,
         PasswordChangeService,
         PasswordResetThrottleService,

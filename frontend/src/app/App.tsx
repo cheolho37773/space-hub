@@ -1,3 +1,4 @@
+import { GoogleProvider, GoogleCompletePage, GoogleFailedPage } from '../features/google/GooglePages.tsx';
 import { ForgotPasswordPage, PasswordChangePage } from '../features/password/PasswordPages.tsx';
 import { PasswordResetRequestsPage } from '../features/password/ResetPages.tsx';
 import { MembersPage } from '../features/member-admin/MembersPage.tsx';
@@ -26,7 +27,9 @@ function Shell() {
 
   useEffect(
     () => {
-      const name = matchPath('/forgot-password', pathname) ? '비밀번호 찾기'
+      const name = ['/auth/google/complete', '/signup/google'].includes(pathname) ? 'Google 인증 확인'
+        : pathname === '/auth/google/failed' ? 'Google 인증 안내'
+        : matchPath('/forgot-password', pathname) ? '비밀번호 찾기'
         : matchPath('/account/password', pathname) ? '비밀번호 변경'
         : matchPath('/password-change-required', pathname) ? '비밀번호 최초 변경'
         : matchPath('/admin/password-reset-requests', pathname) ? '비밀번호 초기화 요청'
@@ -72,7 +75,8 @@ function Shell() {
     return () => window.removeEventListener('keydown', closeOnEscape);
   }, [menuOpen]);
 
-  const publicPath = ['/', '/login', '/forgot-password', '/signup', '/signup-complete', '/status'].includes(pathname);
+  const publicPath = ['/', '/login', '/forgot-password', '/signup', '/signup-complete', '/status',
+    '/auth/google/complete', '/auth/google/failed', '/signup/google'].includes(pathname);
   if ((!ready || busy || logoutUncertain) && !publicPath) return <div className="page">
     <AuthNotice />
     <Feedback title="로그인 상태 확인 중" description="상태를 확인하기 전에는 보호된 정보를 표시하지 않습니다." />
@@ -326,66 +330,71 @@ function MissingPage() {
 export function App() {
   return (
     <AuthProvider>
-      <MfaProvider>
-        <SignupFlowProvider>
-          <Routes>
-            <Route element={<Shell />}>
-              <Route path="forgot-password" element={<ForgotPasswordPage />} />
-              <Route path="account/password" element={<PasswordChangePage />} />
-              <Route path="password-change-required" element={<PasswordChangePage required />} />
-              <Route path="admin/password-reset-requests" element={<PasswordResetRequestsPage />} />
-              <Route
-                index
-                element={<Home />}
-              />
-              <Route
-                path="security/mfa"
-                element={<MfaPage />}
-              />
-              <Route
-                path="security/mfa/recover"
-                element={<MfaRecoverPage />}
-              />
-              <Route
-                path="security/recovery-codes"
-                element={<RecoveryCodesPage />}
-              />
-              <Route
-                path="signup"
-                element={<SignupPage />}
-              />
-              <Route
-                path="signup-complete"
-                element={<SignupCompletePage />}
-              />
-              <Route
-                path="login"
-                element={<LoginPage />}
-              />
-              <Route
-                path="admin/members"
-                element={<MembersPage />}
-              />
-              <Route
-                path="admin/membership-applications"
-                element={<AdminMembershipPage />}
-              />
-              <Route
-                path="account-status"
-                element={<AccountStatusPage />}
-              />
-              <Route
-                path="status"
-                element={<StatusPage />}
-              />
-              <Route
-                path="*"
-                element={<MissingPage />}
-              />
-            </Route>
-          </Routes>
-        </SignupFlowProvider>
-      </MfaProvider>
+      <GoogleProvider>
+        <MfaProvider>
+          <SignupFlowProvider>
+            <Routes>
+              <Route element={<Shell />}>
+                <Route path="auth/google/complete" element={<GoogleCompletePage />} />
+                <Route path="auth/google/failed" element={<GoogleFailedPage />} />
+                <Route path="signup/google" element={<GoogleCompletePage />} />
+                <Route path="forgot-password" element={<ForgotPasswordPage />} />
+                <Route path="account/password" element={<PasswordChangePage />} />
+                <Route path="password-change-required" element={<PasswordChangePage required />} />
+                <Route path="admin/password-reset-requests" element={<PasswordResetRequestsPage />} />
+                <Route
+                  index
+                  element={<Home />}
+                />
+                <Route
+                  path="security/mfa"
+                  element={<MfaPage />}
+                />
+                <Route
+                  path="security/mfa/recover"
+                  element={<MfaRecoverPage />}
+                />
+                <Route
+                  path="security/recovery-codes"
+                  element={<RecoveryCodesPage />}
+                />
+                <Route
+                  path="signup"
+                  element={<SignupPage />}
+                />
+                <Route
+                  path="signup-complete"
+                  element={<SignupCompletePage />}
+                />
+                <Route
+                  path="login"
+                  element={<LoginPage />}
+                />
+                <Route
+                  path="admin/members"
+                  element={<MembersPage />}
+                />
+                <Route
+                  path="admin/membership-applications"
+                  element={<AdminMembershipPage />}
+                />
+                <Route
+                  path="account-status"
+                  element={<AccountStatusPage />}
+                />
+                <Route
+                  path="status"
+                  element={<StatusPage />}
+                />
+                <Route
+                  path="*"
+                  element={<MissingPage />}
+                />
+              </Route>
+            </Routes>
+          </SignupFlowProvider>
+        </MfaProvider>
+      </GoogleProvider>
     </AuthProvider>
   );
 }

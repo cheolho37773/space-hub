@@ -15,7 +15,7 @@ const request = {
 const auth = {
   user: { id: actorId, name: '합성 운영자', email: 'actor@example.invalid', status: 'ACTIVE', role: 'SUPER_ADMIN' },
   session: { absoluteExpiresAt: '2030-01-01T08:00:00Z', idleExpiresAt: '2030-01-01T00:30:00Z' },
-  access: 'MEMBER', assurance: 'PASSWORD_TOTP', csrfToken: 'synthetic-csrf',
+  access: 'MEMBER', authenticationMethod: 'PASSWORD' as const, loginMethods: { password: true, google: false }, assurance: 'PASSWORD_TOTP', csrfToken: 'synthetic-csrf',
   mfa: { required: true, verified: true, factorState: 'ACTIVE', freshUntil: '2030-01-01T08:00:00Z', freshnessPolicy: 'DEV_SESSION' },
 };
 async function session() {

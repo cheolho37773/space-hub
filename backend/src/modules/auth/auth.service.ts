@@ -8,6 +8,7 @@ import { verifyPassword } from './password.service.js';
 import { AUTH_CONFIG, AuthError, AuthSecurity, tokenHash, type AuthConfig } from './auth-security.js';
 import { APP_CONFIG, type RuntimeConfig } from '../../common/config/runtime.js';
 import { mfaFreshUntil, requireFreshMfa, validMfa, type MfaFreshnessPolicy } from './mfa-freshness.js';
+import { AuthBrowserContextService } from './auth-browser-context.js';
 import { requireAuthCapability, type AuthCapability } from './auth-capability.js';
 
 type Tx = Prisma.TransactionClient;
@@ -29,6 +30,9 @@ export type Actor = {
   mfaRecoveryUntil?: Date | null;
   factorState?: string | null;
   factorVersion?: string | null;
+  authenticationMethod?: 'PASSWORD' | 'GOOGLE';
+  passwordLoginAvailable?: boolean;
+  googleLoginAvailable?: boolean;
   mustChangePassword?: boolean;
   temporaryExpiresAt?: Date | null;
   resetRequestId?: string | null;
@@ -45,6 +49,7 @@ const DUMMY = '$argon2id$v=19$m=19456,t=2,p=1$AAAAAAAAAAAAAAAAAAAAAA$AAAAAAAAAAA
 export class AuthService {
   readonly security: AuthSecurity;
   readonly freshnessPolicy: MfaFreshnessPolicy;
+  readonly browser: AuthBrowserContextService;
 
   constructor(
     @Inject(PrismaService) private readonly db: PrismaService,
@@ -52,6 +57,7 @@ export class AuthService {
     @Optional() @Inject(APP_CONFIG) runtime?: RuntimeConfig
   ) {
     this.security = new AuthSecurity(config);
+    this.browser = new AuthBrowserContextService(db, config);
     this.freshnessPolicy = runtime?.mfaFreshnessPolicy ?? 'RECENT';
     if (runtime && (runtime.target !== config.target
       || !['RECENT', 'DEV_SESSION'].includes(this.freshnessPolicy))) {
@@ -90,7 +96,7 @@ export class AuthService {
     await tx.$queryRaw`SELECT id FROM app.users WHERE id=${owner[0].id}::uuid FOR UPDATE`;
     await this.lockMfaRows(tx, owner[0].id);
 
-    const rows = await tx.$queryRaw<Actor[]>`SELECT u.id,u.email,u.name,u.status,u.role,u."authVersion",s."absoluteExpiresAt",s."idleExpiresAt",s."tokenHash",s."revokedAt",s."authVersion" AS "issuedVersion",s."mfaVerifiedAt",s."mfaFactorVersion",s."mfaRecoveryUntil",f.state AS "factorState",f."factorVersion",COALESCE(c."mustChangePassword",false) AS "mustChangePassword",c."temporaryExpiresAt",c."resetRequestId" FROM app.sessions s JOIN app.users u ON u.id=s."userId" LEFT JOIN app.mfa_factors f ON f."userId"=u.id LEFT JOIN app.password_credentials c ON c."userId"=u.id WHERE s."tokenHash"=${hash} FOR UPDATE OF s`;
+    const rows = await tx.$queryRaw<Actor[]>`SELECT u.id,u.email,u.name,u.status,u.role,u."authVersion",s."absoluteExpiresAt",s."idleExpiresAt",s."tokenHash",s."revokedAt",s."authVersion" AS "issuedVersion",s."mfaVerifiedAt",s."mfaFactorVersion",s."mfaRecoveryUntil",f.state AS "factorState",f."factorVersion",COALESCE(c."mustChangePassword",false) AS "mustChangePassword",c."temporaryExpiresAt",c."resetRequestId",s."authenticationMethod",(c."userId" IS NOT NULL) AS "passwordLoginAvailable",EXISTS(SELECT 1 FROM app.provider_identities i WHERE i."userId"=u.id AND i.provider='GOOGLE') AS "googleLoginAvailable" FROM app.sessions s JOIN app.users u ON u.id=s."userId" LEFT JOIN app.mfa_factors f ON f."userId"=u.id LEFT JOIN app.password_credentials c ON c."userId"=u.id WHERE s."tokenHash"=${hash} FOR UPDATE OF s`;
     const row = rows[0],
       now = new Date();
 
@@ -159,9 +165,9 @@ export class AuthService {
     const access: 'PASSWORD_CHANGE_ONLY' | 'MEMBER' | 'SELF_ONLY' = actor?.mustChangePassword
       ? 'PASSWORD_CHANGE_ONLY'
       : actor?.status === 'ACTIVE' ? 'MEMBER' : 'SELF_ONLY';
-    const assurance: 'RECOVERY_ONLY' | 'PASSWORD_TOTP' | 'PASSWORD_ONLY' = recovery
+    const assurance: 'RECOVERY_ONLY' | 'PASSWORD_TOTP' | 'PASSWORD_ONLY' | 'GOOGLE_ONLY' = recovery
       ? 'RECOVERY_ONLY'
-      : verified ? 'PASSWORD_TOTP' : 'PASSWORD_ONLY';
+      : actor?.authenticationMethod === 'GOOGLE' ? 'GOOGLE_ONLY' : verified ? 'PASSWORD_TOTP' : 'PASSWORD_ONLY';
 
     return actor
       ? {
@@ -177,6 +183,8 @@ export class AuthService {
           idleExpiresAt: actor.idleExpiresAt.toISOString()
         },
         access,
+        authenticationMethod: actor.authenticationMethod ?? 'PASSWORD',
+        loginMethods: { password: actor.passwordLoginAvailable ?? true, google: actor.googleLoginAvailable ?? false },
         passwordChangeRequired: Boolean(actor.mustChangePassword),
         passwordChangeExpiresAt: actor.mustChangePassword ? actor.temporaryExpiresAt!.toISOString() : null,
         assurance,
@@ -187,6 +195,8 @@ export class AuthService {
         user: null,
         session: null,
         access: 'ANONYMOUS',
+        authenticationMethod: null,
+        loginMethods: { password: false, google: false },
         passwordChangeRequired: false,
         passwordChangeExpiresAt: null,
         assurance: 'NONE',
@@ -221,8 +231,15 @@ export class AuthService {
 
     // Even anonymous bootstrap probes the database: an outage must never look logged out.
     const actor = await this.safe(() => this.db.$transaction(async tx => {
-      if (token)
-        return this.actor(tx, tokenHash(token), false);
+      const binding = this.browser.binding(request, false);
+      const contexts = binding ? await tx.$queryRaw<{ bindingHash: string; generation: number; phase: string; expiresAt: Date }[]>`SELECT * FROM app.auth_browser_contexts WHERE "bindingHash"=${binding} FOR UPDATE` : [];
+      if (token) {
+        const current = await this.actor(tx, tokenHash(token), false);
+        if (!current && contexts[0]?.phase === 'SIGNED_IN') await this.browser.advance(tx, contexts[0], 'OPEN');
+        return current;
+      }
+      // A lost login response must not reopen a still-authenticated browser intent.
+
 
       await tx.$queryRaw`SELECT 1 FROM app.auth_throttles LIMIT 1`;
       return null;
@@ -231,6 +248,8 @@ export class AuthService {
     if (actor) requireAuthCapability(actor, 'SESSION_READ');
     if (!actor && token)
       this.security.clearSession(response);
+
+    await this.safe(() => this.browser.bootstrap(request, response));
 
     return this.state(
       actor,
@@ -324,6 +343,61 @@ export class AuthService {
     return emailKey;
   }
 
+  async issueSession(
+    tx: Tx,
+    userId: string,
+    method: 'PASSWORD' | 'GOOGLE',
+    previousHash?: string,
+    expected?: { authVersion: number; passwordHash: string },
+    expectedPrevious?: Pick<Actor, 'id' | 'tokenHash' | 'issuedVersion'>
+  ): Promise<{ actor: Actor; token: string }> {
+    const prior = previousHash ? await tx.$queryRaw<{ id: string }[]>`SELECT "userId" AS id FROM app.sessions WHERE "tokenHash"=${previousHash}` : [];
+    const priorId = prior[0]?.id ?? userId;
+    await tx.$queryRaw`SELECT id FROM app.users WHERE id IN (${userId}::uuid,${priorId}::uuid) ORDER BY id FOR UPDATE`;
+    for (const id of [...new Set([userId, priorId])].sort()) await this.lockMfaRows(tx, id);
+
+    // Re-login's initial proof only permits the context phase. Recheck the old
+    // session after both User/MFA locks so revocation/expiry/epoch changes cannot
+    // turn a delayed authenticated request into a fresh anonymous login.
+    if (expectedPrevious) {
+      if (method !== 'PASSWORD' || previousHash !== expectedPrevious.tokenHash || priorId !== expectedPrevious.id) {
+        throw new AuthError('SESSION_INVALID', 401);
+      }
+      const previousRows = await tx.$queryRaw<{ userId: string }[]>`SELECT "userId" FROM app.sessions
+        WHERE "tokenHash"=${expectedPrevious.tokenHash} FOR UPDATE`;
+      if (previousRows[0]?.userId !== expectedPrevious.id) throw new AuthError('SESSION_INVALID', 401);
+      const currentPrevious = await this.actor(tx, expectedPrevious.tokenHash, false);
+      if (!currentPrevious || currentPrevious.id !== expectedPrevious.id
+        || currentPrevious.tokenHash !== expectedPrevious.tokenHash
+        || currentPrevious.issuedVersion !== expectedPrevious.issuedVersion) {
+        throw new AuthError('SESSION_INVALID', 401);
+      }
+    }
+    const rows = await tx.$queryRaw<{
+      id: string; status: string; role: string; authVersion: number; passwordHash: string | null;
+      mustChangePassword: boolean | null; temporaryExpiresAt: Date | null
+    }[]>`SELECT u.id,u.status,u.role,u."authVersion",c."passwordHash",c."mustChangePassword",c."temporaryExpiresAt"
+      FROM app.users u LEFT JOIN app.password_credentials c ON c."userId"=u.id WHERE u.id=${userId}::uuid FOR UPDATE OF u`;
+    const row = rows[0];
+    if (!row || expected && (row.authVersion !== expected.authVersion || row.passwordHash !== expected.passwordHash)) {
+      throw new AuthError('INVALID_CREDENTIALS', 401);
+    }
+    if (!['ACTIVE', 'PENDING', 'REJECTED'].includes(row.status)) throw new AuthError('MEMBER_UNAVAILABLE', 403);
+    if (method === 'GOOGLE' && (row.role !== 'MEMBER' || row.mustChangePassword)) throw new AuthError('OAUTH_LOGIN_METHOD_UNSUPPORTED', 403);
+    if (row.mustChangePassword && (!row.temporaryExpiresAt || row.temporaryExpiresAt.getTime() <= Date.now())) throw new AuthError('INVALID_CREDENTIALS', 401);
+    const now = new Date();
+    const absolute = new Date(Math.min(now.getTime() + ABSOLUTE, row.mustChangePassword ? row.temporaryExpiresAt!.getTime() : Infinity));
+    const idle = new Date(Math.min(now.getTime() + IDLE, absolute.getTime()));
+    const token = randomBytes(32).toString('base64url');
+    const hash = tokenHash(token);
+    if (previousHash) await tx.$executeRaw`UPDATE app.sessions SET "revokedAt"=${now} WHERE "tokenHash"=${previousHash} AND "revokedAt" IS NULL`;
+    await tx.$executeRaw`INSERT INTO app.sessions(id,"userId","tokenHash","authVersion","authenticationMethod","lastSeenAt","idleExpiresAt","absoluteExpiresAt")
+      VALUES(${randomUUID()}::uuid,${row.id}::uuid,${hash},${row.authVersion},${method},${now},${idle},${absolute})`;
+    const actor = await this.actor(tx, hash, false);
+    if (!actor) throw new AuthError('SESSION_INVALID', 401);
+    return { actor, token };
+  }
+
   async login(request: Request, response: Response, body: unknown) {
     this.security.origin(request);
     const previous = this.security.sessionToken(request);
@@ -360,6 +434,7 @@ export class AuthService {
     )
       throw new AuthError('VALIDATION_FAILED', 400);
 
+    const context = await this.safe(() => this.browser.snapshot(request, old !== null));
     const emailKey = await this.reserve(email, request.ip ?? request.socket.remoteAddress ?? 'unknown');
     const rows = await this.safe(() => this.db.$queryRaw<{
       id: string;
@@ -372,63 +447,23 @@ export class AuthService {
     if (!found || !valid)
       throw new AuthError('INVALID_CREDENTIALS', 401);
 
-    const token = randomBytes(32).toString('base64url'),
-      hash = tokenHash(token);
-    const actor = await this.safe(() => this.db.$transaction(async tx => {
-      // Stable User lock ordering includes the prior browser identity during account switches.
-      const prior = previous
-        ? await tx.$queryRaw<{
-          id: string
-        }[]>`SELECT "userId" AS id FROM app.sessions WHERE "tokenHash"=${tokenHash(previous)}`
-        : [];
-      const priorId = prior[0]?.id ?? found.id;
-      await tx.$queryRaw`SELECT id FROM app.users WHERE id IN (${found.id}::uuid,${priorId}::uuid) ORDER BY id FOR UPDATE`;
-
-      for (const id of [...new Set([found.id, priorId])].sort())
-        await this.lockMfaRows(tx, id);
-
-      // Credential changes must pass their version trigger's User lock before commit.
-      // Do not lock Credential after User: its UPDATE trigger would invert that order.
-      const current = await tx.$queryRaw<{
-        id: string;
-        status: string;
-        authVersion: number;
-        passwordHash: string;
-        mustChangePassword: boolean;
-        temporaryExpiresAt: Date | null;
-      }[]>`SELECT u.id,u.status,u."authVersion",c."passwordHash",c."mustChangePassword",c."temporaryExpiresAt" FROM app.users u JOIN app.password_credentials c ON c."userId"=u.id WHERE u.id=${found.id}::uuid FOR UPDATE OF u`;
-      const row = current[0];
-
-      if (
-        !row ||
-        row.authVersion !== found.authVersion ||
-        row.passwordHash !== found.passwordHash
-      )
-        throw new AuthError('INVALID_CREDENTIALS', 401);
-
-      if (!['ACTIVE', 'PENDING', 'REJECTED'].includes(row.status))
-        throw new AuthError('MEMBER_UNAVAILABLE', 403);
-
-      if (row.mustChangePassword && (!row.temporaryExpiresAt || row.temporaryExpiresAt.getTime() <= Date.now())) {
-        throw new AuthError('INVALID_CREDENTIALS', 401);
-      }
-
-      const now = new Date(),
-        absolute = new Date(Math.min(now.getTime() + ABSOLUTE, row.mustChangePassword ? row.temporaryExpiresAt!.getTime() : Infinity)),
-        idle = new Date(Math.min(now.getTime() + IDLE, absolute.getTime()));
-
-      if (previous)
-        await tx.$executeRaw`UPDATE app.sessions SET "revokedAt"=${now} WHERE "tokenHash"=${tokenHash(previous)} AND "revokedAt" IS NULL`;
-
-      await tx.$executeRaw`INSERT INTO app.sessions(id,"userId","tokenHash","authVersion","lastSeenAt","idleExpiresAt","absoluteExpiresAt") VALUES(${randomUUID()}::uuid,${row.id}::uuid,${hash},${row.authVersion},${now},${idle},${absolute})`;
+    const issued = await this.safe(() => this.db.$transaction(async tx => {
+      const locked = await this.browser.lock(tx, context.bindingHash, context.generation, old !== null);
+      const issued = await this.issueSession(
+        tx,
+        found.id,
+        'PASSWORD',
+        previous ? tokenHash(previous) : undefined,
+        found,
+        old ?? undefined
+      );
+      await this.browser.advance(tx, locked, 'SIGNED_IN');
       await tx.$executeRaw`UPDATE app.auth_throttles SET count=0 WHERE key=${emailKey}`;
-      const issued = await this.actor(tx, hash, false);
-      if (!issued) throw new AuthError('INVALID_CREDENTIALS', 401);
       return issued;
     }));
 
-    this.security.setSession(response, token, actor.absoluteExpiresAt);
-    return this.state(actor, this.security.sessionCsrf(hash));
+    this.security.setSession(response, issued.token, issued.actor.absoluteExpiresAt);
+    return this.state(issued.actor, this.security.sessionCsrf(issued.actor.tokenHash));
   }
 
   async logout(request: Request, response: Response): Promise<void> {
@@ -436,6 +471,7 @@ export class AuthService {
     const token = this.security.sessionToken(request);
 
     await this.safe(() => this.db.$transaction(async tx => {
+      await this.browser.invalidateForLogout(tx, request);
       if (!token) {
         await tx.$queryRaw`SELECT 1 FROM app.auth_throttles LIMIT 1`;
         return;

@@ -33,7 +33,7 @@ const admin: AuthState = {
     absoluteExpiresAt: '2030-01-01T08:00:00Z',
     idleExpiresAt: '2030-01-01T00:30:00Z',
   },
-  access: 'MEMBER',
+  access: 'MEMBER', authenticationMethod: 'PASSWORD' as const, loginMethods: { password: true, google: false },
   passwordChangeRequired: false,
   passwordChangeExpiresAt: null,
   assurance: 'PASSWORD_TOTP',

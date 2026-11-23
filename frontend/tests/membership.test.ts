@@ -26,7 +26,7 @@ const application: AdminApplication = {
 const admin: AuthState = {
   user: { id: 'synthetic-admin', email: 'admin@example.invalid', name: '합성 운영자', role: 'SUPER_ADMIN', status: 'ACTIVE' },
   session: { absoluteExpiresAt: '2030-01-01T08:00:00Z', idleExpiresAt: '2030-01-01T00:30:00Z' },
-  access: 'MEMBER',
+  access: 'MEMBER', authenticationMethod: 'PASSWORD' as const, loginMethods: { password: true, google: false },
   passwordChangeRequired: false,
   passwordChangeExpiresAt: null,
   assurance: 'PASSWORD_TOTP',
@@ -153,7 +153,7 @@ test('resubmit sends only current id/version/name/department and clears session 
   let state: AuthState = {
     ...admin,
     user: { ...admin.user!, role: 'MEMBER', status: 'REJECTED' },
-    access: 'SELF_ONLY',
+    access: 'SELF_ONLY', authenticationMethod: 'PASSWORD' as const, loginMethods: { password: true, google: false },
     passwordChangeRequired: false,
     passwordChangeExpiresAt: null,
     assurance: 'PASSWORD_ONLY',
@@ -166,7 +166,7 @@ test('resubmit sends only current id/version/name/department and clears session 
     if (init.method === 'POST') {
       ++posts;
       assert.deepEqual(JSON.parse(String(init.body)), { applicationId: id, expectedVersion: 2, name: '새 합성 이름' });
-      state = { ...state, user: null, access: 'ANONYMOUS', session: null, assurance: 'NONE' };
+      state = { ...state, user: null, access: 'ANONYMOUS', authenticationMethod: null, loginMethods: { password: false, google: false }, session: null, assurance: 'NONE' };
       return Response.json({ status: 'PENDING', applicationId: id, round: 2, version: 1, nextAction: 'LOGIN' });
     }
     return Response.json(path.includes('/history')
@@ -191,7 +191,7 @@ test('pending/rejected missing current fails closed; ordinary user cannot read a
       : { items: [], nextCursor: null });
   }, {
     ...admin,
-    access: 'SELF_ONLY',
+    access: 'SELF_ONLY', authenticationMethod: 'PASSWORD' as const, loginMethods: { password: true, google: false },
     passwordChangeRequired: false,
     passwordChangeExpiresAt: null,
     assurance: 'PASSWORD_ONLY',

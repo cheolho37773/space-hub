@@ -288,6 +288,17 @@ h1, h2, h3, p { margin: 0; }
 .login-card input { min-height: 46px; width: 100%; font-size: 14px; }
 .login-card input::placeholder { color: #6A7485; font-size: 12px; }
 .login-card .button { justify-content: space-between; min-height: 46px; margin-top: 4px; }
+.login-card form .button[type="submit"] {
+  position: relative;
+  justify-content: center;
+  padding-inline: 44px;
+}
+.login-card form .button[type="submit"] > svg {
+  position: absolute;
+  inset-inline-end: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+}
 .login-feedback { font-size: 11px; line-height: 1.8; }
 .login-card-footer { margin-top: 24px; padding-top: 22px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); text-align: center; }
 .login-card-footer a { margin-left: 5px; color: var(--accent); font-weight: 700; text-decoration: none; }
@@ -769,4 +780,24 @@ h1, h2, h3, p { margin: 0; }
   .reset-decision, .temporary-password { padding: 16px; }
   .reset-decision textarea { font-size: 16px; }
   .temporary-password .review-actions > .button { width: 100%; }
+}
+
+@font-face {
+  font-family: 'Google Sans Local';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../assets/fonts/google-sans-medium.ttf') format('truetype');
+}
+.google-signin { display: grid; justify-items: start; gap: 10px; padding-block: 20px; }
+.google-signin .google-button { width: 100%; }
+.google-signin .auth-help { max-width: 60ch; font-size: 12px; }
+.google-button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; padding: 10px 12px; border: 1px solid #747775; border-radius: 4px; background: #fff; color: #1F1F1F; font-family: 'Google Sans Local', var(--font); font-size: 14px; font-weight: 500; line-height: 20px; cursor: pointer; }
+.google-button img { flex: 0 0 20px; width: 20px; height: 20px; object-fit: contain; }
+.google-button:hover:not(:disabled) { background: #F8FAFD; }
+.google-button:disabled { cursor: default; opacity: .6; }
+.google-profile-page .field input[readonly] { background: var(--canvas); }
+@media (max-width: 480px) {
+  .google-signin { justify-items: stretch; }
+  .google-button { width: 100%; }
 }

@@ -19,7 +19,8 @@ test(
       assert.match(markup, /<input[^>]*autoComplete="username"/);
       assert.match(markup, /<input[^>]*type="password"/);
       assert.match(markup, /<input[^>]*autoComplete="current-password"/);
-      assert.doesNotMatch(markup, /Google|href="\/(register|reset|reservations)/);
+      assert.match(markup, /Google로 계속하기/);
+      assert.doesNotMatch(markup, /href="\/(register|reset|reservations)/);
       assert.match(markup, /href="\/status"/);
     } finally {
       await vite.close();

@@ -69,6 +69,7 @@ model User {
   decidedPasswordResets PasswordResetRequest[] @relation("PasswordResetReviewer")
   passwordResetEvents PasswordResetEvent[] @relation("PasswordResetEventSubject")
   performedPasswordResetEvents PasswordResetEvent[] @relation("PasswordResetEventActor")
+  identities ProviderIdentity[]
   credential PasswordCredential?
   events MemberSecurityEvent[] @relation("SubjectEvents")
   performedEvents MemberSecurityEvent[] @relation("ActorEvents")
@@ -121,6 +122,7 @@ model Session {
   userId String @db.Uuid
   tokenHash String @unique @db.VarChar(64)
   authVersion Int
+  authenticationMethod String @default("PASSWORD") @db.VarChar(16)
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   lastSeenAt DateTime @db.Timestamptz(3)
   idleExpiresAt DateTime @db.Timestamptz(3)
@@ -355,5 +357,51 @@ model PasswordResetEvent {
   @@unique([actorId, operationId])
   @@index([resetRequestId, createdAt, id])
   @@map("password_reset_events")
+  @@schema("app")
+}
+
+model ProviderIdentity {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  provider String @db.VarChar(16)
+  subject String @db.VarChar(255)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  @@unique([provider, subject])
+  @@unique([userId, provider])
+  @@map("provider_identities")
+  @@schema("app")
+}
+model AuthBrowserContext {
+  bindingHash String @id @db.VarChar(64)
+  generation Int @default(1)
+  phase String @default("OPEN") @db.VarChar(16)
+  expiresAt DateTime @db.Timestamptz(3)
+  @@index([expiresAt])
+  @@map("auth_browser_contexts")
+  @@schema("app")
+}
+model GoogleAuthFlow {
+  stateHash String @id @db.VarChar(64)
+  bindingHash String @db.VarChar(64)
+  generation Int
+  sealed String
+  phase String @default("STARTED") @db.VarChar(16)
+  expiresAt DateTime @db.Timestamptz(3)
+  @@index([bindingHash])
+  @@index([expiresAt])
+  @@map("google_auth_flows")
+  @@schema("app")
+}
+model GoogleSignupProof {
+  tokenHash String @id @db.VarChar(64)
+  bindingHash String @db.VarChar(64)
+  generation Int
+  sealed String
+  phase String @default("VERIFIED") @db.VarChar(20)
+  expiresAt DateTime @db.Timestamptz(3)
+  @@index([bindingHash])
+  @@index([expiresAt])
+  @@map("google_signup_proofs")
   @@schema("app")
 }

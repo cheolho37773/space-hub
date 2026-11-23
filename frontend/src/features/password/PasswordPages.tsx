@@ -174,7 +174,12 @@ export function PasswordChangePage({ required = false }: { required?: boolean })
         ? <Feedback title="최초 변경 대상이 아닙니다" description="일반 비밀번호 변경 화면을 이용하세요.">
           <LinkButton to="/account/password">비밀번호 변경</LinkButton>
         </Feedback>
-        : !allowed
+        : !auth.loginMethods.password
+          ? <Feedback
+            title="서비스 비밀번호가 없는 계정입니다"
+            description="Google 로그인 계정은 현재 비밀번호 변경을 이용할 수 없습니다. 비밀번호 추가·로그인 수단 연결은 아직 제공하지 않습니다."
+          />
+          : !allowed
           ? <Feedback title="추가 인증 상태를 확인해 주세요" description="운영자 중요 작업 인증이 필요합니다. 복구 전용 세션에서는 인증 기기 복구를 먼저 완료하세요.">
             <LinkButton to="/security/mfa">계정 보안으로 이동</LinkButton>
           </Feedback>

@@ -28,7 +28,8 @@ test(
       assert.match(markup, /합성 정보만 입력/);
       assert.match(markup, /local-signup-v1/);
       assert.match(markup, /승인은 이메일 소유 인증을 대신하지 않습니다/);
-      assert.doesNotMatch(markup, /type="checkbox"|Google|메일을 발송했습니다/);
+      assert.doesNotMatch(markup, /type="checkbox"|메일을 발송했습니다/);
+      assert.match(markup, /Google로 계속하기/);
       const direct = render('/signup-complete');
       assert.match(direct, /계정 생성이나 신청 완료가 확인되지는 않습니다/);
       assert.doesNotMatch(direct, /가입 신청이 접수되었습니다/);
