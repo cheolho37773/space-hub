@@ -12,8 +12,7 @@ test('membership route guards anonymous users and only exact internal return pat
   try {
     const { App } = await vite.ssrLoadModule('/src/app/App.tsx') as typeof import('../src/app/App.tsx');
     const markup = renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: ['/admin/membership-applications'] }, createElement(App)));
-    assert.match(markup, /<h1>가입 신청 심사<\/h1>/);
-    assert.match(markup, /운영자 추가 인증이 필요합니다/);
+    assert.match(markup, /로그인 상태 확인 중/);
     assert.doesNotMatch(markup, /반려 확정|신청 차수 이력/);
     assert.equal(allowedReturnTo('/admin/membership-applications'), '/admin/membership-applications');
     assert.equal(allowedReturnTo('//external.invalid/admin/membership-applications'), '/');

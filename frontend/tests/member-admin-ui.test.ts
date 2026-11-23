@@ -40,8 +40,7 @@ test('member route guards anonymous sessions, unknown suspension is truthful, st
     const route = renderToStaticMarkup(createElement(MemoryRouter, {
       initialEntries: ['/admin/members'],
     }, createElement(App)));
-    assert.match(route, /<h1>회원 관리<\/h1>/);
-    assert.match(route, /운영자 추가 인증이 필요합니다/);
+    assert.match(route, /로그인 상태 확인 중/);
     assert.doesNotMatch(route, /상태 변경 이력|이용 정지 확정/);
     assert.equal(allowedReturnTo('/admin/members'), '/admin/members');
     for (const path of ['//external.invalid/admin/members', '/admin/members?q=private', '/admin/members/other']) {

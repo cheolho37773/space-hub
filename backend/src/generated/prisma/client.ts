@@ -121,3 +121,13 @@ export type MemberStatusEvent = Prisma.MemberStatusEventModel
  * 
  */
 export type MemberRoleEvent = Prisma.MemberRoleEventModel
+/**
+ * Model PasswordResetRequest
+ * 
+ */
+export type PasswordResetRequest = Prisma.PasswordResetRequestModel
+/**
+ * Model PasswordResetEvent
+ * 
+ */
+export type PasswordResetEvent = Prisma.PasswordResetEventModel

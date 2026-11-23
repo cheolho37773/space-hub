@@ -23,6 +23,10 @@ import { MemberAdministrationService } from './modules/member-administration/mem
 import { MemberAdminThrottleService } from './modules/member-administration/member-admin-throttle.service.js';
 import { MemberRoleController } from './modules/member-administration/member-role.controller.js';
 import { MemberRoleService } from './modules/member-administration/member-role.service.js';
+import { AdminPasswordResetController, PasswordController } from './modules/auth/password-reset.controller.js';
+import { PasswordResetService } from './modules/auth/password-reset.service.js';
+import { PasswordChangeService } from './modules/auth/password-change.service.js';
+import { PasswordResetThrottleService } from './modules/auth/password-reset-throttle.service.js';
 
 @Module({})
 export class AppModule {
@@ -36,9 +40,14 @@ export class AppModule {
         AdminMembershipReviewController,
         SelfMembershipReviewController,
         MemberAdministrationController,
-        MemberRoleController
+        MemberRoleController,
+        PasswordController,
+        AdminPasswordResetController
       ],
       providers: [
+        PasswordResetService,
+        PasswordChangeService,
+        PasswordResetThrottleService,
         MemberRoleService,
         MemberAdministrationService,
         MemberAdminThrottleService,

@@ -1,0 +1,32 @@
+{
+  "feature": "F11",
+  "scope": "native-browser-synthetic-api",
+  "attempt": 2,
+  "retry": 0,
+  "timestamp": "2026-11-23T01:45:57.172Z",
+  "lastCheckpointOnly": true,
+  "results": [
+    {
+      "name": "wait-issued-filter-and-row-ready",
+      "result": "FAIL",
+      "category": "BROWSER_OR_FIXTURE",
+      "values": "hidden"
+    }
+  ],
+  "observations": [
+    {
+      "name": "safe-ui-readiness-at-failure",
+      "filterIssued": false,
+      "filterEnabled": true,
+      "hasRequestRow": false,
+      "hasCurrentUser": true,
+      "hasLoginForm": false
+    }
+  ],
+  "realDatabase": false,
+  "realApiWrites": 0,
+  "rawSecretsInArtifacts": false,
+  "captures": [],
+  "blockedRequests": 0,
+  "interceptionFaults": []
+}

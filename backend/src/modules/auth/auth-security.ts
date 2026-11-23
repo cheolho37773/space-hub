@@ -9,7 +9,12 @@ export type AuthConfig = Readonly<{
   secure: boolean
 }>;
 export class AuthError extends HttpException {
-  constructor(readonly code: string, status: number, readonly retryAfter?: number) {
+  constructor(
+    readonly code: string,
+    status: number,
+    readonly retryAfter?: number,
+    readonly resetOutcome?: { status: string; version: number }
+  ) {
     super({ code }, status);
   }
 }

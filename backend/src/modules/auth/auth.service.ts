@@ -8,6 +8,7 @@ import { verifyPassword } from './password.service.js';
 import { AUTH_CONFIG, AuthError, AuthSecurity, tokenHash, type AuthConfig } from './auth-security.js';
 import { APP_CONFIG, type RuntimeConfig } from '../../common/config/runtime.js';
 import { mfaFreshUntil, requireFreshMfa, validMfa, type MfaFreshnessPolicy } from './mfa-freshness.js';
+import { requireAuthCapability, type AuthCapability } from './auth-capability.js';
 
 type Tx = Prisma.TransactionClient;
 
@@ -27,7 +28,10 @@ export type Actor = {
   mfaFactorVersion?: string | null;
   mfaRecoveryUntil?: Date | null;
   factorState?: string | null;
-  factorVersion?: string | null
+  factorVersion?: string | null;
+  mustChangePassword?: boolean;
+  temporaryExpiresAt?: Date | null;
+  resetRequestId?: string | null;
 };
 
 const IDLE = 1800000,
@@ -86,7 +90,7 @@ export class AuthService {
     await tx.$queryRaw`SELECT id FROM app.users WHERE id=${owner[0].id}::uuid FOR UPDATE`;
     await this.lockMfaRows(tx, owner[0].id);
 
-    const rows = await tx.$queryRaw<Actor[]>`SELECT u.id,u.email,u.name,u.status,u.role,u."authVersion",s."absoluteExpiresAt",s."idleExpiresAt",s."tokenHash",s."revokedAt",s."authVersion" AS "issuedVersion",s."mfaVerifiedAt",s."mfaFactorVersion",s."mfaRecoveryUntil",f.state AS "factorState",f."factorVersion" FROM app.sessions s JOIN app.users u ON u.id=s."userId" LEFT JOIN app.mfa_factors f ON f."userId"=u.id WHERE s."tokenHash"=${hash} FOR UPDATE OF s`;
+    const rows = await tx.$queryRaw<Actor[]>`SELECT u.id,u.email,u.name,u.status,u.role,u."authVersion",s."absoluteExpiresAt",s."idleExpiresAt",s."tokenHash",s."revokedAt",s."authVersion" AS "issuedVersion",s."mfaVerifiedAt",s."mfaFactorVersion",s."mfaRecoveryUntil",f.state AS "factorState",f."factorVersion",COALESCE(c."mustChangePassword",false) AS "mustChangePassword",c."temporaryExpiresAt",c."resetRequestId" FROM app.sessions s JOIN app.users u ON u.id=s."userId" LEFT JOIN app.mfa_factors f ON f."userId"=u.id LEFT JOIN app.password_credentials c ON c."userId"=u.id WHERE s."tokenHash"=${hash} FOR UPDATE OF s`;
     const row = rows[0],
       now = new Date();
 
@@ -97,6 +101,8 @@ export class AuthService {
       row.absoluteExpiresAt <= now ||
       row.idleExpiresAt <= now ||
       (row.mfaRecoveryUntil && row.mfaRecoveryUntil <= now) ||
+      (row.mustChangePassword && (!row.resetRequestId || !row.temporaryExpiresAt || row.temporaryExpiresAt <= now
+        || row.mfaVerifiedAt || row.mfaFactorVersion || row.mfaRecoveryUntil)) ||
       !['ACTIVE', 'PENDING', 'REJECTED'].includes(row.status)
     )
       return null;
@@ -127,16 +133,18 @@ export class AuthService {
     await tx.$queryRaw`SELECT id FROM app.offline_mfa_recovery_requests WHERE "userId"=${userId}::uuid ORDER BY id FOR UPDATE`;
   }
 
-  async actorInTransaction(tx: Tx, hash: string): Promise<Actor> {
+  async actorInTransaction(tx: Tx, hash: string, capability: AuthCapability = 'APPLICATION'): Promise<Actor> {
     const actor = await this.actor(tx, hash, false);
 
     if (!actor)
       throw new AuthError('SESSION_INVALID', 401);
 
+    requireAuthCapability(actor, capability);
     return actor;
   }
 
   private state(actor: Actor | null, csrfToken: string) {
+    if (actor) requireAuthCapability(actor, 'SESSION_READ');
     const required = actor?.status === 'ACTIVE' && actor.role === 'SUPER_ADMIN',
       recovery = Boolean(actor?.mfaRecoveryUntil);
     const now = Date.now();
@@ -148,6 +156,12 @@ export class AuthService {
       freshUntil: mfaFreshUntil(actor, this.freshnessPolicy, now)?.toISOString() ?? null,
       freshnessPolicy: this.freshnessPolicy
     };
+    const access: 'PASSWORD_CHANGE_ONLY' | 'MEMBER' | 'SELF_ONLY' = actor?.mustChangePassword
+      ? 'PASSWORD_CHANGE_ONLY'
+      : actor?.status === 'ACTIVE' ? 'MEMBER' : 'SELF_ONLY';
+    const assurance: 'RECOVERY_ONLY' | 'PASSWORD_TOTP' | 'PASSWORD_ONLY' = recovery
+      ? 'RECOVERY_ONLY'
+      : verified ? 'PASSWORD_TOTP' : 'PASSWORD_ONLY';
 
     return actor
       ? {
@@ -162,10 +176,10 @@ export class AuthService {
           absoluteExpiresAt: actor.absoluteExpiresAt.toISOString(),
           idleExpiresAt: actor.idleExpiresAt.toISOString()
         },
-        access: actor.status === 'ACTIVE' ? 'MEMBER' : 'SELF_ONLY',
-        assurance: recovery
-          ? 'RECOVERY_ONLY'
-          : verified ? 'PASSWORD_TOTP' : 'PASSWORD_ONLY',
+        access,
+        passwordChangeRequired: Boolean(actor.mustChangePassword),
+        passwordChangeExpiresAt: actor.mustChangePassword ? actor.temporaryExpiresAt!.toISOString() : null,
+        assurance,
         mfa,
         csrfToken
       }
@@ -173,6 +187,8 @@ export class AuthService {
         user: null,
         session: null,
         access: 'ANONYMOUS',
+        passwordChangeRequired: false,
+        passwordChangeExpiresAt: null,
         assurance: 'NONE',
         mfa,
         csrfToken
@@ -183,7 +199,7 @@ export class AuthService {
     return this.state(actor, this.security.sessionCsrf(actor.tokenHash));
   }
 
-  async authenticate(request: Request, touch = true): Promise<Actor> {
+  async authenticate(request: Request, touch = true, capability: AuthCapability = 'APPLICATION'): Promise<Actor> {
     const token = this.security.sessionToken(request);
 
     if (!token)
@@ -196,6 +212,7 @@ export class AuthService {
     if (!actor)
       throw new AuthError('SESSION_INVALID', 401);
 
+    requireAuthCapability(actor, capability);
     return actor;
   }
 
@@ -211,6 +228,7 @@ export class AuthService {
       return null;
     }));
 
+    if (actor) requireAuthCapability(actor, 'SESSION_READ');
     if (!actor && token)
       this.security.clearSession(response);
 
@@ -221,8 +239,18 @@ export class AuthService {
   }
 
   async me(request: Request) {
-    const actor = await this.authenticate(request);
+    const actor = await this.authenticate(request, true, 'SESSION_READ');
     return this.state(actor, this.security.sessionCsrf(actor.tokenHash));
+  }
+
+  async publicCsrf(request: Request): Promise<void> {
+    this.security.origin(request);
+    const token = this.security.sessionToken(request);
+    const actor = token
+      ? await this.safe(() => this.db.$transaction(tx => this.actor(tx, tokenHash(token), false)))
+      : null;
+    if (actor) requireAuthCapability(actor, 'SESSION_READ');
+    this.security.csrf(request, actor?.tokenHash);
   }
 
   async requireAnonymousSignup(request: Request): Promise<void> {
@@ -365,8 +393,10 @@ export class AuthService {
         id: string;
         status: string;
         authVersion: number;
-        passwordHash: string
-      }[]>`SELECT u.id,u.status,u."authVersion",c."passwordHash" FROM app.users u JOIN app.password_credentials c ON c."userId"=u.id WHERE u.id=${found.id}::uuid FOR UPDATE OF u`;
+        passwordHash: string;
+        mustChangePassword: boolean;
+        temporaryExpiresAt: Date | null;
+      }[]>`SELECT u.id,u.status,u."authVersion",c."passwordHash",c."mustChangePassword",c."temporaryExpiresAt" FROM app.users u JOIN app.password_credentials c ON c."userId"=u.id WHERE u.id=${found.id}::uuid FOR UPDATE OF u`;
       const row = current[0];
 
       if (
@@ -379,16 +409,22 @@ export class AuthService {
       if (!['ACTIVE', 'PENDING', 'REJECTED'].includes(row.status))
         throw new AuthError('MEMBER_UNAVAILABLE', 403);
 
+      if (row.mustChangePassword && (!row.temporaryExpiresAt || row.temporaryExpiresAt.getTime() <= Date.now())) {
+        throw new AuthError('INVALID_CREDENTIALS', 401);
+      }
+
       const now = new Date(),
-        absolute = new Date(now.getTime() + ABSOLUTE),
-        idle = new Date(now.getTime() + IDLE);
+        absolute = new Date(Math.min(now.getTime() + ABSOLUTE, row.mustChangePassword ? row.temporaryExpiresAt!.getTime() : Infinity)),
+        idle = new Date(Math.min(now.getTime() + IDLE, absolute.getTime()));
 
       if (previous)
         await tx.$executeRaw`UPDATE app.sessions SET "revokedAt"=${now} WHERE "tokenHash"=${tokenHash(previous)} AND "revokedAt" IS NULL`;
 
       await tx.$executeRaw`INSERT INTO app.sessions(id,"userId","tokenHash","authVersion","lastSeenAt","idleExpiresAt","absoluteExpiresAt") VALUES(${randomUUID()}::uuid,${row.id}::uuid,${hash},${row.authVersion},${now},${idle},${absolute})`;
       await tx.$executeRaw`UPDATE app.auth_throttles SET count=0 WHERE key=${emailKey}`;
-      return (await this.actor(tx, hash, false))!;
+      const issued = await this.actor(tx, hash, false);
+      if (!issued) throw new AuthError('INVALID_CREDENTIALS', 401);
+      return issued;
     }));
 
     this.security.setSession(response, token, actor.absoluteExpiresAt);
@@ -408,8 +444,10 @@ export class AuthService {
       const hash = tokenHash(token),
         actor = await this.actor(tx, hash, false);
 
-      if (actor)
+      if (actor) {
+        requireAuthCapability(actor, 'LOGOUT');
         this.security.csrf(request, hash);
+      }
 
       await tx.$executeRaw`UPDATE app.sessions SET "revokedAt"=COALESCE("revokedAt",${new Date()}) WHERE "tokenHash"=${hash}`;
     }));

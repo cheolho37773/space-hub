@@ -41,7 +41,7 @@ const empty = (): MfaView => ({
   recoveryExpiresAt: null
 });
 export function needsMfa(auth: AuthState | null): boolean {
-  return !!auth?.mfa.required && (!auth.mfa.verified || auth.assurance === 'RECOVERY_ONLY');
+  return auth?.access !== 'PASSWORD_CHANGE_ONLY' && !!auth?.mfa.required && (!auth.mfa.verified || auth.assurance === 'RECOVERY_ONLY');
 }
 export function mfaMessage(error: unknown): string {
   if (error instanceof AuthError) {
@@ -135,7 +135,8 @@ export class MfaController {
   }
   private allowed() {
     const view = this.session.getSnapshot();
-    return !view.busy && !view.logoutUncertain && view.auth?.user?.role === 'SUPER_ADMIN'
+    return !view.busy && !view.logoutUncertain && view.auth?.access !== 'PASSWORD_CHANGE_ONLY'
+      && view.auth?.user?.role === 'SUPER_ADMIN'
       && view.auth.user.status === 'ACTIVE'
       ? view.auth
       : null;

@@ -65,6 +65,10 @@ model User {
   performedStatusEvents MemberStatusEvent[] @relation("MemberStatusActor")
   roleEvents MemberRoleEvent[] @relation("MemberRoleSubject")
   performedRoleEvents MemberRoleEvent[] @relation("MemberRoleActor")
+  passwordResetRequests PasswordResetRequest[] @relation("PasswordResetSubject")
+  decidedPasswordResets PasswordResetRequest[] @relation("PasswordResetReviewer")
+  passwordResetEvents PasswordResetEvent[] @relation("PasswordResetEventSubject")
+  performedPasswordResetEvents PasswordResetEvent[] @relation("PasswordResetEventActor")
   credential PasswordCredential?
   events MemberSecurityEvent[] @relation("SubjectEvents")
   performedEvents MemberSecurityEvent[] @relation("ActorEvents")
@@ -77,7 +81,12 @@ model PasswordCredential {
   userId String @id @db.Uuid
   passwordHash String @db.VarChar(256)
   changedAt DateTime @default(now()) @db.Timestamptz(3)
+  mustChangePassword Boolean @default(false)
+  temporaryExpiresAt DateTime? @db.Timestamptz(3)
+  resetRequestId String? @db.Uuid
   user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  resetRequest PasswordResetRequest? @relation("CurrentResetCredential", fields: [resetRequestId, userId], references: [id, userId], onDelete: Restrict)
+  @@unique([resetRequestId, userId])
   @@map("password_credentials")
   @@schema("app")
 }
@@ -302,5 +311,49 @@ model MemberRoleEvent {
   @@unique([userId, nextVersion])
   @@index([userId, createdAt, id])
   @@map("member_role_events")
+  @@schema("app")
+}
+
+model PasswordResetRequest {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  version Int @default(1)
+  status String @db.VarChar(16)
+  credentialAuthVersionSnapshot Int
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  decidedAt DateTime? @db.Timestamptz(3)
+  reviewerId String? @db.Uuid
+  reason String?
+  issuedAt DateTime? @db.Timestamptz(3)
+  expiresAt DateTime? @db.Timestamptz(3)
+  subject User @relation("PasswordResetSubject", fields: [userId], references: [id], onDelete: Restrict)
+  reviewer User? @relation("PasswordResetReviewer", fields: [reviewerId], references: [id], onDelete: Restrict)
+  currentCredential PasswordCredential? @relation("CurrentResetCredential")
+  events PasswordResetEvent[]
+
+  @@unique([id, userId])
+  @@index([status, createdAt, id])
+  @@map("password_reset_requests")
+  @@schema("app")
+}
+
+model PasswordResetEvent {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  resetRequestId String? @db.Uuid
+  requestVersion Int?
+  actorId String? @db.Uuid
+  action String @db.VarChar(24)
+  operationId String? @db.Uuid
+  reason String?
+  requestTraceId String @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  subject User @relation("PasswordResetEventSubject", fields: [userId], references: [id], onDelete: Restrict)
+  actor User? @relation("PasswordResetEventActor", fields: [actorId], references: [id], onDelete: Restrict)
+  request PasswordResetRequest? @relation(fields: [resetRequestId, userId], references: [id, userId], onDelete: Restrict)
+
+  @@unique([actorId, operationId])
+  @@index([resetRequestId, createdAt, id])
+  @@map("password_reset_events")
   @@schema("app")
 }

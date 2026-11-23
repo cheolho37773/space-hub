@@ -17,6 +17,7 @@ export function validMfa(actor: Actor, now = Date.now()): boolean {
     && actor.status === 'ACTIVE'
     && actor.role === 'SUPER_ADMIN'
     && !actor.mfaRecoveryUntil
+    && !actor.mustChangePassword
     && actor.factorState === 'ACTIVE'
     && Boolean(actor.factorVersion)
     && actor.mfaFactorVersion === actor.factorVersion

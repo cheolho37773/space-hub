@@ -51,6 +51,8 @@ space-hub는 한 회사의 여러 건물에 있는 회의실·상담실을 예�
 | [PLAN-013 · F10 관리자 권한](plans/PLAN-013-F10-role-administration.md) | 구현·QA·dev·사용자 확인·사용량 분석 완료, push 미실행 |
 | [PLAN-014 · UI01 기존 화면 개선](plans/PLAN-014-UI01-scheddo-ui.md) | B/C 검증·심사/MFA 카드 정렬 수정 검증 완료, 사용자 최종 확인·사용량 분석 대기 |
 | [PLAN-015 · DEV01 개발 MFA 세션 유지](plans/PLAN-015-DEV01-development-mfa-session.md) | 구현·자동 QA·사용자 IntelliJ 확인 완료, 독립 계측 불가/효율 회고 기록·push 미실행 |
+| [PLAN-016 · F11 분실 초기화·본인 변경](plans/PLAN-016-F11-password-reset.md) | 구현·독립 자동 QA·test/dev migration·IntelliJ 사용자 수용 완료. 이메일 전달은 H10 |
+| [F11 초기화·변경 API 계약](contracts/F11-password-reset-api.md) | PASSWORD_CHANGE_ONLY·공개 접수/승인/일회 표시/재발급·본인 변경 계약 |
 | [DEV01 MFA freshness 계약](contracts/DEV01-mfa-freshness.md) | 개발/기본 정책 enum·freshUntil·구버전 호환·설정 거절 경계 |
 | [F10 역할 관리 API 계약](contracts/F10-role-administration-api.md) | 역할 지정/회수·이력·운영자 보호·기존 세션 무효화 계약 |
 | [F08 가입 심사 API 계약](contracts/F08-membership-review-api.md) | 승인·반려·본인 재신청/이력·버전·권한 초안 |
@@ -84,7 +86,7 @@ space-hub는 한 회사의 여러 건물에 있는 회의실·상담실을 예�
 
 서비스 범위 확인은 01 → 02 → 08, 디자인은 01 → 03 → 04, 구현은 02 → 04 → 05 → 06 → 07 순서를 권장한다.
 
-실제 기능 선택은 [11 순차 체크리스트](11-implementation-checklist.md)에서 시작한다. 사용자가 선택한 한 기능의 상세 계획 승인 → 구현 → QA → 완료 보고 순서로 진행한다. 현재 F00~F10 및 F17을 완료했다. PLAN-014 UI01의 대표 디자인 확인 후 B/C 화면 확장과 자동 검증을 마쳤으며, IntelliJ 최종 사용자 확인과 사용량 종료/분석을 기다린다. F11 비밀번호 찾기·재설정은 UI 개선 뒤의 후보로 유지한다. GitHub push는 별도 승인 후 실행한다.
+실제 기능 선택은 [11 순차 체크리스트](11-implementation-checklist.md)에서 시작한다. 사용자가 선택한 한 기능의 상세 계획 승인 → 구현 → QA → 완료 보고 순서로 진행한다. 현재 F00~F11 및 F17을 완료했다. F11은 구현·독립 자동 QA·test/dev migration·사용자 IntelliJ 수용까지 완료했다. PLAN-014 UI01의 대표 디자인 확인 후 B/C 화면 확장과 자동 검증을 마쳤으며, UI01 최종 사용자 확인과 사용량 종료/분석은 별도 대기다. GitHub push는 별도 승인 후 실행한다.
 
 업무 처리 구조는 **Workflow(매뉴얼) → Agent(판단·조율) → Tool(실제 실행)**이다. 구현 업무는 매뉴얼과 도구 확인 후 상세 계획을 제시해 승인받고, 실제 실행·검증·보고한다. `workflows/`와 공통 `tools/`는 오케스트레이터만 수정하며 실행 도구·출력은 각 역할의 쓰기 경계를 지킨다.
 

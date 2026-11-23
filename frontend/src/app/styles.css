@@ -728,3 +728,45 @@ h1, h2, h3, p { margin: 0; }
 @media (max-width: 480px) {
   .recovery-codes-card .recovery-code-list { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* F11: password workflows share the approved card and column baselines. */
+.password-page { max-width: 800px; }
+.password-page > .feedback { margin-bottom: 22px; }
+.password-card { display: grid; gap: 20px; max-width: 620px; }
+.password-card h2 { font-size: 18px; }
+.password-reset-page { max-width: 1280px; }
+.password-reset-page > .feedback { margin-bottom: 20px; }
+.password-reset-page > .auth-help { margin-top: 16px; }
+.reset-layout { align-items: start; }
+.reset-list, .reset-detail { display: grid; align-content: start; min-width: 0; gap: 20px; }
+.reset-list h2, .reset-detail h2 { font-size: 17px; }
+.reset-list .review-list-item { width: 100%; }
+.reset-detail > .button { justify-self: start; }
+.reset-detail .plain-reason { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; }
+.password-reset-page .application-history > summary {
+  font-size: 14px;
+}
+.password-reset-page .application-history-content h3 {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+.password-reset-page .application-history-content .auth-help,
+.password-reset-page .application-history-content .plain-reason {
+  font-size: 12px;
+  line-height: 1.7;
+}
+.reset-decision { padding: 20px; border: 1px solid var(--line); border-radius: 10px; background: var(--canvas); }
+.reset-decision h3 { font-size: 15px; }
+.reset-decision textarea { width: 100%; min-height: 110px; padding: 12px; border: 1px solid #8A91A2; border-radius: 8px; resize: vertical; background: white; color: var(--ink); font: inherit; }
+.reset-identity { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 13px; }
+.reset-identity input { flex: 0 0 auto; width: 20px; height: 20px; accent-color: var(--accent); }
+.temporary-password { display: grid; gap: 18px; min-width: 0; padding: 20px; border: 1px solid #C6BEE4; border-radius: 10px; background: #F6F3FC; }
+.temporary-password h2 { color: var(--accent); font-size: 16px; }
+.temporary-password > p { font-size: 12px; line-height: 1.8; }
+.temporary-password-value { display: block; padding: 16px; border: 1px solid var(--line); border-radius: 8px; background: white; overflow-wrap: anywhere; font-size: 16px; }
+@media (max-width: 480px) {
+  .reset-decision, .temporary-password { padding: 16px; }
+  .reset-decision textarea { font-size: 16px; }
+  .temporary-password .review-actions > .button { width: 100%; }
+}

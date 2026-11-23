@@ -444,10 +444,10 @@ export function SelfMembership() {
   }, [session.auth?.user?.id, applicationId, applicationVersion]);
 
   useEffect(() => {
-    if (session.auth?.user && !session.busy) void controller.loadSelf();
+    if (session.auth?.user && session.auth.access !== 'PASSWORD_CHANGE_ONLY' && !session.busy) void controller.loadSelf();
   }, [controller, session.auth, session.busy]);
 
-  if (!session.auth?.user) return null;
+  if (!session.auth?.user || session.auth.access === 'PASSWORD_CHANGE_ONLY') return null;
 
   return <section
     className="auth-card self-application"
