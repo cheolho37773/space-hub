@@ -36,6 +36,8 @@
 
 ## 문제 발생 시
 
+- Node가 TypeScript를 직접 실행하는 검사에서는 첫 실행 전에 runtime TS 구문을 기존 runner·controller 작성 방식과 대조한다. 타입 검사 통과만으로 strip-only 구문 호환성을 가정하지 않는다. SSR 검사는 HTML 속성 순서 대신 요소 식별자와 개별 속성으로 판정한다. [F11 runner 교훈](../docs/lessons-learned.md#f11-runner-01-typescript-타입-검사와-실제-node-실행-구문의-차이)
+
 - HTTP 테스트 대역은 첫 빌드 전에 호출부의 입력/반환 타입과 대조한다. 부분 객체를 강제 단언하기보다 기존 비연결 표준 객체/검증된 대역을 사용하고 runner 내부 build 여부를 확인해 추가 빌드를 줄인다([DEV01-TEST-01](../docs/lessons-learned.md#dev01-test-01-http-테스트-대역의-타입을-첫-빌드-전에-확인)).
 
 - 도구가 없으면 가짜 명령·출력을 만들지 않는다. 승인된 설치/구축 범위인지 확인하고 필요하면 계획을 보완한다.

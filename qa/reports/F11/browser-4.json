@@ -1,0 +1,46 @@
+{
+  "feature": "F11",
+  "scope": "native-browser-synthetic-api",
+  "attempt": 4,
+  "retry": 0,
+  "timestamp": "2026-11-23T01:58:56.253Z",
+  "lastCheckpointOnly": true,
+  "results": [
+    {
+      "name": "wait-native-change-and-issued-search-complete",
+      "result": "FAIL",
+      "category": "BROWSER_OR_FIXTURE",
+      "values": "hidden"
+    }
+  ],
+  "observations": [
+    {
+      "name": "filter-before-native-selection",
+      "initialSearchComplete": true,
+      "optionsMatch": true,
+      "selectedIndex": 0,
+      "issuedIndex": 1
+    },
+    {
+      "name": "safe-ui-readiness-at-failure",
+      "filterIssued": false,
+      "filterEnabled": true,
+      "hasRequestRow": false,
+      "hasCurrentUser": true,
+      "hasLoginForm": false,
+      "selectedIndex": 0,
+      "filterFocused": true,
+      "changeCount": 0,
+      "trustedChange": false
+    }
+  ],
+  "realDatabase": false,
+  "realApiWrites": 0,
+  "rawSecretsInArtifacts": false,
+  "captures": [],
+  "searchStatuses": [
+    "PENDING"
+  ],
+  "blockedRequests": 0,
+  "interceptionFaults": []
+}

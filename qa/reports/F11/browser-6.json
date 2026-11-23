@@ -1,0 +1,112 @@
+{
+  "feature": "F11",
+  "scope": "native-browser-synthetic-api",
+  "attempt": 6,
+  "retry": 0,
+  "timestamp": "2026-11-23T03:02:22.224Z",
+  "lastCheckpointOnly": true,
+  "results": [
+    {
+      "name": "fill-element-presence-reason",
+      "result": "FAIL",
+      "category": "BROWSER_OR_FIXTURE",
+      "values": "hidden"
+    }
+  ],
+  "observations": [
+    {
+      "name": "issued-detail-prerequisite-via-approval",
+      "approvalPostCount": 1,
+      "initialSecretNeverRevealed": true,
+      "initialSecretClosed": true,
+      "nativeFilterUsed": false
+    },
+    {
+      "name": "safe-failure-classification",
+      "kind": "WAIT_TIMEOUT",
+      "method": null,
+      "functions": [
+        "wait",
+        "fill",
+        "scenario"
+      ]
+    },
+    {
+      "name": "target-input-at-failure",
+      "field": "reason",
+      "exists": false,
+      "unique": false,
+      "visible": false,
+      "enabled": false,
+      "labelsOne": false,
+      "textarea": false,
+      "focused": false,
+      "decisionForm": false,
+      "approvalForm": false,
+      "reissueForm": false,
+      "formBusy": false
+    },
+    {
+      "name": "safe-ui-readiness-at-failure",
+      "filterIssued": false,
+      "filterEnabled": true,
+      "hasRequestRow": true,
+      "hasCurrentUser": true,
+      "hasLoginForm": false,
+      "selectedIndex": 0,
+      "filterFocused": false,
+      "changeCount": null,
+      "trustedChange": false
+    }
+  ],
+  "inputDiagnostics": [
+    {
+      "field": "reason",
+      "stage": "PRESENCE",
+      "passed": true
+    },
+    {
+      "field": "reason",
+      "stage": "VISIBLE_ENABLED",
+      "passed": true
+    },
+    {
+      "field": "reason",
+      "stage": "LABEL",
+      "passed": true,
+      "exists": true,
+      "unique": true,
+      "visible": true,
+      "enabled": true,
+      "labelsOne": true,
+      "textarea": true,
+      "focused": false,
+      "decisionForm": true,
+      "approvalForm": true,
+      "reissueForm": false,
+      "formBusy": false
+    },
+    {
+      "field": "reason",
+      "stage": "FOCUS_SELECT",
+      "passed": true,
+      "focused": true,
+      "selectionCoversValue": true
+    },
+    {
+      "field": "reason",
+      "stage": "CDP_INSERT",
+      "passed": true,
+      "valueMatches": true
+    }
+  ],
+  "realDatabase": false,
+  "realApiWrites": 0,
+  "rawSecretsInArtifacts": false,
+  "captures": [],
+  "searchStatuses": [
+    "PENDING"
+  ],
+  "blockedRequests": 0,
+  "interceptionFaults": []
+}

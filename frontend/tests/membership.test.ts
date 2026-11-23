@@ -27,6 +27,8 @@ const admin: AuthState = {
   user: { id: 'synthetic-admin', email: 'admin@example.invalid', name: '합성 운영자', role: 'SUPER_ADMIN', status: 'ACTIVE' },
   session: { absoluteExpiresAt: '2030-01-01T08:00:00Z', idleExpiresAt: '2030-01-01T00:30:00Z' },
   access: 'MEMBER',
+  passwordChangeRequired: false,
+  passwordChangeExpiresAt: null,
   assurance: 'PASSWORD_TOTP',
   mfa: { freshnessPolicy: 'RECENT' as const, required: true, factorState: 'ACTIVE', verified: true, freshUntil: '2030-01-01T00:05:00Z' },
   csrfToken: 'synthetic-csrf',
@@ -152,6 +154,8 @@ test('resubmit sends only current id/version/name/department and clears session 
     ...admin,
     user: { ...admin.user!, role: 'MEMBER', status: 'REJECTED' },
     access: 'SELF_ONLY',
+    passwordChangeRequired: false,
+    passwordChangeExpiresAt: null,
     assurance: 'PASSWORD_ONLY',
     mfa: { freshnessPolicy: 'RECENT' as const, required: false, verified: false, factorState: 'NONE', freshUntil: null },
   };
@@ -188,6 +192,8 @@ test('pending/rejected missing current fails closed; ordinary user cannot read a
   }, {
     ...admin,
     access: 'SELF_ONLY',
+    passwordChangeRequired: false,
+    passwordChangeExpiresAt: null,
     assurance: 'PASSWORD_ONLY',
     user: { ...admin.user!, role: 'MEMBER', status: 'PENDING' },
     mfa: { freshnessPolicy: 'RECENT' as const, required: false, factorState: 'NONE', verified: false, freshUntil: null },

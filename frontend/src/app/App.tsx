@@ -1,3 +1,5 @@
+import { ForgotPasswordPage, PasswordChangePage } from '../features/password/PasswordPages.tsx';
+import { PasswordResetRequestsPage } from '../features/password/ResetPages.tsx';
 import { MembersPage } from '../features/member-admin/MembersPage.tsx';
 import { AdminMembershipPage } from '../features/membership/ReviewPages.tsx';
 import { useEffect, useRef, useState } from 'react';
@@ -16,7 +18,7 @@ import { AccountStatusPage, AuthNavigation, AuthNotice, LoginPage } from '../fea
 
 function Shell() {
   const { pathname } = useLocation();
-  const { auth } = useAuth();
+  const { auth, busy, ready, logoutUncertain } = useAuth();
   const main = useRef<HTMLElement>(null);
   const previousPath = useRef(pathname);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -24,7 +26,11 @@ function Shell() {
 
   useEffect(
     () => {
-      const name = matchPath('/admin/members', pathname)
+      const name = matchPath('/forgot-password', pathname) ? '비밀번호 찾기'
+        : matchPath('/account/password', pathname) ? '비밀번호 변경'
+        : matchPath('/password-change-required', pathname) ? '비밀번호 최초 변경'
+        : matchPath('/admin/password-reset-requests', pathname) ? '비밀번호 초기화 요청'
+        : matchPath('/admin/members', pathname)
         ? '회원 관리'
         : matchPath('/admin/membership-applications', pathname)
         ? '가입 신청 심사'
@@ -65,6 +71,16 @@ function Shell() {
     window.addEventListener('keydown', closeOnEscape);
     return () => window.removeEventListener('keydown', closeOnEscape);
   }, [menuOpen]);
+
+  const publicPath = ['/', '/login', '/forgot-password', '/signup', '/signup-complete', '/status'].includes(pathname);
+  if ((!ready || busy || logoutUncertain) && !publicPath) return <div className="page">
+    <AuthNotice />
+    <Feedback title="로그인 상태 확인 중" description="상태를 확인하기 전에는 보호된 정보를 표시하지 않습니다." />
+  </div>;
+
+  if (auth?.access === 'PASSWORD_CHANGE_ONLY' && pathname !== '/password-change-required') {
+    return <Navigate replace to="/password-change-required" />;
+  }
 
   if (needsMfa(auth)
     && !['/security/mfa', '/security/mfa/recover', '/security/recovery-codes', '/account-status'].includes(pathname)) return <Navigate
@@ -314,6 +330,10 @@ export function App() {
         <SignupFlowProvider>
           <Routes>
             <Route element={<Shell />}>
+              <Route path="forgot-password" element={<ForgotPasswordPage />} />
+              <Route path="account/password" element={<PasswordChangePage />} />
+              <Route path="password-change-required" element={<PasswordChangePage required />} />
+              <Route path="admin/password-reset-requests" element={<PasswordResetRequestsPage />} />
               <Route
                 index
                 element={<Home />}

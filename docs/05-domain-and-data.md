@@ -26,7 +26,9 @@ erDiagram
 | 엔티티 | 주요 필드·책임 |
 | --- | --- |
 | User | ID, 이름, 이메일(직접 로그인 아이디·연락용), 부서, 회원 상태·초기 기본 역할, 생성·수정 시각. 별도 로그인 아이디 없음 |
-| PasswordCredential | 회원 ID, 비밀번호 해시, 변경 시각. 평문 비밀번호 저장 금지 |
+| PasswordCredential | 회원 ID, 비밀번호 hash/변경 시각. F11은 mustChangePassword·temporaryExpiresAt·resetRequestId를 추가하고 일관성CHECK를 적용. 임시/정상 원문 저장 금지 |
+| PasswordResetRequest | F11 대상·요청/처리 상태·버전·시각·운영자/사유·authVersion snapshot·발급/만료. PENDING은회원별1건, EXPIRED는ISSUED와기한으로파생 |
+| PasswordResetEvent | F11 append-only 처리/변경 이력과actor+operationId 중복 방지키. 임시 비밀번호/hash를복사하지 않음 |
 | AuthIdentity | 회원 ID, 제공자, 제공자 subject. `(provider, subject)` 유일. 초기 OAuth 제공자는 Google만 허용하고 Kakao·Naver는 고도화 시 확장 |
 | Session | 회원 ID, 세션 식별자 해시, 만료·철회 시각, 보안상 필요한 최소 메타데이터 |
 | MembershipReview | 회원 ID, 신청 차수, 처리 결과·처리자·처리 시각·반려 사유 |
@@ -39,6 +41,8 @@ erDiagram
 MFA 방식 확정 시 자격 정보·복구 코드 모델을 추가한다. 고지·동의 이력은 확인된 처리 근거에 필요한 항목만 모델링한다. 보존 정책에 따라 세션·토큰·비활성 회원·예약 FK를 익명화/삭제할 수 있도록 데이터 구조를 검증한다.
 
 ### 회원 상태
+
+F11 자격/접근 상태는 회원 상태와 별개다. `PASSWORD_CHANGE_ONLY`는 임시 credential의 같은 authVersion에 결합한 제한 세션이며 회원 status/role·MFA를 변경하지 않는다. 새hash/임시메타·요청/이력·기존세션철회를같은tx에서처리하고,기존credential hash변경trigger의authVersion증가를중복수행하지 않는다. [승인된F11계획](plans/PLAN-016-F11-password-reset.md)·[API/capability계약](contracts/F11-password-reset-api.md)을따르며현재구현/검증진행은완료기록과구분한다.
 
 | 상태 | 의미 | 예약 접근 |
 | --- | --- | --- |

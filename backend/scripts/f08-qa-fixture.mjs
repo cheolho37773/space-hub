@@ -15,7 +15,8 @@ export function createReviewBrowser() {
   const api = {
     async request(path, method = 'GET', body, headers = {}) {
       if (![
-        '/api/auth/', '/api/admin/membership-applications', '/api/membership/application', '/api/admin/members'
+        '/api/auth/', '/api/admin/membership-applications', '/api/membership/application',
+        '/api/admin/members', '/api/admin/password-reset-requests'
       ].some(prefix => path.startsWith(prefix)) || path.includes('#')) {
         throw new Error('Test API path required');
       }

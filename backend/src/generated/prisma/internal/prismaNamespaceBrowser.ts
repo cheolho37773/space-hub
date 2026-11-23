@@ -66,7 +66,9 @@ export const ModelName = {
   MembershipReview: 'MembershipReview',
   MembershipReviewEvent: 'MembershipReviewEvent',
   MemberStatusEvent: 'MemberStatusEvent',
-  MemberRoleEvent: 'MemberRoleEvent'
+  MemberRoleEvent: 'MemberRoleEvent',
+  PasswordResetRequest: 'PasswordResetRequest',
+  PasswordResetEvent: 'PasswordResetEvent'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -112,7 +114,10 @@ export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof User
 export const PasswordCredentialScalarFieldEnum = {
   userId: 'userId',
   passwordHash: 'passwordHash',
-  changedAt: 'changedAt'
+  changedAt: 'changedAt',
+  mustChangePassword: 'mustChangePassword',
+  temporaryExpiresAt: 'temporaryExpiresAt',
+  resetRequestId: 'resetRequestId'
 } as const
 
 export type PasswordCredentialScalarFieldEnum = (typeof PasswordCredentialScalarFieldEnum)[keyof typeof PasswordCredentialScalarFieldEnum]
@@ -318,6 +323,39 @@ export const MemberRoleEventScalarFieldEnum = {
 } as const
 
 export type MemberRoleEventScalarFieldEnum = (typeof MemberRoleEventScalarFieldEnum)[keyof typeof MemberRoleEventScalarFieldEnum]
+
+
+export const PasswordResetRequestScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  version: 'version',
+  status: 'status',
+  credentialAuthVersionSnapshot: 'credentialAuthVersionSnapshot',
+  createdAt: 'createdAt',
+  decidedAt: 'decidedAt',
+  reviewerId: 'reviewerId',
+  reason: 'reason',
+  issuedAt: 'issuedAt',
+  expiresAt: 'expiresAt'
+} as const
+
+export type PasswordResetRequestScalarFieldEnum = (typeof PasswordResetRequestScalarFieldEnum)[keyof typeof PasswordResetRequestScalarFieldEnum]
+
+
+export const PasswordResetEventScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  resetRequestId: 'resetRequestId',
+  requestVersion: 'requestVersion',
+  actorId: 'actorId',
+  action: 'action',
+  operationId: 'operationId',
+  reason: 'reason',
+  requestTraceId: 'requestTraceId',
+  createdAt: 'createdAt'
+} as const
+
+export type PasswordResetEventScalarFieldEnum = (typeof PasswordResetEventScalarFieldEnum)[keyof typeof PasswordResetEventScalarFieldEnum]
 
 
 export const SortOrder = {

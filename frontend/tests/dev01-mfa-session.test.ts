@@ -19,6 +19,8 @@ const auth = {
   },
   session: { absoluteExpiresAt: absolute, idleExpiresAt: '2030-01-01T00:30:00Z' },
   access: 'MEMBER',
+  passwordChangeRequired: false,
+  passwordChangeExpiresAt: null,
   assurance: 'PASSWORD_TOTP',
   csrfToken: 'synthetic-dev01-csrf',
   mfa: { required: true, factorState: 'ACTIVE', verified: true, freshUntil: recent },

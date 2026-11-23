@@ -9,7 +9,9 @@ export type AuthState = {
     role: 'MEMBER' | 'SUPER_ADMIN'
   };
   session: null | { absoluteExpiresAt: string; idleExpiresAt: string };
-  access: 'ANONYMOUS' | 'SELF_ONLY' | 'MEMBER';
+  access: 'ANONYMOUS' | 'SELF_ONLY' | 'MEMBER' | 'PASSWORD_CHANGE_ONLY';
+  passwordChangeRequired: boolean;
+  passwordChangeExpiresAt: string | null;
   assurance: 'NONE' | 'PASSWORD_ONLY' | 'PASSWORD_TOTP' | 'RECOVERY_ONLY';
   mfa: {
     required: boolean;
@@ -58,6 +60,7 @@ export function authMessage(error: unknown): string {
 export function allowedReturnTo(value: string | null): string {
   return value === '/' || value === '/status'
     || value === '/admin/membership-applications' || value === '/admin/members'
+    || value === '/admin/password-reset-requests' || value === '/account/password'
     ? value
     : '/';
 }
@@ -80,7 +83,18 @@ export function parseAuth(value: unknown): AuthState {
     || !['NONE', 'ACTIVE', 'RECOVERY_REQUIRED'].includes(mfa.factorState)
     || !(mfa.freshUntil === null || (typeof mfa.freshUntil === 'string' && Number.isFinite(Date.parse(mfa.freshUntil))))) throw new Error('Invalid authentication response');
   const freshnessPolicy = parseFreshnessPolicy(mfa);
-  state = { ...state, mfa: { ...mfa, freshnessPolicy } };
+  const passwordChangeRequired = Object.hasOwn(state, 'passwordChangeRequired')
+    ? state.passwordChangeRequired : false;
+  const passwordChangeExpiresAt = Object.hasOwn(state, 'passwordChangeExpiresAt')
+    ? state.passwordChangeExpiresAt : null;
+  if (typeof passwordChangeRequired !== 'boolean'
+    || !(passwordChangeExpiresAt === null
+      || (typeof passwordChangeExpiresAt === 'string' && Number.isFinite(Date.parse(passwordChangeExpiresAt))))
+    || (passwordChangeRequired !== (state.access === 'PASSWORD_CHANGE_ONLY'))
+    || (passwordChangeRequired !== (passwordChangeExpiresAt !== null))) {
+    throw new Error('Invalid authentication response');
+  }
+  state = { ...state, passwordChangeRequired, passwordChangeExpiresAt, mfa: { ...mfa, freshnessPolicy } };
 
   if (state.access === 'ANONYMOUS' && state.user === null && state.session === null && state.assurance === 'NONE'
     && !mfa.required
@@ -95,7 +109,14 @@ export function parseAuth(value: unknown): AuthState {
     || !Number.isFinite(Date.parse(session.absoluteExpiresAt))
     || !Number.isFinite(Date.parse(session.idleExpiresAt))
     || !((state.access === 'MEMBER' && user.status === 'ACTIVE')
-      || (state.access === 'SELF_ONLY' && ['PENDING', 'REJECTED'].includes(user.status)))) {
+      || (state.access === 'SELF_ONLY' && ['PENDING', 'REJECTED'].includes(user.status))
+      || (state.access === 'PASSWORD_CHANGE_ONLY' && ['ACTIVE', 'PENDING', 'REJECTED'].includes(user.status)))) {
+    throw new Error('Invalid authentication response');
+  }
+  if (passwordChangeRequired && (state.assurance !== 'PASSWORD_ONLY' || mfa.verified
+    || mfa.freshUntil !== null
+    || Date.parse(session.absoluteExpiresAt) > Date.parse(passwordChangeExpiresAt!)
+    || Date.parse(session.idleExpiresAt) > Date.parse(session.absoluteExpiresAt))) {
     throw new Error('Invalid authentication response');
   }
   const admin = user.role === 'SUPER_ADMIN' && user.status === 'ACTIVE';

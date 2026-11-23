@@ -1,0 +1,56 @@
+{
+  "feature": "F11",
+  "scope": "native-browser-synthetic-api",
+  "attempt": 1,
+  "retry": 0,
+  "timestamp": "2026-11-23T01:44:49.130Z",
+  "results": [
+    {
+      "name": "public-and-current-password-error-do-not-create-login",
+      "result": "PASS"
+    },
+    {
+      "name": "temporary-mode-precedes-mfa-and-change-requires-new-login",
+      "result": "PASS"
+    },
+    {
+      "name": "commit-response-error-is-not-replayed-and-reissue-secret-clears",
+      "result": "PASS"
+    },
+    {
+      "name": "select-issued-filter",
+      "result": "FAIL",
+      "category": "BROWSER_OR_FIXTURE",
+      "values": "hidden"
+    }
+  ],
+  "observations": [
+    {
+      "name": "limited-no-mfa-then-new-normal-login-mfa-required",
+      "result": "PASS"
+    },
+    {
+      "name": "synthetic-commit-error-approve-once-reissue-explicit-secret-memory-only",
+      "result": "PASS"
+    }
+  ],
+  "realDatabase": false,
+  "realApiWrites": 0,
+  "rawSecretsInArtifacts": false,
+  "captures": [
+    {
+      "file": "forgot-password-360.png",
+      "syntheticApi": true,
+      "passwordFieldsEmpty": true,
+      "signedInEmailHidden": true
+    },
+    {
+      "file": "required-change-1440.png",
+      "syntheticApi": true,
+      "passwordFieldsEmpty": true,
+      "signedInEmailHidden": true
+    }
+  ],
+  "blockedRequests": 0,
+  "interceptionFaults": []
+}

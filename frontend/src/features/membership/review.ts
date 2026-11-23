@@ -127,7 +127,7 @@ function page<T extends Application>(value: unknown, admin = false): Page<T> {
 }
 
 export function canManage(auth: AuthState | null): boolean {
-  return auth?.user?.status === 'ACTIVE'
+  return auth?.access !== 'PASSWORD_CHANGE_ONLY' && auth?.user?.status === 'ACTIVE'
     && auth.user.role === 'SUPER_ADMIN'
     && auth.assurance === 'PASSWORD_TOTP'
     && auth.mfa.verified;

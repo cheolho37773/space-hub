@@ -412,7 +412,9 @@ export const ModelName = {
   MembershipReview: 'MembershipReview',
   MembershipReviewEvent: 'MembershipReviewEvent',
   MemberStatusEvent: 'MemberStatusEvent',
-  MemberRoleEvent: 'MemberRoleEvent'
+  MemberRoleEvent: 'MemberRoleEvent',
+  PasswordResetRequest: 'PasswordResetRequest',
+  PasswordResetEvent: 'PasswordResetEvent'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -428,7 +430,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "foundationProbe" | "user" | "passwordCredential" | "memberSecurityEvent" | "bootstrapState" | "session" | "authThrottle" | "mfaFactor" | "mfaEnrollment" | "mfaRecoveryCode" | "offlineMfaRecoveryRequest" | "mfaSecurityEvent" | "membershipReview" | "membershipReviewEvent" | "memberStatusEvent" | "memberRoleEvent"
+    modelProps: "foundationProbe" | "user" | "passwordCredential" | "memberSecurityEvent" | "bootstrapState" | "session" | "authThrottle" | "mfaFactor" | "mfaEnrollment" | "mfaRecoveryCode" | "offlineMfaRecoveryRequest" | "mfaSecurityEvent" | "membershipReview" | "membershipReviewEvent" | "memberStatusEvent" | "memberRoleEvent" | "passwordResetRequest" | "passwordResetEvent"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1616,6 +1618,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    PasswordResetRequest: {
+      payload: Prisma.$PasswordResetRequestPayload<ExtArgs>
+      fields: Prisma.PasswordResetRequestFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PasswordResetRequestFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PasswordResetRequestPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PasswordResetRequestFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PasswordResetRequestPayload>
+        }
+        findFirst: {
+          args: Prisma.PasswordResetRequestFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PasswordResetRequestPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PasswordResetRequestFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PasswordResetRequestPayload>
+        }
+        findMany: {
+          args: Prisma.PasswordResetRequestFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PasswordResetRequestPayload>[]
+        }
+        create: {
+          args: Prisma.PasswordResetRequestCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PasswordResetRequestPayload>
+        }
+        createMany: {
+          args: Prisma.PasswordResetRequestCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PasswordResetRequestCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PasswordResetRequestPayload>[]
+        }
+        delete: {
+          args: Prisma.PasswordResetRequestDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PasswordResetRequestPayload>
+        }
+        update: {
+          args: Prisma.PasswordResetRequestUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PasswordResetRequestPayload>
+        }
+        deleteMany: {
+          args: Prisma.PasswordResetRequestDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PasswordResetRequestUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PasswordResetRequestUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PasswordResetRequestPayload>[]
+        }
+        upsert: {
+          args: Prisma.PasswordResetRequestUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PasswordResetRequestPayload>
+        }
+        aggregate: {
+          args: Prisma.PasswordResetRequestAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePasswordResetRequest>
+        }
+        groupBy: {
+          args: Prisma.PasswordResetRequestGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PasswordResetRequestGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PasswordResetRequestCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PasswordResetRequestCountAggregateOutputType> | number
+        }
+      }
+    }
+    PasswordResetEvent: {
+      payload: Prisma.$PasswordResetEventPayload<ExtArgs>
+      fields: Prisma.PasswordResetEventFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PasswordResetEventFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PasswordResetEventPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PasswordResetEventFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PasswordResetEventPayload>
+        }
+        findFirst: {
+          args: Prisma.PasswordResetEventFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PasswordResetEventPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PasswordResetEventFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PasswordResetEventPayload>
+        }
+        findMany: {
+          args: Prisma.PasswordResetEventFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PasswordResetEventPayload>[]
+        }
+        create: {
+          args: Prisma.PasswordResetEventCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PasswordResetEventPayload>
+        }
+        createMany: {
+          args: Prisma.PasswordResetEventCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PasswordResetEventCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PasswordResetEventPayload>[]
+        }
+        delete: {
+          args: Prisma.PasswordResetEventDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PasswordResetEventPayload>
+        }
+        update: {
+          args: Prisma.PasswordResetEventUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PasswordResetEventPayload>
+        }
+        deleteMany: {
+          args: Prisma.PasswordResetEventDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PasswordResetEventUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PasswordResetEventUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PasswordResetEventPayload>[]
+        }
+        upsert: {
+          args: Prisma.PasswordResetEventUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PasswordResetEventPayload>
+        }
+        aggregate: {
+          args: Prisma.PasswordResetEventAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePasswordResetEvent>
+        }
+        groupBy: {
+          args: Prisma.PasswordResetEventGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PasswordResetEventGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PasswordResetEventCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PasswordResetEventCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1682,7 +1832,10 @@ export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof User
 export const PasswordCredentialScalarFieldEnum = {
   userId: 'userId',
   passwordHash: 'passwordHash',
-  changedAt: 'changedAt'
+  changedAt: 'changedAt',
+  mustChangePassword: 'mustChangePassword',
+  temporaryExpiresAt: 'temporaryExpiresAt',
+  resetRequestId: 'resetRequestId'
 } as const
 
 export type PasswordCredentialScalarFieldEnum = (typeof PasswordCredentialScalarFieldEnum)[keyof typeof PasswordCredentialScalarFieldEnum]
@@ -1890,6 +2043,39 @@ export const MemberRoleEventScalarFieldEnum = {
 export type MemberRoleEventScalarFieldEnum = (typeof MemberRoleEventScalarFieldEnum)[keyof typeof MemberRoleEventScalarFieldEnum]
 
 
+export const PasswordResetRequestScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  version: 'version',
+  status: 'status',
+  credentialAuthVersionSnapshot: 'credentialAuthVersionSnapshot',
+  createdAt: 'createdAt',
+  decidedAt: 'decidedAt',
+  reviewerId: 'reviewerId',
+  reason: 'reason',
+  issuedAt: 'issuedAt',
+  expiresAt: 'expiresAt'
+} as const
+
+export type PasswordResetRequestScalarFieldEnum = (typeof PasswordResetRequestScalarFieldEnum)[keyof typeof PasswordResetRequestScalarFieldEnum]
+
+
+export const PasswordResetEventScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  resetRequestId: 'resetRequestId',
+  requestVersion: 'requestVersion',
+  actorId: 'actorId',
+  action: 'action',
+  operationId: 'operationId',
+  reason: 'reason',
+  requestTraceId: 'requestTraceId',
+  createdAt: 'createdAt'
+} as const
+
+export type PasswordResetEventScalarFieldEnum = (typeof PasswordResetEventScalarFieldEnum)[keyof typeof PasswordResetEventScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1991,6 +2177,13 @@ export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel,
 
 
 /**
+ * Reference to a field of type 'Boolean'
+ */
+export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+    
+
+
+/**
  * Reference to a field of type 'MemberSecurityEventKind'
  */
 export type EnumMemberSecurityEventKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MemberSecurityEventKind'>
@@ -2001,13 +2194,6 @@ export type EnumMemberSecurityEventKindFieldRefInput<$PrismaModel> = FieldRefInp
  * Reference to a field of type 'MemberSecurityEventKind[]'
  */
 export type ListEnumMemberSecurityEventKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MemberSecurityEventKind[]'>
-    
-
-
-/**
- * Reference to a field of type 'Boolean'
- */
-export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
     
 
 
@@ -2191,6 +2377,8 @@ export type GlobalOmitConfig = {
   membershipReviewEvent?: Prisma.MembershipReviewEventOmit
   memberStatusEvent?: Prisma.MemberStatusEventOmit
   memberRoleEvent?: Prisma.MemberRoleEventOmit
+  passwordResetRequest?: Prisma.PasswordResetRequestOmit
+  passwordResetEvent?: Prisma.PasswordResetEventOmit
 }
 
 /* Types for Logging */

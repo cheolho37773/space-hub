@@ -21,7 +21,7 @@ test(
       const { App } = await vite.ssrLoadModule('/src/app/App.tsx') as typeof import('../src/app/App.tsx');
       for (const path of ['/security/mfa', '/security/mfa/recover', '/security/recovery-codes']) {
         const page = renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: [path] }, createElement(App)));
-        assert.match(page, /로그인이 필요합니다/);
+        assert.match(page, /로그인 상태 확인 중/);
         assert.doesNotMatch(page, /otpauth:|data:image|<ol|name="grant"|name="recoveryCode"/);
       }
     } finally {

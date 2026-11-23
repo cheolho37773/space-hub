@@ -45,7 +45,7 @@ export function LoginPage() {
 
   if (auth?.user) return <Navigate
     replace
-    to={needsMfa(auth)
+    to={auth.access === 'PASSWORD_CHANGE_ONLY' ? '/password-change-required' : needsMfa(auth)
       ? '/security/mfa'
       : auth.access === 'SELF_ONLY'
         ? '/account-status'
@@ -59,7 +59,7 @@ export function LoginPage() {
     const result = await controller.login(email, submittedPassword);
 
     if (result?.user) navigate(
-      needsMfa(result)
+      result.access === 'PASSWORD_CHANGE_ONLY' ? '/password-change-required' : needsMfa(result)
         ? '/security/mfa'
         : result.access === 'SELF_ONLY'
           ? '/account-status'
@@ -142,6 +142,7 @@ export function LoginPage() {
             : message || '승인 대기 또는 반려 계정은 본인 상태만 확인할 수 있습니다.'}
         </p>
       </form>
+      <div className="login-card-footer"><Link to="/forgot-password">비밀번호를 잊으셨나요?</Link></div>
       <div className="login-card-footer">처음 이용하시나요? <Link to="/signup">회원가입</Link></div>
     </section>
   </div>;
@@ -242,7 +243,15 @@ export function AuthNavigation() {
               <Icon name="user" />
               <span>내 계정 상태</span>
             </NavLink>
-            {auth.mfa.required && <NavLink to="/security/mfa">
+            {auth.access !== 'PASSWORD_CHANGE_ONLY' && <NavLink to="/account/password">
+              <Icon name="shield" />
+              <span>비밀번호 변경</span>
+            </NavLink>}
+            {auth.access === 'PASSWORD_CHANGE_ONLY' && <NavLink to="/password-change-required">
+              <Icon name="shield" />
+              <span>비밀번호 최초 변경</span>
+            </NavLink>}
+            {auth.access !== 'PASSWORD_CHANGE_ONLY' && auth.mfa.required && <NavLink to="/security/mfa">
               <Icon name="shield" />
               <span>계정 보안</span>
             </NavLink>}
@@ -259,6 +268,10 @@ export function AuthNavigation() {
             <NavLink to="/admin/members">
               <Icon name="users" />
               <span>회원 관리</span>
+            </NavLink>
+            <NavLink to="/admin/password-reset-requests">
+              <Icon name="shield" />
+              <span>비밀번호 초기화 요청</span>
             </NavLink>
           </nav>}
           <div className="sidebar-account">

@@ -33,6 +33,13 @@ const AUTH_ERRORS: Record<string, [number, string]> = {
   MEMBER_ROLE_CONFLICT: [409, 'Member role changed'],
   SELF_ROLE_CHANGE_FORBIDDEN: [409, 'Self role change forbidden'],
   ADMIN_LOGIN_METHOD_UNSUPPORTED: [409, 'Administrator login method unsupported'],
+  PASSWORD_CHANGE_REQUIRED: [403, 'Password change required'],
+  PASSWORD_CONFIRMATION_MISMATCH: [400, 'New password confirmation does not match'],
+  RESET_REQUEST_NOT_FOUND: [404, 'Password reset request not found'],
+  RESET_REQUEST_CONFLICT: [409, 'Password reset request changed'],
+  RESET_ALREADY_PROCESSED: [409, 'Password reset operation already processed'],
+  SELF_RESET_FORBIDDEN: [409, 'Self password reset processing forbidden'],
+  RESET_TARGET_UNAVAILABLE: [409, 'Password reset target unavailable'],
 };
 const ERRORS: Record<number, [string, string]> = {
   400: ['VALIDATION_FAILED', 'Request validation failed'],
@@ -66,6 +73,14 @@ export class ErrorFilter implements ExceptionFilter {
       }
     }
     let details: unknown;
+    if (code === 'RESET_ALREADY_PROCESSED' && status === 409) {
+      const outcome = (exception as { resetOutcome?: { status?: unknown; version?: unknown } }).resetOutcome;
+      if (outcome && typeof outcome.status === 'string'
+        && ['PENDING', 'ISSUED', 'EXPIRED', 'REJECTED', 'COMPLETED', 'CANCELLED'].includes(outcome.status)
+        && typeof outcome.version === 'number' && Number.isSafeInteger(outcome.version) && outcome.version >= 1) {
+        details = { status: outcome.status, version: outcome.version };
+      }
+    }
     if (parserType === 'entity.parse.failed') {
       code = 'INVALID_JSON';
       message = 'Request body must be valid JSON';

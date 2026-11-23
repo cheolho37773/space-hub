@@ -1,5 +1,7 @@
 # F06 인증 API 계약
 
+후속 F11 확장: 승인된 [F11 계약](F11-password-reset-api.md)의 `PASSWORD_CHANGE_ONLY`, `passwordChangeRequired`/`passwordChangeExpiresAt`와 제한 capability를 적용했다. F11 자동 QA·test/dev 적용·사용자 IntelliJ 수용을 완료했다. 임시 로그인은 비밀번호 변경만 가능하고, 변경 후 모든 세션을 종료한 뒤 정상 로그인/MFA를 다시 거친다. 기본 F06/DEV01의 정상 세션 수명과 Cookie/CSRF는 유지한다.
+
 후속 DEV01 확장: AuthState.mfa의 정책 표시 필드와 개발 예외의freshUntil은 [DEV01 계약](DEV01-mfa-freshness.md)을 함께 적용한다. 기존 경로/세션/CSRF 기준은 유지한다.
 
 후속 호환 확장: F17 구현으로 현재 AuthState의 `assurance`와 `mfa` 요약은 [F17 계약](F17-mfa-api.md)을 함께 적용한다. 아래 F06의 원래 필드/경로·쿠키·오류 기준은 유지하며, MFA 완료 미발급 설명은 F06 단계의 범위다.

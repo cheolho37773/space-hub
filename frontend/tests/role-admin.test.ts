@@ -34,6 +34,8 @@ const admin: AuthState = {
     idleExpiresAt: '2030-01-01T00:30:00Z',
   },
   access: 'MEMBER',
+  passwordChangeRequired: false,
+  passwordChangeExpiresAt: null,
   assurance: 'PASSWORD_TOTP',
   mfa: { freshnessPolicy: 'RECENT' as const, required: true, factorState: 'ACTIVE', verified: true, freshUntil: '2030-01-01T00:05:00Z' },
   csrfToken: 'synthetic-role-csrf',

@@ -6,6 +6,8 @@ const anonymous: AuthState = {
   user: null,
   session: null,
   access: 'ANONYMOUS',
+  passwordChangeRequired: false,
+  passwordChangeExpiresAt: null,
   assurance: 'NONE',
   mfa: { freshnessPolicy: 'RECENT' as const, required: false, factorState: 'NONE', verified: false, freshUntil: null },
   csrfToken: 'synthetic-anonymous'
@@ -14,6 +16,8 @@ const member: AuthState = {
   user: { id: 'synthetic', name: '합성 회원', email: 'synthetic@example.invalid', status: 'ACTIVE', role: 'MEMBER' },
   session: { absoluteExpiresAt: '2030-01-01T08:00:00Z', idleExpiresAt: '2030-01-01T00:30:00Z' },
   access: 'MEMBER',
+  passwordChangeRequired: false,
+  passwordChangeExpiresAt: null,
   assurance: 'PASSWORD_ONLY',
   mfa: { freshnessPolicy: 'RECENT' as const, required: false, factorState: 'NONE', verified: false, freshUntil: null },
   csrfToken: 'synthetic-session',

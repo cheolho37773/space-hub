@@ -37,10 +37,14 @@ export function configureHttp(app: NestExpressApplication, sink: LogSink = jsonL
       '/api/auth',
       '/api/admin/membership-applications',
       '/api/membership/application',
-      '/api/admin/members'
+      '/api/admin/members',
+      '/api/admin/password-reset-requests'
     ];
     if (privatePrefixes.some(prefix => request.path === prefix || request.path.startsWith(prefix + '/'))) {
       response.setHeader('Cache-Control', 'no-store');
+    }
+    if (request.path.startsWith('/api/admin/password-reset-requests') || request.path.startsWith('/api/auth/password')) {
+      response.setHeader('Cache-Control', 'no-store, no-cache');
     }
     response.once('finish', () => {
       const matchedPath = request.route?.path;
