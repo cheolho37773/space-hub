@@ -241,6 +241,10 @@ export function AuthNavigation() {
     {auth?.user
       ? <>
           <nav className="navigation" aria-label="계정 메뉴">
+            {auth.access !== 'PASSWORD_CHANGE_ONLY' && <NavLink to="/account">
+              <Icon name="user" />
+              <span>내 계정</span>
+            </NavLink>}
             <NavLink to="/account-status">
               <Icon name="user" />
               <span>내 계정 상태</span>

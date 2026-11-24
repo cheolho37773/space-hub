@@ -1,0 +1,63 @@
+{
+  "feature": "F16",
+  "scope": "layout",
+  "attempt": 2,
+  "timestamp": "2026-11-24T05:57:20.006Z",
+  "retry": 0,
+  "results": [
+    {
+      "name": "layout",
+      "result": "PASS"
+    }
+  ],
+  "observations": [
+    {
+      "layout": {
+        "width": 1440,
+        "overflow": false,
+        "topDifference": 0,
+        "stacked": false
+      }
+    },
+    {
+      "profileInformationWidth": 1440,
+      "allRowsUseCardWidth": true,
+      "emailLabelLines": 1,
+      "nameValueLines": 1,
+      "nameValueWidth": 363
+    },
+    {
+      "layout": {
+        "width": 360,
+        "overflow": false,
+        "topDifference": 403.125,
+        "stacked": true
+      }
+    },
+    {
+      "profileInformationWidth": 360,
+      "allRowsUseCardWidth": true,
+      "emailLabelLines": 1,
+      "nameValueLines": 1,
+      "nameValueWidth": 278
+    }
+  ],
+  "captures": [
+    {
+      "file": "account-v2-1440.png",
+      "syntheticData": true,
+      "emailHidden": true,
+      "credentialFieldsAbsent": true
+    },
+    {
+      "file": "account-v2-360.png",
+      "syntheticData": true,
+      "emailHidden": true,
+      "credentialFieldsAbsent": true
+    }
+  ],
+  "blocked": 0,
+  "fixtureFault": false,
+  "realApiWrites": 0,
+  "remoteGoogle": false
+}

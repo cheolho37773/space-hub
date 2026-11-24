@@ -1,6 +1,7 @@
 import 'reflect-metadata';
 import { randomBytes, randomUUID, generateKeyPairSync, sign } from 'node:crypto';
 import { NestFactory } from '@nestjs/core';
+import { AccountService } from '../dist/src/modules/auth/account.service.js';
 import { AppModule } from '../dist/src/app.module.js';
 import { GoogleOidcProvider } from '../dist/src/modules/auth/google-provider.js';
 import { configureHttp } from '../dist/src/common/http/configure.js';
@@ -22,6 +23,7 @@ export async function createGoogleAuthFixture() {
   const codes = new Map();
   const browsers = new WeakMap();
   const heldContexts = new Set();
+  const accountReleases = new Set();
   // All quotas remain unchanged; a distinct HMAC domain secret isolates each sequential fixture.
   const authConfig = {
     target: 'test',
@@ -45,7 +47,7 @@ export async function createGoogleAuthFixture() {
     const result = {};
     for (const table of ['users', 'sessions', 'password_credentials', 'mfa_factors', 'mfa_enrollments', 'mfa_recovery_codes', 'mfa_security_events',
       'member_security_events', 'membership_reviews', 'membership_review_events', 'member_status_events', 'member_role_events',
-      'password_reset_requests', 'password_reset_events', 'provider_identities', 'login_method_operations', 'login_method_events']) {
+      'password_reset_requests', 'password_reset_events', 'provider_identities', 'login_method_operations', 'login_method_events', 'account_events']) {
       const column = table === 'users' ? 'id' : 'userId';
       result[table] = (await client.query(`SELECT to_jsonb(t) AS value FROM app.${table} t WHERE NOT("${column}"=ANY($1::uuid[])) ORDER BY to_jsonb(t)::text`, [[...own]])).rows;
     }
@@ -312,6 +314,75 @@ export async function createGoogleAuthFixture() {
       heldContexts.add(release);
       return release;
     },
+    async accountState(value) {
+      const id = typeof value === 'string' ? value : value?.id;
+      if (!own.has(id)) throw new Error('Owned account required');
+      const user = (await client.query('SELECT "authVersion","statusVersion","profileVersion" FROM app.users WHERE id=$1', [id])).rows[0];
+      const families = (await client.query(`SELECT "familyId" AS id,count(*)::int AS rows,
+        count(*) FILTER(WHERE "revokedAt" IS NULL AND "absoluteExpiresAt">now() AND "idleExpiresAt">now())::int AS "timeValidNonrevoked"
+        FROM app.sessions WHERE "userId"=$1 GROUP BY "familyId" ORDER BY "familyId"`, [id])).rows;
+      const events = (await client.query('SELECT operation,fields,"revokedCount" FROM app.account_events WHERE "userId"=$1 ORDER BY "createdAt",id', [id])).rows;
+      return { ...user, families, events };
+    },
+    async expireFamily(value, familyId) {
+      const id = typeof value === 'string' ? value : value?.id;
+      if (!own.has(id) || typeof familyId !== 'string' || !/^[0-9a-f-]{36}$/i.test(familyId)) throw new Error('Owned family required');
+      const found = (await client.query('SELECT EXISTS(SELECT 1 FROM app.sessions WHERE "userId"=$1 AND "familyId"=$2) AS own', [id, familyId])).rows[0].own;
+      if (!found) throw new Error('Owned family required');
+      await client.query(`UPDATE app.sessions SET "idleExpiresAt"=now()-interval '1 second',
+        "lastSeenAt"=LEAST("lastSeenAt",now()-interval '1 second') WHERE "userId"=$1 AND "familyId"=$2`, [id, familyId]);
+    },
+    async changeAccountActor(value, change = {}) {
+      const id = typeof value === 'string' ? value : value?.id;
+      if (!own.has(id) || Object.keys(change).some(key => !['status', 'role'].includes(key))
+        || change.status !== undefined && !['ACTIVE', 'PENDING', 'REJECTED', 'SUSPENDED', 'WITHDRAWN'].includes(change.status)
+        || change.role !== undefined && !['MEMBER', 'SUPER_ADMIN'].includes(change.role)) throw new Error('Owned actor change required');
+      await client.query('BEGIN');
+      try {
+        await client.query('SELECT id FROM app.users WHERE id=$1 FOR UPDATE', [id]);
+        if (change.status !== undefined) await client.query('UPDATE app.users SET status=$1 WHERE id=$2', [change.status, id]);
+        if (change.role !== undefined) await client.query('UPDATE app.users SET role=$1 WHERE id=$2', [change.role, id]);
+        await client.query('COMMIT');
+      } catch {
+        await client.query('ROLLBACK');
+        throw new Error('Owned actor change failed; values hidden');
+      }
+    },
+    holdAccountAction(value) {
+      const id = typeof value === 'string' ? value : value?.id;
+      if (!app || !own.has(id) || accountReleases.size) throw new Error('Owned account API required');
+      const service = app.get(AccountService);
+      const original = service.initial;
+      let notify, resolve, enteredActor = false, restored = false;
+      const entered = new Promise(done => {
+        notify = done;
+      });
+      const pending = new Promise(done => {
+        resolve = done;
+      });
+      const release = () => {
+        resolve();
+        if (!restored) {
+          service.initial = original;
+          restored = true;
+        }
+        accountReleases.delete(release);
+      };
+      service.initial = async function (...args) {
+        const actor = await original.apply(this, args);
+        if (actor.id === id && !enteredActor) {
+          enteredActor = true;
+          service.initial = original;
+          restored = true;
+          notify();
+          await pending;
+        }
+        return actor;
+      };
+      release.entered = entered;
+      accountReleases.add(release);
+      return release;
+    },
     async inspectMethodOperation(browser) {
       const cookies = browsers.get(browser);
       if (!cookies) throw new Error('Owned browser required');
@@ -388,6 +459,7 @@ export async function createGoogleAuthFixture() {
     },
     async close() {
       if (exchangeHold) exchangeHold.release();
+      for (const release of [...accountReleases]) release();
       for (const release of [...heldContexts]) await release();
       if (app) {
         await app.close();
@@ -398,6 +470,7 @@ export async function createGoogleAuthFixture() {
       try {
         await client.query('DELETE FROM app.login_method_operations WHERE "userId"=ANY($1::uuid[])', [[...own]]);
         await client.query('DELETE FROM app.login_method_events WHERE "userId"=ANY($1::uuid[])', [[...own]]);
+        await client.query('DELETE FROM app.account_events WHERE "userId"=ANY($1::uuid[])', [[...own]]);
         for (const table of ['google_auth_flows', 'google_signup_proofs']) await client.query(`DELETE FROM app.${table} WHERE "bindingHash"=ANY($1::text[])`, [[...contexts]]);
         await client.query('DELETE FROM app.auth_browser_contexts WHERE "bindingHash"=ANY($1::text[])', [[...contexts]]);
         await client.query('DELETE FROM app.provider_identities WHERE "userId"=ANY($1::uuid[])', [[...own]]);

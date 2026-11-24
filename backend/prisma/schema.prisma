@@ -50,6 +50,7 @@ model User {
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
   authVersion Int @default(0)
+  profileVersion Int @default(1)
   statusVersion Int @default(1)
   sessions Session[]
   mfaFactor MfaFactor?
@@ -71,6 +72,7 @@ model User {
   performedPasswordResetEvents PasswordResetEvent[] @relation("PasswordResetEventActor")
   loginMethodOperations LoginMethodOperation[]
   loginMethodEvents LoginMethodEvent[]
+  accountEvents AccountEvent[]
   identities ProviderIdentity[]
   credential PasswordCredential?
   events MemberSecurityEvent[] @relation("SubjectEvents")
@@ -122,6 +124,7 @@ model BootstrapState {
 model Session {
   id String @id @default(uuid()) @db.Uuid
   userId String @db.Uuid
+  familyId String @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   tokenHash String @unique @db.VarChar(64)
   authVersion Int
   authenticationMethod String @default("PASSWORD") @db.VarChar(16)
@@ -135,6 +138,7 @@ model Session {
   mfaRecoveryUntil DateTime? @db.Timestamptz(3)
   user User @relation(fields: [userId], references: [id], onDelete: Restrict)
   @@index([userId])
+  @@index([userId, familyId], map: "sessions_user_family_idx")
   @@index([absoluteExpiresAt])
   @@index([idleExpiresAt])
   @@map("sessions")
@@ -450,5 +454,18 @@ model LoginMethodEvent {
   user User @relation(fields: [userId], references: [id], onDelete: Restrict)
   @@index([userId, createdAt])
   @@map("login_method_events")
+  @@schema("app")
+}
+
+model AccountEvent {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  operation String @db.VarChar(32)
+  fields String[] @default([])
+  revokedCount Int @default(0)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  @@index([userId, createdAt])
+  @@map("account_events")
   @@schema("app")
 }

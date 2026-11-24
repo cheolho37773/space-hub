@@ -2,6 +2,7 @@ import { Catch, HttpException, type ArgumentsHost, type ExceptionFilter } from '
 import type { Response } from 'express';
 
 const AUTH_ERRORS: Record<string, [number, string]> = {
+  ACCOUNT_PROFILE_CONFLICT: [409, 'Account profile changed'],
   METHOD_ALREADY_LINKED: [409, 'Login method already linked'],
   IDENTITY_UNAVAILABLE: [409, 'Identity unavailable'],
   LAST_LOGIN_METHOD: [409, 'Last login method protected'],
