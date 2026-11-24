@@ -1,3 +1,5 @@
+import { LoginMethodService } from './modules/auth/login-method.service.js';
+import { LoginMethodController } from './modules/auth/login-method.controller.js';
 import { GoogleAuthController } from './modules/auth/google.controller.js';
 import { GoogleAuthService } from './modules/auth/google.service.js';
 import { GoogleOidcProvider, GOOGLE_CONFIG, type GoogleConfig } from './modules/auth/google-provider.js';
@@ -38,6 +40,7 @@ export class AppModule {
     return {
       module: AppModule,
       controllers: [
+        LoginMethodController,
         GoogleAuthController,
         HealthController,
         AuthController,
@@ -51,6 +54,7 @@ export class AppModule {
       ],
       providers: [
         { provide: GOOGLE_CONFIG, useValue: googleConfig },
+        LoginMethodService,
         GoogleAuthService,
         GoogleOidcProvider,
         PasswordResetService,

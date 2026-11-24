@@ -71,6 +71,7 @@ export class AuthBrowserContextService {
   }
 
   async advance(tx: Tx, row: BrowserContext, phase: 'OPEN' | 'OAUTH' | 'SIGNED_IN'): Promise<BrowserContext> {
+    await tx.loginMethodOperation.deleteMany({ where: { bindingHash: row.bindingHash } });
     await tx.googleAuthFlow.deleteMany({ where: { bindingHash: row.bindingHash } });
     await tx.googleSignupProof.deleteMany({ where: { bindingHash: row.bindingHash } });
     return tx.authBrowserContext.update({
@@ -91,10 +92,18 @@ export class AuthBrowserContextService {
       const rows = await tx.$queryRaw<{ bindingHash: string }[]>`SELECT "bindingHash" FROM app.auth_browser_contexts
         WHERE "expiresAt"<=now() ORDER BY "bindingHash" LIMIT 100 FOR UPDATE SKIP LOCKED`;
       for (const row of rows) {
+        await tx.loginMethodOperation.deleteMany({ where: { bindingHash: row.bindingHash } });
         await tx.googleAuthFlow.deleteMany({ where: { bindingHash: row.bindingHash } });
         await tx.googleSignupProof.deleteMany({ where: { bindingHash: row.bindingHash } });
         await tx.authBrowserContext.delete({ where: { bindingHash: row.bindingHash } });
       }
+      // Erase the short-lived Google email payload when its proof expires,
+      // independently of the enclosing operation's longer technical lifetime.
+      await tx.loginMethodOperation.updateMany({
+        where: { googleUntil: { lte: new Date() } },
+        data: { googleUntil: null, sealedClaims: null }
+      });
+      await tx.loginMethodOperation.deleteMany({ where: { expiresAt: { lte: new Date() } } });
       await tx.googleAuthFlow.deleteMany({ where: { expiresAt: { lte: new Date() } } });
       await tx.googleSignupProof.deleteMany({ where: { expiresAt: { lte: new Date() } } });
     });

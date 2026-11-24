@@ -151,3 +151,18 @@ export type GoogleAuthFlow = Prisma.GoogleAuthFlowModel
  * 
  */
 export type GoogleSignupProof = Prisma.GoogleSignupProofModel
+/**
+ * Model LoginMethodOperation
+ * 
+ */
+export type LoginMethodOperation = Prisma.LoginMethodOperationModel
+/**
+ * Model LoginMethodFlow
+ * 
+ */
+export type LoginMethodFlow = Prisma.LoginMethodFlowModel
+/**
+ * Model LoginMethodEvent
+ * 
+ */
+export type LoginMethodEvent = Prisma.LoginMethodEventModel

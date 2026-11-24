@@ -69,6 +69,8 @@ model User {
   decidedPasswordResets PasswordResetRequest[] @relation("PasswordResetReviewer")
   passwordResetEvents PasswordResetEvent[] @relation("PasswordResetEventSubject")
   performedPasswordResetEvents PasswordResetEvent[] @relation("PasswordResetEventActor")
+  loginMethodOperations LoginMethodOperation[]
+  loginMethodEvents LoginMethodEvent[]
   identities ProviderIdentity[]
   credential PasswordCredential?
   events MemberSecurityEvent[] @relation("SubjectEvents")
@@ -403,5 +405,50 @@ model GoogleSignupProof {
   @@index([bindingHash])
   @@index([expiresAt])
   @@map("google_signup_proofs")
+  @@schema("app")
+}
+
+model LoginMethodOperation {
+  id String @id @default(uuid()) @db.Uuid
+  tokenHash String @unique @db.VarChar(64)
+  userId String @db.Uuid
+  sessionHash String @db.VarChar(64)
+  authVersion Int
+  bindingHash String @db.VarChar(64)
+  generation Int
+  operation String @db.VarChar(20)
+  passwordUntil DateTime? @db.Timestamptz(3)
+  googleUntil DateTime? @db.Timestamptz(3)
+  sealedClaims String?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  expiresAt DateTime @db.Timestamptz(3)
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  flows LoginMethodFlow[]
+  @@index([bindingHash])
+  @@index([expiresAt])
+  @@map("login_method_operations")
+  @@schema("app")
+}
+model LoginMethodFlow {
+  stateHash String @id @db.VarChar(64)
+  operationId String @db.Uuid
+  purpose String @db.VarChar(8)
+  sealed String
+  phase String @default("STARTED") @db.VarChar(16)
+  expiresAt DateTime @db.Timestamptz(3)
+  operation LoginMethodOperation @relation(fields: [operationId], references: [id], onDelete: Cascade)
+  @@index([expiresAt])
+  @@map("login_method_flows")
+  @@schema("app")
+}
+model LoginMethodEvent {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  operation String @db.VarChar(20)
+  operationId String @unique @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  @@index([userId, createdAt])
+  @@map("login_method_events")
   @@schema("app")
 }

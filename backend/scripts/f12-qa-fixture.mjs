@@ -24,8 +24,10 @@ export async function createGoogleAuthFixture() {
   const heldContexts = new Set();
   // All quotas remain unchanged; a distinct HMAC domain secret isolates each sequential fixture.
   const authConfig = {
-    target: 'test', secret: randomBytes(32).toString('base64url'),
-    origin: 'http://127.0.0.1:5174', secure: false
+    target: 'test',
+    secret: randomBytes(32).toString('base64url'),
+    origin: 'http://127.0.0.1:5174',
+    secure: false
   };
   const security = new AuthSecurity(authConfig);
   const config = {
@@ -43,7 +45,7 @@ export async function createGoogleAuthFixture() {
     const result = {};
     for (const table of ['users', 'sessions', 'password_credentials', 'mfa_factors', 'mfa_enrollments', 'mfa_recovery_codes', 'mfa_security_events',
       'member_security_events', 'membership_reviews', 'membership_review_events', 'member_status_events', 'member_role_events',
-      'password_reset_requests', 'password_reset_events', 'provider_identities']) {
+      'password_reset_requests', 'password_reset_events', 'provider_identities', 'login_method_operations', 'login_method_events']) {
       const column = table === 'users' ? 'id' : 'userId';
       result[table] = (await client.query(`SELECT to_jsonb(t) AS value FROM app.${table} t WHERE NOT("${column}"=ANY($1::uuid[])) ORDER BY to_jsonb(t)::text`, [[...own]])).rows;
     }
@@ -60,6 +62,7 @@ export async function createGoogleAuthFixture() {
     const challenge = await import('node:crypto').then(({ createHash }) => createHash('sha256').update(body.get('code_verifier') ?? '').digest('base64url'));
     if (challenge !== record.challenge || body.get('redirect_uri') !== config.redirectUri) return Response.json({ error: 'invalid_grant' }, { status: 400 });
     const held = exchangeHold;
+    if (record.fault === 'unavailable') return Response.json({ error: 'temporarily_unavailable' }, { status: 503 });
     if (held) {
       held.hasEntered = true;
       held.notifyEntered();
@@ -160,8 +163,12 @@ export async function createGoogleAuthFixture() {
     holdExchange() {
       if (exchangeHold) throw new Error('Exchange already held');
       const held = { hasEntered: false, released: false };
-      held.promise = new Promise(resolve => { held.resolve = resolve; });
-      const entered = new Promise(resolve => { held.notifyEntered = resolve; });
+      held.promise = new Promise(resolve => {
+        held.resolve = resolve;
+      });
+      const entered = new Promise(resolve => {
+        held.notifyEntered = resolve;
+      });
       const release = () => {
         if (held.released) return;
         held.released = true;
@@ -185,6 +192,19 @@ export async function createGoogleAuthFixture() {
       const user = await api.inspectSubject(subject);
       if (!user) throw new Error('Owned identity required');
       await client.query('UPDATE app.users SET role=$1 WHERE id=$2', [role, user.id]);
+    },
+    async attachIdentity(user, subject) {
+      const id = typeof user === 'string' ? user : user?.id;
+      if (!own.has(id) || !subjects.has(subject) || !subject.startsWith(namespace + '.')) throw new Error('Owned identity precondition required');
+      await client.query('BEGIN');
+      try {
+        await client.query('SELECT id FROM app.users WHERE id=$1 FOR UPDATE', [id]);
+        await client.query(`INSERT INTO app.provider_identities(id,"userId",provider,subject) VALUES($1,$2,'GOOGLE',$3)`, [randomUUID(), id, subject]);
+        await client.query('COMMIT');
+      } catch {
+        await client.query('ROLLBACK');
+        throw new Error('Owned identity precondition failed; values hidden');
+      }
     },
     async addCredential(subject) {
       const user = await api.inspectSubject(subject);
@@ -239,7 +259,12 @@ export async function createGoogleAuthFixture() {
       return {
         context: context ? { present: true, ...context } : { present: false },
         flows,
-        proof: proof ? { present: true, phase: proof.phase, expired: proof.expired, currentGeneration: proof.generation === context?.generation } : { present: false },
+        proof: proof ? {
+          present: true,
+          phase: proof.phase,
+          expired: proof.expired,
+          currentGeneration: proof.generation === context?.generation
+        } : { present: false },
         session: session ? { present: true, ...session } : { present: false }
       };
     },
@@ -286,6 +311,39 @@ export async function createGoogleAuthFixture() {
       release.waiting = async () => (await client.query('SELECT EXISTS(SELECT 1 FROM pg_stat_activity WHERE $1::int=ANY(pg_blocking_pids(pid))) AS waiting', [pid])).rows[0].waiting;
       heldContexts.add(release);
       return release;
+    },
+    async inspectMethodOperation(browser) {
+      const cookies = browsers.get(browser);
+      if (!cookies) throw new Error('Owned browser required');
+      const token = cookies.get('sh_method_test');
+      const binding = cookies.get('sh_browser_test');
+      if (!token || !binding || !contexts.has(tokenHash(binding))) return { present: false };
+      const row = (await client.query(`SELECT operation,"userId","sessionHash","bindingHash",generation,
+        ("passwordUntil">now()) AS "passwordProofLive",("googleUntil">now()) AS "googleProofLive",
+        ("sealedClaims" IS NOT NULL) AS "googleClaimsStored",("expiresAt"<=now()) AS expired
+        FROM app.login_method_operations WHERE "tokenHash"=$1`, [tokenHash(token)])).rows[0];
+      if (!row) return { present: false };
+      if (!own.has(row.userId)) throw new Error('Owned method operation required');
+      return {
+        present: true,
+        operation: row.operation,
+        expired: row.expired,
+        errorCookiePresent: cookies.has('sh_method_error_test'),
+        passwordProofLive: row.passwordProofLive === true,
+        googleProofLive: row.googleProofLive === true,
+        googleClaimsStored: row.googleClaimsStored,
+        currentBrowser: row.bindingHash === tokenHash(binding),
+        currentSession: row.sessionHash === tokenHash(cookies.get('sh_session_test') ?? '')
+      };
+    },
+    async expireMethodProof(browser, kind) {
+      const cookies = browsers.get(browser);
+      if (!cookies || !['password', 'google'].includes(kind)) throw new Error('Owned proof kind required');
+      const state = await api.inspectMethodOperation(browser);
+      if (!state.present) throw new Error('Owned method operation required');
+      const token = cookies.get('sh_method_test');
+      const field = kind === 'password' ? 'passwordUntil' : 'googleUntil';
+      await client.query(`UPDATE app.login_method_operations SET "${field}"="createdAt"+interval '1 millisecond' WHERE "tokenHash"=$1 AND "${field}" IS NOT NULL`, [tokenHash(token)]);
     },
     async budget() {
       const bucket = Math.floor(Date.now() / 900000);
@@ -338,9 +396,11 @@ export async function createGoogleAuthFixture() {
       for (const sub of subjects) await api.inspectSubject(sub);
       await client.query('BEGIN');
       try {
+        await client.query('DELETE FROM app.login_method_operations WHERE "userId"=ANY($1::uuid[])', [[...own]]);
+        await client.query('DELETE FROM app.login_method_events WHERE "userId"=ANY($1::uuid[])', [[...own]]);
         for (const table of ['google_auth_flows', 'google_signup_proofs']) await client.query(`DELETE FROM app.${table} WHERE "bindingHash"=ANY($1::text[])`, [[...contexts]]);
         await client.query('DELETE FROM app.auth_browser_contexts WHERE "bindingHash"=ANY($1::text[])', [[...contexts]]);
-        await client.query('DELETE FROM app.provider_identities WHERE "userId"=ANY($1::uuid[])', [[...generated]]);
+        await client.query('DELETE FROM app.provider_identities WHERE "userId"=ANY($1::uuid[])', [[...own]]);
         await client.query('DELETE FROM app.password_reset_events WHERE "userId"=ANY($1::uuid[])', [[...generated]]);
         await client.query('UPDATE app.password_credentials SET "mustChangePassword"=false,"temporaryExpiresAt"=NULL,"resetRequestId"=NULL WHERE "userId"=ANY($1::uuid[])', [[...generated]]);
         await client.query('DELETE FROM app.password_credentials WHERE "userId"=ANY($1::uuid[])', [[...generated]]);

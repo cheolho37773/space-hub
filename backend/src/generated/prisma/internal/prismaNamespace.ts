@@ -418,7 +418,10 @@ export const ModelName = {
   ProviderIdentity: 'ProviderIdentity',
   AuthBrowserContext: 'AuthBrowserContext',
   GoogleAuthFlow: 'GoogleAuthFlow',
-  GoogleSignupProof: 'GoogleSignupProof'
+  GoogleSignupProof: 'GoogleSignupProof',
+  LoginMethodOperation: 'LoginMethodOperation',
+  LoginMethodFlow: 'LoginMethodFlow',
+  LoginMethodEvent: 'LoginMethodEvent'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -434,7 +437,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "foundationProbe" | "user" | "passwordCredential" | "memberSecurityEvent" | "bootstrapState" | "session" | "authThrottle" | "mfaFactor" | "mfaEnrollment" | "mfaRecoveryCode" | "offlineMfaRecoveryRequest" | "mfaSecurityEvent" | "membershipReview" | "membershipReviewEvent" | "memberStatusEvent" | "memberRoleEvent" | "passwordResetRequest" | "passwordResetEvent" | "providerIdentity" | "authBrowserContext" | "googleAuthFlow" | "googleSignupProof"
+    modelProps: "foundationProbe" | "user" | "passwordCredential" | "memberSecurityEvent" | "bootstrapState" | "session" | "authThrottle" | "mfaFactor" | "mfaEnrollment" | "mfaRecoveryCode" | "offlineMfaRecoveryRequest" | "mfaSecurityEvent" | "membershipReview" | "membershipReviewEvent" | "memberStatusEvent" | "memberRoleEvent" | "passwordResetRequest" | "passwordResetEvent" | "providerIdentity" | "authBrowserContext" | "googleAuthFlow" | "googleSignupProof" | "loginMethodOperation" | "loginMethodFlow" | "loginMethodEvent"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2066,6 +2069,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    LoginMethodOperation: {
+      payload: Prisma.$LoginMethodOperationPayload<ExtArgs>
+      fields: Prisma.LoginMethodOperationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LoginMethodOperationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginMethodOperationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LoginMethodOperationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginMethodOperationPayload>
+        }
+        findFirst: {
+          args: Prisma.LoginMethodOperationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginMethodOperationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LoginMethodOperationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginMethodOperationPayload>
+        }
+        findMany: {
+          args: Prisma.LoginMethodOperationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginMethodOperationPayload>[]
+        }
+        create: {
+          args: Prisma.LoginMethodOperationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginMethodOperationPayload>
+        }
+        createMany: {
+          args: Prisma.LoginMethodOperationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.LoginMethodOperationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginMethodOperationPayload>[]
+        }
+        delete: {
+          args: Prisma.LoginMethodOperationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginMethodOperationPayload>
+        }
+        update: {
+          args: Prisma.LoginMethodOperationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginMethodOperationPayload>
+        }
+        deleteMany: {
+          args: Prisma.LoginMethodOperationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LoginMethodOperationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.LoginMethodOperationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginMethodOperationPayload>[]
+        }
+        upsert: {
+          args: Prisma.LoginMethodOperationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginMethodOperationPayload>
+        }
+        aggregate: {
+          args: Prisma.LoginMethodOperationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLoginMethodOperation>
+        }
+        groupBy: {
+          args: Prisma.LoginMethodOperationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LoginMethodOperationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LoginMethodOperationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LoginMethodOperationCountAggregateOutputType> | number
+        }
+      }
+    }
+    LoginMethodFlow: {
+      payload: Prisma.$LoginMethodFlowPayload<ExtArgs>
+      fields: Prisma.LoginMethodFlowFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LoginMethodFlowFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginMethodFlowPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LoginMethodFlowFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginMethodFlowPayload>
+        }
+        findFirst: {
+          args: Prisma.LoginMethodFlowFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginMethodFlowPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LoginMethodFlowFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginMethodFlowPayload>
+        }
+        findMany: {
+          args: Prisma.LoginMethodFlowFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginMethodFlowPayload>[]
+        }
+        create: {
+          args: Prisma.LoginMethodFlowCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginMethodFlowPayload>
+        }
+        createMany: {
+          args: Prisma.LoginMethodFlowCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.LoginMethodFlowCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginMethodFlowPayload>[]
+        }
+        delete: {
+          args: Prisma.LoginMethodFlowDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginMethodFlowPayload>
+        }
+        update: {
+          args: Prisma.LoginMethodFlowUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginMethodFlowPayload>
+        }
+        deleteMany: {
+          args: Prisma.LoginMethodFlowDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LoginMethodFlowUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.LoginMethodFlowUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginMethodFlowPayload>[]
+        }
+        upsert: {
+          args: Prisma.LoginMethodFlowUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginMethodFlowPayload>
+        }
+        aggregate: {
+          args: Prisma.LoginMethodFlowAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLoginMethodFlow>
+        }
+        groupBy: {
+          args: Prisma.LoginMethodFlowGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LoginMethodFlowGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LoginMethodFlowCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LoginMethodFlowCountAggregateOutputType> | number
+        }
+      }
+    }
+    LoginMethodEvent: {
+      payload: Prisma.$LoginMethodEventPayload<ExtArgs>
+      fields: Prisma.LoginMethodEventFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LoginMethodEventFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginMethodEventPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LoginMethodEventFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginMethodEventPayload>
+        }
+        findFirst: {
+          args: Prisma.LoginMethodEventFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginMethodEventPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LoginMethodEventFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginMethodEventPayload>
+        }
+        findMany: {
+          args: Prisma.LoginMethodEventFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginMethodEventPayload>[]
+        }
+        create: {
+          args: Prisma.LoginMethodEventCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginMethodEventPayload>
+        }
+        createMany: {
+          args: Prisma.LoginMethodEventCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.LoginMethodEventCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginMethodEventPayload>[]
+        }
+        delete: {
+          args: Prisma.LoginMethodEventDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginMethodEventPayload>
+        }
+        update: {
+          args: Prisma.LoginMethodEventUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginMethodEventPayload>
+        }
+        deleteMany: {
+          args: Prisma.LoginMethodEventDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LoginMethodEventUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.LoginMethodEventUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginMethodEventPayload>[]
+        }
+        upsert: {
+          args: Prisma.LoginMethodEventUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginMethodEventPayload>
+        }
+        aggregate: {
+          args: Prisma.LoginMethodEventAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLoginMethodEvent>
+        }
+        groupBy: {
+          args: Prisma.LoginMethodEventGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LoginMethodEventGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LoginMethodEventCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LoginMethodEventCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2422,6 +2647,48 @@ export const GoogleSignupProofScalarFieldEnum = {
 export type GoogleSignupProofScalarFieldEnum = (typeof GoogleSignupProofScalarFieldEnum)[keyof typeof GoogleSignupProofScalarFieldEnum]
 
 
+export const LoginMethodOperationScalarFieldEnum = {
+  id: 'id',
+  tokenHash: 'tokenHash',
+  userId: 'userId',
+  sessionHash: 'sessionHash',
+  authVersion: 'authVersion',
+  bindingHash: 'bindingHash',
+  generation: 'generation',
+  operation: 'operation',
+  passwordUntil: 'passwordUntil',
+  googleUntil: 'googleUntil',
+  sealedClaims: 'sealedClaims',
+  createdAt: 'createdAt',
+  expiresAt: 'expiresAt'
+} as const
+
+export type LoginMethodOperationScalarFieldEnum = (typeof LoginMethodOperationScalarFieldEnum)[keyof typeof LoginMethodOperationScalarFieldEnum]
+
+
+export const LoginMethodFlowScalarFieldEnum = {
+  stateHash: 'stateHash',
+  operationId: 'operationId',
+  purpose: 'purpose',
+  sealed: 'sealed',
+  phase: 'phase',
+  expiresAt: 'expiresAt'
+} as const
+
+export type LoginMethodFlowScalarFieldEnum = (typeof LoginMethodFlowScalarFieldEnum)[keyof typeof LoginMethodFlowScalarFieldEnum]
+
+
+export const LoginMethodEventScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  operation: 'operation',
+  operationId: 'operationId',
+  createdAt: 'createdAt'
+} as const
+
+export type LoginMethodEventScalarFieldEnum = (typeof LoginMethodEventScalarFieldEnum)[keyof typeof LoginMethodEventScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -2729,6 +2996,9 @@ export type GlobalOmitConfig = {
   authBrowserContext?: Prisma.AuthBrowserContextOmit
   googleAuthFlow?: Prisma.GoogleAuthFlowOmit
   googleSignupProof?: Prisma.GoogleSignupProofOmit
+  loginMethodOperation?: Prisma.LoginMethodOperationOmit
+  loginMethodFlow?: Prisma.LoginMethodFlowOmit
+  loginMethodEvent?: Prisma.LoginMethodEventOmit
 }
 
 /* Types for Logging */

@@ -165,9 +165,11 @@ export class AuthService {
     const access: 'PASSWORD_CHANGE_ONLY' | 'MEMBER' | 'SELF_ONLY' = actor?.mustChangePassword
       ? 'PASSWORD_CHANGE_ONLY'
       : actor?.status === 'ACTIVE' ? 'MEMBER' : 'SELF_ONLY';
-    const assurance: 'RECOVERY_ONLY' | 'PASSWORD_TOTP' | 'PASSWORD_ONLY' | 'GOOGLE_ONLY' = recovery
+    const assurance: 'RECOVERY_ONLY' | 'PASSWORD_TOTP' | 'PASSWORD_ONLY' | 'GOOGLE_ONLY' | 'GOOGLE_TOTP' = recovery
       ? 'RECOVERY_ONLY'
-      : actor?.authenticationMethod === 'GOOGLE' ? 'GOOGLE_ONLY' : verified ? 'PASSWORD_TOTP' : 'PASSWORD_ONLY';
+      : actor?.authenticationMethod === 'GOOGLE'
+        ? verified ? 'GOOGLE_TOTP' : 'GOOGLE_ONLY'
+        : verified ? 'PASSWORD_TOTP' : 'PASSWORD_ONLY';
 
     return actor
       ? {
@@ -383,7 +385,9 @@ export class AuthService {
       throw new AuthError('INVALID_CREDENTIALS', 401);
     }
     if (!['ACTIVE', 'PENDING', 'REJECTED'].includes(row.status)) throw new AuthError('MEMBER_UNAVAILABLE', 403);
-    if (method === 'GOOGLE' && (row.role !== 'MEMBER' || row.mustChangePassword)) throw new AuthError('OAUTH_LOGIN_METHOD_UNSUPPORTED', 403);
+    if (method === 'GOOGLE' && (row.mustChangePassword || row.role === 'SUPER_ADMIN' && !row.passwordHash)) {
+      throw new AuthError('OAUTH_LOGIN_METHOD_UNSUPPORTED', 403);
+    }
     if (row.mustChangePassword && (!row.temporaryExpiresAt || row.temporaryExpiresAt.getTime() <= Date.now())) throw new AuthError('INVALID_CREDENTIALS', 401);
     const now = new Date();
     const absolute = new Date(Math.min(now.getTime() + ABSOLUTE, row.mustChangePassword ? row.temporaryExpiresAt!.getTime() : Infinity));

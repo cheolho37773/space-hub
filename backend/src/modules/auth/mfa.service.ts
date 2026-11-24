@@ -86,6 +86,7 @@ data: {
         userId: actor.id,
         tokenHash: hash,
         authVersion: version,
+        authenticationMethod: actor.authenticationMethod ?? 'PASSWORD',
         lastSeenAt: now,
         idleExpiresAt: new Date(Math.min(now.getTime() + 1800000, actor.absoluteExpiresAt.getTime(), recoveryUntil?.getTime() ?? Infinity)),
         absoluteExpiresAt: actor.absoluteExpiresAt,

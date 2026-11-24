@@ -1,3 +1,4 @@
+import { LoginMethodsPage } from '../features/login-methods/MethodPages.tsx';
 import { GoogleProvider, GoogleCompletePage, GoogleFailedPage } from '../features/google/GooglePages.tsx';
 import { ForgotPasswordPage, PasswordChangePage } from '../features/password/PasswordPages.tsx';
 import { PasswordResetRequestsPage } from '../features/password/ResetPages.tsx';
@@ -27,7 +28,8 @@ function Shell() {
 
   useEffect(
     () => {
-      const name = ['/auth/google/complete', '/signup/google'].includes(pathname) ? 'Google 인증 확인'
+      const name = pathname.startsWith('/security/login-methods') ? '로그인 수단 관리'
+        : ['/auth/google/complete', '/signup/google'].includes(pathname) ? 'Google 인증 확인'
         : pathname === '/auth/google/failed' ? 'Google 인증 안내'
         : matchPath('/forgot-password', pathname) ? '비밀번호 찾기'
         : matchPath('/account/password', pathname) ? '비밀번호 변경'
@@ -335,6 +337,8 @@ export function App() {
           <SignupFlowProvider>
             <Routes>
               <Route element={<Shell />}>
+                <Route path="security/login-methods" element={<LoginMethodsPage />} />
+                <Route path="security/login-methods/complete" element={<LoginMethodsPage complete />} />
                 <Route path="auth/google/complete" element={<GoogleCompletePage />} />
                 <Route path="auth/google/failed" element={<GoogleFailedPage />} />
                 <Route path="signup/google" element={<GoogleCompletePage />} />

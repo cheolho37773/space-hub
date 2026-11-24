@@ -177,8 +177,10 @@ export function PasswordChangePage({ required = false }: { required?: boolean })
         : !auth.loginMethods.password
           ? <Feedback
             title="서비스 비밀번호가 없는 계정입니다"
-            description="Google 로그인 계정은 현재 비밀번호 변경을 이용할 수 없습니다. 비밀번호 추가·로그인 수단 연결은 아직 제공하지 않습니다."
-          />
+            description="현재 비밀번호 변경은 이용할 수 없습니다. 로그인 수단 관리에서 본인 Google 인증 후 비밀번호를 추가할 수 있습니다."
+          >
+            <LinkButton to="/security/login-methods">로그인 수단 관리</LinkButton>
+          </Feedback>
           : !allowed
           ? <Feedback title="추가 인증 상태를 확인해 주세요" description="운영자 중요 작업 인증이 필요합니다. 복구 전용 세션에서는 인증 기기 복구를 먼저 완료하세요.">
             <LinkButton to="/security/mfa">계정 보안으로 이동</LinkButton>

@@ -1,0 +1,74 @@
+{
+  "feature": "F15",
+  "scope": "native-ui-synthetic-api",
+  "attempt": 1,
+  "only": "all",
+  "retry": 0,
+  "timestamp": "2026-11-23T08:43:15.041Z",
+  "results": [
+    {
+      "name": "workflow",
+      "result": "PASS"
+    },
+    {
+      "name": "errors",
+      "result": "PASS"
+    },
+    {
+      "name": "late",
+      "result": "PASS"
+    }
+  ],
+  "observations": [
+    {
+      "name": "method-card-layout",
+      "width": 1440,
+      "overflow": false,
+      "topDifference": 0,
+      "stacked": false
+    },
+    {
+      "name": "method-card-layout",
+      "width": 360,
+      "overflow": false,
+      "topDifference": 353.859375,
+      "stacked": true
+    },
+    {
+      "name": "late-response",
+      "actualCancel": true,
+      "disposition": "REJECTED_AFTER_CANCEL"
+    },
+    {
+      "name": "late-response",
+      "actualCancel": true,
+      "disposition": "REJECTED_AFTER_CANCEL"
+    },
+    {
+      "name": "account-switch-after-held-apply",
+      "logout204": true,
+      "anonymousReady": true,
+      "differentAccount": true,
+      "storageEmpty": true
+    }
+  ],
+  "captures": [
+    {
+      "file": "method-cards-1440.png",
+      "syntheticData": true,
+      "emailHidden": true,
+      "credentialFieldsAbsent": true
+    },
+    {
+      "file": "method-cards-360.png",
+      "syntheticData": true,
+      "emailHidden": true,
+      "credentialFieldsAbsent": true
+    }
+  ],
+  "googleNavigations": 1,
+  "blocked": 0,
+  "fixtureFault": false,
+  "realApiWrites": 0,
+  "remoteGoogle": false
+}

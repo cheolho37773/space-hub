@@ -382,7 +382,7 @@ export function MfaPage() {
                 >추가 인증</Button>
               </form>
             </section>}
-            {auth?.mfa.verified && auth.assurance === 'PASSWORD_TOTP' && <div
+            {auth?.mfa.verified && ['PASSWORD_TOTP', 'GOOGLE_TOTP'].includes(auth.assurance) && <div
               className="security-verified-layout"
             >
               <section
