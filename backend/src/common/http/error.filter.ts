@@ -2,6 +2,12 @@ import { Catch, HttpException, type ArgumentsHost, type ExceptionFilter } from '
 import type { Response } from 'express';
 
 const AUTH_ERRORS: Record<string, [number, string]> = {
+  METHOD_ALREADY_LINKED: [409, 'Login method already linked'],
+  IDENTITY_UNAVAILABLE: [409, 'Identity unavailable'],
+  LAST_LOGIN_METHOD: [409, 'Last login method protected'],
+  ADMIN_PASSWORD_REQUIRED: [409, 'Administrator password required'],
+  METHOD_STATE_CHANGED: [409, 'Login method state changed'],
+  METHOD_PROOF_EXPIRED: [410, 'Login method proof expired'],
   OAUTH_FLOW_INVALID: [400, 'Google flow invalid'],
   OAUTH_EXPIRED: [400, 'Google flow expired'],
   OAUTH_LOGIN_METHOD_UNSUPPORTED: [403, 'Google login method unsupported'],

@@ -72,7 +72,10 @@ export const ModelName = {
   ProviderIdentity: 'ProviderIdentity',
   AuthBrowserContext: 'AuthBrowserContext',
   GoogleAuthFlow: 'GoogleAuthFlow',
-  GoogleSignupProof: 'GoogleSignupProof'
+  GoogleSignupProof: 'GoogleSignupProof',
+  LoginMethodOperation: 'LoginMethodOperation',
+  LoginMethodFlow: 'LoginMethodFlow',
+  LoginMethodEvent: 'LoginMethodEvent'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -406,6 +409,48 @@ export const GoogleSignupProofScalarFieldEnum = {
 } as const
 
 export type GoogleSignupProofScalarFieldEnum = (typeof GoogleSignupProofScalarFieldEnum)[keyof typeof GoogleSignupProofScalarFieldEnum]
+
+
+export const LoginMethodOperationScalarFieldEnum = {
+  id: 'id',
+  tokenHash: 'tokenHash',
+  userId: 'userId',
+  sessionHash: 'sessionHash',
+  authVersion: 'authVersion',
+  bindingHash: 'bindingHash',
+  generation: 'generation',
+  operation: 'operation',
+  passwordUntil: 'passwordUntil',
+  googleUntil: 'googleUntil',
+  sealedClaims: 'sealedClaims',
+  createdAt: 'createdAt',
+  expiresAt: 'expiresAt'
+} as const
+
+export type LoginMethodOperationScalarFieldEnum = (typeof LoginMethodOperationScalarFieldEnum)[keyof typeof LoginMethodOperationScalarFieldEnum]
+
+
+export const LoginMethodFlowScalarFieldEnum = {
+  stateHash: 'stateHash',
+  operationId: 'operationId',
+  purpose: 'purpose',
+  sealed: 'sealed',
+  phase: 'phase',
+  expiresAt: 'expiresAt'
+} as const
+
+export type LoginMethodFlowScalarFieldEnum = (typeof LoginMethodFlowScalarFieldEnum)[keyof typeof LoginMethodFlowScalarFieldEnum]
+
+
+export const LoginMethodEventScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  operation: 'operation',
+  operationId: 'operationId',
+  createdAt: 'createdAt'
+} as const
+
+export type LoginMethodEventScalarFieldEnum = (typeof LoginMethodEventScalarFieldEnum)[keyof typeof LoginMethodEventScalarFieldEnum]
 
 
 export const SortOrder = {

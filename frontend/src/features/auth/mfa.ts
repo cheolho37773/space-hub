@@ -157,7 +157,7 @@ export class MfaController {
       if (!factor(body.factorState) || typeof body.enrollmentRequired !== 'boolean'
         || !(body.recoveryExpiresAt === null || date(body.recoveryExpiresAt))) throw new Error('Invalid MFA response');
       let security: MfaSecurity | null = null;
-      if (auth.mfa.verified && auth.assurance === 'PASSWORD_TOTP') {
+      if (auth.mfa.verified && ['PASSWORD_TOTP', 'GOOGLE_TOTP'].includes(auth.assurance)) {
         const summary = record(await (await authResponse(this.transport, 'mfa/security', { signal: run.signal })).json());
         security = parseMfaSecurity(summary);
       }

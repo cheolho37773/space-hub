@@ -46,7 +46,7 @@ export function configureHttp(app: NestExpressApplication, sink: LogSink = jsonL
     if (request.path.startsWith('/api/admin/password-reset-requests') || request.path.startsWith('/api/auth/password')) {
       response.setHeader('Cache-Control', 'no-store, no-cache');
     }
-    if (request.path.startsWith('/api/auth/google')) {
+    if ((request.path.startsWith('/api/auth/google') || request.path.startsWith('/api/auth/login-methods'))) {
       response.setHeader('Cache-Control', 'no-store, no-cache');
       response.setHeader('Referrer-Policy', 'no-referrer');
     }

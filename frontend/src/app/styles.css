@@ -801,3 +801,33 @@ h1, h2, h3, p { margin: 0; }
   .google-signin { justify-items: stretch; }
   .google-button { width: 100%; }
 }
+
+/* F15: aligned login-method cards and a separate proof/confirmation workflow. */
+.login-method-page { max-width: 1100px; }
+.method-account { display: flex; align-items: center; flex-wrap: wrap; gap: 20px; }
+.method-account h2 { font-size: 17px; }
+.method-account p { overflow-wrap: anywhere; }
+.method-account > .button { margin-inline-start: auto; }
+.method-message { margin-block: 18px; color: var(--muted); font-size: 12px; line-height: 1.7; }
+.method-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 22px; }
+.method-card { display: grid; align-content: start; min-width: 0; gap: 20px; }
+.method-card-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.method-card h2, .method-workflow h2 { font-size: 18px; }
+.method-card > p, .method-workflow > p { font-size: 13px; line-height: 1.8; }
+.method-card > .button, .method-workflow > .button, .method-workflow > .google-button { justify-self: start; }
+.method-workflow { display: grid; gap: 22px; margin-top: 22px; min-width: 0; }
+.method-confirmation { min-width: 0; }
+.method-google-target { display: grid; gap: 10px; padding: 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--canvas); }
+.method-google-target h3 { font-size: 14px; }
+.method-google-target p { overflow-wrap: anywhere; }
+.method-confirm-check { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 13px; }
+.method-confirm-check input { width: 20px; height: 20px; flex: 0 0 auto; accent-color: var(--accent); }
+.method-history { margin-top: 24px; }
+.method-history > summary { font-size: 14px; }
+.method-history .application-history-content h3 { font-size: 13px; font-weight: 600; line-height: 1.6; }
+.method-history .auth-help { font-size: 12px; line-height: 1.7; }
+@media (max-width: 768px) {
+  .method-cards { grid-template-columns: minmax(0, 1fr); }
+  .method-account { align-items: start; flex-direction: column; }
+  .method-account > .button { margin-inline-start: 0; }
+}

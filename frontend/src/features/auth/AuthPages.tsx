@@ -245,6 +245,11 @@ export function AuthNavigation() {
               <Icon name="user" />
               <span>내 계정 상태</span>
             </NavLink>
+            {auth.access === 'MEMBER' && auth.user.status === 'ACTIVE'
+              && auth.assurance !== 'RECOVERY_ONLY' && <NavLink to="/security/login-methods">
+              <Icon name="shield" />
+              <span>로그인 수단 관리</span>
+            </NavLink>}
             {auth.access !== 'PASSWORD_CHANGE_ONLY' && auth.loginMethods.password && <NavLink to="/account/password">
               <Icon name="shield" />
               <span>비밀번호 변경</span>

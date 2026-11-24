@@ -53,7 +53,7 @@ export function googleMessage(error: unknown): string {
       OAUTH_LOGIN_METHOD_UNSUPPORTED: '이 계정은 Google 로그인을 사용할 수 없습니다. 기존 로그인 방법을 이용해 주세요.',
       SIGNUP_NOT_ALLOWED: '현재 로그인 중인 계정을 유지합니다. 상태를 확인한 후 직접 다시 시작해 주세요.',
       SIGNIN_NOT_ALLOWED: '현재 로그인 중인 계정을 유지합니다. 계정을 자동으로 바꾸지 않습니다.',
-      SIGNUP_UNAVAILABLE: '이 정보로 Google 가입을 진행할 수 없습니다. 기존 이메일·비밀번호 로그인을 확인하세요. 로그인 수단 연결은 아직 제공하지 않습니다.',
+      SIGNUP_UNAVAILABLE: '이 정보로 Google 가입을 진행할 수 없습니다. 기존 이메일·비밀번호 로그인을 확인하세요. 기존 방식으로 로그인한 뒤 로그인 수단 관리에서 연결해 주세요.',
       MEMBER_UNAVAILABLE: '현재 이 계정으로 서비스를 이용할 수 없습니다.',
       AUTH_RATE_LIMITED: 'Google 인증 시도가 많습니다. 잠시 후 직접 다시 시작해 주세요.',
       VALIDATION_FAILED: '이름·이메일·선택 부서 입력을 확인해 주세요.',
