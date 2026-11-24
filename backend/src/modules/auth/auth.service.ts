@@ -30,6 +30,7 @@ export type Actor = {
   mfaRecoveryUntil?: Date | null;
   factorState?: string | null;
   factorVersion?: string | null;
+  familyId?: string;
   authenticationMethod?: 'PASSWORD' | 'GOOGLE';
   passwordLoginAvailable?: boolean;
   googleLoginAvailable?: boolean;
@@ -96,7 +97,7 @@ export class AuthService {
     await tx.$queryRaw`SELECT id FROM app.users WHERE id=${owner[0].id}::uuid FOR UPDATE`;
     await this.lockMfaRows(tx, owner[0].id);
 
-    const rows = await tx.$queryRaw<Actor[]>`SELECT u.id,u.email,u.name,u.status,u.role,u."authVersion",s."absoluteExpiresAt",s."idleExpiresAt",s."tokenHash",s."revokedAt",s."authVersion" AS "issuedVersion",s."mfaVerifiedAt",s."mfaFactorVersion",s."mfaRecoveryUntil",f.state AS "factorState",f."factorVersion",COALESCE(c."mustChangePassword",false) AS "mustChangePassword",c."temporaryExpiresAt",c."resetRequestId",s."authenticationMethod",(c."userId" IS NOT NULL) AS "passwordLoginAvailable",EXISTS(SELECT 1 FROM app.provider_identities i WHERE i."userId"=u.id AND i.provider='GOOGLE') AS "googleLoginAvailable" FROM app.sessions s JOIN app.users u ON u.id=s."userId" LEFT JOIN app.mfa_factors f ON f."userId"=u.id LEFT JOIN app.password_credentials c ON c."userId"=u.id WHERE s."tokenHash"=${hash} FOR UPDATE OF s`;
+    const rows = await tx.$queryRaw<Actor[]>`SELECT u.id,u.email,u.name,u.status,u.role,u."authVersion",s."absoluteExpiresAt",s."idleExpiresAt",s."tokenHash",s."revokedAt",s."authVersion" AS "issuedVersion",s."mfaVerifiedAt",s."mfaFactorVersion",s."mfaRecoveryUntil",f.state AS "factorState",f."factorVersion",COALESCE(c."mustChangePassword",false) AS "mustChangePassword",c."temporaryExpiresAt",c."resetRequestId",s."familyId",s."authenticationMethod",(c."userId" IS NOT NULL) AS "passwordLoginAvailable",EXISTS(SELECT 1 FROM app.provider_identities i WHERE i."userId"=u.id AND i.provider='GOOGLE') AS "googleLoginAvailable" FROM app.sessions s JOIN app.users u ON u.id=s."userId" LEFT JOIN app.mfa_factors f ON f."userId"=u.id LEFT JOIN app.password_credentials c ON c."userId"=u.id WHERE s."tokenHash"=${hash} FOR UPDATE OF s`;
     const row = rows[0],
       now = new Date();
 

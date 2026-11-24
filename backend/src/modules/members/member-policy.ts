@@ -17,6 +17,12 @@ export function normalizeEmail(input: unknown): string {
     || email.split('@')[0]!.length > 64) throw new MemberInputError();
   return email;
 }
+export function memberText(value: unknown): string {
+  if (typeof value !== 'string' || !value.trim() || value.trim().length > 100
+    || /[\u0000-\u001f\u007f]/.test(value)) throw new MemberInputError();
+  return value.trim();
+}
+
 export function pendingMemberInput(input: unknown): {
   email: string;
   name: string;
@@ -26,15 +32,10 @@ export function pendingMemberInput(input: unknown): {
     || Object.getPrototypeOf(input) !== Object.prototype) throw new MemberInputError();
   const data = input as Record<string, unknown>;
   if (Object.keys(data).some(key => !['email', 'name', 'department'].includes(key))) throw new MemberInputError();
-  const cleanText = (value: unknown): string => {
-    if (typeof value !== 'string' || !value.trim() || value.trim().length > 100
-      || /[\u0000-\u001f\u007f]/.test(value)) throw new MemberInputError();
-    return value.trim();
-  };
   return {
     email: normalizeEmail(data.email),
-    name: cleanText(data.name),
-    ...(data.department === undefined ? {} : { department: cleanText(data.department) })
+    name: memberText(data.name),
+    ...(data.department === undefined ? {} : { department: memberText(data.department) })
   };
 }
 // Only use a trusted, server-loaded member. Request body claims are not identity.

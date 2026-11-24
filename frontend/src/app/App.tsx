@@ -1,3 +1,4 @@
+import { AccountPage, PrivacyPage } from '../features/account/AccountPages.tsx';
 import { LoginMethodsPage } from '../features/login-methods/MethodPages.tsx';
 import { GoogleProvider, GoogleCompletePage, GoogleFailedPage } from '../features/google/GooglePages.tsx';
 import { ForgotPasswordPage, PasswordChangePage } from '../features/password/PasswordPages.tsx';
@@ -28,7 +29,9 @@ function Shell() {
 
   useEffect(
     () => {
-      const name = pathname.startsWith('/security/login-methods') ? '로그인 수단 관리'
+      const name = pathname === '/account' ? '내 계정'
+        : pathname === '/privacy' ? '개인정보 안내'
+        : pathname.startsWith('/security/login-methods') ? '로그인 수단 관리'
         : ['/auth/google/complete', '/signup/google'].includes(pathname) ? 'Google 인증 확인'
         : pathname === '/auth/google/failed' ? 'Google 인증 안내'
         : matchPath('/forgot-password', pathname) ? '비밀번호 찾기'
@@ -78,18 +81,18 @@ function Shell() {
   }, [menuOpen]);
 
   const publicPath = ['/', '/login', '/forgot-password', '/signup', '/signup-complete', '/status',
-    '/auth/google/complete', '/auth/google/failed', '/signup/google'].includes(pathname);
+    '/auth/google/complete', '/auth/google/failed', '/signup/google', '/privacy'].includes(pathname);
   if ((!ready || busy || logoutUncertain) && !publicPath) return <div className="page">
     <AuthNotice />
     <Feedback title="로그인 상태 확인 중" description="상태를 확인하기 전에는 보호된 정보를 표시하지 않습니다." />
   </div>;
 
-  if (auth?.access === 'PASSWORD_CHANGE_ONLY' && pathname !== '/password-change-required') {
+  if (auth?.access === 'PASSWORD_CHANGE_ONLY' && !['/password-change-required', '/privacy'].includes(pathname)) {
     return <Navigate replace to="/password-change-required" />;
   }
 
   if (needsMfa(auth)
-    && !['/security/mfa', '/security/mfa/recover', '/security/recovery-codes', '/account-status'].includes(pathname)) return <Navigate
+    && !['/security/mfa', '/security/mfa/recover', '/security/recovery-codes', '/account-status', '/privacy'].includes(pathname)) return <Navigate
       replace
       to="/security/mfa"
     />;
@@ -166,6 +169,10 @@ function Shell() {
             >
               <Icon name="activity" />
               <span>서비스 상태</span>
+            </NavLink>
+            <NavLink to="/privacy">
+              <Icon name="shield" />
+              <span>개인정보 안내</span>
             </NavLink>
           </nav>
           <p className="sidebar-footer">우리 팀을 위한 공간, space-hub</p>
@@ -337,6 +344,8 @@ export function App() {
           <SignupFlowProvider>
             <Routes>
               <Route element={<Shell />}>
+                <Route path="account" element={<AccountPage />} />
+                <Route path="privacy" element={<PrivacyPage />} />
                 <Route path="security/login-methods" element={<LoginMethodsPage />} />
                 <Route path="security/login-methods/complete" element={<LoginMethodsPage complete />} />
                 <Route path="auth/google/complete" element={<GoogleCompletePage />} />

@@ -1,0 +1,59 @@
+{
+  "feature": "F16",
+  "scope": "actors",
+  "attempt": 1,
+  "timestamp": "2026-11-24T05:49:40.594Z",
+  "result": "PASS",
+  "retry": 0,
+  "observations": [
+    {
+      "kind": "STATUS",
+      "initialGateEntered": true,
+      "postgresWaitNotClaimed": true,
+      "finalSessionInvalid": true,
+      "profileUnchanged": true
+    },
+    {
+      "kind": "ROLE",
+      "initialGateEntered": true,
+      "postgresWaitNotClaimed": true,
+      "finalSessionInvalid": true,
+      "profileUnchanged": true
+    },
+    {
+      "kind": "EXPIRED",
+      "initialGateEntered": true,
+      "postgresWaitNotClaimed": true,
+      "finalSessionInvalid": true,
+      "profileUnchanged": true
+    },
+    {
+      "kind": "REVOKED",
+      "initialGateEntered": true,
+      "postgresWaitNotClaimed": true,
+      "finalSessionInvalid": true,
+      "profileUnchanged": true
+    },
+    {
+      "kind": "F11",
+      "initialGateEntered": true,
+      "postgresWaitNotClaimed": true,
+      "finalSessionInvalid": true,
+      "profileUnchanged": true
+    },
+    {
+      "recoveryOnlyAccountReadAndWriteRejected": true,
+      "noAccountMutation": true
+    },
+    {
+      "accountReadRequests": 12,
+      "accountWriteRequests": 9,
+      "sharedWriteIpLimit": 20,
+      "quotaExhaustion": false,
+      "logSchemaAndSecretGuard": true
+    }
+  ],
+  "ownedCleanupAndBaseline": true,
+  "realTestDatabase": true,
+  "remoteGoogle": false
+}

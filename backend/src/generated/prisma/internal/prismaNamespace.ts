@@ -421,7 +421,8 @@ export const ModelName = {
   GoogleSignupProof: 'GoogleSignupProof',
   LoginMethodOperation: 'LoginMethodOperation',
   LoginMethodFlow: 'LoginMethodFlow',
-  LoginMethodEvent: 'LoginMethodEvent'
+  LoginMethodEvent: 'LoginMethodEvent',
+  AccountEvent: 'AccountEvent'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -437,7 +438,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "foundationProbe" | "user" | "passwordCredential" | "memberSecurityEvent" | "bootstrapState" | "session" | "authThrottle" | "mfaFactor" | "mfaEnrollment" | "mfaRecoveryCode" | "offlineMfaRecoveryRequest" | "mfaSecurityEvent" | "membershipReview" | "membershipReviewEvent" | "memberStatusEvent" | "memberRoleEvent" | "passwordResetRequest" | "passwordResetEvent" | "providerIdentity" | "authBrowserContext" | "googleAuthFlow" | "googleSignupProof" | "loginMethodOperation" | "loginMethodFlow" | "loginMethodEvent"
+    modelProps: "foundationProbe" | "user" | "passwordCredential" | "memberSecurityEvent" | "bootstrapState" | "session" | "authThrottle" | "mfaFactor" | "mfaEnrollment" | "mfaRecoveryCode" | "offlineMfaRecoveryRequest" | "mfaSecurityEvent" | "membershipReview" | "membershipReviewEvent" | "memberStatusEvent" | "memberRoleEvent" | "passwordResetRequest" | "passwordResetEvent" | "providerIdentity" | "authBrowserContext" | "googleAuthFlow" | "googleSignupProof" | "loginMethodOperation" | "loginMethodFlow" | "loginMethodEvent" | "accountEvent"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2291,6 +2292,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    AccountEvent: {
+      payload: Prisma.$AccountEventPayload<ExtArgs>
+      fields: Prisma.AccountEventFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AccountEventFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountEventPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AccountEventFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountEventPayload>
+        }
+        findFirst: {
+          args: Prisma.AccountEventFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountEventPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AccountEventFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountEventPayload>
+        }
+        findMany: {
+          args: Prisma.AccountEventFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountEventPayload>[]
+        }
+        create: {
+          args: Prisma.AccountEventCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountEventPayload>
+        }
+        createMany: {
+          args: Prisma.AccountEventCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AccountEventCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountEventPayload>[]
+        }
+        delete: {
+          args: Prisma.AccountEventDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountEventPayload>
+        }
+        update: {
+          args: Prisma.AccountEventUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountEventPayload>
+        }
+        deleteMany: {
+          args: Prisma.AccountEventDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AccountEventUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AccountEventUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountEventPayload>[]
+        }
+        upsert: {
+          args: Prisma.AccountEventUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountEventPayload>
+        }
+        aggregate: {
+          args: Prisma.AccountEventAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAccountEvent>
+        }
+        groupBy: {
+          args: Prisma.AccountEventGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AccountEventGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AccountEventCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AccountEventCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2348,6 +2423,7 @@ export const UserScalarFieldEnum = {
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   authVersion: 'authVersion',
+  profileVersion: 'profileVersion',
   statusVersion: 'statusVersion'
 } as const
 
@@ -2392,6 +2468,7 @@ export type BootstrapStateScalarFieldEnum = (typeof BootstrapStateScalarFieldEnu
 export const SessionScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
+  familyId: 'familyId',
   tokenHash: 'tokenHash',
   authVersion: 'authVersion',
   authenticationMethod: 'authenticationMethod',
@@ -2687,6 +2764,18 @@ export const LoginMethodEventScalarFieldEnum = {
 } as const
 
 export type LoginMethodEventScalarFieldEnum = (typeof LoginMethodEventScalarFieldEnum)[keyof typeof LoginMethodEventScalarFieldEnum]
+
+
+export const AccountEventScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  operation: 'operation',
+  fields: 'fields',
+  revokedCount: 'revokedCount',
+  createdAt: 'createdAt'
+} as const
+
+export type AccountEventScalarFieldEnum = (typeof AccountEventScalarFieldEnum)[keyof typeof AccountEventScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -2999,6 +3088,7 @@ export type GlobalOmitConfig = {
   loginMethodOperation?: Prisma.LoginMethodOperationOmit
   loginMethodFlow?: Prisma.LoginMethodFlowOmit
   loginMethodEvent?: Prisma.LoginMethodEventOmit
+  accountEvent?: Prisma.AccountEventOmit
 }
 
 /* Types for Logging */

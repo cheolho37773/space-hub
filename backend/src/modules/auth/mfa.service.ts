@@ -72,6 +72,7 @@ data: codes.map(code => ({
     recoveryUntil?: Date
   } = {}) {
     const now = new Date();
+    if (!actor.familyId) throw new AuthError('SESSION_INVALID', 401);
     if (actor.absoluteExpiresAt <= now || actor.idleExpiresAt <= now
       || (actor.mfaRecoveryUntil && actor.mfaRecoveryUntil <= now)) throw new AuthError('SESSION_INVALID', 401);
     let version = actor.authVersion;
@@ -87,6 +88,7 @@ data: {
         tokenHash: hash,
         authVersion: version,
         authenticationMethod: actor.authenticationMethod ?? 'PASSWORD',
+        familyId: actor.familyId,
         lastSeenAt: now,
         idleExpiresAt: new Date(Math.min(now.getTime() + 1800000, actor.absoluteExpiresAt.getTime(), recoveryUntil?.getTime() ?? Infinity)),
         absoluteExpiresAt: actor.absoluteExpiresAt,

@@ -166,3 +166,8 @@ export type LoginMethodFlow = Prisma.LoginMethodFlowModel
  * 
  */
 export type LoginMethodEvent = Prisma.LoginMethodEventModel
+/**
+ * Model AccountEvent
+ * 
+ */
+export type AccountEvent = Prisma.AccountEventModel

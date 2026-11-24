@@ -28,6 +28,7 @@ function actor(overrides: Partial<Actor> = {}): Actor {
     absoluteExpiresAt: new Date(Date.now() + 28800000),
     idleExpiresAt: new Date(Date.now() + 1800000),
     tokenHash: tokenHash('A'.repeat(43)),
+    familyId: '11111111-1111-4111-8111-111111111111',
     revokedAt: null,
     mfaVerifiedAt: new Date(),
     factorState: 'ACTIVE',

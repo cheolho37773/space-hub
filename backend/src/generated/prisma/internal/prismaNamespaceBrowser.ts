@@ -75,7 +75,8 @@ export const ModelName = {
   GoogleSignupProof: 'GoogleSignupProof',
   LoginMethodOperation: 'LoginMethodOperation',
   LoginMethodFlow: 'LoginMethodFlow',
-  LoginMethodEvent: 'LoginMethodEvent'
+  LoginMethodEvent: 'LoginMethodEvent',
+  AccountEvent: 'AccountEvent'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -112,6 +113,7 @@ export const UserScalarFieldEnum = {
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   authVersion: 'authVersion',
+  profileVersion: 'profileVersion',
   statusVersion: 'statusVersion'
 } as const
 
@@ -156,6 +158,7 @@ export type BootstrapStateScalarFieldEnum = (typeof BootstrapStateScalarFieldEnu
 export const SessionScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
+  familyId: 'familyId',
   tokenHash: 'tokenHash',
   authVersion: 'authVersion',
   authenticationMethod: 'authenticationMethod',
@@ -451,6 +454,18 @@ export const LoginMethodEventScalarFieldEnum = {
 } as const
 
 export type LoginMethodEventScalarFieldEnum = (typeof LoginMethodEventScalarFieldEnum)[keyof typeof LoginMethodEventScalarFieldEnum]
+
+
+export const AccountEventScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  operation: 'operation',
+  fields: 'fields',
+  revokedCount: 'revokedCount',
+  createdAt: 'createdAt'
+} as const
+
+export type AccountEventScalarFieldEnum = (typeof AccountEventScalarFieldEnum)[keyof typeof AccountEventScalarFieldEnum]
 
 
 export const SortOrder = {
