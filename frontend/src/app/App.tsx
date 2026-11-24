@@ -1,3 +1,5 @@
+import { BuildingsPage } from '../features/buildings/BuildingPages.tsx';
+import { canReadBuildings } from '../features/buildings/buildings.ts';
 import { AccountPage, PrivacyPage } from '../features/account/AccountPages.tsx';
 import { LoginMethodsPage } from '../features/login-methods/MethodPages.tsx';
 import { GoogleProvider, GoogleCompletePage, GoogleFailedPage } from '../features/google/GooglePages.tsx';
@@ -29,7 +31,9 @@ function Shell() {
 
   useEffect(
     () => {
-      const name = pathname === '/account' ? '내 계정'
+      const name = pathname === '/buildings' ? '건물 안내'
+        : pathname === '/admin/buildings' ? '건물 관리'
+        : pathname === '/account' ? '내 계정'
         : pathname === '/privacy' ? '개인정보 안내'
         : pathname.startsWith('/security/login-methods') ? '로그인 수단 관리'
         : ['/auth/google/complete', '/signup/google'].includes(pathname) ? 'Google 인증 확인'
@@ -156,6 +160,10 @@ function Shell() {
               <Icon name="home" />
               <span>홈</span>
             </NavLink>
+            {canReadBuildings(auth) && <NavLink to="/buildings">
+              <Icon name="spaces" />
+              <span>건물 안내</span>
+            </NavLink>}
           </nav>
           <AuthNavigation />
           <nav
@@ -344,6 +352,8 @@ export function App() {
           <SignupFlowProvider>
             <Routes>
               <Route element={<Shell />}>
+                <Route path="buildings" element={<BuildingsPage key="public-buildings" />} />
+                <Route path="admin/buildings" element={<BuildingsPage key="admin-buildings" admin />} />
                 <Route path="account" element={<AccountPage />} />
                 <Route path="privacy" element={<PrivacyPage />} />
                 <Route path="security/login-methods" element={<LoginMethodsPage />} />

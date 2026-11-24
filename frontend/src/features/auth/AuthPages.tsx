@@ -276,6 +276,10 @@ export function AuthNavigation() {
               <Icon name="review" />
               <span>가입 신청 심사</span>
             </NavLink>
+            <NavLink to="/admin/buildings">
+              <Icon name="spaces" />
+              <span>건물 관리</span>
+            </NavLink>
             <NavLink to="/admin/members">
               <Icon name="users" />
               <span>회원 관리</span>

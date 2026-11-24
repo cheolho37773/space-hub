@@ -1,0 +1,68 @@
+{
+  "feature": "F18",
+  "scope": "all-ui",
+  "attempt": 1,
+  "timestamp": "2026-11-24T07:51:15.631Z",
+  "retry": 0,
+  "results": [
+    {
+      "result": "FAIL",
+      "stage": "fill-insert-name"
+    }
+  ],
+  "observations": [
+    {
+      "layout": {
+        "width": 1440,
+        "overflow": false,
+        "topDifference": 0,
+        "stacked": false,
+        "fieldsUseDetailWidth": true
+      }
+    },
+    {
+      "layout": {
+        "width": 360,
+        "overflow": false,
+        "topDifference": 330.75,
+        "stacked": true,
+        "fieldsUseDetailWidth": true
+      }
+    },
+    {
+      "failureStage": "fill-insert-name",
+      "cdpMethod": null,
+      "cdpTimeout": false,
+      "classification": "BOOLEAN_ASSERTION"
+    },
+    {
+      "readiness": {
+        "buildingPage": true,
+        "listRows": 2,
+        "selected": false,
+        "tabs": 0,
+        "transition": false,
+        "currentUser": true,
+        "storageEmpty": true
+      }
+    }
+  ],
+  "captures": [
+    {
+      "file": "building-1-1440.png",
+      "syntheticData": true,
+      "emailHidden": true,
+      "inputAndSecretValuesAbsent": true
+    },
+    {
+      "file": "building-1-360.png",
+      "syntheticData": true,
+      "emailHidden": true,
+      "inputAndSecretValuesAbsent": true
+    }
+  ],
+  "blocked": 0,
+  "fixtureFault": false,
+  "realApiWrites": 0,
+  "remoteGoogle": false
+}

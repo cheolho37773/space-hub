@@ -1,0 +1,28 @@
+{
+  "feature": "F18",
+  "scope": "isolation",
+  "attempt": 1,
+  "timestamp": "2026-11-24T07:46:41.082Z",
+  "result": "PASS",
+  "retry": 0,
+  "observations": [
+    {
+      "actorReadKindQueryStatusAndBuildingCursorBound": true,
+      "multilineReasonNormalizedWithoutSnapshot": true,
+      "memberMinimalDtoNoAdminReason": true,
+      "actualSharedLockEnteredAndPostgresWaiterObserved": true,
+      "releaseBeforeDeactivateThenOperatingRejected": true,
+      "noReservationCreated": true
+    },
+    {
+      "buildingReads": 9,
+      "buildingWrites": 6,
+      "sharedWriteIpLimit": 20,
+      "quotaExhaustion": false,
+      "rawLogGuard": true
+    }
+  ],
+  "ownedCleanupAndBaseline": true,
+  "realTestDatabase": true,
+  "remoteGoogle": false
+}

@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import { randomBytes, randomUUID, generateKeyPairSync, sign } from 'node:crypto';
 import { NestFactory } from '@nestjs/core';
 import { AccountService } from '../dist/src/modules/auth/account.service.js';
+import { BuildingService } from '../dist/src/modules/buildings/building.service.js';
 import { AppModule } from '../dist/src/app.module.js';
 import { GoogleOidcProvider } from '../dist/src/modules/auth/google-provider.js';
 import { configureHttp } from '../dist/src/common/http/configure.js';
@@ -24,6 +25,7 @@ export async function createGoogleAuthFixture() {
   const browsers = new WeakMap();
   const heldContexts = new Set();
   const accountReleases = new Set();
+  const buildingReleases = new Set();
   // All quotas remain unchanged; a distinct HMAC domain secret isolates each sequential fixture.
   const authConfig = {
     target: 'test',
@@ -383,6 +385,62 @@ export async function createGoogleAuthFixture() {
       accountReleases.add(release);
       return release;
     },
+    holdBuildingAction(value) {
+      const id = typeof value === 'string' ? value : value?.id;
+      if (!app || !own.has(id) || buildingReleases.size) throw new Error('Owned building actor API required');
+      const service = app.get(BuildingService);
+      const original = service.initial;
+      let notify, resume;
+      let enteredActor = false;
+      let restored = false;
+      const entered = new Promise(done => {
+        notify = done;
+      });
+      const pending = new Promise(done => {
+        resume = done;
+      });
+      const release = () => {
+        resume();
+        if (!restored) {
+          service.initial = original;
+          restored = true;
+        }
+        buildingReleases.delete(release);
+      };
+      service.initial = async function (...args) {
+        const actor = await original.apply(this, args);
+        if (actor.id === id && !enteredActor) {
+          enteredActor = true;
+          service.initial = original;
+          restored = true;
+          notify();
+          await pending;
+        }
+        return actor;
+      };
+      release.entered = entered;
+      buildingReleases.add(release);
+      return release;
+    },
+    async prepareBuildingDeadline(value, kind, milliseconds = 1000) {
+      const id = typeof value === 'string' ? value : value?.id;
+      if (!own.has(id) || !['IDLE', 'ABSOLUTE', 'FRESH'].includes(kind)
+        || !Number.isInteger(milliseconds) || milliseconds < 1000 || milliseconds > 10000) {
+        throw new Error('Owned bounded building deadline required');
+      }
+      const deadline = new Date(Date.now() + milliseconds);
+      const where = 'WHERE "userId"=$2 AND "revokedAt" IS NULL AND "mfaVerifiedAt" IS NOT NULL';
+      let result;
+      if (kind === 'FRESH') {
+        result = await client.query('UPDATE app.sessions SET "mfaVerifiedAt"=$1 ' + where, [new Date(deadline.getTime() - 300000), id]);
+      } else if (kind === 'IDLE') {
+        result = await client.query('UPDATE app.sessions SET "idleExpiresAt"=$1,"lastSeenAt"=LEAST("lastSeenAt",$1) ' + where, [deadline, id]);
+      } else {
+        result = await client.query('UPDATE app.sessions SET "absoluteExpiresAt"=$1,"idleExpiresAt"=LEAST("idleExpiresAt",$1),"lastSeenAt"=LEAST("lastSeenAt",$1) ' + where, [deadline, id]);
+      }
+      if (!result.rowCount) throw new Error('Owned verified session required');
+      return { expiresAt: deadline.toISOString() };
+    },
     async inspectMethodOperation(browser) {
       const cookies = browsers.get(browser);
       if (!cookies) throw new Error('Owned browser required');
@@ -460,6 +518,7 @@ export async function createGoogleAuthFixture() {
     async close() {
       if (exchangeHold) exchangeHold.release();
       for (const release of [...accountReleases]) release();
+      for (const release of [...buildingReleases]) release();
       for (const release of [...heldContexts]) await release();
       if (app) {
         await app.close();

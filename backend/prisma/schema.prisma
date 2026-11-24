@@ -51,6 +51,7 @@ model User {
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
   authVersion Int @default(0)
   profileVersion Int @default(1)
+  buildingEvents BuildingEvent[]
   statusVersion Int @default(1)
   sessions Session[]
   mfaFactor MfaFactor?
@@ -467,5 +468,41 @@ model AccountEvent {
   user User @relation(fields: [userId], references: [id], onDelete: Restrict)
   @@index([userId, createdAt])
   @@map("account_events")
+  @@schema("app")
+}
+
+model Building {
+  id String @id @default(uuid()) @db.Uuid
+  name String @db.VarChar(100)
+  nameKey String @unique @db.VarChar(100)
+  address String? @db.VarChar(300)
+  locationGuide String? @db.VarChar(1000)
+  timeZone String @default("Asia/Seoul") @db.VarChar(32)
+  status String @default("ACTIVE") @db.VarChar(8)
+  version Int @default(1)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  events BuildingEvent[]
+
+  @@index([createdAt, id], map: "buildings_page_idx")
+  @@map("buildings")
+  @@schema("app")
+}
+
+model BuildingEvent {
+  id String @id @default(uuid()) @db.Uuid
+  buildingId String @db.Uuid
+  actorUserId String @db.Uuid
+  action String @db.VarChar(16)
+  previousVersion Int?
+  nextVersion Int
+  changedFields String[]
+  reason String? @db.VarChar(500)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  building Building @relation(fields: [buildingId], references: [id], onDelete: Restrict)
+  actor User @relation(fields: [actorUserId], references: [id], onDelete: Restrict)
+
+  @@index([buildingId, createdAt, id], map: "building_events_page_idx")
+  @@map("building_events")
   @@schema("app")
 }

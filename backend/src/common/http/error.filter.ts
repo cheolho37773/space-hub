@@ -2,6 +2,10 @@ import { Catch, HttpException, type ArgumentsHost, type ExceptionFilter } from '
 import type { Response } from 'express';
 
 const AUTH_ERRORS: Record<string, [number, string]> = {
+  BUILDING_NOT_FOUND: [404, 'Building not found'],
+  BUILDING_NAME_CONFLICT: [409, 'Building name unavailable'],
+  BUILDING_VERSION_CONFLICT: [409, 'Building changed'],
+  BUILDING_STATE_CONFLICT: [409, 'Building state unavailable'],
   ACCOUNT_PROFILE_CONFLICT: [409, 'Account profile changed'],
   METHOD_ALREADY_LINKED: [409, 'Login method already linked'],
   IDENTITY_UNAVAILABLE: [409, 'Identity unavailable'],
