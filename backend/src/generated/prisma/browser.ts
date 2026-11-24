@@ -147,3 +147,13 @@ export type LoginMethodEvent = Prisma.LoginMethodEventModel
  * 
  */
 export type AccountEvent = Prisma.AccountEventModel
+/**
+ * Model Building
+ * 
+ */
+export type Building = Prisma.BuildingModel
+/**
+ * Model BuildingEvent
+ * 
+ */
+export type BuildingEvent = Prisma.BuildingEventModel

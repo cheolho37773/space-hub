@@ -1,0 +1,436 @@
+{
+  "feature": "F18",
+  "scope": "remaining",
+  "attempt": 2,
+  "timestamp": "2026-11-24T07:56:04.373Z",
+  "retry": 0,
+  "results": [
+    {
+      "name": "workflow",
+      "result": "PASS"
+    },
+    {
+      "name": "errors",
+      "result": "PASS"
+    },
+    {
+      "name": "late",
+      "result": "PASS"
+    }
+  ],
+  "observations": [
+    {
+      "badgeWidth": 1440,
+      "geometry": [
+        {
+          "textLines": 1,
+          "noWrap": true,
+          "noShrink": true,
+          "width": 69.359375
+        },
+        {
+          "textLines": 1,
+          "noWrap": true,
+          "noShrink": true,
+          "width": 80.703125
+        },
+        {
+          "textLines": 1,
+          "noWrap": true,
+          "noShrink": true,
+          "width": 69.359375
+        }
+      ],
+      "previousCardGeometryReused": true
+    },
+    {
+      "badgeWidth": 360,
+      "geometry": [
+        {
+          "textLines": 1,
+          "noWrap": true,
+          "noShrink": true,
+          "width": 69.359375
+        },
+        {
+          "textLines": 1,
+          "noWrap": true,
+          "noShrink": true,
+          "width": 80.703125
+        },
+        {
+          "textLines": 1,
+          "noWrap": true,
+          "noShrink": true,
+          "width": 69.359375
+        }
+      ],
+      "previousCardGeometryReused": true
+    },
+    {
+      "input": "name",
+      "immediate": {
+        "exists": true,
+        "connected": true,
+        "enabled": true,
+        "visible": true,
+        "textType": true,
+        "active": true,
+        "sameElement": true,
+        "inputEvent": true,
+        "empty": false,
+        "valueLength": 7,
+        "expectedLength": 7,
+        "valueMatches": true
+      },
+      "afterFrame": {
+        "exists": true,
+        "connected": true,
+        "enabled": true,
+        "visible": true,
+        "textType": true,
+        "active": true,
+        "sameElement": true,
+        "inputEvent": true,
+        "empty": false,
+        "valueLength": 7,
+        "expectedLength": 7,
+        "valueMatches": true
+      },
+      "settled": {
+        "exists": true,
+        "connected": true,
+        "enabled": true,
+        "visible": true,
+        "textType": true,
+        "active": true,
+        "sameElement": true,
+        "inputEvent": true,
+        "empty": false,
+        "valueLength": 7,
+        "expectedLength": 7,
+        "valueMatches": true
+      },
+      "insertionCount": 1
+    },
+    {
+      "priorTabsEditTransitionAndCardGeometryReused": true,
+      "uncompletedCreateVerified": true
+    },
+    {
+      "input": "address",
+      "immediate": {
+        "exists": true,
+        "connected": true,
+        "enabled": true,
+        "visible": true,
+        "textType": true,
+        "active": true,
+        "sameElement": true,
+        "inputEvent": true,
+        "empty": true,
+        "valueLength": 0,
+        "expectedLength": 0,
+        "valueMatches": true
+      },
+      "afterFrame": {
+        "exists": true,
+        "connected": true,
+        "enabled": true,
+        "visible": true,
+        "textType": true,
+        "active": true,
+        "sameElement": true,
+        "inputEvent": true,
+        "empty": true,
+        "valueLength": 0,
+        "expectedLength": 0,
+        "valueMatches": true
+      },
+      "settled": {
+        "exists": true,
+        "connected": true,
+        "enabled": true,
+        "visible": true,
+        "textType": true,
+        "active": true,
+        "sameElement": true,
+        "inputEvent": true,
+        "empty": true,
+        "valueLength": 0,
+        "expectedLength": 0,
+        "valueMatches": true
+      },
+      "insertionCount": 1
+    },
+    {
+      "input": "address",
+      "immediate": {
+        "exists": true,
+        "connected": true,
+        "enabled": true,
+        "visible": true,
+        "textType": true,
+        "active": true,
+        "sameElement": true,
+        "inputEvent": true,
+        "empty": true,
+        "valueLength": 0,
+        "expectedLength": 0,
+        "valueMatches": true
+      },
+      "afterFrame": {
+        "exists": true,
+        "connected": true,
+        "enabled": true,
+        "visible": true,
+        "textType": true,
+        "active": true,
+        "sameElement": true,
+        "inputEvent": true,
+        "empty": true,
+        "valueLength": 0,
+        "expectedLength": 0,
+        "valueMatches": true
+      },
+      "settled": {
+        "exists": true,
+        "connected": true,
+        "enabled": true,
+        "visible": true,
+        "textType": true,
+        "active": true,
+        "sameElement": true,
+        "inputEvent": true,
+        "empty": true,
+        "valueLength": 0,
+        "expectedLength": 0,
+        "valueMatches": true
+      },
+      "insertionCount": 1
+    },
+    {
+      "input": "q",
+      "immediate": {
+        "exists": true,
+        "connected": true,
+        "enabled": true,
+        "visible": true,
+        "textType": true,
+        "active": true,
+        "sameElement": true,
+        "inputEvent": true,
+        "empty": false,
+        "valueLength": 3,
+        "expectedLength": 3,
+        "valueMatches": true
+      },
+      "afterFrame": {
+        "exists": true,
+        "connected": true,
+        "enabled": true,
+        "visible": true,
+        "textType": true,
+        "active": true,
+        "sameElement": true,
+        "inputEvent": true,
+        "empty": false,
+        "valueLength": 3,
+        "expectedLength": 3,
+        "valueMatches": true
+      },
+      "settled": {
+        "exists": true,
+        "connected": true,
+        "enabled": true,
+        "visible": true,
+        "textType": true,
+        "active": true,
+        "sameElement": true,
+        "inputEvent": true,
+        "empty": false,
+        "valueLength": 3,
+        "expectedLength": 3,
+        "valueMatches": true
+      },
+      "insertionCount": 1
+    },
+    {
+      "emptyReadErrorAnd404Distinct": true,
+      "historyErrorRefreshEmpty": true,
+      "conflictAndUncertainNoRetry": true,
+      "staleMfaReadsButNoWrite": true,
+      "memberOnlyMinimalPublicView": true
+    },
+    {
+      "actualCancel": true,
+      "lateDisposition": "REJECTED_AFTER_CANCEL"
+    },
+    {
+      "input": "reason",
+      "immediate": {
+        "exists": true,
+        "connected": true,
+        "enabled": true,
+        "visible": true,
+        "textType": true,
+        "active": true,
+        "sameElement": true,
+        "inputEvent": true,
+        "empty": false,
+        "valueLength": 37,
+        "expectedLength": 37,
+        "valueMatches": true
+      },
+      "afterFrame": {
+        "exists": true,
+        "connected": true,
+        "enabled": true,
+        "visible": true,
+        "textType": true,
+        "active": true,
+        "sameElement": true,
+        "inputEvent": true,
+        "empty": false,
+        "valueLength": 37,
+        "expectedLength": 37,
+        "valueMatches": true
+      },
+      "settled": {
+        "exists": true,
+        "connected": true,
+        "enabled": true,
+        "visible": true,
+        "textType": true,
+        "active": true,
+        "sameElement": true,
+        "inputEvent": true,
+        "empty": false,
+        "valueLength": 37,
+        "expectedLength": 37,
+        "valueMatches": true
+      },
+      "insertionCount": 1
+    },
+    {
+      "input": "email",
+      "immediate": {
+        "exists": true,
+        "connected": true,
+        "enabled": true,
+        "visible": true,
+        "textType": true,
+        "active": true,
+        "sameElement": true,
+        "inputEvent": true,
+        "empty": false,
+        "valueLength": 27,
+        "expectedLength": 27,
+        "valueMatches": true
+      },
+      "afterFrame": {
+        "exists": true,
+        "connected": true,
+        "enabled": true,
+        "visible": true,
+        "textType": true,
+        "active": true,
+        "sameElement": true,
+        "inputEvent": true,
+        "empty": false,
+        "valueLength": 27,
+        "expectedLength": 27,
+        "valueMatches": true
+      },
+      "settled": {
+        "exists": true,
+        "connected": true,
+        "enabled": true,
+        "visible": true,
+        "textType": true,
+        "active": true,
+        "sameElement": true,
+        "inputEvent": true,
+        "empty": false,
+        "valueLength": 27,
+        "expectedLength": 27,
+        "valueMatches": true
+      },
+      "insertionCount": 1
+    },
+    {
+      "input": "password",
+      "immediate": {
+        "exists": true,
+        "connected": true,
+        "enabled": true,
+        "visible": true,
+        "textType": true,
+        "active": true,
+        "sameElement": true,
+        "inputEvent": true,
+        "empty": false,
+        "valueLength": 48,
+        "expectedLength": 48,
+        "valueMatches": true
+      },
+      "afterFrame": {
+        "exists": true,
+        "connected": true,
+        "enabled": true,
+        "visible": true,
+        "textType": true,
+        "active": true,
+        "sameElement": true,
+        "inputEvent": true,
+        "empty": false,
+        "valueLength": 48,
+        "expectedLength": 48,
+        "valueMatches": true
+      },
+      "settled": {
+        "exists": true,
+        "connected": true,
+        "enabled": true,
+        "visible": true,
+        "textType": true,
+        "active": true,
+        "sameElement": true,
+        "inputEvent": true,
+        "empty": false,
+        "valueLength": 48,
+        "expectedLength": 48,
+        "valueMatches": true
+      },
+      "insertionCount": 1
+    },
+    {
+      "actualCancel": true,
+      "lateDisposition": "REJECTED_AFTER_CANCEL"
+    },
+    {
+      "detailAndWriteActuallyCanceled": true,
+      "logout204AnonymousReadyThenOtherMember": true,
+      "oldAdminReasonEditorAndHistoryAbsent": true,
+      "storageEmpty": true
+    }
+  ],
+  "captures": [
+    {
+      "file": "building-badge-2-1440.png",
+      "syntheticData": true,
+      "badgeImpactOnly": true,
+      "inputAndSecretValuesAbsent": true
+    },
+    {
+      "file": "building-badge-2-360.png",
+      "syntheticData": true,
+      "badgeImpactOnly": true,
+      "inputAndSecretValuesAbsent": true
+    }
+  ],
+  "blocked": 0,
+  "fixtureFault": false,
+  "realApiWrites": 0,
+  "remoteGoogle": false
+}

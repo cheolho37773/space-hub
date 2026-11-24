@@ -1,0 +1,26 @@
+{
+  "feature": "F18",
+  "scope": "races",
+  "attempt": 1,
+  "timestamp": "2026-11-24T07:45:23.361Z",
+  "result": "PASS",
+  "retry": 0,
+  "observations": [
+    {
+      "concurrentNormalizedNameOneWinner": true,
+      "concurrentRenameOneWinnerNoPartialChange": true,
+      "editAndTransitionOneWinnerOneVersionAndEvent": true,
+      "exactLockOrderNotObserved": true
+    },
+    {
+      "buildingReads": 0,
+      "buildingWrites": 8,
+      "sharedWriteIpLimit": 20,
+      "quotaExhaustion": false,
+      "rawLogGuard": true
+    }
+  ],
+  "ownedCleanupAndBaseline": true,
+  "realTestDatabase": true,
+  "remoteGoogle": false
+}

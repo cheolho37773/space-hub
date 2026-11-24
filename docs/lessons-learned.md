@@ -196,6 +196,20 @@ F10 backend 첫 build는 검증된 role을 담은 반환 객체 속성이 string
 | --- | --- | --- | --- | --- |
 | 실제 실행 시 작성 | 명령·범위 | 가설과 사실 구분 | 통과/실패/차단 | 역할 폴더 기록 또는 실제 승인 참조 |
 
+## F18-LOCK-DEADLINE-01: 리소스 잠금 대기 뒤 인증 기한 재확인
+
+F18 정적 QA는 actor 검증 후 Building 잠금에 대기하면 세션/MFA 기한이 지나도 저장할 수 있는 코드 경로를 발견했다. 기존 User 잠금은 계정 상태 변경을 직렬화하지만 시각 경과를 막지 않는다. 실제 구버전 공격 재현을 수행한 것은 아니다.
+
+owner는 Building 잠금 직후와 Event 저장 후 commit 직전에 이미 선점한 User/MFA/Session의 actor·만료·freshness를 다시 확인했다. 역순의 새로운 잠금을 추가하지 않았으며 UNIQUE 대기 생성도 만료 시 원자 rollback하도록 했다. build2 PASS, 실제 PG 대기 후 IDLE 수정/ABSOLUTE no-op401·RECENT 전이/UNIQUE 생성403과 건물/이력 불변을 확인했다.
+
+신규 시간 검사 최초 실행은 합성 대기2.5초가 기존 DB statement/query timeout2초를 넘어503으로 실패했다. 제품 코드나 DB 제한을 바꾸지 않고 합성 기한1초로 맞춘 같은 범위2차에 통과했다. 예방: 첫 실행 전에 요청/DB/transaction timeout과 시험 기한의 관계를 대조한다. 새 리소스·UNIQUE 잠금 뒤에는 현재 시각의 인증 검사가 필요한지 함께 검토하고, 실제 PG wait와 단순 진입 gate를 구분한다. 기존 통과 suite는 반복하지 않는다.
+
+표시 검토에서는 브라우저 기본 시간대 의존 한 곳을 Asia/Seoul로 명시하고 UTC SSR 영향만 확인했다. 긴 건물명 옆 상태 배지는 flex 축소/nowrap 부재로 세로 줄바꿈돼 건물 전용 CSS만 보완하고 배지 영향2차에 통과했다. 공통 스타일의 부모 구조뿐 아니라 긴 텍스트 옆 배지 수축과 명시 시간대도 첫 검증 전에 대조한다.
+
+첫 UI 생성 입력 검증은 요청 전 boolean assertion으로 중단됐지만, 2차의 즉시/두 프레임 관측은 모두 정상이었다. 이를 controlled 입력 지연이 원인이었다고 확정하지 않는다. 제품 입력 코드 변경 없이 준비/관측을 보완했고, 통과한 탭/수정/전이·API를 반복하지 않고 미완료 범위만2차에 확인했다. 관측 강화와 원인 확정을 구분하고 최초 실패/PNG를 보존한다.
+
+근거: [backend 실제 회차·보완](../backend/docs/f18-buildings.md), [frontend 인계](../frontend/docs/f18-buildings.md), [독립 QA 원본](../qa/reports/F18/runs.md), [F18 계획](plans/PLAN-020-F18-buildings.md). 역할별 정량 사용량이 없어 토큰 절감률을 추정하지 않는다.
+
 ## F16-DL-GRID-01: 공통 스타일을 재사용할 때 직접 자식 구조 확인
 
 F16의 개발 검사와 독립 UI 자동 동작은 최초 통과했으나 PNG 직접 검토에서 기본정보가82px 열에 몰리는 시각 결함을 발견했다. 기존 dl.application-fields grid는 직접 자식 배치를 전제로 하지만 새 화면은 div 안에 dt/dd를 묶어 공통 grid가 정보 행 자체를 좁은 열에 배치했다.

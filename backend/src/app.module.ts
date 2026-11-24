@@ -1,4 +1,6 @@
 import { AccountService } from './modules/auth/account.service.js';
+import { BuildingService } from './modules/buildings/building.service.js';
+import { AdminBuildingController, MemberBuildingController } from './modules/buildings/building.controller.js';
 import { AccountController } from './modules/auth/account.controller.js';
 import { LoginMethodService } from './modules/auth/login-method.service.js';
 import { LoginMethodController } from './modules/auth/login-method.controller.js';
@@ -42,6 +44,8 @@ export class AppModule {
     return {
       module: AppModule,
       controllers: [
+        AdminBuildingController,
+        MemberBuildingController,
         AccountController,
         LoginMethodController,
         GoogleAuthController,
@@ -56,6 +60,7 @@ export class AppModule {
         AdminPasswordResetController
       ],
       providers: [
+        BuildingService,
         { provide: GOOGLE_CONFIG, useValue: googleConfig },
         AccountService,
         LoginMethodService,

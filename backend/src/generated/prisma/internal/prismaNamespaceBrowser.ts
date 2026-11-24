@@ -76,7 +76,9 @@ export const ModelName = {
   LoginMethodOperation: 'LoginMethodOperation',
   LoginMethodFlow: 'LoginMethodFlow',
   LoginMethodEvent: 'LoginMethodEvent',
-  AccountEvent: 'AccountEvent'
+  AccountEvent: 'AccountEvent',
+  Building: 'Building',
+  BuildingEvent: 'BuildingEvent'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -466,6 +468,37 @@ export const AccountEventScalarFieldEnum = {
 } as const
 
 export type AccountEventScalarFieldEnum = (typeof AccountEventScalarFieldEnum)[keyof typeof AccountEventScalarFieldEnum]
+
+
+export const BuildingScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  nameKey: 'nameKey',
+  address: 'address',
+  locationGuide: 'locationGuide',
+  timeZone: 'timeZone',
+  status: 'status',
+  version: 'version',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BuildingScalarFieldEnum = (typeof BuildingScalarFieldEnum)[keyof typeof BuildingScalarFieldEnum]
+
+
+export const BuildingEventScalarFieldEnum = {
+  id: 'id',
+  buildingId: 'buildingId',
+  actorUserId: 'actorUserId',
+  action: 'action',
+  previousVersion: 'previousVersion',
+  nextVersion: 'nextVersion',
+  changedFields: 'changedFields',
+  reason: 'reason',
+  createdAt: 'createdAt'
+} as const
+
+export type BuildingEventScalarFieldEnum = (typeof BuildingEventScalarFieldEnum)[keyof typeof BuildingEventScalarFieldEnum]
 
 
 export const SortOrder = {

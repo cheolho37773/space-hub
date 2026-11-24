@@ -59,6 +59,9 @@ space-hub는 한 회사의 여러 건물에 있는 회의실·상담실을 예�
 | [PLAN-019 · F16 내 계정·세션 관리](plans/PLAN-019-F16-account-and-sessions.md) | 구현·독립 QA·test/dev 적용·IntelliJ 사용자 수용 완료. 이메일 변경 금지·문의 창구 보류 |
 | [F16 내 계정 API 계약](contracts/F16-account-api.md) | 이름/부서 버전·안정적인 로그인 묶음·본인 세션 종료 계약 |
 | [F16 IntelliJ 수동 확인](f16-intellij-check.md) | 기본정보 수정·일반/시크릿 창의 개별/다른전체/전체 로그인 종료 절차 |
+| [PLAN-020 · F18 건물 관리](plans/PLAN-020-F18-buildings.md) | 구현·독립 QA·test/dev 적용·IntelliJ 사용자 수용 완료. 층/공간/실제 예약 영향은 후속 |
+| [F18 건물 API 계약](contracts/F18-buildings-api.md) | 일반/관리 DTO·상태·버전/중복·이력·미래 예약 상태 경계 계약 |
+| [F18 IntelliJ 수동 확인](f18-intellij-check.md) | 운영자 등록/수정·사유가 필요한 상태 전이·일반 회원 조회·이력 확인 |
 | [Google 로그인 로컬 설정 안내](google-oauth-setup.md) | 웹 클라이언트/동의·정확한 콜백 URI·비추적 서버 설정·실제 연동 확인 |
 | [F11 초기화·변경 API 계약](contracts/F11-password-reset-api.md) | PASSWORD_CHANGE_ONLY·공개 접수/승인/일회 표시/재발급·본인 변경 계약 |
 | [DEV01 MFA freshness 계약](contracts/DEV01-mfa-freshness.md) | 개발/기본 정책 enum·freshUntil·구버전 호환·설정 거절 경계 |
@@ -94,7 +97,7 @@ space-hub는 한 회사의 여러 건물에 있는 회의실·상담실을 예�
 
 서비스 범위 확인은 01 → 02 → 08, 디자인은 01 → 03 → 04, 구현은 02 → 04 → 05 → 06 → 07 순서를 권장한다.
 
-실제 기능 선택은 [11 순차 체크리스트](11-implementation-checklist.md)에서 시작한다. 사용자가 선택한 한 기능의 상세 계획 승인 → 구현 → QA → 완료 보고 순서로 진행한다. 현재 F00~F12·F15~F17을 완료했다. F16은 독립 QA·test/dev 보존과 IntelliJ 사용자 수용까지 마쳤다. PLAN-014 UI01의 B/C 화면 확장·자동 검증 후 최종 사용자 확인과 사용량 종료/분석은 별도 대기다. 다음 기능을 자동 구현하지 않으며 GitHub push는 별도 승인 후 실행한다.
+실제 기능 선택은 [11 순차 체크리스트](11-implementation-checklist.md)에서 시작한다. 사용자가 선택한 한 기능의 상세 계획 승인 → 구현 → QA → 완료 보고 순서로 진행한다. 현재 F00~F12·F15~F18을 완료했다. F18은 독립 QA·test/dev 보존과 IntelliJ 사용자 수용까지 마쳤다. PLAN-014 UI01의 B/C 화면 확장·자동 검증 후 최종 사용자 확인과 사용량 종료/분석은 별도 대기다. 다음 기능을 자동 구현하지 않으며 GitHub push는 별도 승인 후 실행한다.
 
 업무 처리 구조는 **Workflow(매뉴얼) → Agent(판단·조율) → Tool(실제 실행)**이다. 구현 업무는 매뉴얼과 도구 확인 후 상세 계획을 제시해 승인받고, 실제 실행·검증·보고한다. `workflows/`와 공통 `tools/`는 오케스트레이터만 수정하며 실행 도구·출력은 각 역할의 쓰기 경계를 지킨다.
 

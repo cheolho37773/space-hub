@@ -884,3 +884,214 @@ h1, h2, h3, p { margin: 0; }
   }
   .account-login-heading > .button, .account-revoke-confirmation .button { width: 100%; }
 }
+
+
+/* F18 건물 안내·관리: 목록과 상세는 같은 외곽 카드 기준선에서 시작한다. */
+.building-toolbar {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+}
+.building-toolbar .field {
+  flex: 1;
+  min-width: 160px;
+}
+.building-toolbar .field:first-child {
+  flex: 2;
+}
+.building-workspace {
+  display: grid;
+  grid-template-columns: minmax(260px, .8fr) minmax(0, 1.2fr);
+  gap: 20px;
+  align-items: start;
+}
+.building-workspace > .auth-card {
+  min-width: 0;
+  margin: 0;
+}
+.building-list-heading, .building-detail-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.building-list-heading h2, .building-detail-heading h2, .building-detail-empty h2 {
+  margin: 0;
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+.building-list-heading > span {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.building-list-row.button {
+  width: 100%;
+  justify-content: space-between;
+  text-align: start;
+  margin: 0 0 10px;
+  padding: 14px;
+  white-space: normal;
+}
+.building-list-row > .badge,
+.building-detail-heading > .badge {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  margin-top: 0;
+}
+.building-detail-heading > div {
+  min-width: 0;
+}
+.building-list-row > span:first-child {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.building-list-row strong, .building-list-row small {
+  overflow-wrap: anywhere;
+}
+.building-list-row small {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.building-list-row[aria-pressed="true"] {
+  border-color: #322A7D;
+  background: #F0EEF9;
+}
+.building-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0 0 20px;
+}
+.building-fields > div {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.building-fields dt {
+  font-size: 13px;
+  color: var(--muted);
+}
+.building-fields dd {
+  margin: 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.building-detail-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: #F7F8FA;
+}
+.building-detail-tabs button {
+  min-height: 44px;
+  padding: 8px 4px;
+  border: 0;
+  border-radius: 7px;
+  color: #354052;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.building-detail-tabs button[aria-selected="true"] {
+  background: #FFA101;
+  color: #202534;
+}
+.building-detail-tabs button:focus-visible {
+  outline: 2px solid #322A7D;
+  outline-offset: 2px;
+}
+.building-tab-panel {
+  padding-top: 20px;
+  outline-offset: 4px;
+}
+.building-tab-panel[hidden] {
+  display: none;
+}
+.building-tab-panel h3 {
+  margin-top: 0;
+  font-size: 16px;
+}
+.building-tab-panel > p {
+  font-size: 14px;
+  line-height: 1.8;
+}
+.building-plain-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.8;
+}
+.building-impact-notice {
+  padding: 14px;
+  background: #F7F8FA;
+  border-radius: 8px;
+}
+.building-form {
+  margin-top: 16px;
+}
+.building-form .review-actions {
+  flex-wrap: wrap;
+}
+.building-form textarea {
+  min-height: 112px;
+  resize: vertical;
+}
+.building-event {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.building-event h4 {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+.building-event p {
+  margin: 6px 0;
+  font-size: 13px;
+}
+.building-create-card {
+  margin-bottom: 20px;
+}
+.building-message {
+  min-height: 24px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+@media (max-width: 900px) {
+  .building-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .building-toolbar {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 480px) {
+  .building-toolbar {
+    padding: 16px;
+  }
+  .building-toolbar .field {
+    flex-basis: 100%;
+    min-width: 0;
+  }
+  .building-detail-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .building-fields > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .building-form textarea, .building-page input, .building-page select {
+    font-size: 16px;
+  }
+  .building-list-heading, .building-detail-heading {
+    flex-wrap: wrap;
+  }
+}
