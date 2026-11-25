@@ -1,3 +1,5 @@
+import { ThemeSwitch } from './ThemeSwitch.tsx';
+import { AccountControls } from '../features/navigation/AccountControls.tsx';
 import { BuildingsPage } from '../features/buildings/BuildingPages.tsx';
 import { canReadBuildings } from '../features/buildings/buildings.ts';
 import { AccountPage, PrivacyPage } from '../features/account/AccountPages.tsx';
@@ -23,7 +25,7 @@ import { AccountStatusPage, AuthNavigation, AuthNotice, LoginPage } from '../fea
 
 function Shell() {
   const { pathname } = useLocation();
-  const { auth, busy, ready, logoutUncertain } = useAuth();
+  const { auth, busy, ready, logoutUncertain, controller } = useAuth();
   const main = useRef<HTMLElement>(null);
   const previousPath = useRef(pathname);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -86,10 +88,18 @@ function Shell() {
 
   const publicPath = ['/', '/login', '/forgot-password', '/signup', '/signup-complete', '/status',
     '/auth/google/complete', '/auth/google/failed', '/signup/google', '/privacy'].includes(pathname);
-  if ((!ready || busy || logoutUncertain) && !publicPath) return <div className="page">
-    <AuthNotice />
-    <Feedback title="로그인 상태 확인 중" description="상태를 확인하기 전에는 보호된 정보를 표시하지 않습니다." />
-  </div>;
+  if ((!ready || busy || logoutUncertain) && !publicPath) {
+    return <div className="auth-bootstrap">
+      <div className="bootstrap-toolbar"><ThemeSwitch /></div>
+      <div className="page">
+        <AuthNotice />
+        <Feedback
+          title="로그인 상태 확인 중"
+          description="상태를 확인하기 전에는 보호된 정보를 표시하지 않습니다."
+        />
+      </div>
+    </div>;
+  }
 
   if (auth?.access === 'PASSWORD_CHANGE_ONLY' && !['/password-change-required', '/privacy'].includes(pathname)) {
     return <Navigate replace to="/password-change-required" />;
@@ -194,7 +204,18 @@ function Shell() {
       >
         <div className="workspace-bar">
           <span><span className="workspace-dot" />회사 워크스페이스</span>
-          <span className="workspace-bar-caption">회의실과 상담실을 한곳에서</span>
+          <div className="workspace-actions">
+            <ThemeSwitch />
+            <AccountControls
+              auth={auth}
+              ready={ready}
+              busy={busy}
+              logoutUncertain={logoutUncertain}
+              mobileOpen={menuOpen}
+              onOpen={() => setMenuOpen(false)}
+              onLogout={() => { void controller.logout(); }}
+            />
+          </div>
         </div>
         <AuthNotice />
         <Outlet />
