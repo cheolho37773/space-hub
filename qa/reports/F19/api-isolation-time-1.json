@@ -1,0 +1,30 @@
+{
+  "feature": "F19",
+  "scope": "isolation-time",
+  "attempt": 1,
+  "timestamp": "2026-11-25T07:02:55.657Z",
+  "result": "PASS",
+  "retry": 0,
+  "observations": [
+    {
+      "otherActorAndReadKindCursorRejected": true,
+      "strictOriginAndCsrfDeniedBeforeMutation": true
+    },
+    {
+      "actualFloorPostgresWaiterObserved": true,
+      "idleExpiryAfterWaitDenied": true,
+      "floorAndEventsUnchanged": true,
+      "ownerRecentAndParentInactiveWaitReused": true
+    },
+    {
+      "buildingReads": 3,
+      "buildingWrites": 4,
+      "sharedWriteIpLimit": 20,
+      "quotaExhaustion": false,
+      "rawLogGuard": true
+    }
+  ],
+  "ownedCleanupAndBaseline": true,
+  "realTestDatabase": true,
+  "remoteGoogle": false
+}

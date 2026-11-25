@@ -63,6 +63,9 @@ space-hub는 한 회사의 여러 건물에 있는 회의실·상담실을 예�
 | [F18 건물 API 계약](contracts/F18-buildings-api.md) | 일반/관리 DTO·상태·버전/중복·이력·미래 예약 상태 경계 계약 |
 | [F18 IntelliJ 수동 확인](f18-intellij-check.md) | 운영자 등록/수정·사유가 필요한 상태 전이·일반 회원 조회·이력 확인 |
 | [PLAN-021 · UI02 상단 계정 메뉴·테마](plans/PLAN-021-UI02-account-navigation.md) | v1.3 로그아웃 메뉴 통합·QA·[IntelliJ 사용자 수용 완료](ui02-intellij-check.md) |
+| [PLAN-023 · F19 층 관리](plans/PLAN-023-F19-floor-management.md) | 구현·test/dev 적용·독립 QA 완료, IntelliJ 사용자 수용 대기 |
+| [F19 층 API 계약](contracts/F19-floors-api.md) | 건물별 층 목록/등록/수정·중복/정렬·권한·관계 경계 |
+| [F19 IntelliJ 수동 확인](f19-intellij-check.md) | 운영자 층 등록·정렬 수정·일반 회원 목록·비활성 읽기 전용 확인 |
 | [PLAN-022 · CSRF01 로그아웃 후 재로그인](plans/PLAN-022-CSRF01-post-logout-login.md) | 유효 토큰 재사용 수정·한정 검증 완료, 동시 최초/invalid 발급 경계 미해결·[사용자 확인 대기](csrf01-intellij-check.md) |
 | [Google 로그인 로컬 설정 안내](google-oauth-setup.md) | 웹 클라이언트/동의·정확한 콜백 URI·비추적 서버 설정·실제 연동 확인 |
 | [F11 초기화·변경 API 계약](contracts/F11-password-reset-api.md) | PASSWORD_CHANGE_ONLY·공개 접수/승인/일회 표시/재발급·본인 변경 계약 |

@@ -157,3 +157,13 @@ export type Building = Prisma.BuildingModel
  * 
  */
 export type BuildingEvent = Prisma.BuildingEventModel
+/**
+ * Model Floor
+ * 
+ */
+export type Floor = Prisma.FloorModel
+/**
+ * Model FloorEvent
+ * 
+ */
+export type FloorEvent = Prisma.FloorEventModel

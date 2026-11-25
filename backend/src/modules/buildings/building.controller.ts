@@ -25,10 +25,21 @@ export class MemberBuildingController {
   detail(
     @Req() request: Request,
     @Param('id') id: string,
-    @Query() query: unknown) {
+    @Query() query: unknown
+  ) {
     noBody(request);
     reviewObject(query, [], []);
     return this.buildings.detail(request, id, false);
+  }
+
+  @Get(':buildingId/floors')
+  floors(
+    @Req() request: Request,
+    @Param('buildingId') buildingId: string,
+    @Query() query: unknown
+  ) {
+    noBody(request);
+    return this.buildings.listFloors(request, buildingId, query, false);
   }
 }
 
@@ -49,7 +60,8 @@ export class AdminBuildingController {
   detail(
     @Req() request: Request,
     @Param('id') id: string,
-    @Query() query: unknown) {
+    @Query() query: unknown
+  ) {
     noBody(request);
     reviewObject(query, [], []);
     return this.buildings.detail(request, id, true);
@@ -109,5 +121,39 @@ export class AdminBuildingController {
   ) {
     reviewObject(query, [], []);
     return this.buildings.changeStatus(request, id, body, true);
+  }
+
+  @Get(':buildingId/floors')
+  floors(
+    @Req() request: Request,
+    @Param('buildingId') buildingId: string,
+    @Query() query: unknown
+  ) {
+    noBody(request);
+    return this.buildings.listFloors(request, buildingId, query, true);
+  }
+
+  @Post(':buildingId/floors')
+  @HttpCode(201)
+  createFloor(
+    @Req() request: Request,
+    @Param('buildingId') buildingId: string,
+    @Body() body: unknown,
+    @Query() query: unknown
+  ) {
+    reviewObject(query, [], []);
+    return this.buildings.createFloor(request, buildingId, body);
+  }
+
+  @Patch(':buildingId/floors/:floorId')
+  updateFloor(
+    @Req() request: Request,
+    @Param('buildingId') buildingId: string,
+    @Param('floorId') floorId: string,
+    @Body() body: unknown,
+    @Query() query: unknown
+  ) {
+    reviewObject(query, [], []);
+    return this.buildings.updateFloor(request, buildingId, floorId, body);
   }
 }

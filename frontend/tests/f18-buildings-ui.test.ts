@@ -37,9 +37,9 @@ test('F18 forms omit server-owned fields/UTF16 maxlength, APG initial tab expose
     }));
     assert.match(detail, /role="tablist"[^>]*aria-label="건물 상세 영역"/);
     const tabs = detail.match(/<button\b[^>]*role="tab"[^>]*>/g)!;
-    assert.equal(tabs.length, 4);
+    assert.equal(tabs.length, 5);
     assert.equal(tabs.filter((tab) => tab.includes('aria-selected="true"')).length, 1);
-    assert.equal((detail.match(/role="tabpanel"/g) || []).length, 4);
+    assert.equal((detail.match(/role="tabpanel"/g) || []).length, 5);
     for (const tab of tabs) {
       const id = tab.match(/id="([^"]+)"/)![1];
       const panel = tab.match(/aria-controls="([^"]+)"/)![1];
@@ -50,10 +50,10 @@ test('F18 forms omit server-owned fields/UTF16 maxlength, APG initial tab expose
     assert.ok(detail.includes(new Date(building.createdAt).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })));
     assert.match(detail, /class="building-fields"/);
     assert.doesNotMatch(detail, /application-fields/);
-    assert.equal(pages.buildingTabIndex(0, 'ArrowLeft'), 3);
-    assert.equal(pages.buildingTabIndex(3, 'ArrowRight'), 0);
+    assert.equal(pages.buildingTabIndex(0, 'ArrowLeft'), 4);
+    assert.equal(pages.buildingTabIndex(4, 'ArrowRight'), 0);
     assert.equal(pages.buildingTabIndex(1, 'Home'), 0);
-    assert.equal(pages.buildingTabIndex(1, 'End'), 3);
+    assert.equal(pages.buildingTabIndex(1, 'End'), 4);
     assert.equal(pages.buildingTabIndex(1, 'Tab'), null);
     const event: BuildingEvent = {
       id: building.id, action: 'UPDATED', previousVersion: 1, nextVersion: 2,

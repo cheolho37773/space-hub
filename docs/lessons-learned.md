@@ -254,6 +254,12 @@ UI02 메뉴 기능은 최초 통과했으나 촬영 helper의 blur가 팝업을 
 
 무쿠키 및 invalid 쿠키의 동시 신규 발급은 재사용만으로 해결되지 않아 실제 HTTP에서 불일치403이 남았다. 이 결과를 해결 PASS로 바꾸지 않았으며 사용자 실제 요청 순서는 미확정으로 남겼다. 회차는 합성 재현1·개발 회귀2·독립 QA3으로 공유했고 추가 실행을 멈췄다. [QA 원본](../qa/reports/CSRF01/runs.md)·[backend 인계](../backend/docs/csrf01-post-logout-login.md)를 근거로 [QA Workflow](../workflows/qa-feature.md)에 반영한다.
 
+## F19-FIXTURE-01: 제한 계정 대역은 전체 상태 조합을 유지
+
+F19 frontend 선택9건 중 제한 계정1건이 요청 전에 strict parseAuth에서 실패했다. access만 바꾸고 F11 flag/expiry·SELF_ONLY 회원 상태·RECOVERY/MFA assurance/fresh를 맞추지 않은 테스트 대역이 원인이었다. 제품 코드는 변경하지 않고 상태 조합을 기존 계약에 맞춘 해당1건만2차에 통과시켰으며 성공8건/타입은 반복하지 않았다. [frontend 인계](../frontend/docs/f19-floors.md)·[QA 원본](../qa/reports/F19/runs.md)을 근거로 기존 대역 타입 검토에 상태 조합 대조를 추가한다.
+
+그 밖의 backend 생성/build/선택/test·dev migration/HTTP와 독립 API3그룹·UI는 모두 최초 통과했다. 전체 auth/Google/CSRF01/UI02 검사를 반복하지 않았고 두 모드/두 폭의 대표 PNG4장만 생성했다. 정량 사용량은 OPS04 경계 충돌로 집계하지 못하므로 토큰 과소모 비율·절감률을 추정하지 않는다.
+
 ## 기록 규칙
 
 - 토큰·저장 비용을 줄이기 위해 관련 구간·요약·근거 위치만 남긴다.

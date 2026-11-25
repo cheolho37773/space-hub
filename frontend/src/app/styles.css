@@ -1053,7 +1053,7 @@ h1, h2, h3, p { margin: 0; }
 }
 .building-detail-tabs {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 4px;
   padding: 4px;
   border-radius: 10px;
@@ -1387,5 +1387,104 @@ input[type="checkbox"], input[type="radio"] {
   }
   .bootstrap-toolbar {
     padding-inline: 16px;
+  }
+}
+
+
+/* F19: 층 목록/단일 편집 폼은 선택한 건물 상세 안에서만 사용한다. */
+.building-detail-tabs.building-public-tabs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.floor-section {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.floor-section-heading {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.floor-section-heading h3 {
+  margin: 0 0 8px;
+}
+.floor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.floor-actions .button {
+  white-space: nowrap;
+}
+.floor-list {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.floor-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--subtle-surface);
+}
+.floor-list-item > div {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.floor-list-item strong {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.floor-list-item small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.floor-list-item .button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.floor-readonly-note, .floor-message {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--canvas);
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.floor-form {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--accent-border);
+  border-radius: 10px;
+  background: var(--raised-surface);
+}
+.floor-form h4 {
+  margin: 0;
+  font-size: 15px;
+}
+.floor-form .review-actions {
+  margin: 0;
+}
+@media (max-width: 480px) {
+  .floor-section-heading, .floor-actions {
+    gap: 10px;
+  }
+  .floor-form {
+    padding: 14px;
+  }
+  .floor-form input {
+    width: 100%;
+    font-size: 16px;
   }
 }

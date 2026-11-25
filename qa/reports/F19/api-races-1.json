@@ -1,0 +1,29 @@
+{
+  "feature": "F19",
+  "scope": "races",
+  "attempt": 1,
+  "timestamp": "2026-11-25T07:01:45.677Z",
+  "result": "PASS",
+  "retry": 0,
+  "observations": [
+    {
+      "concurrentCreateNameOneWinner": true,
+      "concurrentSameFloorVersionOneWinner": true,
+      "concurrentRenameOneWinner": true,
+      "failedMutationAndEventRolledBack": true,
+      "buildingVersionUnchanged": true,
+      "actualConcurrentRequests": true,
+      "exactLockOrderNotObserved": true
+    },
+    {
+      "buildingReads": 0,
+      "buildingWrites": 9,
+      "sharedWriteIpLimit": 20,
+      "quotaExhaustion": false,
+      "rawLogGuard": true
+    }
+  ],
+  "ownedCleanupAndBaseline": true,
+  "realTestDatabase": true,
+  "remoteGoogle": false
+}

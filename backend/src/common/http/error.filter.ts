@@ -2,6 +2,9 @@ import { Catch, HttpException, type ArgumentsHost, type ExceptionFilter } from '
 import type { Response } from 'express';
 
 const AUTH_ERRORS: Record<string, [number, string]> = {
+  FLOOR_NOT_FOUND: [404, 'Floor not found'],
+  FLOOR_NAME_CONFLICT: [409, 'Floor name unavailable'],
+  FLOOR_VERSION_CONFLICT: [409, 'Floor changed'],
   BUILDING_NOT_FOUND: [404, 'Building not found'],
   BUILDING_NAME_CONFLICT: [409, 'Building name unavailable'],
   BUILDING_VERSION_CONFLICT: [409, 'Building changed'],
