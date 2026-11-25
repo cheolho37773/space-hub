@@ -9,7 +9,11 @@ const attempt = process.argv[2];
 const scope = process.argv[3];
 const captureOnly = process.argv[4] === 'capture-only';
 const authTail = process.argv[4] === 'auth-tail';
-if (!/^[123]$/.test(attempt ?? '') || !['popup', 'auth', 'theme', 'coverage'].includes(scope)) throw new Error('Explicit UI02 scope required');
+const headerOnly = process.argv[4] === 'header-only';
+const menuLogoutOnly = process.argv[4] === 'menu-logout-only';
+if (headerOnly && (scope !== 'popup' || attempt !== '3')) throw new Error('UI02 header uses shared popup attempt 3');
+if (menuLogoutOnly && (scope !== 'popup' || attempt !== '4')) throw new Error('UI02 menu logout uses approved popup attempt 4');
+if ((!/^[123]$/.test(attempt ?? '') && !menuLogoutOnly) || !['popup', 'auth', 'theme', 'coverage'].includes(scope)) throw new Error('Explicit UI02 scope required');
 const fixture = ui02Preview();
 const check = value => assert.equal(Boolean(value), true);
 const web = 'http://127.0.0.1:5174';
@@ -256,6 +260,181 @@ async function contrast(route, selectedTheme) {
     && data.rootFilter === 'none' && data.bodyFilter === 'none');
 }
 
+async function headerRevision() {
+  mkdirSync(new URL('../artifacts/UI02/header-r3/', import.meta.url), { recursive: true, mode: 0o700 });
+  for (const width of [1440, 360]) {
+    await go('/account', 'long', width);
+    for (const selectedTheme of ['light', 'dark']) {
+      stage = `header-prepare-${width}-${selectedTheme}`;
+      await setTheme(selectedTheme); await popup(false);
+      const closed = await inspect((name, email) => {
+        const trigger = document.querySelector('.account-trigger');
+        const theme = document.querySelector('.theme-switch');
+        const logout = document.querySelector('.top-logout');
+        const rects = [theme, trigger, logout].map(node => node.getBoundingClientRect());
+        return { noSummaryWhenClosed: !document.querySelector('.account-popover-summary'),
+          noVisualTriggerEmail: !trigger.querySelector('small') && !trigger.textContent.includes(email),
+          fullAccessibleName: trigger.getAttribute('aria-label').includes(name) && trigger.getAttribute('aria-label').includes(email),
+          rawNameUnchanged: trigger.querySelector('strong').textContent === name,
+          ellipsis: getComputedStyle(trigger.querySelector('strong')).textOverflow === 'ellipsis',
+          themeIconOnly: theme.textContent.trim() === '' && !!theme.querySelector('svg'),
+          themeAccessibleTitle: !!theme.getAttribute('aria-label') && theme.title === theme.getAttribute('aria-label'),
+          iconWidth: rects[0].width, heights: rects.map(rect => rect.height),
+          radii: [theme, trigger, logout].map(node => getComputedStyle(node).borderRadius),
+          transparentTriggerBorder: getComputedStyle(trigger).borderTopColor === 'rgba(0, 0, 0, 0)',
+          logoutLineBorder: getComputedStyle(logout).borderTopColor !== 'rgba(0, 0, 0, 0)',
+          insideViewport: rects.every(rect => rect.left >= 0 && rect.right <= innerWidth),
+          overflow: document.documentElement.scrollWidth > innerWidth };
+      }, current().user.name, current().user.email);
+      check(closed.noSummaryWhenClosed && closed.noVisualTriggerEmail && closed.fullAccessibleName && closed.rawNameUnchanged
+        && closed.ellipsis && closed.themeIconOnly && closed.themeAccessibleTitle && closed.iconWidth === 44
+        && closed.heights.every(height => height === 44) && closed.radii.every(value => value === '9px')
+        && closed.transparentTriggerBorder && closed.logoutLineBorder && closed.insideViewport && !closed.overflow);
+      stage = `header-hover-focus-${width}-${selectedTheme}`;
+      const point = await inspect(() => { const rect = document.querySelector('.account-trigger').getBoundingClientRect();
+        return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 }; });
+      await browser.send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...point });
+      check(await inspect(() => document.querySelector('.account-trigger').matches(':hover')));
+      await inspect(() => document.querySelector('.theme-switch').focus()); await key('Tab', 'Tab', 9);
+      check(await inspect(() => { const node = document.querySelector('.account-trigger');
+        return document.activeElement === node && node.matches(':focus-visible') && parseFloat(getComputedStyle(node).outlineWidth) >= 3; }));
+      await key('Enter', 'Enter', 13, '\r');
+      await wait(() => inspect(() => !!document.querySelector('.account-popover-summary')));
+      const opened = await inspect((name, email) => {
+        const popup = document.querySelector('.account-popover'); const rect = popup.getBoundingClientRect();
+        const summary = document.querySelector('.account-popover-summary');
+        const strong = summary.querySelector('strong'); const small = summary.querySelector('small');
+        return { fullSummaryName: strong.textContent === name, fullSummaryEmail: small.textContent === email,
+          wrapping: getComputedStyle(summary).overflowWrap === 'anywhere',
+          summaryNoHorizontalOverflow: summary.scrollWidth <= summary.clientWidth && strong.scrollWidth <= strong.clientWidth && small.scrollWidth <= small.clientWidth,
+          popupInside: rect.left >= 0 && rect.right <= innerWidth && rect.bottom <= innerHeight,
+          currentAccountOnly: document.querySelectorAll('.account-popover [aria-current="page"]').length === 1
+            && document.querySelector('.account-popover [aria-current="page"]').getAttribute('href') === '/account',
+          open: document.querySelector('.account-trigger').getAttribute('aria-expanded') === 'true' };
+      }, current().user.name, current().user.email);
+      check(opened.fullSummaryName && opened.fullSummaryEmail && opened.wrapping && opened.summaryNoHorizontalOverflow
+        && opened.popupInside && opened.currentAccountOnly && opened.open);
+      stage = `header-capture-${width}-${selectedTheme}`;
+      await inspect(async () => { await document.fonts.ready; });
+      await inspect(() => { const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let node;
+        while ((node = walker.nextNode())) if (node.textContent.includes('@')) node.parentElement.style.visibility = 'hidden'; });
+      check(await inspect(values => document.querySelector('.account-trigger').getAttribute('aria-expanded') === 'true'
+        && !!document.querySelector('.account-popover-summary') && ![...document.querySelectorAll('input,textarea')].some(node => node.value)
+        && values.every(value => !document.body.innerText.includes(value)), fixture.privateValues));
+      const height = await inspect(() => Math.min(innerHeight, document.querySelector('.account-popover').getBoundingClientRect().bottom + scrollY + 16));
+      const shot = await browser.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true,
+        clip: { x: 0, y: 0, width, height, scale: 1 } });
+      const file = `header-r3/header-${width}-${selectedTheme}.png`;
+      writeFileSync(new URL('../artifacts/UI02/' + file, import.meta.url), Buffer.from(shot.data, 'base64'), { mode: 0o600 });
+      captures.push({ file, syntheticData: true, emailMasked: true, popupFocusPreserved: true, headerRevisionOnly: true });
+      stage = `header-close-focus-${width}-${selectedTheme}`;
+      await key('Escape', 'Escape', 27);
+      check(await inspect(() => document.activeElement === document.querySelector('.account-trigger') && !document.querySelector('.account-popover-summary')));
+      await key(' ', 'Space', 32, ' '); await wait(() => inspect(() => !!document.querySelector('.account-popover-summary')));
+      await pointer('.theme-switch');
+      check(await inspect(() => document.activeElement === document.querySelector('.theme-switch') && !document.querySelector('.account-popover-summary')));
+      observations.push({ headerWidth: width, theme: selectedTheme, closed, opened, hoverAndNativeFocus: true,
+        escapeReturnsTrigger: true, outsidePreservesTargetFocus: true });
+    }
+  }
+  observations.push({ previousAuthMatrixAndThemeAndFortyRoutesReused: true, backendAndCsrfNotRun: true });
+}
+
+async function menuLogoutRevision() {
+  mkdirSync(new URL('../artifacts/UI02/menu-r4/', import.meta.url), { recursive: true, mode: 0o700 });
+  for (const [width, selectedTheme, activation] of [[1440, 'light', 'Enter'], [360, 'dark', 'Space']]) {
+    await go('/account', 'long', width);
+    await setTheme(selectedTheme);
+    stage = `menu-logout-closed-${width}`;
+    check(await inspect(() => !document.querySelector('.top-logout,.account-menu-logout,.account-popover nav')));
+    await inspect(() => document.querySelector('.account-trigger').focus());
+    await key('Tab', 'Tab', 9);
+    check(await inspect(() => !document.activeElement?.matches('.account-menu-logout') && !document.querySelector('.account-menu-logout')));
+    await inspect(() => document.querySelector('.account-trigger').focus());
+    await key('Enter', 'Enter', 13, '\r');
+    await wait(() => inspect(() => !!document.querySelector('.account-menu-logout')));
+    stage = `menu-logout-layout-${width}`;
+    const layout = await inspect(() => {
+      const nav = document.querySelector('nav[aria-label="나의 계정 메뉴"]');
+      const section = nav.querySelector('.account-logout-section');
+      const button = section.querySelector('.account-menu-logout');
+      const links = [...nav.querySelectorAll('a')];
+      const rect = button.getBoundingClientRect();
+      const popup = document.querySelector('.account-popover').getBoundingClientRect();
+      return { singleButton: document.querySelectorAll('.account-menu-logout').length === 1,
+        noOutsideLogout: !document.querySelector('.top-logout'),
+        lastSection: nav.lastElementChild === section && section.lastElementChild === button,
+        linksBeforeLogout: links.length > 0 && links.every(link => !!(link.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING)),
+        buttonType: button.type === 'button', label: button.textContent.trim() === '로그아웃',
+        divider: parseFloat(getComputedStyle(section).borderTopWidth) === 1,
+        height: rect.height, width: rect.width, links: links.length,
+        belowLinks: rect.top >= links.at(-1).getBoundingClientRect().bottom,
+        popupInside: popup.left >= 0 && popup.right <= innerWidth && popup.bottom <= innerHeight,
+        overflow: document.documentElement.scrollWidth > innerWidth,
+        activeAccount: nav.querySelectorAll('[aria-current="page"]').length === 1
+          && nav.querySelector('[aria-current="page"]').getAttribute('href') === '/account' };
+    });
+    observations.push({ menuLogoutWidth: width, theme: selectedTheme, layout });
+    check(layout.singleButton && layout.noOutsideLogout && layout.lastSection && layout.linksBeforeLogout
+      && layout.buttonType && layout.label && layout.divider && layout.height >= 44 && layout.belowLinks
+      && layout.popupInside && !layout.overflow && layout.activeAccount);
+    stage = `menu-logout-native-focus-${width}`;
+    for (let index = 0; index <= layout.links; index++) await key('Tab', 'Tab', 9);
+    check(await inspect(() => { const node = document.querySelector('.account-menu-logout');
+      return document.activeElement === node && node.matches(':focus-visible') && parseFloat(getComputedStyle(node).outlineWidth) >= 3; }));
+    await key('Escape', 'Escape', 27);
+    check(await inspect(() => document.activeElement === document.querySelector('.account-trigger') && !document.querySelector('.account-menu-logout')));
+    await key('Enter', 'Enter', 13, '\r');
+    await wait(() => inspect(() => !!document.querySelector('.account-menu-logout')));
+    for (let index = 0; index <= layout.links; index++) await key('Tab', 'Tab', 9);
+    stage = `menu-logout-capture-${width}`;
+    await inspect(async () => {
+      await document.fonts.ready;
+      document.querySelector('.account-popover-summary small').style.visibility = 'hidden';
+    });
+    check(await inspect(values => document.activeElement === document.querySelector('.account-menu-logout')
+      && !!document.querySelector('.account-popover nav') && !document.querySelector('.mfa-secret,.mfa-qr,.recovery-code-list,.temporary-password')
+      && ![...document.querySelectorAll('input,textarea')].some(node => node.value)
+      && values.every(value => !document.body.innerText.includes(value)), fixture.privateValues));
+    const height = await inspect(() => Math.min(innerHeight, document.querySelector('.account-popover').getBoundingClientRect().bottom + scrollY + 16));
+    const shot = await browser.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true,
+      clip: { x: 0, y: 0, width, height, scale: 1 } });
+    const file = `menu-r4/menu-logout-${width}-${selectedTheme}.png`;
+    writeFileSync(new URL('../artifacts/UI02/' + file, import.meta.url), Buffer.from(shot.data, 'base64'), { mode: 0o600 });
+    captures.push({ file, syntheticData: true, emailMasked: true, popupFocusPreserved: true });
+    const before = count('/api/auth/logout', 'POST');
+    const before204 = logout204;
+    const beforeAnonymous = anonymousReads;
+    await inspect(() => {
+      window.__menuLogoutClick = { count: 0, trusted: false };
+      document.querySelector('.account-menu-logout').addEventListener('click', event => {
+        window.__menuLogoutClick.count++;
+        window.__menuLogoutClick.trusted = event.isTrusted;
+      });
+    });
+    holdPath = '/api/auth/logout';
+    stage = `menu-logout-native-${activation}-${width}`;
+    if (activation === 'Enter') await key('Enter', 'Enter', 13, '\r');
+    else await key(' ', 'Space', 32, ' ');
+    await wait(() => !!held);
+    check(await inspect(() => window.__menuLogoutClick.count === 1 && window.__menuLogoutClick.trusted
+      && !document.querySelector('.account-menu-logout,.account-popover nav')));
+    check(count('/api/auth/logout', 'POST') === before + 1);
+    const pending = held;
+    held = null;
+    await reply(pending.requestId, ...pending.value);
+    stage = `menu-logout-anonymous-ready-${width}`;
+    await wait(() => logout204 === before204 + 1 && anonymousReads > beforeAnonymous);
+    await wait(() => inspect(() => !!document.querySelector('a[href="/login"]')
+      && !document.querySelector('.account-trigger,.account-menu-logout,.account-popover nav')));
+    check(count('/api/auth/logout', 'POST') === before + 1);
+    observations.push({ menuLogoutWidth: width, theme: selectedTheme, closedDomAndTabExcluded: true,
+      nativeTabFocus: true, escapeReturnsTrigger: true, activation, trustedClickOne: true,
+      syntheticPostOne: true, response204: true, anonymousReady: true });
+  }
+  observations.push({ previousAuthThemeCoverageAndCsrfReused: true, realApiWrites: 0 });
+}
+
 try {
   mkdirSync(new URL('../artifacts/UI02/', import.meta.url), { recursive: true, mode: 0o700 });
   browser = await createBrowser(mkdtempSync(join(new URL('../artifacts/UI02/', import.meta.url).pathname, 'chrome-')));
@@ -280,7 +459,9 @@ try {
   });
   await browser.send('Fetch.enable', { patterns: [{ urlPattern: '*', requestStage: 'Request' }] });
   await bootstrap();
-  if (scope === 'popup') {
+  if (scope === 'popup' && menuLogoutOnly) await menuLogoutRevision();
+  else if (scope === 'popup' && headerOnly) await headerRevision();
+  else if (scope === 'popup') {
     if (!captureOnly) {
     await go('/account', 'member');
     check(await inspect(() => document.querySelector('.account-trigger')?.getAttribute('aria-expanded') === 'false'
@@ -468,7 +649,7 @@ try {
   })) }); } catch {}
 } finally {
   if (browser) await browser.close();
-  const report = { feature: 'UI02', scope, captureOnly, authTail, attempt: Number(attempt), timestamp: new Date().toISOString(),
+  const report = { feature: 'UI02', scope, captureOnly, authTail, headerOnly, menuLogoutOnly, attempt: Number(attempt), timestamp: new Date().toISOString(),
     result: process.exitCode ? 'FAIL' : 'PASS', retry: 0, observations, captures, blocked, fixtureFault: fault, realApiWrites: 0,
     remoteGoogle: false, realDatabase: false };
   const serialized = JSON.stringify(report, null, 2) + '\n'; check(fixture.privateValues.every(value => !serialized.includes(value)));

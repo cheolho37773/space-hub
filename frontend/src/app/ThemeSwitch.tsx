@@ -26,10 +26,13 @@ export function ThemeSwitch() {
     return () => window.removeEventListener('storage', sync);
   }, []);
 
+  const label = `현재 ${theme === 'dark' ? '다크' : '라이트'} 모드 · ${theme === 'dark' ? '라이트' : '다크'} 모드로 전환`;
+
   return <button
     className="theme-switch"
     type="button"
-    aria-label={`현재 ${theme === 'dark' ? '다크' : '라이트'} 모드 · ${theme === 'dark' ? '라이트' : '다크'} 모드로 전환`}
+    aria-label={label}
+    title={label}
     onClick={() => {
       const next = theme === 'dark' ? 'light' : 'dark';
       applyTheme(next, document);
@@ -45,6 +48,5 @@ export function ThemeSwitch() {
       name={theme === 'dark' ? 'moon' : 'sun'}
       size={18}
     />
-    <span>{theme === 'dark' ? '다크' : '라이트'}</span>
   </button>;
 }

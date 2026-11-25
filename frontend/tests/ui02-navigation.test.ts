@@ -44,9 +44,13 @@ test('UI02 기존 상태별 계정 링크와 경로 강조를 보존하고 직�
     for (const path of ['/account', '/account/password', '/security/login-methods/complete', '/security/mfa/recover', '/security/recovery-codes']) {
       assert.equal(pages.accountLinks(admin).filter((link) => pages.accountLinkActive(link, path)).length, 1);
       const links = renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: [path] },
-        createElement(pages.AccountLinks, { auth: admin, pathname: path, onNavigate: () => {} })));
+        createElement(pages.AccountLinks, { auth: admin, pathname: path, onNavigate: () => {}, onLogout: () => {} })));
       assert.equal((links.match(/aria-current="page"/g) || []).length, 1);
       assert.match(links, /href="\/security\/mfa"/);
+      assert.equal((links.match(/class="account-menu-logout"/g) || []).length, 1);
+      assert.match(links, /<button[^>]*type="button"[^>]*class="account-menu-logout"/);
+      assert.ok(links.indexOf('account-logout-section') > links.lastIndexOf('</a>'));
+      assert.doesNotMatch(links.slice(links.indexOf('account-menu-logout')), /<a /);
 
       const markup = renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: [path] },
         createElement(pages.AccountControls, {
@@ -55,9 +59,10 @@ test('UI02 기존 상태별 계정 링크와 경로 강조를 보존하고 직�
         })));
       assert.match(markup, /aria-expanded="false"/);
       assert.match(markup, /class="account-popover"[^>]*hidden=""/);
-      assert.equal((markup.match(/로그아웃<\/span>/g) || []).length, 1);
+      assert.equal((markup.match(/로그아웃<\/span>/g) || []).length, 0);
       assert.doesNotMatch(markup, /<nav|role="menu"|href=/);
       assert.ok(markup.includes(admin.user!.email));
+      assert.doesNotMatch(markup, /account-popover-summary|account-menu-logout|top-logout|<small>/);
     }
     for (const restriction of [{ ready: false }, { busy: true }, { logoutUncertain: true }, { auth: null }]) {
       const hidden = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(pages.AccountControls, {
@@ -72,6 +77,10 @@ test('UI02 기존 상태별 계정 링크와 경로 강조를 보존하고 직�
     assert.match(page('/account'), /현재 라이트 모드/);
     const publicPage = page('/login');
     assert.match(publicPage, /현재 라이트 모드/);
+    const themeButton = publicPage.match(/<button[^>]*class="theme-switch"[^>]*>[\s\S]*?<\/button>/)![0];
+    assert.match(themeButton, /title="현재 라이트 모드 · 다크 모드로 전환"/);
+    assert.match(themeButton, /<svg/);
+    assert.doesNotMatch(themeButton, /<span/);
     assert.doesNotMatch(publicPage, /sidebar-account|나의 계정 메뉴|top-logout/);
   } finally {
     await vite.close();

@@ -37,10 +37,11 @@ export function accountLinkActive(link: AccountLink, pathname: string): boolean 
     || (link.to === '/security/login-methods' && pathname === '/security/login-methods/complete');
 }
 
-export function AccountLinks({ auth, pathname, onNavigate }: {
+export function AccountLinks({ auth, pathname, onNavigate, onLogout }: {
   auth: AuthState;
   pathname: string;
   onNavigate: () => void;
+  onLogout: () => void;
 }) {
   return <nav aria-label="나의 계정 메뉴">
     {accountLinks(auth).map((link) => {
@@ -62,6 +63,19 @@ export function AccountLinks({ auth, pathname, onNavigate }: {
           onClick={onNavigate}
         >{link.label}</NavLink>;
     })}
+    <div className="account-logout-section">
+      <button
+        type="button"
+        className="account-menu-logout"
+        onClick={() => {
+          onNavigate();
+          onLogout();
+        }}
+      >
+        <Icon name="logout" size={18} />
+        <span>로그아웃</span>
+      </button>
+    </div>
   </nav>;
 }
 
@@ -155,7 +169,6 @@ export function AccountControls({ auth, ready, busy, logoutUncertain, mobileOpen
         >{[...auth.user.name][0]}</span>
         <span className="top-account-copy">
           <strong>{auth.user.name}</strong>
-          <small>{auth.user.email}</small>
         </span>
         <span className="account-chevron" aria-hidden="true">⌄</span>
       </button>
@@ -164,23 +177,19 @@ export function AccountControls({ auth, ready, busy, logoutUncertain, mobileOpen
         className="account-popover"
         hidden={!open}
       >
-        {open && <AccountLinks
-          auth={auth}
-          pathname={pathname}
-          onNavigate={() => setExpanded(null)}
-        />}
+        {open && <>
+          <div className="account-popover-summary">
+            <strong>{auth.user.name}</strong>
+            <small>{auth.user.email}</small>
+          </div>
+          <AccountLinks
+            auth={auth}
+            pathname={pathname}
+            onNavigate={() => setExpanded(null)}
+            onLogout={onLogout}
+          />
+        </>}
       </div>
     </div>
-    <button
-      type="button"
-      className="top-logout"
-      onClick={() => {
-        setExpanded(null);
-        onLogout();
-      }}
-    >
-      <Icon name="logout" size={18} />
-      <span>로그아웃</span>
-    </button>
   </div>;
 }

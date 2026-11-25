@@ -83,3 +83,48 @@ Google 버튼의 최초 dark 이미지 판독은 QA가 같은 원본을 다시 �
 모든 QA Chrome/profile·peer 탭·대역 요청 사용 종료를 확인한 뒤 frontend 소유 PID36723의 cwd/frontend·node Vite --mode qa·5174 listener를 재확인해 SIGTERM1회로 종료했다. exec66169 exit143,5174 listener 없음이다. 사용자5173/3000/9229 및 다른 프로세스는 조작하지 않았다. 새 서버/HTTP/빌드/테스트 실행0이다. QA 원본 링크는 최종 인계 시점에 존재하며 해당 소유자가 상세 기록을 마무리한다.
 
 **AC12 사용자 IntelliJ 수용은 대기다.** 상단 메뉴·로그아웃·모바일 및 두 모드/새로고침/로그인 전후 선호를 사용자가 확인하기 전 UI02 전체 완료로 표시하지 않는다.
+
+## 사용자 추천안 수용 후 상단 후속 보완
+
+사용자 ‘추천한 내용으로 수정해주세요.’를 반영한 PLAN-021 §1 후속 설계에 따라 `AccountControls.tsx`, `ThemeSwitch.tsx`, `styles.css`, `tests/ui02-navigation.test.ts`와 이 문서만 보완했다. auth 조건/route/handler/CSRF·테마 저장 정책·초기화·타 화면 색상은 변경하지 않았다. 기존 CSRF01 backend 작업·사용자 프로세스/Git/usage도 변경하지 않았다.
+
+계정 trigger는 아바타·한 줄 이름·화살표만 표시한다. 이름의 원문을 변경하지 않고 CSS ellipsis로 제한한다. 이메일은 trigger의 접근 가능한 이름에는 유지하지만 시각 자식에서는 제거했다. **팝업이 열린 때에만** `.account-popover-summary`가 전체 이름 strong·이메일 small을 표시하며 긴 문자열은 카드 안에서 자연스럽게 줄바꿈한다. 기존 링크/닫기/초점·계정 변경 동작은 동일하다.
+
+ThemeSwitch는44px icon-only 버튼이며 현재/전환 모드의 동일한 aria-label과 title을 제공한다. 상단 세 컨트롤은44px 높이·9px 곡률을 공유한다. 계정 평상시 테두리는 투명하고 hover/open 배경과 기존 focus로 식별하며 직접 로그아웃은 단일 버튼을 유지하되 line 토큰 테두리로 부드럽게 했다. 모바일은 icon 버튼과 사용자/로그아웃 그룹이 가능한 같은 행에 놓이고 긴 문자열은 계정 이름 영역만 축소된다.
+
+| 후속 범위 | 실제 명령 | 누적 회차·결과 |
+| --- | --- | --- |
+| 타입 | `pnpm typecheck` | 2차 PASS |
+| 계정 메뉴 영향 | `node --disable-warning=ExperimentalWarning --test --test-concurrency=1 tests/ui02-navigation.test.ts` | 2차1건 PASS |
+| 번들 | `pnpm build` | 2차 PASS,128 modules |
+
+닫힌 메뉴에 요약/시각 이메일이 없는 점과 아이콘 버튼의 title/aria-label·svg/문자 미노출을 기존 상태/SSR 기대에 추가했다. 기존 theme 정책5건/전체 routes·기능 suite는 반복하지 않았다. 열린 요약·실제44px/1440·360 긴 이름·메일/두 테마 시각은 QA popup 누적3차 한정 후속이며 개발자가 브라우저를 촬영하지 않았다.
+
+후속 소유 QA 웹은 `http://127.0.0.1:5174`, **PID95732/exec70346**, cwd frontend/node Vite --mode qa, `.cache/ui02/vite-refinement.log`, ready66ms다. 빈 포트 확인 뒤 기존 권한 맥락으로 시작했고 준비 HTTP 재검사는 하지 않았다. backend/DB 기동0·API는 모두 QA 대역이며 사용자5173/3000/9229는 조작하지 않았다. source는 위2차 PASS 상태로 동결하고 QA 사용 종료 후 frontend owner가 본인 웹만 정리한다. UI02 전체 수용은 여전히 AC12 사용자 확인 대기다.
+
+후속 QA 마감: [QA 원본](../../qa/reports/UI02/runs.md)의 header-only popup 누적3차 단1회 PASS(exit0,2026-11-25T03:31:19.248Z)를 인계받았다.1440/360 두 모드의44px/9px 곡률·닫힘/열림 전체 요약·아이콘/title/접근 이름·focus/Escape/outside·overflow0을 확인했고 QA가 `qa/artifacts/UI02/header-r3/`의 새 PNG4장을 직접 검토했다. 기존 이미지/인증·전체 화면/테마 정책·CSRF 검사 근거는 재사용해 반복하지 않았다.
+
+QA Chrome/profile·모든 대역 요청 사용 종료 뒤 소유 PID95732의 cwd/frontend·Vite --mode qa·5174 listener를 확인하고 SIGTERM1회로 정상 종료했다. exec70346 exit143·5174 listener 없음이며 사용자5173/3000/9229는 조작하지 않았다. 추가 제품 수정/검사/build/HTTP0, AC12 사용자 수용 대기를 유지한다.
+
+## v1.3 승인 변경 — 로그아웃을 팝업에 통합
+
+사용자 ‘승인 합니다.’로 승인된 PLAN-021 v1.3에 따라 `AccountControls.tsx`, scoped `styles.css`, 기존 `ui02-navigation.test.ts`와 이 문서만 수정했다. 앞선 v1.2의 ‘항상 직접 노출 로그아웃’은 **이번 요청으로 대체**한다. ThemeSwitch/테마 저장·초기화/CSRF/backend/API/AuthState/route·인증 조건은 변경하지 않았다.
+
+외부 `.top-logout`을 제거했다. 로그아웃은 열린 팝업의 `nav[aria-label="나의 계정 메뉴"]`에서 기존 링크 다음, `.account-logout-section`의 구분선 아래 마지막 `button.account-menu-logout[type=button]` 하나만 표시한다. AccountLinks가 열린 경우에만 렌더되므로 닫힌 메뉴에는 로그아웃 DOM/Tab 대상0이다. 버튼은 링크와 같은44px 조작 영역/좌우 padding·테마 토큰 및 logout 아이콘을 사용한다. 클릭은 기존 닫기 콜백(setExpanded(null))→onLogout()를 각 한 번 호출한다. Shell의 실제 controller.logout·busy/불확실 처리·서버 요청은 그대로다.
+
+외부 버튼 제거로 남는320px 그룹 예약을240px로 줄이고 외부 logout 선택자/단일 자식 gap만 정리했다. 모바일은 테마44px+계정 그룹의 가용 폭을 사용하며 기존 trigger 이름 말줄임·open 요약의 전체 이름/이메일 줄바꿈·팝업 최대 폭은 유지했다.
+
+| v1.3 범위 | 실제 명령 | 누적 결과 |
+| --- | --- | --- |
+| 타입 | `pnpm typecheck` | 3차 한정1회 PASS |
+| 계정 메뉴 선택 | `node --disable-warning=ExperimentalWarning --test --test-concurrency=1 tests/ui02-navigation.test.ts` | 3차 한정1회,1건 PASS |
+
+실제 package 명령·파일/props/렌더 구조를 확인하고 편집과 검증을 분리했다. 닫힌 SSR의 로그아웃 기대를0개로 변경하고 열린 링크 콘텐츠의 마지막 button/구분선 위치·단일 개수를 검사했다. 상태별 숨김/현재 경로 강조·아이콘 테마 조건도 보존됐다. build/전체 test/다른 route/초기화 검사는 추가 실행하지 않았고 기존 build2·선행 근거를 재사용한다. 따라서 생산 dist는 이번 JSX 수정으로 다시 생성하지 않았으며 실제 최신 모듈 확인은 Vite 기반 한정 QA가 담당한다.
+
+source 동결 후 소유5174를 준비했다. **PID20270/exec42678**, cwd frontend/node Vite --mode qa, `.cache/ui02/vite-v13.log`, ready67ms다. 빈 포트/명령·cwd를 확인하고 기존 권한 맥락으로 시작했으며 별도 HTTP 준비 재검사0이다. 사용자5173/3000/9229·실계정/DB·Git/계측/타 역할 파일 변경0이다.
+
+QA는 기존 popup/header 누적3차 뒤 승인된 **추가4차 단1회**로 열린 메뉴 마지막 로그아웃·상단 중복0·닫힌 Tab 제외·키보드 활성/POST1회·성공 상태만 검증한다. source 동결/DOM·회차·서비스를 인계했고 실제 대역 브라우저 결과/사용자 확인은 아직 대기다. 종료 통보 뒤 frontend owner가 소유 웹만 정리한다. 추가5차를 자동 실행하지 않는다.
+
+v1.3 최종 QA·서비스 마감: [QA 누적 원본](../../qa/reports/UI02/runs.md)의 승인된 popup 누적4차 단1회 PASS(exit0,2026-11-25T05:01:49.065Z)를 인계받았다.1440 Light/360 Dark의 메뉴 마지막 logout·상단 중복0·닫힌 DOM/Tab 제외·44px·native Tab/Escape/Enter/Space trusted click·각 합성 POST1/204/익명 ready를 확인했고 QA가 새 PNG2장을 직접 검토했다. 실제 backend/DB/실계정 검증은 아니며 기존 통과 범위/타입/build/HTTP를 반복하지 않았다.
+
+모든 Chrome/profile/대역 요청 사용 종료 뒤 소유 PID20270의 cwd/frontend·node Vite --mode qa·5174 listener를 재확인하고 SIGTERM1회로 정상 종료했다. exec42678 exit143·5174 listener 없음이다. 사용자5173/3000/9229는 조작하지 않았고 추가 검사/build/HTTP/서비스 재시작0이다. **v1.3 사용자 IntelliJ 수용은 대기**이며 전체 완료·push로 표시하지 않는다.

@@ -1,6 +1,50 @@
 # UI02 독립 QA 누적 원본
 
-**최신 판정: 독립 QA 완료·필수 자동/시각 미완료0·제품 수정0이다. popup 기능1PASS/촬영만2PASS, auth 첫QA기대불일치FAIL→실패·미도달만2PASS, theme/coverage 각첫PASS로 성공종료했다. 소유 QA5174 종료도 회수했다. 사용자 IntelliJ 수용 AC12는 root 후속 대기이며 UI02 전체 완료는 보류한다. backend/DB/실Google/실API 전송0이다.**
+## 최종 사용자 수용 · UI02 완료
+
+2026-11-25 사용자 **“네 확인하였습니다.”**를 v1.3 계정 메뉴 로그아웃 최종 화면 확인에 대한 수용 완료로 root가 인계했다. **AC12 PASS · UI02 전체 완료**로 판정한다. 이 수용은 사용자 보고 근거이며 agent가 IntelliJ 화면을 직접 관측한 검사가 아니다. 기존 자동/시각 검증 결과와 누적 회차·실제 UI/API 대역의 한계는 그대로 유지한다. 이번 마감은 문서만 갱신했으며 테스트/스크린샷/서비스/명령 재실행·Git push0이다. CSRF01/UI01/OPS04 상태는 변경하지 않는다. 아래의 수용 대기 표기는 당시 이력이다.
+
+## v1.3 로그아웃 팝업 통합 · 승인된 popup 누적4차
+
+2026-11-25 사용자 **“승인 합니다.”**로 PLAN-021 v1.3의 로그아웃 팝업 이동과 기존 popup/header 누적3차 뒤 **추가1회(누적4차)** 검증을 승인했다. frontend의 type3/nav 선택3(1건) PASS와 기존 build2를 재사용한다. 외부 `.top-logout` 제거·열린 메뉴 링크 다음 마지막 `.account-menu-logout`만 변경됐으며 인증/불확실 로그아웃/테마 정책은 불변이다. 소유5174 PID20270/exec42678/cwdfrontend/Viteqa·ready67ms 인계, 별도 HTTP 준비0이다.
+
+실행 명령은 `node qa/scripts/ui02-browser.mjs 4 popup menu-logout-only`다. 기존 실행기/합성 fixture의 한정 분기로 1440 Light·360 Dark 두 조건만 실행했다. 기존 인증10종/40route/테마 동기화/CSRF01·실API/DB/Google은 실행하지 않았다. 자동retry0·승인4차1회 성공 종료, 추가5차는 별도 승인 전 금지다.
+
+2026-11-25T05:01:49.065Z · exit0 **PASS**, [실행 결과](popup-4.json). 두 조건 모두 닫힌 DOM/Tab 제외·외부 로그아웃0·팝업 링크 뒤 마지막 버튼1/구분선/높이44px·팝업 viewport 내/overflow0·현재 링크1을 확인했다. 실제 native Tab으로 마지막 버튼 초점/3px focus-visible, Escape 닫기/trigger 복귀를 확인한 뒤 데스크톱 Enter·모바일 Space의 trusted click이 각1회 발생했다. 합성 로그아웃 POST를 지연한 동안 메뉴 폐기/POST1을 관측하고, 대역204와 후속 익명 session/로그인 링크 준비 완료 후에도 POST1임을 확인했다. 이 결과는 실제 제품 UI와 CDP API 대역이며 실제 서버 세션 철회/CSRF 쿠키 동기화 검증은 아니다. 전송 전 API 가로채기·외부/비API쓰기 차단, fixtureFault0·realApiWrites0이다.
+
+PNG 2장을 직접 `view_image`로 확인했다. 로그아웃이 링크 아래 구분선 뒤에 놓이고 초점 테두리가 보이며, 긴 이름/모바일 팝업의 줄바꿈과 수평 overflow0이 정상이다. 팝업 요약 이메일은 가렸고 배경 계정 본문의 주소는 `.invalid` 합성 데이터뿐이다. 실개인정보/입력 비밀/QR/OTP/복구코드는 없다. 이전 PNG를 덮어쓰지 않았다.
+
+- [1440 Light](../../artifacts/UI02/menu-r4/menu-logout-1440-light.png)
+- [360 Dark](../../artifacts/UI02/menu-r4/menu-logout-360-dark.png)
+
+Chrome/profile/대역 요청을 모두 정리했다. frontend owner는 소유 PID20270의 cwd/frontend·Viteqa·5174 listener를 확인한 뒤 SIGTERM1회 정상 종료·exec42678 exit143·5174 listener 없음을 인계했다. 종료 관측은 owner 보고 근거이며 QA가 서버를 직접 관리하지 않았다. 사용자5173/3000/9229 불간섭·추가 검사/build/HTTP0이다. 변경 파일은 기존 `qa/scripts/ui02-browser.mjs`의 승인4차 한정 분기·본 원본·결과 JSON/새 PNG2이며 제품 코드 직접 수정0이다.
+
+**최신 판정: v1.3 로그아웃 통합의 승인 popup/header 누적4차 단1회 PASS와 2026-11-25 사용자 보고 AC12 PASS를 합쳐 UI02 전체 완료로 판정한다. 기존 인증/테마/화면/불확실 로그아웃 근거를 재사용하며 필수 미완료0·추가 제품결함0이다. UI01/OPS04·CSRF01 잔여 경계는 별도로 유지한다. 추가5차/HTTP/DB/Git push/계측0이다.**
+
+## 상단 간소화 후속 · popup 누적3차 PASS
+
+2026-11-25 사용자 **“추천한 내용으로 수정해주세요.”** 요청과 [PLAN-021 §1 후속 설계](../../../docs/plans/PLAN-021-UI02-account-navigation.md)에 따라 frontend가계정trigger의시각email제거/원문접근이름유지·열릴때만전체이름/email요약·icon-only theme·44px/radius9/테두리간소화만보완했다. [frontend 후속 인계](../../../frontend/docs/ui02-account-navigation.md)의type2/nav영향test2(1건)/build2 PASS를재사용하며기존theme5건/40route·인증/CSRF01은반복하지않는다. 소유5174 PID95732/exec70346/cwdfrontend/Viteqa·ready66ms, 준비HTTP재검사0이다.
+
+기존popup기능1/촬영2에이어 `node qa/scripts/ui02-browser.mjs 3 popup header-only`를**누적3차한정1회**로준비했다. 자동retry0·실패시수정/4차전root경유사용자승인으로중단한다. 실제최종AccountControls/ThemeSwitch·CSS직계구조와요약조건/라벨/title을대조했다. 각1440/360·light/dark에서긴이름원문/ellipsis·시각email0·접근이름유지·closed요약0/open전체요약wrap·currentaccount1·icon-only44×44·세버튼44px/radius9·투명triggerborder/부드러운logoutborder·hover/focus/Enter/Escape/outside를한정검증한다.
+
+사진은새 qa/artifacts/UI02/header-r3/경로4개로상단/팝업영역만남기고기존사진을덮어쓰지않았다. full-name/email은마스킹전메모리boolean과폭을확인한뒤합성이메일만숨기고focus를그대로유지해촬영했다. 전API합성/외부쓰기전차단·backend/DB/Google/CSRF01/사용자포트/추가계측/Git0이다. 아래이전QA기록은그대로보존한다.
+
+### 누적3차 실제 결과·원본 이미지
+
+`node qa/scripts/ui02-browser.mjs 3 popup header-only` ·2026-11-25T03:31:19.248Z·exit0 PASS, [결과](popup-3.json). 자동retry0·단1회성공종료·popup 기본3회한도소진으로추가4차전사용자승인이필요하다. 이전인증/40route·테마동기화/초기paint/CSRF01검사는반복하지않았다.
+
+1440/360×light/dark 네조건모두아이콘버튼44×44·세컨트롤높이44/곡률9px,시각이메일제거/접근이름의전체이름·이메일유지·긴이름원문/ellipsis·닫힌요약0/열린전체요약wrap·현재account링크1개·viewport/가로overflow0을확인했다. 실제hover상태와기존hover CSS, nativeTab으로trigger :focus-visible/3px outline, Enter/Space열림·Escape초점복귀·바깥theme버튼초점보존을검증했다. hover색상의새전면대비검사로확대하지않고기존토큰/색상PASS를재사용한다.
+
+아래새PNG4개를모두 view_image로직접확인했다. 상단에서한줄이름만말줄임되고팝업에는긴전체이름이줄바꿈돼표시되며,icon-only theme·직접logout과focus가겹치지않는다. 이메일영역은촬영마스킹으로비어보이지만마스킹전에전체값/줄바꿈과영역폭을boolean으로확인했다. 촬영시blur0·입력/secret0·실제개인정보0이며새경로만사용했다.
+
+- [후속 상단1440 · light](../../artifacts/UI02/header-r3/header-1440-light.png)
+- [후속 상단1440 · dark](../../artifacts/UI02/header-r3/header-1440-dark.png)
+- [후속 상단360 · light](../../artifacts/UI02/header-r3/header-360-light.png)
+- [후속 상단360 · dark](../../artifacts/UI02/header-r3/header-360-dark.png)
+
+상단 후속 변경으로 영향받은 AC01/02/04/06/07/08/11을 위 한정 범위에서 PASS로 회수했다. 나머지 기존 AC 근거/한계는 재사용하며 AC12 사용자 IntelliJ 수용 대기다. 모든 Chrome/profile/합성 API 요청을 정리했다. frontend owner는 소유 PID95732의 cwd/frontend·Viteqa·5174 listener를 확인한 뒤 SIGTERM 1회 정상 종료·exec70346 exit143·5174 listener 없음을 인계했다. 종료 상태는 owner 보고 근거이며 QA가 직접 서버를 관리하지 않았다. 사용자5173/3000/9229 불간섭, 추가 제품/검사/build/HTTP0이다. 추가 제품결함0·QA 제품 직접 수정0·후속4차/원래 scope 재실행0이다.
+
+**v1.3 전 판정 이력: 사용자 추천안 상단 후속도 popup 누적3차 한정 PASS로 성공 종료했다. 기존 popup 기능1PASS/촬영2PASS·auth 실패 기대 보정 tail2PASS·theme/coverage 각 첫 PASS는 재사용하며 필수 자동/시각 미완료0·추가 제품결함0이다. 후속 소유5174 종료 인계를 회수했다. 사용자 IntelliJ 수용 AC12 대기로 UI02 전체 완료는 보류했다. backend/DB/실Google/실API·CSRF01 추가 실행0, UI01/OPS04 별도 대기를 유지했다.**
 
 기준 [PLAN-021 v1.2](../../../docs/plans/PLAN-021-UI02-account-navigation.md), 2026-11-25 사용자 **“PLAN-021 v1.2 UI02 승인합니다.”** 전체 승인 후 frontend source 동결·root 실행 gate를 회수했다. 기존 qa_f08/GPT-6.1 Sol high·qa/** 단일 작성자다. scope별 최초 실패 포함3회·자동retry0·성공종료/4차전 추가승인, 사용자 프로세스/실.env/Git/사용량수집/실DB·실Google0이다. UI01/OPS04별도대기·독립정량충돌/root관리 유지다.
 
