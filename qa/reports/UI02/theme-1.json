@@ -1,0 +1,83 @@
+{
+  "feature": "UI02",
+  "scope": "theme",
+  "captureOnly": false,
+  "authTail": false,
+  "attempt": 1,
+  "timestamp": "2026-11-25T00:26:08.206Z",
+  "result": "PASS",
+  "retry": 0,
+  "observations": [
+    {
+      "osDarkNoPreferenceDefaultsLight": true,
+      "savedDarkBeforeModule": {
+        "theme": "dark",
+        "background": "rgb(18, 21, 29)",
+        "colorScheme": "dark",
+        "meta": "#12151D",
+        "rootEmpty": true
+      },
+      "paintSamples": [
+        {
+          "phase": "attribute",
+          "theme": "dark",
+          "background": "rgb(18, 21, 29)",
+          "scheme": "dark",
+          "meta": "#12151D",
+          "appRendered": false
+        },
+        {
+          "phase": "first-paint",
+          "theme": "dark",
+          "background": "rgb(18, 21, 29)",
+          "scheme": "dark",
+          "meta": "#12151D",
+          "appRendered": false
+        },
+        {
+          "phase": "dom-ready",
+          "theme": "dark",
+          "background": "rgb(18, 21, 29)",
+          "scheme": "dark",
+          "meta": "#12151D",
+          "appRendered": false
+        },
+        {
+          "phase": "first-contentful-paint",
+          "theme": "dark",
+          "background": "rgb(18, 21, 29)",
+          "scheme": "dark",
+          "meta": "#12151D",
+          "appRendered": true
+        }
+      ],
+      "allSampledThemesDark": true,
+      "allDeviceFlashGuarantee": false
+    },
+    {
+      "storageCase": "invalid-enum",
+      "fallbackLightAndManualDark": true,
+      "authUnaffected": true
+    },
+    {
+      "storageCase": "getter",
+      "fallbackLightAndManualDark": true,
+      "authUnaffected": true
+    },
+    {
+      "storageCase": "methods",
+      "fallbackLightAndManualDark": true,
+      "authUnaffected": true
+    },
+    {
+      "trustedOtherTabStorageEvent": true,
+      "sameOriginIsolatedPeerClosed": true
+    }
+  ],
+  "captures": [],
+  "blocked": 0,
+  "fixtureFault": false,
+  "realApiWrites": 0,
+  "remoteGoogle": false,
+  "realDatabase": false
+}

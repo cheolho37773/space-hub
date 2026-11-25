@@ -256,7 +256,11 @@ export class AuthService {
 
     return this.state(
       actor,
-      actor ? this.security.sessionCsrf(actor.tokenHash) : this.security.anonymous(response)
+      actor ? this.security.sessionCsrf(actor.tokenHash) : this.security.anonymous(
+        response,
+        Date.now(),
+        this.security.cookie(request, this.security.csrfName)
+      )
     );
   }
 

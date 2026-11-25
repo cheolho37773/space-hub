@@ -1,0 +1,83 @@
+{
+  "feature": "UI02",
+  "scope": "auth",
+  "captureOnly": false,
+  "attempt": 1,
+  "timestamp": "2026-11-25T00:24:00.536Z",
+  "result": "FAIL",
+  "retry": 0,
+  "observations": [
+    {
+      "authState": "member",
+      "expectedLinkCount": 4,
+      "nativePopupMatch": true
+    },
+    {
+      "authState": "dual",
+      "expectedLinkCount": 4,
+      "nativePopupMatch": true
+    },
+    {
+      "authState": "google",
+      "expectedLinkCount": 3,
+      "nativePopupMatch": true
+    },
+    {
+      "authState": "admin",
+      "expectedLinkCount": 5,
+      "nativePopupMatch": true
+    },
+    {
+      "authState": "googleAdmin",
+      "expectedLinkCount": 5,
+      "nativePopupMatch": true
+    },
+    {
+      "authState": "pending",
+      "expectedLinkCount": 3,
+      "nativePopupMatch": true
+    },
+    {
+      "authState": "rejected",
+      "expectedLinkCount": 3,
+      "nativePopupMatch": true
+    },
+    {
+      "authState": "limited",
+      "expectedLinkCount": 2,
+      "nativePopupMatch": true
+    },
+    {
+      "authState": "mfa",
+      "expectedLinkCount": 5,
+      "nativePopupMatch": true
+    },
+    {
+      "authState": "recovery",
+      "expectedLinkCount": 4,
+      "nativePopupMatch": true
+    },
+    {
+      "failureStage": "pointer-ready-.top-logout",
+      "cdpMethod": null,
+      "cdpTimeout": false,
+      "classification": "WAIT_TIMEOUT"
+    },
+    {
+      "readiness": {
+        "trigger": false,
+        "popup": false,
+        "theme": "dark",
+        "themeButton": true,
+        "privateHeader": false,
+        "visibleInputs": 0
+      }
+    }
+  ],
+  "captures": [],
+  "blocked": 0,
+  "fixtureFault": false,
+  "realApiWrites": 0,
+  "remoteGoogle": false,
+  "realDatabase": false
+}

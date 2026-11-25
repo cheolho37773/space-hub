@@ -1,7 +1,9 @@
 export type IconName = 'home' | 'users' | 'shield' | 'login' | 'logout' | 'arrow'
-  | 'menu' | 'close' | 'activity' | 'review' | 'user' | 'check' | 'spaces' | 'database';
+  | 'sun' | 'moon' | 'menu' | 'close' | 'activity' | 'review' | 'user' | 'check' | 'spaces' | 'database';
 
 const paths: Record<IconName, string> = {
+  sun: 'M12 3v1M12 20v1M3 12h1M20 12h1M5.6 5.6l.7.7M17.7 17.7l.7.7M5.6 18.4l.7-.7M17.7 6.3l.7-.7M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z',
+  moon: 'M20.5 13A8.5 8.5 0 0 1 11 3.5 8.5 8.5 0 1 0 20.5 13Z',
   home: 'M3 10 12 3l9 7M5 9v11h5v-6h4v6h5V9',
   users: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M16 3a4 4 0 0 1 0 8M22 21v-2a4 4 0 0 0-3-3.87M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z',
   shield: 'M12 3 3.5 6.5v5c0 5.3 8.5 9.5 8.5 9.5s8.5-4.2 8.5-9.5v-5L12 3ZM8.5 12l2.5 2.5 4.5-5',

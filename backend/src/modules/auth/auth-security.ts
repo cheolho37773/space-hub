@@ -73,12 +73,25 @@ export class AuthSecurity {
   clearSession(response: Response): void {
     response.clearCookie(this.sessionName, this.options());
   }
-  anonymous(response: Response, now = Date.now()): string {
+  anonymous(response: Response, now = Date.now(), existingCookie?: string): string {
+    if (this.validAnonymous(existingCookie, now)) return existingCookie;
     const value = `${now}.${randomBytes(32).toString('base64url')}`;
     const signed = `${value}.${this.hmac('anonymous-csrf',value)}`;
     response.cookie(this.csrfName, signed, { ...this.options(), maxAge: 900000 });
     return signed;
   }
+
+  private validAnonymous(value: unknown, now: number): value is string {
+    if (typeof value !== 'string' || value.length > 200) return false;
+    const parts = value.split('.');
+    return parts.length === 3
+      && /^\d{13}$/.test(parts[0]!)
+      && /^[A-Za-z0-9_-]{43}$/.test(parts[1]!)
+      && Number(parts[0]) <= now
+      && now - Number(parts[0]) < 900000
+      && equal(parts[2]!, this.hmac('anonymous-csrf', `${parts[0]}.${parts[1]}`));
+  }
+
   sessionCsrf(hash: string): string {
     return this.hmac('session-csrf', hash);
   }
@@ -93,11 +106,8 @@ export class AuthSecurity {
       return;
     }
     const cookie = this.cookie(request, this.csrfName);
-    const parts = header.split('.');
-    if (!cookie || !equal(header, cookie) || parts.length !== 3 || !/^\d{13}$/.test(parts[0]!)
-      || !/^[A-Za-z0-9_-]{43}$/.test(parts[1]!)
-      || Number(parts[0]) > now
-      || now - Number(parts[0]) >= 900000
-      || !equal(parts[2]!, this.hmac('anonymous-csrf', `${parts[0]}.${parts[1]}`))) throw new AuthError('CSRF_INVALID', 403);
+    if (!cookie || !equal(header, cookie) || !this.validAnonymous(header, now)) {
+      throw new AuthError('CSRF_INVALID', 403);
+    }
   }
 }

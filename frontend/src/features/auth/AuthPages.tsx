@@ -235,90 +235,40 @@ export function AccountStatusPage() {
 }
 
 export function AuthNavigation() {
-  const { auth, busy, logoutUncertain, controller } = useAuth();
+  const { auth, busy, ready, logoutUncertain } = useAuth();
+  if (!ready || busy || logoutUncertain) {
+    return null;
+  }
 
-  return <div className="account-navigation">
-    {auth?.user
-      ? <>
-          <nav className="navigation" aria-label="계정 메뉴">
-            {auth.access !== 'PASSWORD_CHANGE_ONLY' && <NavLink to="/account">
-              <Icon name="user" />
-              <span>내 계정</span>
-            </NavLink>}
-            <NavLink to="/account-status">
-              <Icon name="user" />
-              <span>내 계정 상태</span>
-            </NavLink>
-            {auth.access === 'MEMBER' && auth.user.status === 'ACTIVE'
-              && auth.assurance !== 'RECOVERY_ONLY' && <NavLink to="/security/login-methods">
-              <Icon name="shield" />
-              <span>로그인 수단 관리</span>
-            </NavLink>}
-            {auth.access !== 'PASSWORD_CHANGE_ONLY' && auth.loginMethods.password && <NavLink to="/account/password">
-              <Icon name="shield" />
-              <span>비밀번호 변경</span>
-            </NavLink>}
-            {auth.access === 'PASSWORD_CHANGE_ONLY' && <NavLink to="/password-change-required">
-              <Icon name="shield" />
-              <span>비밀번호 최초 변경</span>
-            </NavLink>}
-            {auth.access !== 'PASSWORD_CHANGE_ONLY' && auth.mfa.required && <NavLink to="/security/mfa">
-              <Icon name="shield" />
-              <span>계정 보안</span>
-            </NavLink>}
-          </nav>
-          {canManage(auth) && <nav
-            className="navigation navigation--admin"
-            aria-label="운영 관리 메뉴"
-          >
-            <p className="navigation-label">운영 관리</p>
-            <NavLink to="/admin/membership-applications">
-              <Icon name="review" />
-              <span>가입 신청 심사</span>
-            </NavLink>
-            <NavLink to="/admin/buildings">
-              <Icon name="spaces" />
-              <span>건물 관리</span>
-            </NavLink>
-            <NavLink to="/admin/members">
-              <Icon name="users" />
-              <span>회원 관리</span>
-            </NavLink>
-            <NavLink to="/admin/password-reset-requests">
-              <Icon name="shield" />
-              <span>비밀번호 초기화 요청</span>
-            </NavLink>
-          </nav>}
-          <div className="sidebar-account">
-            <div
-              className="account-avatar"
-              aria-hidden="true"
-            >{auth.user.name.slice(0, 1)}</div>
-            <p className="current-user">
-              <span>{auth.user.name}</span>
-              <small>{auth.user.email}</small>
-            </p>
-          </div>
-          <Button
-            className="navigation-logout"
-            disabled={busy}
-            onClick={() => {
-              void controller.logout();
-            }}
-          >
-            <Icon name="logout" size={18} />
-            로그아웃
-          </Button>
-        </>
-      : logoutUncertain
-        ? <p className="auth-help">로그아웃 확인이 필요합니다.</p>
-        : busy
-          ? <p className="auth-help" role="status">로그인 상태 확인 중…</p>
-          : <nav className="navigation" aria-label="계정 메뉴">
-            <NavLink to="/login">
-              <Icon name="login" />
-              <span>로그인</span>
-            </NavLink>
-          </nav>}
-  </div>;
+  if (!auth?.user) {
+    return <nav className="navigation" aria-label="로그인 메뉴">
+      <NavLink to="/login">
+        <Icon name="login" />
+        <span>로그인</span>
+      </NavLink>
+    </nav>;
+  }
+
+  return canManage(auth) ? <nav
+    className="navigation navigation--admin"
+    aria-label="운영 관리 메뉴"
+  >
+    <p className="navigation-label">운영 관리</p>
+    <NavLink to="/admin/membership-applications">
+      <Icon name="review" />
+      <span>가입 신청 심사</span>
+    </NavLink>
+    <NavLink to="/admin/buildings">
+      <Icon name="spaces" />
+      <span>건물 관리</span>
+    </NavLink>
+    <NavLink to="/admin/members">
+      <Icon name="users" />
+      <span>회원 관리</span>
+    </NavLink>
+    <NavLink to="/admin/password-reset-requests">
+      <Icon name="shield" />
+      <span>비밀번호 초기화 요청</span>
+    </NavLink>
+  </nav> : null;
 }

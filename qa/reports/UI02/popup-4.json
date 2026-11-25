@@ -1,0 +1,109 @@
+{
+  "feature": "UI02",
+  "scope": "popup",
+  "captureOnly": false,
+  "authTail": false,
+  "headerOnly": false,
+  "menuLogoutOnly": true,
+  "attempt": 4,
+  "timestamp": "2026-11-25T05:01:49.065Z",
+  "result": "PASS",
+  "retry": 0,
+  "observations": [
+    {
+      "menuLogoutWidth": 1440,
+      "theme": "light",
+      "layout": {
+        "singleButton": true,
+        "noOutsideLogout": true,
+        "lastSection": true,
+        "linksBeforeLogout": true,
+        "buttonType": true,
+        "label": true,
+        "divider": true,
+        "height": 44,
+        "width": 266,
+        "links": 4,
+        "belowLinks": true,
+        "popupInside": true,
+        "overflow": false,
+        "activeAccount": true
+      }
+    },
+    {
+      "authResponse": "logout",
+      "status": 204
+    },
+    {
+      "menuLogoutWidth": 1440,
+      "theme": "light",
+      "closedDomAndTabExcluded": true,
+      "nativeTabFocus": true,
+      "escapeReturnsTrigger": true,
+      "activation": "Enter",
+      "trustedClickOne": true,
+      "syntheticPostOne": true,
+      "response204": true,
+      "anonymousReady": true
+    },
+    {
+      "menuLogoutWidth": 360,
+      "theme": "dark",
+      "layout": {
+        "singleButton": true,
+        "noOutsideLogout": true,
+        "lastSection": true,
+        "linksBeforeLogout": true,
+        "buttonType": true,
+        "label": true,
+        "divider": true,
+        "height": 44,
+        "width": 266,
+        "links": 4,
+        "belowLinks": true,
+        "popupInside": true,
+        "overflow": false,
+        "activeAccount": true
+      }
+    },
+    {
+      "authResponse": "logout",
+      "status": 204
+    },
+    {
+      "menuLogoutWidth": 360,
+      "theme": "dark",
+      "closedDomAndTabExcluded": true,
+      "nativeTabFocus": true,
+      "escapeReturnsTrigger": true,
+      "activation": "Space",
+      "trustedClickOne": true,
+      "syntheticPostOne": true,
+      "response204": true,
+      "anonymousReady": true
+    },
+    {
+      "previousAuthThemeCoverageAndCsrfReused": true,
+      "realApiWrites": 0
+    }
+  ],
+  "captures": [
+    {
+      "file": "menu-r4/menu-logout-1440-light.png",
+      "syntheticData": true,
+      "emailMasked": true,
+      "popupFocusPreserved": true
+    },
+    {
+      "file": "menu-r4/menu-logout-360-dark.png",
+      "syntheticData": true,
+      "emailMasked": true,
+      "popupFocusPreserved": true
+    }
+  ],
+  "blocked": 0,
+  "fixtureFault": false,
+  "realApiWrites": 0,
+  "remoteGoogle": false,
+  "realDatabase": false
+}
