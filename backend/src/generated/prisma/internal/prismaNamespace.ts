@@ -424,7 +424,9 @@ export const ModelName = {
   LoginMethodEvent: 'LoginMethodEvent',
   AccountEvent: 'AccountEvent',
   Building: 'Building',
-  BuildingEvent: 'BuildingEvent'
+  BuildingEvent: 'BuildingEvent',
+  Floor: 'Floor',
+  FloorEvent: 'FloorEvent'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -440,7 +442,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "foundationProbe" | "user" | "passwordCredential" | "memberSecurityEvent" | "bootstrapState" | "session" | "authThrottle" | "mfaFactor" | "mfaEnrollment" | "mfaRecoveryCode" | "offlineMfaRecoveryRequest" | "mfaSecurityEvent" | "membershipReview" | "membershipReviewEvent" | "memberStatusEvent" | "memberRoleEvent" | "passwordResetRequest" | "passwordResetEvent" | "providerIdentity" | "authBrowserContext" | "googleAuthFlow" | "googleSignupProof" | "loginMethodOperation" | "loginMethodFlow" | "loginMethodEvent" | "accountEvent" | "building" | "buildingEvent"
+    modelProps: "foundationProbe" | "user" | "passwordCredential" | "memberSecurityEvent" | "bootstrapState" | "session" | "authThrottle" | "mfaFactor" | "mfaEnrollment" | "mfaRecoveryCode" | "offlineMfaRecoveryRequest" | "mfaSecurityEvent" | "membershipReview" | "membershipReviewEvent" | "memberStatusEvent" | "memberRoleEvent" | "passwordResetRequest" | "passwordResetEvent" | "providerIdentity" | "authBrowserContext" | "googleAuthFlow" | "googleSignupProof" | "loginMethodOperation" | "loginMethodFlow" | "loginMethodEvent" | "accountEvent" | "building" | "buildingEvent" | "floor" | "floorEvent"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2516,6 +2518,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Floor: {
+      payload: Prisma.$FloorPayload<ExtArgs>
+      fields: Prisma.FloorFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FloorFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FloorPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FloorFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FloorPayload>
+        }
+        findFirst: {
+          args: Prisma.FloorFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FloorPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FloorFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FloorPayload>
+        }
+        findMany: {
+          args: Prisma.FloorFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FloorPayload>[]
+        }
+        create: {
+          args: Prisma.FloorCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FloorPayload>
+        }
+        createMany: {
+          args: Prisma.FloorCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FloorCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FloorPayload>[]
+        }
+        delete: {
+          args: Prisma.FloorDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FloorPayload>
+        }
+        update: {
+          args: Prisma.FloorUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FloorPayload>
+        }
+        deleteMany: {
+          args: Prisma.FloorDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FloorUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FloorUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FloorPayload>[]
+        }
+        upsert: {
+          args: Prisma.FloorUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FloorPayload>
+        }
+        aggregate: {
+          args: Prisma.FloorAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFloor>
+        }
+        groupBy: {
+          args: Prisma.FloorGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FloorGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FloorCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FloorCountAggregateOutputType> | number
+        }
+      }
+    }
+    FloorEvent: {
+      payload: Prisma.$FloorEventPayload<ExtArgs>
+      fields: Prisma.FloorEventFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FloorEventFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FloorEventPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FloorEventFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FloorEventPayload>
+        }
+        findFirst: {
+          args: Prisma.FloorEventFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FloorEventPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FloorEventFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FloorEventPayload>
+        }
+        findMany: {
+          args: Prisma.FloorEventFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FloorEventPayload>[]
+        }
+        create: {
+          args: Prisma.FloorEventCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FloorEventPayload>
+        }
+        createMany: {
+          args: Prisma.FloorEventCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FloorEventCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FloorEventPayload>[]
+        }
+        delete: {
+          args: Prisma.FloorEventDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FloorEventPayload>
+        }
+        update: {
+          args: Prisma.FloorEventUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FloorEventPayload>
+        }
+        deleteMany: {
+          args: Prisma.FloorEventDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FloorEventUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FloorEventUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FloorEventPayload>[]
+        }
+        upsert: {
+          args: Prisma.FloorEventUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FloorEventPayload>
+        }
+        aggregate: {
+          args: Prisma.FloorEventAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFloorEvent>
+        }
+        groupBy: {
+          args: Prisma.FloorEventGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FloorEventGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FloorEventCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FloorEventCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2959,6 +3109,34 @@ export const BuildingEventScalarFieldEnum = {
 export type BuildingEventScalarFieldEnum = (typeof BuildingEventScalarFieldEnum)[keyof typeof BuildingEventScalarFieldEnum]
 
 
+export const FloorScalarFieldEnum = {
+  id: 'id',
+  buildingId: 'buildingId',
+  name: 'name',
+  nameKey: 'nameKey',
+  sortOrder: 'sortOrder',
+  version: 'version',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FloorScalarFieldEnum = (typeof FloorScalarFieldEnum)[keyof typeof FloorScalarFieldEnum]
+
+
+export const FloorEventScalarFieldEnum = {
+  id: 'id',
+  floorId: 'floorId',
+  actorUserId: 'actorUserId',
+  action: 'action',
+  previousVersion: 'previousVersion',
+  nextVersion: 'nextVersion',
+  changedFields: 'changedFields',
+  createdAt: 'createdAt'
+} as const
+
+export type FloorEventScalarFieldEnum = (typeof FloorEventScalarFieldEnum)[keyof typeof FloorEventScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -3272,6 +3450,8 @@ export type GlobalOmitConfig = {
   accountEvent?: Prisma.AccountEventOmit
   building?: Prisma.BuildingOmit
   buildingEvent?: Prisma.BuildingEventOmit
+  floor?: Prisma.FloorOmit
+  floorEvent?: Prisma.FloorEventOmit
 }
 
 /* Types for Logging */

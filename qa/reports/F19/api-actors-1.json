@@ -1,0 +1,52 @@
+{
+  "feature": "F19",
+  "scope": "actors",
+  "attempt": 1,
+  "timestamp": "2026-11-25T07:02:19.479Z",
+  "result": "PASS",
+  "retry": 0,
+  "observations": [
+    {
+      "kind": "STATUS",
+      "realInitialGateEntered": true,
+      "finalSessionInvalid": true,
+      "floorAndEventsUnchanged": true,
+      "postgresWaitNotClaimed": true
+    },
+    {
+      "kind": "ROLE",
+      "realInitialGateEntered": true,
+      "finalSessionInvalid": true,
+      "floorAndEventsUnchanged": true,
+      "postgresWaitNotClaimed": true
+    },
+    {
+      "kind": "REVOKED",
+      "realInitialGateEntered": true,
+      "finalSessionInvalid": true,
+      "floorAndEventsUnchanged": true,
+      "postgresWaitNotClaimed": true
+    },
+    {
+      "kind": "F11",
+      "realInitialGateEntered": true,
+      "finalSessionInvalid": true,
+      "floorAndEventsUnchanged": true,
+      "postgresWaitNotClaimed": true
+    },
+    {
+      "syntheticSignedGoogleMfaFloorWrite": true,
+      "recoveryReadAndWriteDenied": true
+    },
+    {
+      "buildingReads": 2,
+      "buildingWrites": 9,
+      "sharedWriteIpLimit": 20,
+      "quotaExhaustion": false,
+      "rawLogGuard": true
+    }
+  ],
+  "ownedCleanupAndBaseline": true,
+  "realTestDatabase": true,
+  "remoteGoogle": false
+}

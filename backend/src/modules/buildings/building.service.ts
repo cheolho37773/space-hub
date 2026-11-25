@@ -8,6 +8,7 @@ import { validMfa } from '../auth/mfa-freshness.js';
 import { resetCursor, resetPage } from '../auth/password-reset-policy.js';
 import { reviewObject, reviewUuid } from '../membership-review/review-policy.js';
 import { buildingInput, buildingLiteralPattern, buildingQuery, buildingTransition, buildingVersion } from './building-policy.js';
+import { floorCursor, floorInput, floorPage } from './floor-policy.js';
 
 const BUILDING_SELECT = {
   id: true,
@@ -23,6 +24,26 @@ const BUILDING_SELECT = {
 
 type Tx = Prisma.TransactionClient;
 type BuildingRow = Prisma.BuildingGetPayload<{ select: typeof BUILDING_SELECT }>;
+const FLOOR_SELECT = {
+  id: true,
+  buildingId: true,
+  name: true,
+  sortOrder: true,
+  version: true,
+  createdAt: true,
+  updatedAt: true
+} as const;
+type FloorRow = Prisma.FloorGetPayload<{ select: typeof FLOOR_SELECT }>;
+
+function floorSummary(row: FloorRow, admin: boolean) {
+  const common = { id: row.id, buildingId: row.buildingId, name: row.name, sortOrder: row.sortOrder };
+  return admin ? {
+    ...common,
+    version: row.version,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString()
+  } : common;
+}
 
 function summary(row: BuildingRow, admin: boolean) {
   const common = {
@@ -56,6 +77,10 @@ export class BuildingService {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002'
         && error.meta?.modelName === 'Building') {
         throw new AuthError('BUILDING_NAME_CONFLICT', 409);
+      }
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002'
+        && error.meta?.modelName === 'Floor') {
+        throw new AuthError('FLOOR_NAME_CONFLICT', 409);
       }
       throw new AuthError('SERVICE_NOT_READY', 503);
     }
@@ -268,6 +293,116 @@ export class BuildingService {
         items: items.map(row => ({ ...row, createdAt: row.createdAt.toISOString() })),
         nextCursor: rows.length > page.limit ? resetCursor(items.at(-1)!, page.scope, this.auth.security) : null
       };
+    }));
+  }
+
+  private async lockFloorParent(tx: Tx, buildingId: string, write: boolean): Promise<void> {
+    if (write) {
+      await tx.$queryRaw`SELECT id FROM app.buildings WHERE id=${buildingId}::uuid FOR UPDATE`;
+    } else {
+      await tx.$queryRaw`SELECT id FROM app.buildings WHERE id=${buildingId}::uuid FOR SHARE`;
+    }
+  }
+
+  async listFloors(request: Request, buildingValue: unknown, value: unknown, admin: boolean) {
+    const initial = await this.initial(request, admin, false);
+    const buildingId = reviewUuid(buildingValue);
+    const page = floorPage(value, JSON.stringify(['floors', initial.id, buildingId, admin]), this.auth.security);
+    return this.safe(() => this.db.$transaction(async tx => {
+      await this.actor(tx, request, initial, admin, false);
+      await this.lockFloorParent(tx, buildingId, false);
+      await this.actor(tx, request, initial, admin, false);
+      await this.building(tx, buildingId, admin);
+      const rows = await tx.floor.findMany({
+        where: {
+          buildingId,
+          ...(page.boundary ? {
+            OR: [
+              { sortOrder: { gt: page.boundary.sortOrder } },
+              { sortOrder: page.boundary.sortOrder, createdAt: { gt: page.boundary.at } },
+              { sortOrder: page.boundary.sortOrder, createdAt: page.boundary.at, id: { gt: page.boundary.id } }
+            ]
+          } : {})
+        },
+        select: FLOOR_SELECT,
+        orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }],
+        take: page.limit + 1
+      });
+      const items = rows.slice(0, page.limit);
+      return {
+        items: items.map(row => floorSummary(row, admin)),
+        nextCursor: rows.length > page.limit ? floorCursor(items.at(-1)!, page.scope, this.auth.security) : null
+      };
+    }));
+  }
+
+  async createFloor(request: Request, buildingValue: unknown, value: unknown) {
+    const initial = await this.initial(request, true, true);
+    const buildingId = reviewUuid(buildingValue);
+    const input = floorInput(value);
+    return this.safe(() => this.db.$transaction(async tx => {
+      await this.actor(tx, request, initial, true, true);
+      await this.lockFloorParent(tx, buildingId, true);
+      const actor = await this.actor(tx, request, initial, true, true);
+      const parent = await this.building(tx, buildingId, true);
+      if (parent.status !== 'ACTIVE') throw new AuthError('BUILDING_STATE_CONFLICT', 409);
+      const floor = await tx.floor.create({
+        data: { buildingId, name: input.name, nameKey: input.nameKey, sortOrder: input.sortOrder },
+        select: FLOOR_SELECT
+      });
+      await tx.floorEvent.create({
+        data: {
+          floorId: floor.id,
+          actorUserId: actor.id,
+          action: 'CREATED',
+          previousVersion: null,
+          nextVersion: floor.version,
+          changedFields: ['name', 'sortOrder']
+        },
+        select: { id: true }
+      });
+      await this.actor(tx, request, initial, true, true);
+      return { floor: floorSummary(floor, true) };
+    }));
+  }
+
+  async updateFloor(request: Request, buildingValue: unknown, floorValue: unknown, value: unknown) {
+    const initial = await this.initial(request, true, true);
+    const buildingId = reviewUuid(buildingValue);
+    const id = reviewUuid(floorValue);
+    const input = floorInput(value, true);
+    return this.safe(() => this.db.$transaction(async tx => {
+      await this.actor(tx, request, initial, true, true);
+      await this.lockFloorParent(tx, buildingId, true);
+      await this.actor(tx, request, initial, true, true);
+      const parent = await this.building(tx, buildingId, true);
+      if (parent.status !== 'ACTIVE') throw new AuthError('BUILDING_STATE_CONFLICT', 409);
+      await tx.$queryRaw`SELECT id FROM app.floors WHERE id=${id}::uuid AND "buildingId"=${buildingId}::uuid FOR UPDATE`;
+      const actor = await this.actor(tx, request, initial, true, true);
+      const previous = await tx.floor.findFirst({ where: { id, buildingId }, select: FLOOR_SELECT });
+      if (!previous) throw new AuthError('FLOOR_NOT_FOUND', 404);
+      if (previous.version !== input.expectedVersion) throw new AuthError('FLOOR_VERSION_CONFLICT', 409);
+      const changedFields = (['name', 'sortOrder'] as const).filter(field => previous[field] !== input[field]);
+      if (!changedFields.length) return { floor: floorSummary(previous, true) };
+      const floor = await tx.floor.update({
+        where: { id },
+        data: { name: input.name, nameKey: input.nameKey, sortOrder: input.sortOrder },
+        select: FLOOR_SELECT
+      });
+      if (floor.version !== previous.version + 1) throw new AuthError('SERVICE_NOT_READY', 503);
+      await tx.floorEvent.create({
+        data: {
+          floorId: id,
+          actorUserId: actor.id,
+          action: 'UPDATED',
+          previousVersion: previous.version,
+          nextVersion: floor.version,
+          changedFields
+        },
+        select: { id: true }
+      });
+      await this.actor(tx, request, initial, true, true);
+      return { floor: floorSummary(floor, true) };
     }));
   }
 }

@@ -1,3 +1,4 @@
+import { FloorsPanel } from './FloorPages.tsx';
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import type { FormEvent } from 'react';
 import { useAuth } from '../auth/AuthProvider.tsx';
@@ -14,6 +15,7 @@ const fieldLabels: Record<string, string> = { name: '건물명', address: '주�
 const tabs = [
   { id: 'basic', label: '기본 정보' },
   { id: 'location', label: '위치 안내' },
+  { id: 'floors', label: '층' },
   { id: 'status', label: '운영 상태' },
   { id: 'history', label: '변경 이력' },
 ] as const;
@@ -21,18 +23,18 @@ type BuildingTab = typeof tabs[number]['id'];
 function time(value: string) {
   return new Date(value).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' });
 }
-export function buildingTabIndex(index: number, key: string): number | null {
+export function buildingTabIndex(index: number, key: string, count: number = tabs.length): number | null {
   if (key === 'ArrowRight') {
-    return (index + 1) % tabs.length;
+    return (index + 1) % count;
   }
   if (key === 'ArrowLeft') {
-    return (index + tabs.length - 1) % tabs.length;
+    return (index + count - 1) % count;
   }
   if (key === 'Home') {
     return 0;
   }
   if (key === 'End') {
-    return tabs.length - 1;
+    return count - 1;
   }
   return null;
 }
@@ -310,6 +312,11 @@ export function ManagedBuildingDetail({ building, view, controller, writable }: 
           }}
         >위치 안내 수정</Button>
       </>}
+      {tab === item.id && item.id === 'floors' && <FloorsPanel
+        building={building}
+        admin
+        parentWritable={writable}
+      />}
       {tab === item.id && item.id === 'status' && <>
         <h3>운영 상태</h3>
         <p>현재 {statusLabels[building.status]} 상태입니다. 상태를 바꾸려면 사유와 최종 확인이 필요합니다.</p>
@@ -351,6 +358,61 @@ export function ManagedBuildingDetail({ building, view, controller, writable }: 
           onClick={() => { void controller.history(true); }}
         >변경 이력 더 보기</Button>}
       </>}
+    </section>)}
+  </>;
+}
+
+export function PublicBuildingDetail({ building }: { building: Building }) {
+  const [tab, setTab] = useState(0);
+  const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+  const id = useId();
+  const labels = ['건물 안내', '층'];
+  return <>
+    <header className="building-detail-heading"><h2>{building.name}</h2></header>
+    <div
+      className="building-detail-tabs building-public-tabs"
+      role="tablist"
+      aria-label="건물 안내 영역"
+    >
+      {labels.map((label, index) => <button
+        key={label}
+        type="button"
+        role="tab"
+        ref={(element) => { buttons.current[index] = element; }}
+        id={`${id}-tab-${index}`}
+        aria-controls={`${id}-panel-${index}`}
+        aria-selected={tab === index}
+        tabIndex={tab === index ? 0 : -1}
+        onClick={() => setTab(index)}
+        onKeyDown={(event) => {
+          const next = buildingTabIndex(index, event.key, labels.length);
+          if (next !== null) {
+            event.preventDefault();
+            event.stopPropagation();
+            setTab(next);
+            buttons.current[next]?.focus();
+          }
+        }}
+      >{label}</button>)}
+    </div>
+    {labels.map((label, index) => <section
+      key={label}
+      role="tabpanel"
+      id={`${id}-panel-${index}`}
+      aria-labelledby={`${id}-tab-${index}`}
+      hidden={tab !== index}
+      tabIndex={0}
+      className="building-tab-panel"
+    >
+      {tab === index && (index === 0
+        ? <>
+          <BuildingInformation building={building} />
+          <section className="building-public-guide">
+            <h3>위치 안내</h3>
+            <p className="building-plain-text">{building.locationGuide || '등록된 위치 안내가 없습니다.'}</p>
+          </section>
+        </>
+        : <FloorsPanel building={building} />)}
     </section>)}
   </>;
 }
@@ -536,14 +598,10 @@ export function BuildingsPage({ admin = false }: { admin?: boolean }) {
                 controller={controller}
                 writable={writable}
               />
-              : <>
-                <header className="building-detail-heading"><h2>{view.selected.name}</h2></header>
-                <BuildingInformation building={view.selected} />
-                <section className="building-public-guide">
-                  <h3>위치 안내</h3>
-                  <p className="building-plain-text">{view.selected.locationGuide || '등록된 위치 안내가 없습니다.'}</p>
-                </section>
-              </>)}
+              : <PublicBuildingDetail
+                key={`public/${view.selected.id}`}
+                building={view.selected}
+              />)}
           </section>
         </div>
       </>}

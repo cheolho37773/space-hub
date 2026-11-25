@@ -52,6 +52,7 @@ model User {
   authVersion Int @default(0)
   profileVersion Int @default(1)
   buildingEvents BuildingEvent[]
+  floorEvents FloorEvent[]
   statusVersion Int @default(1)
   sessions Session[]
   mfaFactor MfaFactor?
@@ -483,6 +484,7 @@ model Building {
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
   events BuildingEvent[]
+  floors Floor[]
 
   @@index([createdAt, id], map: "buildings_page_idx")
   @@map("buildings")
@@ -504,5 +506,40 @@ model BuildingEvent {
 
   @@index([buildingId, createdAt, id], map: "building_events_page_idx")
   @@map("building_events")
+  @@schema("app")
+}
+
+model Floor {
+  id String @id @default(uuid()) @db.Uuid
+  buildingId String @db.Uuid
+  name String @db.VarChar(100)
+  nameKey String @db.VarChar(100)
+  sortOrder Int @default(0)
+  version Int @default(1)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  building Building @relation(fields: [buildingId], references: [id], onDelete: Restrict)
+  events FloorEvent[]
+
+  @@unique([buildingId, nameKey], map: "floors_building_name_key")
+  @@index([buildingId, sortOrder, createdAt, id], map: "floors_page_idx")
+  @@map("floors")
+  @@schema("app")
+}
+
+model FloorEvent {
+  id String @id @default(uuid()) @db.Uuid
+  floorId String @db.Uuid
+  actorUserId String @db.Uuid
+  action String @db.VarChar(8)
+  previousVersion Int?
+  nextVersion Int
+  changedFields String[]
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  floor Floor @relation(fields: [floorId], references: [id], onDelete: Restrict)
+  actor User @relation(fields: [actorUserId], references: [id], onDelete: Restrict)
+
+  @@index([floorId, createdAt, id], map: "floor_events_page_idx")
+  @@map("floor_events")
   @@schema("app")
 }
