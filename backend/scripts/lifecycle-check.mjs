@@ -3,7 +3,9 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { createServer } from 'node:net';
 import { join } from 'node:path';
-import { BACKEND, toolEnvironment } from './settings.mjs';
+import { BACKEND, TARGETS, toolEnvironment } from './settings.mjs';
+
+const API_PORT = Number(TARGETS.dev.apiPort);
 
 async function available(port) {
   await new Promise((resolve, reject) => {
@@ -13,7 +15,7 @@ async function available(port) {
   });
 }
 async function exercise(mode) {
-  await available(3000);
+  await available(API_PORT);
   if (mode === 'debug') await available(9229);
   const child = spawn(
     process.execPath,
@@ -52,7 +54,7 @@ async function exercise(mode) {
       });
     });
     for (const path of ['live', 'ready']) {
-      const response = await fetch(`http://127.0.0.1:3000/api/health/${path}`, { headers: { Connection: 'close' }, signal: AbortSignal.timeout(6000) });
+      const response = await fetch(`http://127.0.0.1:${API_PORT}/api/health/${path}`, { headers: { Connection: 'close' }, signal: AbortSignal.timeout(6000) });
       assert.equal(response.status, 200);
       await response.text();
     }
@@ -75,7 +77,7 @@ async function exercise(mode) {
     }
   }
   assert.equal(exitResult[0], 0, `Owned ${mode} wrapper must exit cleanly`);
-  await available(3000);
+  await available(API_PORT);
   if (mode === 'debug') await available(9229);
   console.log(`${mode}: owned wrapper/child startup, live/ready, graceful SIGTERM and released loopback ports passed`);
 }

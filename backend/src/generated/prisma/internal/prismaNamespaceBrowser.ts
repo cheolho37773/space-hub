@@ -80,7 +80,11 @@ export const ModelName = {
   Building: 'Building',
   BuildingEvent: 'BuildingEvent',
   Floor: 'Floor',
-  FloorEvent: 'FloorEvent'
+  FloorEvent: 'FloorEvent',
+  Space: 'Space',
+  Amenity: 'Amenity',
+  SpaceAmenity: 'SpaceAmenity',
+  SpaceEvent: 'SpaceEvent'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -497,6 +501,7 @@ export const BuildingEventScalarFieldEnum = {
   nextVersion: 'nextVersion',
   changedFields: 'changedFields',
   reason: 'reason',
+  operationId: 'operationId',
   createdAt: 'createdAt'
 } as const
 
@@ -509,6 +514,7 @@ export const FloorScalarFieldEnum = {
   name: 'name',
   nameKey: 'nameKey',
   sortOrder: 'sortOrder',
+  status: 'status',
   version: 'version',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -525,10 +531,70 @@ export const FloorEventScalarFieldEnum = {
   previousVersion: 'previousVersion',
   nextVersion: 'nextVersion',
   changedFields: 'changedFields',
+  reason: 'reason',
+  source: 'source',
+  migrationKey: 'migrationKey',
+  operationId: 'operationId',
+  cause: 'cause',
   createdAt: 'createdAt'
 } as const
 
 export type FloorEventScalarFieldEnum = (typeof FloorEventScalarFieldEnum)[keyof typeof FloorEventScalarFieldEnum]
+
+
+export const SpaceScalarFieldEnum = {
+  id: 'id',
+  floorId: 'floorId',
+  name: 'name',
+  nameKey: 'nameKey',
+  type: 'type',
+  capacity: 'capacity',
+  guide: 'guide',
+  status: 'status',
+  amenitySet: 'amenitySet',
+  version: 'version',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SpaceScalarFieldEnum = (typeof SpaceScalarFieldEnum)[keyof typeof SpaceScalarFieldEnum]
+
+
+export const AmenityScalarFieldEnum = {
+  id: 'id',
+  code: 'code',
+  name: 'name',
+  sortOrder: 'sortOrder'
+} as const
+
+export type AmenityScalarFieldEnum = (typeof AmenityScalarFieldEnum)[keyof typeof AmenityScalarFieldEnum]
+
+
+export const SpaceAmenityScalarFieldEnum = {
+  spaceId: 'spaceId',
+  amenityId: 'amenityId'
+} as const
+
+export type SpaceAmenityScalarFieldEnum = (typeof SpaceAmenityScalarFieldEnum)[keyof typeof SpaceAmenityScalarFieldEnum]
+
+
+export const SpaceEventScalarFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  actorUserId: 'actorUserId',
+  action: 'action',
+  previousVersion: 'previousVersion',
+  nextVersion: 'nextVersion',
+  changedFields: 'changedFields',
+  reason: 'reason',
+  source: 'source',
+  migrationKey: 'migrationKey',
+  operationId: 'operationId',
+  cause: 'cause',
+  createdAt: 'createdAt'
+} as const
+
+export type SpaceEventScalarFieldEnum = (typeof SpaceEventScalarFieldEnum)[keyof typeof SpaceEventScalarFieldEnum]
 
 
 export const SortOrder = {

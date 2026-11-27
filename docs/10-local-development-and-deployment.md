@@ -1,5 +1,9 @@
 # 10. 로컬 개발 및 개발계 Docker 배포
 
+DEV02 승인 기준(2026-11-26): [PLAN-025 v1.0](plans/PLAN-025-DEV02-development-api-port.md)에 따라 개발 API를 `http://127.0.0.1:3100`으로 변경했다. 실제 IntelliJ 사용자 수용은 대기다. 웹5173→상대 `/api` 프록시→3100, QA API3001/웹5174·debug9229·DB15432/15433은 유지한다. 실제 적용/수동 확인 상태는 해당 계획과 역할별 현재 실행 문서를 따른다. 과거 F02~F20 실행 기록의3000은 당시 이력이다. 다른 프로젝트의3000을 종료하거나 설정을 바꾸지 않는다.
+
+DEV03 로컬 자원 요청 제한: [PLAN-027](plans/PLAN-027-DEV03-local-resource-rate-limit.md) 승인으로 `backend/.env.app.dev`의 `DEV_DISABLE_RESOURCE_RATE_LIMIT=true`를 적용했다. IntelliJ backend를 재시작하면 건물·층·공간 API의 공통 요청 제한만 해제된다. frontend 재시작은 필요 없다. 로그인/가입·비밀번호/MFA·회원 관리 제한은 그대로이며, test/외부 배포에 이 개발 예외를 적용하지 않는다. 원복은 false/키 삭제 후 backend 재시작이다. 실제 사용자 수용과 독립 검증 상태는 [DEV03 실행 안내](../backend/docs/dev03-resource-rate-limit.md)·계획의 최신 기록을 따른다.
+
 접속 범위 후속 결정(D-42, 2026-11-18): 외부 인터넷 접속을 허용하는 방향이다. 실제 공개 배포에는 HTTPS·Secure Cookie·운영 Origin·신뢰 프록시와 관리자 MFA를 검증한다. F06의 로컬 dev/test loopback과 PostgreSQL 비공개 경계는 그대로 유지하며, 이 결정만으로 서버를 외부에 노출하지 않는다.
 
 

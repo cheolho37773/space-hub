@@ -213,6 +213,21 @@ export class BuildingsController {
     this.update(this.empty());
   }
 
+  acceptRefreshed(building: Building | ManagedBuilding) {
+    if (this.view.selected?.id !== building.id) {
+      return;
+    }
+    this.update({
+      ...this.view,
+      selected: building,
+      history: null,
+      list: this.view.list ? {
+        ...this.view.list,
+        items: this.view.list.items.map((item) => item.id === building.id ? building : item),
+      } : null,
+    });
+  }
+
   clearSelection() {
     ++this.generation;
     this.request?.abort();
@@ -376,7 +391,7 @@ export class BuildingsController {
     const inactive = selected.status === 'ACTIVE';
     return this.write(`${this.prefix()}/${selected.id}/${inactive ? 'deactivate' : 'reactivate'}`, {
       expectedVersion: selected.version, reason: reason.trim(),
-    }, 'POST', 200, inactive ? '건물 운영을 중지했습니다.' : '건물을 재활성화했습니다.');
+    }, 'POST', 200, inactive ? '건물과 운영 중인 하위 층·공간을 중지했습니다.' : '건물만 활성화했습니다. 하위 층·공간 상태는 유지됩니다.');
   }
 
   private async write(path: string, body: unknown, method: string, status: number, message: string): Promise<boolean> {

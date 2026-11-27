@@ -1,5 +1,7 @@
 # F19 — IntelliJ 층 관리 수동 확인
 
+2026-11-25 사용자 **“F19 수동 확인 완료”**로 최종 수용을 마감했다. 아래는 수행한 확인 절차다.
+
 [PLAN-023 v1.0](plans/PLAN-023-F19-floor-management.md)의 F19-07 사용자 수용 절차다. test/dev migration과 개발 검사는 완료됐으며 실제 독립 QA 결과는 [QA 원본](../qa/reports/F19/runs.md)에 별도로 기록한다.
 
 ## 실행

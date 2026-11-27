@@ -3,6 +3,11 @@ import { test } from 'node:test';
 import { chmodSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BACKEND, databaseUrl, runtimeConfig, validateUrl, validateTargetEnv, readPrivateEnv } from '../scripts/settings.mjs';
+import { Test } from '@nestjs/testing';
+import { AuthService } from '../src/modules/auth/auth.service.js';
+import { AUTH_CONFIG } from '../src/modules/auth/auth-security.js';
+import { APP_CONFIG, readRuntimeConfig } from '../src/common/config/runtime.js';
+import { PrismaService } from '../src/common/prisma/prisma.service.js';
 
 test('configuration: exact loopback/role/schema and encoded credentials; no values in errors', () => {
   const password = 'SYNTHETIC special:@#/$%?\\word with spaces';
@@ -11,10 +16,12 @@ test('configuration: exact loopback/role/schema and encoded credentials; no valu
   const base = {
     DATABASE_URL: value,
     API_HOST: '127.0.0.1',
-    API_PORT: '3000',
+    API_PORT: '3100',
     NODE_ENV: 'development'
   };
   assert.equal(runtimeConfig(base).marker, 'F02-dev');
+  assert.equal(runtimeConfig(base).port, 3100);
+  assert.throws(() => validateTargetEnv('app', 'dev', base, { API_PORT: '3000' }), /Conflicting/);
   for (const input of [
     { ...base, DATABASE_URL: undefined },
     { ...base, DATABASE_URL: value.replace('15432', '15433') },
@@ -23,6 +30,7 @@ test('configuration: exact loopback/role/schema and encoded credentials; no valu
     { ...base, DATABASE_URL: value.replace('127.0.0.1', 'example.com') },
     { ...base, API_HOST: '0.0.0.0' },
     { ...base, API_PORT: '3001' },
+    { ...base, API_PORT: '3000' },
     { ...base, NODE_ENV: 'production' },
   ]) {
     let message = '';
@@ -46,12 +54,14 @@ test('private environment contract: missing/placeholders/conflicts and file perm
     NODE_ENV: 'test'
   };
   assert.equal(validateTargetEnv('app', 'test', base).API_PORT, '3001');
+  assert.equal(runtimeConfig(base).port, 3001);
   assert.throws(() => validateTargetEnv('app', 'dev', base), /does not match/);
   for (const [values, inherited] of [
     [{ ...base, DATABASE_URL: '' }, {}],
     [{ ...base, DATABASE_URL: 'REPLACE_ME' }, {}],
     [{ ...base, MIGRATION_DATABASE_URL: 'SYNTHETIC_extra_setting' }, {}],
     [base, { API_PORT: '3000' }],
+    [base, { API_PORT: '3100' }],
   ] as [Record<string, string>, Record<string, string>][]) {
     let rejected = false;
     try {
@@ -73,4 +83,32 @@ test('private environment contract: missing/placeholders/conflicts and file perm
   } finally {
     rmSync(directory, { recursive: true });
   }
+});
+
+test('DEV02 configuration constructs dev-session policy only on the new dev port without DB access', async () => {
+  const runtime = readRuntimeConfig({
+    DATABASE_URL: databaseUrl('dev', 'space_hub_app', 'Synthetic DEV02 configuration credential'),
+    API_HOST: '127.0.0.1',
+    API_PORT: '3100',
+    NODE_ENV: 'development',
+    DEV_MFA_SESSION_FRESHNESS: 'true'
+  });
+  const compile = (config: typeof runtime) => Test.createTestingModule({
+    providers: [
+      AuthService,
+      { provide: PrismaService, useValue: {} },
+      {
+        provide: AUTH_CONFIG,
+        useValue: { target: 'dev', secret: 'A'.repeat(43), origin: 'http://127.0.0.1:5173', secure: false }
+      },
+      { provide: APP_CONFIG, useValue: config }
+    ]
+  }).compile();
+  const module = await compile(runtime);
+  try {
+    assert.equal(module.get(AuthService).freshnessPolicy, 'DEV_SESSION');
+  } finally {
+    await module.close();
+  }
+  await assert.rejects(compile({ ...runtime, port: 3000 }), /loopback development/);
 });

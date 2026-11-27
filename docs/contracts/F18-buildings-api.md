@@ -1,5 +1,7 @@
 # F18 건물 API 계약
 
+현재 삭제 확장: 승인된 [F20 계약](F20-spaces-and-deletion-api.md)의 건물/층 삭제 preview·최종 DELETE와 parent cascade가 추가됐다. 아래 삭제 미제공·runtime DELETE 없음 표현은 해당 기능 최초 구현 당시 이력이며, 현재 삭제 범위/권한은 F20 계약을 함께 적용한다.
+
 v1.0 · 2026-11-24 · [승인 계획](../plans/PLAN-020-F18-buildings.md). 구현·실제 PostgreSQL/합성 인증 API·대역 브라우저와 test/dev 적용 완료. 같은 날 IntelliJ 사용자 수용 완료를 보고받았다. [QA 원본](../../qa/reports/F18/runs.md)을 따른다.
 
 ## 정책·필드

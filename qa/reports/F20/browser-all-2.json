@@ -1,0 +1,114 @@
+{
+  "feature": "F20",
+  "scope": "all-ui",
+  "attempt": 2,
+  "timestamp": "2026-11-26T01:48:06.548Z",
+  "result": "FAIL",
+  "retry": 0,
+  "results": [
+    {
+      "scope": "workflow",
+      "result": "PASS"
+    },
+    {
+      "result": "FAIL",
+      "stage": "dialog-preview-ready"
+    }
+  ],
+  "observations": [
+    {
+      "syntheticSelect": "spaceFloorId",
+      "expectedIndex": 1,
+      "optionCount": 4,
+      "applied": {
+        "changedOnce": true,
+        "valueMatched": true,
+        "selectedIndex": 1,
+        "enabled": true,
+        "focused": true,
+        "parentScope": true
+      },
+      "nativeSelectKeyboardClaimed": false
+    },
+    {
+      "syntheticSelect": "type",
+      "expectedIndex": 1,
+      "optionCount": 2,
+      "applied": {
+        "changedOnce": true,
+        "valueMatched": true,
+        "selectedIndex": 1,
+        "enabled": true,
+        "focused": true,
+        "parentScope": true
+      },
+      "nativeSelectKeyboardClaimed": false
+    },
+    {
+      "sixTabsFloorSelectionBeforeSpaceRead": true,
+      "syntheticSelectValuesObserved": true,
+      "exactPatchAnd201Create": true,
+      "amenitiesAndCapacityAndPlainGuide": true,
+      "twoStageStateWriteOne": true,
+      "emptyFormWriteZero": true
+    },
+    {
+      "dialogSummary": {
+        "modal": true,
+        "cancelFocused": true,
+        "titleLinked": true,
+        "descriptionLinked": true,
+        "targetMatches": true,
+        "exactSevenCounts": true,
+        "relatedWarning": true,
+        "tokenAbsent": true
+      }
+    },
+    {
+      "failureStage": "dialog-preview-ready",
+      "classification": "BROWSER_EVALUATION",
+      "cdpMethod": null,
+      "cdpTimeout": false
+    },
+    {
+      "readiness": {
+        "floorSelect": false,
+        "spaceList": false,
+        "dialog": false,
+        "spaceForm": false,
+        "account": false
+      }
+    }
+  ],
+  "captures": [
+    {
+      "file": "spaces-detail-2-1440-light.png",
+      "syntheticData": true,
+      "emailMasked": true,
+      "tokenAndSecretsAbsent": true
+    },
+    {
+      "file": "spaces-form-2-1440-dark.png",
+      "syntheticData": true,
+      "emailMasked": true,
+      "tokenAndSecretsAbsent": true
+    },
+    {
+      "file": "spaces-form-2-360-dark.png",
+      "syntheticData": true,
+      "emailMasked": true,
+      "tokenAndSecretsAbsent": true
+    },
+    {
+      "file": "spaces-detail-2-360-light.png",
+      "syntheticData": true,
+      "emailMasked": true,
+      "tokenAndSecretsAbsent": true
+    }
+  ],
+  "blocked": 0,
+  "fixtureFault": false,
+  "realApiWrites": 0,
+  "realDatabase": false,
+  "remoteGoogle": false
+}

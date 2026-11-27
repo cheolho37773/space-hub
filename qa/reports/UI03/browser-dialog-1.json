@@ -1,0 +1,112 @@
+{
+  "feature": "UI03",
+  "scope": "dialog",
+  "attempt": 1,
+  "timestamp": "2026-11-26T04:48:45.547Z",
+  "result": "PASS",
+  "retry": 0,
+  "results": [
+    {
+      "scope": "dialog",
+      "result": "PASS"
+    }
+  ],
+  "observations": [
+    {
+      "frameNavigation": {
+        "sameOrigin": true,
+        "adminRoute": true,
+        "loginRoute": false
+      }
+    },
+    {
+      "syntheticSelectSetup": "spaceFloorId",
+      "result": {
+        "ready": true,
+        "immediateValueMatched": false,
+        "optionIndex": 1,
+        "scope": true,
+        "changeDispatchedOnce": true
+      },
+      "nativeSelectKeyboardClaimed": false
+    },
+    {
+      "syntheticSelectAsyncCompletion": true,
+      "expectedSingleFloor200": true,
+      "expectedSpaces200": true,
+      "valueMatchedAfterBusy": true
+    },
+    {
+      "dialogKey": 1,
+      "shift": false,
+      "focus": {
+        "inside": true,
+        "focused": true,
+        "events": {
+          "focus": 1,
+          "blur": 0,
+          "visibility": 0
+        },
+        "authBootstrap": false
+      },
+      "authGets": 1
+    },
+    {
+      "dialogKey": 2,
+      "shift": false,
+      "focus": {
+        "inside": true,
+        "focused": true,
+        "events": {
+          "focus": 1,
+          "blur": 0,
+          "visibility": 0
+        },
+        "authBootstrap": false
+      },
+      "authGets": 1
+    },
+    {
+      "dialogKey": 3,
+      "shift": true,
+      "focus": {
+        "inside": true,
+        "focused": true,
+        "events": {
+          "focus": 1,
+          "blur": 0,
+          "visibility": 0
+        },
+        "authBootstrap": false
+      },
+      "authGets": 1
+    },
+    {
+      "dialogKey": 4,
+      "shift": false,
+      "focus": {
+        "inside": true,
+        "focused": true,
+        "events": {
+          "focus": 1,
+          "blur": 0,
+          "visibility": 0
+        },
+        "authBootstrap": false
+      },
+      "authGets": 1
+    },
+    {
+      "inactiveAncestorsSpaceDeleteAllowed": true,
+      "nativeTabShiftEscapeCancelBackdrop": true,
+      "cancelDeleteZeroAndFinalNativeEnterDeleteOne204": true,
+      "parentAndSiblingPreserved": true
+    }
+  ],
+  "captures": [],
+  "blocked": 0,
+  "fixtureFault": false,
+  "realApiWrites": 0,
+  "realDatabase": false,
+  "remoteGoogle": false
+}

@@ -1,0 +1,168 @@
+{
+  "feature": "UI03",
+  "scope": "capture",
+  "attempt": 1,
+  "timestamp": "2026-11-26T04:49:11.715Z",
+  "result": "PASS",
+  "retry": 0,
+  "results": [
+    {
+      "scope": "capture",
+      "result": "PASS"
+    }
+  ],
+  "observations": [
+    {
+      "frameNavigation": {
+        "sameOrigin": true,
+        "adminRoute": true,
+        "loginRoute": false
+      }
+    },
+    {
+      "captureGeometry": "basic",
+      "geometry": {
+        "width": 1440,
+        "height": 1100,
+        "scrollX": 0,
+        "scrollY": 0,
+        "rect": {
+          "left": 240,
+          "top": 368.09375,
+          "right": 1408,
+          "bottom": 1989.34375,
+          "width": 1168,
+          "height": 1621.25
+        },
+        "noOverflow": true,
+        "modalInside": true,
+        "modalContentsVisible": true
+      }
+    },
+    {
+      "accordionTarget": 1,
+      "expectedRowExpandedAndRegionReady": true
+    },
+    {
+      "captureGeometry": "floor-accordion",
+      "geometry": {
+        "width": 1440,
+        "height": 1100,
+        "scrollX": 0,
+        "scrollY": 0,
+        "rect": {
+          "left": 240,
+          "top": 368.09375,
+          "right": 1408,
+          "bottom": 1384.921875,
+          "width": 1168,
+          "height": 1016.828125
+        },
+        "noOverflow": true,
+        "modalInside": true,
+        "modalContentsVisible": true
+      }
+    },
+    {
+      "frameNavigation": {
+        "sameOrigin": true,
+        "adminRoute": true,
+        "loginRoute": false
+      }
+    },
+    {
+      "syntheticSelectSetup": "spaceFloorId",
+      "result": {
+        "ready": true,
+        "immediateValueMatched": false,
+        "optionIndex": 1,
+        "scope": true,
+        "changeDispatchedOnce": true
+      },
+      "nativeSelectKeyboardClaimed": false
+    },
+    {
+      "syntheticSelectAsyncCompletion": true,
+      "expectedSingleFloor200": true,
+      "expectedSpaces200": true,
+      "valueMatchedAfterBusy": true
+    },
+    {
+      "captureGeometry": "spaces",
+      "geometry": {
+        "width": 360,
+        "height": 1100,
+        "scrollX": 0,
+        "scrollY": 0,
+        "rect": {
+          "left": 20,
+          "top": 583.140625,
+          "right": 340,
+          "bottom": 2656.21875,
+          "width": 320,
+          "height": 2073.078125
+        },
+        "noOverflow": true,
+        "modalInside": true,
+        "modalContentsVisible": true
+      }
+    },
+    {
+      "captureGeometry": "space-dialog",
+      "geometry": {
+        "width": 360,
+        "height": 1100,
+        "scrollX": 0,
+        "scrollY": 1592,
+        "rect": {
+          "left": 18,
+          "top": 190.4375,
+          "right": 342,
+          "bottom": 909.5625,
+          "width": 324,
+          "height": 719.125
+        },
+        "noOverflow": true,
+        "modalInside": true,
+        "modalContentsVisible": true
+      }
+    },
+    {
+      "representativeOnly": true,
+      "captures": 4,
+      "writes": 0,
+      "existingFunctionalScopesReused": true
+    }
+  ],
+  "captures": [
+    {
+      "file": "basic-1-1440-light.png",
+      "syntheticOnly": true,
+      "emailMasked": true,
+      "tokenAndSecretsAbsent": true
+    },
+    {
+      "file": "floor-accordion-1-1440-dark.png",
+      "syntheticOnly": true,
+      "emailMasked": true,
+      "tokenAndSecretsAbsent": true
+    },
+    {
+      "file": "spaces-1-360-light.png",
+      "syntheticOnly": true,
+      "emailMasked": true,
+      "tokenAndSecretsAbsent": true
+    },
+    {
+      "file": "space-dialog-1-360-dark.png",
+      "syntheticOnly": true,
+      "emailMasked": true,
+      "tokenAndSecretsAbsent": true
+    }
+  ],
+  "blocked": 0,
+  "fixtureFault": false,
+  "realApiWrites": 0,
+  "realDatabase": false,
+  "remoteGoogle": false
+}

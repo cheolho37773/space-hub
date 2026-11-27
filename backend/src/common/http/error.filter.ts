@@ -2,9 +2,16 @@ import { Catch, HttpException, type ArgumentsHost, type ExceptionFilter } from '
 import type { Response } from 'express';
 
 const AUTH_ERRORS: Record<string, [number, string]> = {
+  SPACE_NOT_FOUND: [404, 'Space not found'],
+  SPACE_NAME_CONFLICT: [409, 'Space name unavailable'],
+  SPACE_VERSION_CONFLICT: [409, 'Space changed'],
+  SPACE_STATE_CONFLICT: [409, 'Space state unavailable'],
+  DELETE_PREVIEW_STALE: [409, 'Deletion preview changed or expired'],
+  ACTIVATION_PREVIEW_STALE: [409, 'Activation preview changed or expired'],
   FLOOR_NOT_FOUND: [404, 'Floor not found'],
   FLOOR_NAME_CONFLICT: [409, 'Floor name unavailable'],
   FLOOR_VERSION_CONFLICT: [409, 'Floor changed'],
+  FLOOR_STATE_CONFLICT: [409, 'Floor state unavailable'],
   BUILDING_NOT_FOUND: [404, 'Building not found'],
   BUILDING_NAME_CONFLICT: [409, 'Building name unavailable'],
   BUILDING_VERSION_CONFLICT: [409, 'Building changed'],

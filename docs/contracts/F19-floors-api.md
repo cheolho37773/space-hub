@@ -1,5 +1,7 @@
 # F19 건물별 층 API 계약
 
+현재 삭제 확장: 승인된 [F20 계약](F20-spaces-and-deletion-api.md)의 건물/층 삭제 preview·최종 DELETE와 parent cascade가 추가됐다. 아래 삭제 미제공·runtime DELETE 없음 표현은 해당 기능 최초 구현 당시 이력이며, 현재 삭제 범위/권한은 F20 계약을 함께 적용한다.
+
 기준: [PLAN-023 v1.0](../plans/PLAN-023-F19-floor-management.md), 2026-11-25 사용자 전체 승인. 공통 계약은 root만 수정하며 backend→frontend→QA 직렬 인계한다. 기존 [F18 계약](F18-buildings-api.md)의 인증·오류 envelope·권한/기한/Origin/CSRF·제한 규칙을 재사용한다.
 
 ## 필드·정렬

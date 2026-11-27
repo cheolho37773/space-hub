@@ -1,0 +1,108 @@
+{
+  "feature": "F20",
+  "scope": "remaining",
+  "attempt": 3,
+  "timestamp": "2026-11-26T01:52:14.430Z",
+  "result": "FAIL",
+  "retry": 0,
+  "results": [
+    {
+      "result": "FAIL",
+      "stage": "dialog-native-tab-2"
+    }
+  ],
+  "observations": [
+    {
+      "frameNavigation": {
+        "sameOrigin": true,
+        "adminRoute": true,
+        "loginRoute": false
+      }
+    },
+    {
+      "dialogSummary": {
+        "modal": true,
+        "cancelFocused": true,
+        "titleLinked": true,
+        "descriptionLinked": true,
+        "targetMatches": true,
+        "exactSevenCounts": true,
+        "relatedWarning": true,
+        "tokenAbsent": true
+      }
+    },
+    {
+      "dialogTabNumber": 1,
+      "sessionGetsBefore": 1,
+      "sessionGetsAfter": 1,
+      "focus": {
+        "dialogPresent": true,
+        "modal": true,
+        "focusInside": true,
+        "activeTag": "BUTTON",
+        "cancelFocused": false,
+        "finalFocused": true,
+        "accountPresent": true,
+        "adminRoute": true,
+        "rootHasChildren": true,
+        "ready": true,
+        "documentFocused": true,
+        "visible": true,
+        "focusEvents": {
+          "focus": 1,
+          "blur": 0,
+          "visibility": 0
+        },
+        "authBootstrap": false,
+        "authNotice": false
+      }
+    },
+    {
+      "dialogTabNumber": 2,
+      "sessionGetsBefore": 1,
+      "sessionGetsAfter": 2,
+      "focus": {
+        "dialogPresent": false,
+        "modal": false,
+        "focusInside": false,
+        "activeTag": "BODY",
+        "cancelFocused": false,
+        "finalFocused": false,
+        "accountPresent": false,
+        "adminRoute": true,
+        "rootHasChildren": true,
+        "ready": true,
+        "documentFocused": true,
+        "visible": true,
+        "focusEvents": {
+          "focus": 3,
+          "blur": 1,
+          "visibility": 0
+        },
+        "authBootstrap": true,
+        "authNotice": false
+      }
+    },
+    {
+      "failureStage": "dialog-native-tab-2",
+      "classification": "BOOLEAN_ASSERTION",
+      "cdpMethod": null,
+      "cdpTimeout": false
+    },
+    {
+      "readiness": {
+        "floorSelect": false,
+        "spaceList": false,
+        "dialog": false,
+        "spaceForm": false,
+        "account": false
+      }
+    }
+  ],
+  "captures": [],
+  "blocked": 0,
+  "fixtureFault": false,
+  "realApiWrites": 0,
+  "realDatabase": false,
+  "remoteGoogle": false
+}

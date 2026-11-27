@@ -191,3 +191,23 @@ export type Floor = Prisma.FloorModel
  * 
  */
 export type FloorEvent = Prisma.FloorEventModel
+/**
+ * Model Space
+ * 
+ */
+export type Space = Prisma.SpaceModel
+/**
+ * Model Amenity
+ * 
+ */
+export type Amenity = Prisma.AmenityModel
+/**
+ * Model SpaceAmenity
+ * 
+ */
+export type SpaceAmenity = Prisma.SpaceAmenityModel
+/**
+ * Model SpaceEvent
+ * 
+ */
+export type SpaceEvent = Prisma.SpaceEventModel

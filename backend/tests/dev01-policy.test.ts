@@ -24,7 +24,7 @@ function appValues(target: 'dev' | 'test') {
   return {
     DATABASE_URL: databaseUrl(target, 'space_hub_app', 'Synthetic development policy password'),
     API_HOST: '127.0.0.1',
-    API_PORT: target === 'dev' ? '3000' : '3001',
+    API_PORT: target === 'dev' ? '3100' : '3001',
     NODE_ENV: target === 'dev' ? 'development' : 'test'
   };
 }
@@ -58,7 +58,7 @@ test('DEV01 configuration accepts only explicit loopback dev opt-in and rejects 
   assert.equal(runtimeConfig({ ...dev, DEV_MFA_SESSION_FRESHNESS: 'true' }).mfaFreshnessPolicy, 'DEV_SESSION');
   assert.equal(runtimeConfig({ ...testValues, DEV_MFA_SESSION_FRESHNESS: 'false' }).mfaFreshnessPolicy, 'RECENT');
   assert.equal(validateTargetEnv('app', 'dev', { ...dev, DEV_MFA_SESSION_FRESHNESS: 'true' }).DEV_MFA_SESSION_FRESHNESS, 'true');
-  assert.equal(validateTargetEnv('app', 'dev', dev, { DEV_MFA_SESSION_FRESHNESS: 'false' }).API_PORT, '3000');
+  assert.equal(validateTargetEnv('app', 'dev', dev, { DEV_MFA_SESSION_FRESHNESS: 'false' }).API_PORT, '3100');
   for (const input of [
     { ...testValues, DEV_MFA_SESSION_FRESHNESS: 'true' },
     { ...dev, DEV_MFA_SESSION_FRESHNESS: 'TRUE' },
@@ -66,6 +66,7 @@ test('DEV01 configuration accepts only explicit loopback dev opt-in and rejects 
     { ...dev, DEV_MFA_SESSION_FRESHNESS: '1' },
     { ...dev, DEV_MFA_SESSION_FRESHNESS: 'true', API_HOST: '0.0.0.0' },
     { ...dev, DEV_MFA_SESSION_FRESHNESS: 'true', API_PORT: '3001' },
+    { ...dev, DEV_MFA_SESSION_FRESHNESS: 'true', API_PORT: '3000' },
     { ...dev, DEV_MFA_SESSION_FRESHNESS: 'true', NODE_ENV: 'production' },
     { ...dev, DEV_MFA_SESSION_FRESHNESS: 'true', NODE_ENV: 'test' }
   ]) assert.throws(() => runtimeConfig(input));

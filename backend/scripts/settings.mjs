@@ -9,7 +9,7 @@ export const TARGETS = Object.freeze({
   dev: {
     db: 'space_hub_dev',
     dbPort: '15432',
-    apiPort: '3000',
+    apiPort: '3100',
     nodeEnv: 'development',
     project: 'space-hub-local'
   },
@@ -74,13 +74,21 @@ export function runtimeConfig(input) {
   if (freshness === 'true' && target !== 'dev') {
     throw new Error('Session MFA freshness requires loopback development; values hidden');
   }
+  const disableResourceRateLimit = input.DEV_DISABLE_RESOURCE_RATE_LIMIT;
+  if (disableResourceRateLimit !== undefined && disableResourceRateLimit !== 'true' && disableResourceRateLimit !== 'false') {
+    throw new Error('Invalid development resource rate setting; values hidden');
+  }
+  if (disableResourceRateLimit === 'true' && target !== 'dev') {
+    throw new Error('Resource rate exemption requires loopback development; values hidden');
+  }
   return Object.freeze({
     target,
     host: input.API_HOST,
     port: Number(input.API_PORT),
     databaseUrl: input.DATABASE_URL,
     marker: `F02-${target}`,
-    mfaFreshnessPolicy: freshness === 'true' ? 'DEV_SESSION' : 'RECENT'
+    mfaFreshnessPolicy: freshness === 'true' ? 'DEV_SESSION' : 'RECENT',
+    disableResourceRateLimit: disableResourceRateLimit === 'true'
   });
 }
 export function loadTargetEnv(kind, target, inherited = process.env) {
@@ -95,7 +103,9 @@ export function validateTargetEnv(kind, target, values, inherited = {}) {
   const keys = kind === 'app'
     ? ['DATABASE_URL', 'API_HOST', 'API_PORT', 'NODE_ENV']
     : ['MIGRATION_DATABASE_URL', ...(target === 'dev' ? ['SHADOW_DATABASE_URL'] : [])];
-  const allowed = kind === 'app' ? [...keys, 'DEV_MFA_SESSION_FRESHNESS'] : keys;
+  const allowed = kind === 'app'
+    ? [...keys, 'DEV_MFA_SESSION_FRESHNESS', 'DEV_DISABLE_RESOURCE_RATE_LIMIT']
+    : keys;
   if (Object.keys(values).some(k => !allowed.includes(k))) throw new Error('Unexpected setting in selected environment file');
   for (const key of keys) {
     if (!values[key] || /REPLACE_|CHANGE_ME/.test(values[key])) throw new Error(`Missing setting: ${key}`);
@@ -105,6 +115,10 @@ export function validateTargetEnv(kind, target, values, inherited = {}) {
     const inheritedFreshness = inherited.DEV_MFA_SESSION_FRESHNESS;
     if (inheritedFreshness !== undefined && inheritedFreshness !== (values.DEV_MFA_SESSION_FRESHNESS ?? 'false')) {
       throw new Error('Conflicting development MFA freshness setting; values hidden');
+    }
+    const inheritedResourceRate = inherited.DEV_DISABLE_RESOURCE_RATE_LIMIT;
+    if (inheritedResourceRate !== undefined && inheritedResourceRate !== (values.DEV_DISABLE_RESOURCE_RATE_LIMIT ?? 'false')) {
+      throw new Error('Conflicting development resource rate setting; values hidden');
     }
     if (runtimeConfig(values).target !== target) throw new Error('Selected app environment does not match the explicit target');
   }

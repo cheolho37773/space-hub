@@ -108,7 +108,7 @@ async function fixture(enabled: boolean) {
   };
   const runtime = readRuntimeConfig({
     DATABASE_URL: databaseUrl('dev', 'space_hub_app', 'Synthetic fake provider password'),
-    API_HOST: '127.0.0.1', API_PORT: '3000', NODE_ENV: 'development',
+    API_HOST: '127.0.0.1', API_PORT: '3100', NODE_ENV: 'development',
     DEV_MFA_SESSION_FRESHNESS: String(enabled)
   });
   const module = await Test.createTestingModule({ imports: [AppModule.register(runtime, authConfig, mfaConfig)] })

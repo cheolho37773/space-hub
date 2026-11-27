@@ -1,0 +1,30 @@
+{
+  "feature": "F20",
+  "scope": "races-actors",
+  "attempt": 1,
+  "timestamp": "2026-11-26T01:42:00.756Z",
+  "result": "PASS",
+  "retry": 0,
+  "observations": [
+    {
+      "crossTypeConcurrentNameOneWinner": true,
+      "concurrentAmenityVersionOneWinner": true,
+      "linksAndAuditAtomic": true,
+      "roleAndStatusAfterInitialDenied": true,
+      "initialGateNotPgWait": true,
+      "f11AndRecoveryValidWriteDenied": true,
+      "foreignRelationAndInactiveGeneral404": true
+    },
+    {
+      "businessReads": 2,
+      "businessWrites": 12,
+      "writeLimit": 20,
+      "rawLogGuard": true,
+      "quotaExhaustion": false
+    }
+  ],
+  "ownedCleanupAndBaseline": true,
+  "realTestDatabase": true,
+  "realDevMutation": false,
+  "remoteGoogle": false
+}

@@ -1,0 +1,43 @@
+{
+  "feature": "DEV03",
+  "scope": "additional-boundaries",
+  "attempt": 1,
+  "timestamp": "2026-11-26T06:53:59.111Z",
+  "result": "PASS",
+  "retry": 0,
+  "observations": [
+    {
+      "testFalseMatchingInheritedAccepted": true,
+      "testFalseInheritedTrueRejected": true
+    },
+    {
+      "nonBooleanManualInjectionRejected": 4,
+      "boxedBooleanDiRejectedBeforeExternalResources": true
+    },
+    {
+      "constructorSnapshotCannotBeEnabledByLaterMutation": true,
+      "configuredDisableUntilRestartNotHotReload": true,
+      "noLimitExhaustionRepeated": true
+    },
+    {
+      "testFalseUsesRealLimiterForAdditionalActorAndIp": true,
+      "userAndIpPurposesRemainDistinct": true,
+      "missingIpUsesUnknownAndNotForwardedHeader": true,
+      "realProxyIpResolutionNotTested": true
+    },
+    {
+      "syntheticGoogleVerifiedActorAcceptedWithoutResourceCounters": true,
+      "changedFactorAndAbsoluteExpiryStillDeniedBeforeRateSkip": true,
+      "actorAndSessionNotMutated": true
+    }
+  ],
+  "ownedFixtureCleanup": true,
+  "fixturesCreated": 4,
+  "fixturesClosed": 4,
+  "realAuthServiceAndSecurity": true,
+  "sqlProvider": "MEMORY",
+  "listenerStarted": false,
+  "realDatabase": false,
+  "realEnvironmentRead": false,
+  "browserUsed": false
+}

@@ -37,6 +37,7 @@
   --error-border: #B55046;
   --error-text: #832B23;
   --shadow: #23204412;
+  --backdrop: #11141A99;
   --radius: 12px;
   --space: 8px;
   --font: "Geist", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
@@ -85,6 +86,7 @@
   --error-border: #C17E7B;
   --error-text: #FFB7AD;
   --shadow: #00000040;
+  --backdrop: #000000B3;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -1053,7 +1055,7 @@ h1, h2, h3, p { margin: 0; }
 }
 .building-detail-tabs {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 4px;
   padding: 4px;
   border-radius: 10px;
@@ -1393,7 +1395,7 @@ input[type="checkbox"], input[type="radio"] {
 
 /* F19: 층 목록/단일 편집 폼은 선택한 건물 상세 안에서만 사용한다. */
 .building-detail-tabs.building-public-tabs {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .floor-section {
   display: grid;
@@ -1485,6 +1487,344 @@ input[type="checkbox"], input[type="radio"] {
   }
   .floor-form input {
     width: 100%;
+    font-size: 16px;
+  }
+}
+
+
+/* F20 공간과 실제 영향 기반 삭제 확인. */
+.space-section, .space-scope, .space-information {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.space-floor-selector, .space-toolbar, .floor-row-actions {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.space-floor-selector .field {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.space-section select {
+  min-width: 0;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--input-border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.space-toolbar .button, .floor-row-actions .button {
+  white-space: nowrap;
+}
+.floor-row-actions {
+  flex: 0 0 auto;
+}
+.space-list {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.space-accordion-item {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.space-list .space-accordion-trigger {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 14px;
+  border: 0;
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--ink);
+  text-align: start;
+  white-space: normal;
+}
+.space-accordion-summary {
+  display: grid;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.space-accordion-summary strong {
+  font-size: 14px;
+}
+.space-accordion-summary small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.space-accordion-status, .space-accordion-indicator {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.space-list .space-accordion-trigger[aria-expanded="true"],
+.space-list .space-accordion-trigger:hover {
+  background: var(--accent-soft);
+}
+.space-list .space-accordion-trigger:focus-visible {
+  outline-offset: -4px;
+}
+.space-accordion-item > .space-detail-card {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  padding: 18px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+.space-accordion-item .space-information > .building-fields {
+  margin: 0;
+}
+.space-accordion-item > .space-detail-card > .review-actions {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+.space-accordion-item > .space-detail-card > .review-actions > .button {
+  min-height: 44px;
+}
+.space-form {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--raised-surface);
+}
+.space-form h4 {
+  margin: 0 0 12px;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.space-form textarea {
+  width: 100%;
+  min-height: 112px;
+  padding: 12px;
+  border: 1px solid var(--input-border);
+  border-radius: 8px;
+  font: inherit;
+  resize: vertical;
+}
+.space-amenities {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.space-amenities legend {
+  font-size: 13px;
+  font-weight: 650;
+}
+.space-amenities label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 13px;
+}
+.space-amenities input {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+}
+.deletion-dialog {
+  width: min(600px, calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
+  padding: 24px;
+  border: 1px solid var(--warning-border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  overflow: auto;
+}
+.deletion-dialog[open] {
+  display: grid;
+  gap: 18px;
+}
+.deletion-dialog::backdrop {
+  background: var(--backdrop);
+}
+.deletion-dialog h2 {
+  margin: 0;
+  font-size: 21px;
+}
+.deletion-dialog p {
+  font-size: 13px;
+  line-height: 1.8;
+}
+.deletion-target {
+  padding: 14px;
+  border-radius: 8px;
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  overflow-wrap: anywhere;
+}
+.deletion-impact {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+.deletion-impact > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  font-size: 13px;
+}
+.deletion-impact dd {
+  margin: 0;
+  font-weight: 650;
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .space-form, .deletion-dialog {
+    padding: 16px;
+  }
+  .space-accordion-item > .space-detail-card {
+    padding: 14px;
+  }
+  .space-section select, .space-form input, .space-form textarea {
+    font-size: 16px;
+  }
+  .floor-list-item:has(.floor-row-actions) {
+    flex-wrap: wrap;
+  }
+  .deletion-dialog .review-actions {
+    margin: 0;
+  }
+}
+
+
+/* UI03: 기본 정보의 작업 구획과 단일 층 상세. */
+.resource-basic-sections {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.resource-basic-card {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--subtle-surface);
+}
+.resource-basic-card h3 {
+  margin: 0;
+}
+.resource-basic-card > p {
+  font-size: 13px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.resource-basic-card > .button {
+  justify-self: start;
+}
+.resource-operation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.resource-operation-actions > .button {
+  min-height: 44px;
+  white-space: nowrap;
+}
+.floor-accordion-item {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.floor-accordion-trigger {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 14px;
+  border: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.floor-accordion-trigger > span:first-child {
+  display: grid;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.floor-accordion-trigger strong {
+  font-size: 14px;
+}
+.floor-accordion-trigger small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.floor-accordion-status, .floor-accordion-trigger > span:last-child {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.floor-accordion-trigger[aria-expanded="true"], .floor-accordion-trigger:hover {
+  background: var(--accent-soft);
+}
+.floor-accordion-trigger:focus-visible {
+  outline-offset: -4px;
+}
+.floor-accordion-detail {
+  display: grid;
+  gap: 16px;
+  padding: 18px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+.resource-activation {
+  padding: 18px;
+  border: 1px solid var(--warning-border);
+  border-radius: 10px;
+  background: var(--warning-bg);
+  color: var(--warning-text);
+}
+.resource-activation h4 {
+  margin: 0;
+  font-size: 16px;
+}
+.resource-activation p {
+  font-size: 13px;
+  line-height: 1.8;
+}
+.resource-activation textarea, .floor-form textarea {
+  width: 100%;
+  min-height: 100px;
+  padding: 12px;
+  border: 1px solid var(--input-border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+@media (max-width: 480px) {
+  .resource-basic-card, .floor-accordion-detail, .resource-activation {
+    padding: 14px;
+  }
+  .floor-form textarea, .resource-activation textarea {
     font-size: 16px;
   }
 }

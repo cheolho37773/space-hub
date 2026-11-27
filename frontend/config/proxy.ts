@@ -4,7 +4,7 @@ export function resolveLocalServer(mode: string, configuredTarget?: string) {
   }
 
   const qa = mode === 'qa';
-  const target = qa ? 'http://127.0.0.1:3001' : 'http://127.0.0.1:3000';
+  const target = qa ? 'http://127.0.0.1:3001' : 'http://127.0.0.1:3100';
 
   if (configuredTarget !== undefined && configuredTarget !== target) {
     throw new Error(`API_PROXY_TARGET은 현재 모드의 주소 ${target}만 사용할 수 있습니다.`);
