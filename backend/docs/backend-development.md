@@ -76,7 +76,7 @@ pnpm start:test
 pnpm start
 ```
 
-개발 주소는 `http://127.0.0.1:3000`, QA 주소는 `http://127.0.0.1:3001`이다. `start:dev`는 Nest CLI/tsc watch, 나머지는 빌드한 `dist/src/main.js`를 직접 실행한다. watch 시작도 TypeScript 컴파일을 하므로 검증 목적으로 무관하게 반복하지 않는다. 다른 프로세스가 포트를 쓰면 종료하거나 포트를 바꾸지 말고 충돌을 확인한다.
+개발 주소는 `http://127.0.0.1:3100`, QA 주소는 `http://127.0.0.1:3001`이다. `start:dev`는 Nest CLI/tsc watch, 나머지는 빌드한 `dist/src/main.js`를 직접 실행한다. watch 시작도 TypeScript 컴파일을 하므로 검증 목적으로 무관하게 반복하지 않는다. 다른 프로세스가 포트를 쓰면 종료하거나 포트를 바꾸지 말고 충돌을 확인한다.
 
 - `GET /api/health/live`: 프로세스 생존이면 200 `{"status":"ok"}`.
 - `GET /api/health/ready`: 앱 Prisma 계정으로 기술 표식을 읽으면 200 `{"status":"ready"}`. DB/권한/표식 문제는 503 `SERVICE_NOT_READY`이며 원본 오류를 감춘다.
@@ -95,7 +95,7 @@ Prisma pool은 최대 5, connect/query/statement timeout은 각각 2초다. DB �
 3. 개발 live/ready URL을 확인하고 `backend/src/modules/health/health.controller.ts`의 `live()` 본문에 중단점을 둔다.
 4. watch Run을 먼저 중지한 뒤 별도 Run configuration에서 script `start:debug`를 실행한다. 이 명령은 빌드 JS를 `--inspect=127.0.0.1:9229`로 연다. 최신 소스가 필요하면 먼저 빌드한다.
 5. IntelliJ의 **Attach to Node.js/Chrome** 유형에서 host `127.0.0.1`, port `9229`로 붙인다. source map은 `dist/src/**/*.js.map`이며 TypeScript 소스가 연결되는지 확인한다. wrapper가 NODE_OPTIONS를 상속하지 않으므로 NPM의 Debug 버튼이 자식 API에 자동으로 붙는다고 전제하지 않는다.
-6. live URL을 다시 요청해 TypeScript 중단점 적중·step/continue를 확인한다. 자신의 Run을 중지하고 3000/9229가 해제되는지, Run을 다시 시작할 수 있는지 확인한다.
+6. live URL을 다시 요청해 TypeScript 중단점 적중·step/continue를 확인한다. 자신의 Run을 중지하고 3100/9229가 해제되는지, Run을 다시 시작할 수 있는지 확인한다.
 
 기록할 증거: 확인 시점, Run 성공·live/ready 결과, TS 중단점 적중·continue, stop/재시작 결과. 안내 문서·CLI smoke만으로 IntelliJ 확인 완료를 표시하지 않는다. 이 수동 확인이 남으면 F02의 IntelliJ AC는 미검증이다.
 

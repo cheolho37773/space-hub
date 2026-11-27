@@ -1,6 +1,9 @@
+import { ActivationForm } from './ActivationForm.tsx';
+import { SpacesPanel } from './SpacePages.tsx';
+import { DeletionDialog } from './DeletionDialog.tsx';
 import { FloorsPanel } from './FloorPages.tsx';
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
-import type { FormEvent } from 'react';
+import type { FormEvent, ReactNode } from 'react';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { isFresh } from '../membership/review.ts';
 import { Button, LinkButton } from '../../shared/ui/Button.tsx';
@@ -14,9 +17,8 @@ const eventLabels = { CREATED: '건물 등록', UPDATED: '기본 정보 수정',
 const fieldLabels: Record<string, string> = { name: '건물명', address: '주소', locationGuide: '위치 안내', status: '운영 상태' };
 const tabs = [
   { id: 'basic', label: '기본 정보' },
-  { id: 'location', label: '위치 안내' },
   { id: 'floors', label: '층' },
-  { id: 'status', label: '운영 상태' },
+  { id: 'spaces', label: '공간' },
   { id: 'history', label: '변경 이력' },
 ] as const;
 type BuildingTab = typeof tabs[number]['id'];
@@ -159,6 +161,7 @@ function BuildingTransition({ building, busy, controller, onCancel }: {
     onSubmit={(event) => { void submit(event); }}
   >
     <h3>{label} 사유</h3>
+    <p className="auth-help">{building.status === 'ACTIVE' ? '운영 중인 모든 하위 층·공간도 함께 중지됩니다.' : '건물만 활성화하며 하위 층·공간은 자동으로 복원하지 않습니다.'}</p>
     <label className="field">
       <span>상태 변경 사유</span>
       <textarea
@@ -192,11 +195,15 @@ function BuildingTransition({ building, busy, controller, onCancel }: {
   </form>;
 }
 
-export function BuildingInformation({ building }: { building: Building }) {
+export function BuildingInformation({ building, children }: {
+  building: Building;
+  children?: ReactNode;
+}) {
   return <dl className="building-fields">
     <div><dt>건물명</dt><dd>{building.name}</dd></div>
     <div><dt>주소</dt><dd>{building.address || '등록된 주소가 없습니다.'}</dd></div>
     <div><dt>시간대</dt><dd>한국 표준시</dd></div>
+    {children}
   </dl>;
 }
 export function BuildingEventRecord({ event }: { event: BuildingEvent }) {
@@ -218,9 +225,19 @@ export function ManagedBuildingDetail({ building, view, controller, writable }: 
   const [tab, setTab] = useState<BuildingTab>('basic');
   const [editing, setEditing] = useState(false);
   const [changingStatus, setChangingStatus] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [activating, setActivating] = useState(false);
   const historyAttempted = useRef(false);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const id = useId();
+
+  useEffect(() => {
+    setEditing(false);
+    setChangingStatus(false);
+    setDeleting(false);
+    setActivating(false);
+    historyAttempted.current = false;
+  }, [building.id, building.version]);
 
   function selectTab(next: BuildingTab) {
     if (view.busy || next === tab) {
@@ -229,6 +246,8 @@ export function ManagedBuildingDetail({ building, view, controller, writable }: 
     setTab(next);
     setEditing(false);
     setChangingStatus(false);
+    setDeleting(false);
+    setActivating(false);
     if (next === 'history' && !historyAttempted.current) {
       historyAttempted.current = true;
       if (!view.history) void controller.history();
@@ -280,61 +299,107 @@ export function ManagedBuildingDetail({ building, view, controller, writable }: 
       tabIndex={0}
       className="building-tab-panel"
     >
-      {tab === item.id && item.id === 'basic' && <>
-        <h3>기본 정보</h3>
-        {editing
-          ? <BuildingForm
-            building={building}
-            busy={view.busy || !writable}
-            onSubmit={async (fields) => { await controller.save(fields); }}
-            onCancel={() => setEditing(false)}
-          />
-          : <>
-            <BuildingInformation building={building} />
-            <dl className="building-fields">
-              <div><dt>등록 시각</dt><dd>{time(building.createdAt)}</dd></div>
-              <div><dt>최근 수정</dt><dd>{time(building.updatedAt)}</dd></div>
-            </dl>
-            <Button
+      {tab === item.id && item.id === 'basic' && <div className="resource-basic-sections">
+        <section className="resource-basic-card">
+          <h3>건물 정보</h3>
+          {editing
+            ? <BuildingForm
+              building={building}
+              busy={view.busy || !writable}
+              onSubmit={async (fields) => { await controller.save(fields); }}
+              onCancel={() => setEditing(false)}
+            />
+            : <>
+              <BuildingInformation building={building}>
+                <div>
+                  <dt>위치 안내</dt>
+                  <dd className="building-plain-text">{building.locationGuide || '등록된 위치 안내가 없습니다.'}</dd>
+                </div>
+                <div><dt>등록 시각</dt><dd>{time(building.createdAt)}</dd></div>
+                <div><dt>최근 수정</dt><dd>{time(building.updatedAt)}</dd></div>
+              </BuildingInformation>
+              <Button
+                disabled={view.busy || !writable}
+                onClick={() => {
+                  setChangingStatus(false);
+                  setActivating(false);
+                  setEditing(true);
+                }}
+              >기본 정보 수정</Button>
+            </>}
+        </section>
+        <section className="resource-basic-card">
+          <h3>운영 관리</h3>
+          <p>현재 {statusLabels[building.status]} 상태입니다.</p>
+          <p className="floor-readonly-note">건물 중지는 운영 중인 하위 층·공간도 함께 중지합니다. 건물만 활성화하면 하위 상태는 유지됩니다. 중지는 데이터 보존이며 예약 자동 취소가 아닙니다.</p>
+          <p>층·공간과 연결된 데이터의 실제 영향을 확인한 뒤 삭제할 수 있습니다.</p>
+          <div className="resource-operation-actions">
+            {!changingStatus && <Button
               disabled={view.busy || !writable}
-              onClick={() => setEditing(true)}
-            >기본 정보 수정</Button>
-          </>}
-      </>}
-      {tab === item.id && item.id === 'location' && <>
-        <h3>위치 안내</h3>
-        <p className="building-plain-text">{building.locationGuide || '등록된 위치 안내가 없습니다.'}</p>
-        <Button
-          disabled={view.busy || !writable}
-          onClick={() => {
-            selectTab('basic');
-            setEditing(true);
-          }}
-        >위치 안내 수정</Button>
-      </>}
-      {tab === item.id && item.id === 'floors' && <FloorsPanel
-        building={building}
-        admin
-        parentWritable={writable}
-      />}
-      {tab === item.id && item.id === 'status' && <>
-        <h3>운영 상태</h3>
-        <p>현재 {statusLabels[building.status]} 상태입니다. 상태를 바꾸려면 사유와 최종 확인이 필요합니다.</p>
-        <p className="building-impact-notice">건물 운영을 중지해도 기존 예약이 자동 취소되지는 않습니다. 예약 영향 조회는 예약 기능이 제공된 뒤 이용할 수 있습니다.</p>
-        {changingStatus
-          ? <BuildingTransition
+              onClick={() => {
+                setEditing(false);
+                setActivating(false);
+                setChangingStatus(true);
+              }}
+            >{building.status === 'ACTIVE' ? '운영 중지 준비' : '재활성화 준비'}</Button>}
+            {building.status === 'ACTIVE' && <Button
+              className="button--secondary"
+              disabled={view.busy || !writable}
+              onClick={() => {
+                setEditing(false);
+                setChangingStatus(false);
+                setActivating(true);
+              }}
+            >전체 층 활성화</Button>}
+            <Button
+              className="button--danger"
+              disabled={view.busy}
+              onClick={() => {
+                setEditing(false);
+                setChangingStatus(false);
+                setActivating(false);
+                setDeleting(true);
+              }}
+            >건물 삭제</Button>
+          </div>
+          {changingStatus && <BuildingTransition
             building={building}
             busy={view.busy || !writable}
             controller={controller}
             onCancel={() => setChangingStatus(false)}
-          />
-          : <Button
-            disabled={view.busy || !writable}
-            onClick={() => setChangingStatus(true)}
-          >
-            {building.status === 'ACTIVE' ? '운영 중지 준비' : '재활성화 준비'}
-          </Button>}
-      </>}
+          />}
+          {activating && <ActivationForm
+            key={`bulk/${building.id}/${building.version}`}
+            buildingId={building.id}
+            target={{ kind: 'BUILDING', id: building.id, name: building.name, version: building.version }}
+            active={building.status === 'ACTIVE'}
+            onCancel={() => setActivating(false)}
+            onDone={() => {
+              setActivating(false);
+              void controller.select(building.id);
+            }}
+          />}
+          {deleting && <DeletionDialog
+            buildingId={building.id}
+            target={{ kind: 'BUILDING', id: building.id, name: building.name, version: building.version }}
+            onClose={() => setDeleting(false)}
+            onReload={() => { void controller.search(view.filters); }}
+          />}
+        </section>
+      </div>}
+      {tab === item.id && item.id === 'floors' && <FloorsPanel
+        key={`floors/${building.id}/${building.version}`}
+        building={building}
+        admin
+        parentWritable={writable}
+      />}
+      {tab === item.id && item.id === 'spaces' && <SpacesPanel
+        building={building}
+        admin
+        parentWritable={writable}
+        onParentRefresh={(value) => controller.acceptRefreshed(value)}
+        onParentMissing={() => controller.clearSelection()}
+      />}
       {tab === item.id && item.id === 'history' && <>
         <h3>변경 이력</h3>
         <Button
@@ -362,11 +427,15 @@ export function ManagedBuildingDetail({ building, view, controller, writable }: 
   </>;
 }
 
-export function PublicBuildingDetail({ building }: { building: Building }) {
+export function PublicBuildingDetail({ building, onParentRefresh, onParentMissing }: {
+  building: Building;
+  onParentRefresh?: (building: Building) => void;
+  onParentMissing?: () => void;
+}) {
   const [tab, setTab] = useState(0);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const id = useId();
-  const labels = ['건물 안내', '층'];
+  const labels = ['건물 안내', '층', '공간'];
   return <>
     <header className="building-detail-heading"><h2>{building.name}</h2></header>
     <div
@@ -405,14 +474,17 @@ export function PublicBuildingDetail({ building }: { building: Building }) {
       className="building-tab-panel"
     >
       {tab === index && (index === 0
-        ? <>
-          <BuildingInformation building={building} />
-          <section className="building-public-guide">
-            <h3>위치 안내</h3>
-            <p className="building-plain-text">{building.locationGuide || '등록된 위치 안내가 없습니다.'}</p>
-          </section>
-        </>
-        : <FloorsPanel building={building} />)}
+        ? <BuildingInformation building={building}>
+          <div>
+            <dt>위치 안내</dt>
+            <dd className="building-plain-text">{building.locationGuide || '등록된 위치 안내가 없습니다.'}</dd>
+          </div>
+        </BuildingInformation>
+        : index === 1 ? <FloorsPanel building={building} /> : <SpacesPanel
+          building={building}
+          onParentRefresh={onParentRefresh}
+          onParentMissing={onParentMissing}
+        />)}
     </section>)}
   </>;
 }
@@ -592,7 +664,7 @@ export function BuildingsPage({ admin = false }: { admin?: boolean }) {
             </div>}
             {view.selected && (admin
               ? <ManagedBuildingDetail
-                key={`detail/${view.selected.id}/${(view.selected as ManagedBuilding).version}`}
+                key={`detail/${view.selected.id}`}
                 building={view.selected as ManagedBuilding}
                 view={view}
                 controller={controller}
@@ -601,6 +673,8 @@ export function BuildingsPage({ admin = false }: { admin?: boolean }) {
               : <PublicBuildingDetail
                 key={`public/${view.selected.id}`}
                 building={view.selected}
+                onParentRefresh={(value) => controller.acceptRefreshed(value)}
+                onParentMissing={() => controller.clearSelection()}
               />)}
           </section>
         </div>

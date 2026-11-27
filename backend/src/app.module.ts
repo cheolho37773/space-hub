@@ -1,5 +1,10 @@
 import { AccountService } from './modules/auth/account.service.js';
 import { BuildingService } from './modules/buildings/building.service.js';
+import { SpaceService } from './modules/buildings/space.service.js';
+import { ActivationService } from './modules/buildings/activation.service.js';
+import { ActivationController } from './modules/buildings/activation.controller.js';
+import { DeletionService } from './modules/buildings/deletion.service.js';
+import { AmenityController, MemberSpaceController, AdminSpaceController, DeletionController } from './modules/buildings/space.controller.js';
 import { AdminBuildingController, MemberBuildingController } from './modules/buildings/building.controller.js';
 import { AccountController } from './modules/auth/account.controller.js';
 import { LoginMethodService } from './modules/auth/login-method.service.js';
@@ -44,6 +49,11 @@ export class AppModule {
     return {
       module: AppModule,
       controllers: [
+        AmenityController,
+        MemberSpaceController,
+        AdminSpaceController,
+        DeletionController,
+        ActivationController,
         AdminBuildingController,
         MemberBuildingController,
         AccountController,
@@ -60,6 +70,9 @@ export class AppModule {
         AdminPasswordResetController
       ],
       providers: [
+        SpaceService,
+        DeletionService,
+        ActivationService,
         BuildingService,
         { provide: GOOGLE_CONFIG, useValue: googleConfig },
         AccountService,

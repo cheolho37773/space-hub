@@ -1,0 +1,27 @@
+{
+  "feature": "F20",
+  "scope": "locks",
+  "attempt": 1,
+  "timestamp": "2026-11-26T01:44:17.971Z",
+  "result": "PASS",
+  "retry": 0,
+  "observations": [
+    {
+      "concurrentCreateDeleteSerialOutcome": true,
+      "actualParentWaiterObservedForExpiry": true,
+      "absoluteExpiryDeleteRollbackChildrenPreserved": true,
+      "noBlindSleepEntryInference": true
+    },
+    {
+      "businessReads": 2,
+      "businessWrites": 8,
+      "writeLimit": 20,
+      "rawLogGuard": true,
+      "quotaExhaustion": false
+    }
+  ],
+  "ownedCleanupAndBaseline": true,
+  "realTestDatabase": true,
+  "realDevMutation": false,
+  "remoteGoogle": false
+}

@@ -1,0 +1,68 @@
+{
+  "feature": "F20",
+  "scope": "capture-mobile-dialog",
+  "attempt": 5,
+  "timestamp": "2026-11-26T02:18:41.237Z",
+  "result": "PASS",
+  "retry": 0,
+  "results": [
+    {
+      "scope": "capture-mobile-dialog",
+      "result": "PASS"
+    }
+  ],
+  "observations": [
+    {
+      "frameNavigation": {
+        "sameOrigin": true,
+        "adminRoute": true,
+        "loginRoute": false
+      }
+    },
+    {
+      "mobilePhotoPreflight": {
+        "width": 360,
+        "height": 1000,
+        "scrollX": 0,
+        "scrollY": 733,
+        "modalRect": {
+          "left": 18,
+          "top": 151.6875,
+          "right": 342,
+          "bottom": 848.3125,
+          "width": 324,
+          "height": 696.625
+        },
+        "modalInside": true,
+        "sevenCountsVisible": true,
+        "countsMatch": true,
+        "buttonsVisible": true,
+        "cancelFocused": true,
+        "modal": true,
+        "noHorizontalOverflow": true,
+        "themeDark": true,
+        "tokenAbsent": true
+      }
+    },
+    {
+      "screenshotOnly": true,
+      "clipOmitted": true,
+      "captureBeyondViewport": false,
+      "previousApiAndNativeWorkflowErrorsLateReused": true,
+      "realAndSyntheticWrites": 0
+    }
+  ],
+  "captures": [
+    {
+      "file": "delete-dialog-viewport-5-360-dark.png",
+      "syntheticData": true,
+      "emailMasked": true,
+      "tokenAndSecretsAbsent": true
+    }
+  ],
+  "blocked": 0,
+  "fixtureFault": false,
+  "realApiWrites": 0,
+  "realDatabase": false,
+  "remoteGoogle": false
+}

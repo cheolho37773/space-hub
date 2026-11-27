@@ -16,7 +16,7 @@ const building: ManagedBuilding = {
   createdAt: '2030-01-01T00:00:00Z', updatedAt: '2030-01-01T00:00:00Z',
 };
 const floor: ManagedFloor = {
-  id: '22222222-2222-4222-8222-222222222222', buildingId: building.id, name: 'B1', sortOrder: 0,
+  status: 'ACTIVE', id: '22222222-2222-4222-8222-222222222222', buildingId: building.id, name: 'B1', sortOrder: 0,
   version: 1, createdAt: building.createdAt, updatedAt: building.updatedAt,
 };
 const auth: AuthState = {
@@ -41,7 +41,7 @@ function page(items = [floor], nextCursor: string | null = null) {
 }
 
 test('F19 DTO는 부모 관계/일반과 관리 필드를 구분하고 숫자 범위를 엄격히 검사한다', () => {
-  const { version, createdAt, updatedAt, ...publicFloor } = floor;
+  const { status, version, createdAt, updatedAt, ...publicFloor } = floor;
   assert.deepEqual(parseFloor(publicFloor, building.id), publicFloor);
   assert.throws(() => parseFloor(floor, building.id));
   assert.throws(() => parseFloor(publicFloor, floor.id));
@@ -63,7 +63,7 @@ test('F19 이름은100 코드포인트·자유 표시명이고 순서는0~9999 �
 });
 
 test('F19 일반 목록은 일반 경로/GET body0·서버 정렬/서명cursor를 보존한다', async () => {
-  const { version, createdAt, updatedAt, ...publicFloor } = floor;
+  const { status, version, createdAt, updatedAt, ...publicFloor } = floor;
   let reads = 0;
   const controller = new FloorsController(session(member), building, false, async (path, init) => {
     ++reads;
@@ -227,7 +227,7 @@ test('F19 건물/탭 해제와 계정 전환은 GET·POST를 취소하고 후기
   }
 });
 
-test('F19 폼/일반행·관리5탭/일반2탭은 평문·서버소유필드 미입력·초기층요청0을 보존한다', async () => {
+test('F19 폼/일반행·관리4탭/일반3탭은 평문·서버소유필드 미입력·초기층요청0을 보존한다', async () => {
   const vite = await createServer({
     configFile: false, appType: 'custom', cacheDir: '.cache/f19/ssr',
     server: { middlewareMode: true, ws: false, watch: null },
@@ -255,17 +255,17 @@ test('F19 폼/일반행·관리5탭/일반2탭은 평문·서버소유필드 미
     const managed = renderToStaticMarkup(createElement(pages.ManagedBuildingDetail, {
       building, view: { ...parent.getSnapshot(), selected: building }, controller: parent, writable: true,
     }));
-    assert.equal((managed.match(/role="tab"/g) || []).length, 5);
-    assert.equal((managed.match(/role="tabpanel"/g) || []).length, 5);
+    assert.equal((managed.match(/role="tab"/g) || []).length, 4);
+    assert.equal((managed.match(/role="tabpanel"/g) || []).length, 4);
     assert.match(managed, />층<\/button>/);
     assert.doesNotMatch(managed, /name="floorName"|층 목록 새로고침/);
     const general = renderToStaticMarkup(createElement(pages.PublicBuildingDetail, { building }));
-    assert.equal((general.match(/role="tab"/g) || []).length, 2);
+    assert.equal((general.match(/role="tab"/g) || []).length, 3);
     assert.equal((general.match(/aria-selected="true"/g) || []).length, 1);
     assert.doesNotMatch(general, /name="floorName"|층 등록|표시 순서|층 목록 새로고침/);
-    assert.equal(pages.buildingTabIndex(0, 'ArrowLeft'), 4);
-    assert.equal(pages.buildingTabIndex(4, 'ArrowRight'), 0);
-    assert.equal(pages.buildingTabIndex(1, 'End'), 4);
+    assert.equal(pages.buildingTabIndex(0, 'ArrowLeft'), 3);
+    assert.equal(pages.buildingTabIndex(3, 'ArrowRight'), 0);
+    assert.equal(pages.buildingTabIndex(1, 'End'), 3);
     assert.equal(pages.buildingTabIndex(0, 'ArrowLeft', 2), 1);
     assert.equal(pages.buildingTabIndex(1, 'ArrowRight', 2), 0);
   } finally {

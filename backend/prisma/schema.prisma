@@ -53,6 +53,7 @@ model User {
   profileVersion Int @default(1)
   buildingEvents BuildingEvent[]
   floorEvents FloorEvent[]
+  spaceEvents SpaceEvent[]
   statusVersion Int @default(1)
   sessions Session[]
   mfaFactor MfaFactor?
@@ -500,8 +501,9 @@ model BuildingEvent {
   nextVersion Int
   changedFields String[]
   reason String? @db.VarChar(500)
+  operationId String? @db.Uuid
   createdAt DateTime @default(now()) @db.Timestamptz(3)
-  building Building @relation(fields: [buildingId], references: [id], onDelete: Restrict)
+  building Building @relation(fields: [buildingId], references: [id], onDelete: Cascade)
   actor User @relation(fields: [actorUserId], references: [id], onDelete: Restrict)
 
   @@index([buildingId, createdAt, id], map: "building_events_page_idx")
@@ -515,13 +517,16 @@ model Floor {
   name String @db.VarChar(100)
   nameKey String @db.VarChar(100)
   sortOrder Int @default(0)
+  status String @default("ACTIVE") @db.VarChar(8)
   version Int @default(1)
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
-  building Building @relation(fields: [buildingId], references: [id], onDelete: Restrict)
+  building Building @relation(fields: [buildingId], references: [id], onDelete: Cascade)
   events FloorEvent[]
+  spaces Space[]
 
   @@unique([buildingId, nameKey], map: "floors_building_name_key")
+  @@index([buildingId, status], map: "floors_status_idx")
   @@index([buildingId, sortOrder, createdAt, id], map: "floors_page_idx")
   @@map("floors")
   @@schema("app")
@@ -530,16 +535,88 @@ model Floor {
 model FloorEvent {
   id String @id @default(uuid()) @db.Uuid
   floorId String @db.Uuid
-  actorUserId String @db.Uuid
-  action String @db.VarChar(8)
+  actorUserId String? @db.Uuid
+  action String @db.VarChar(16)
   previousVersion Int?
   nextVersion Int
   changedFields String[]
+  reason String? @db.VarChar(500)
+  source String @default(dbgenerated("'USER'::character varying")) @db.VarChar(24)
+  migrationKey String? @db.VarChar(64)
+  operationId String? @db.Uuid
+  cause String? @db.VarChar(24)
   createdAt DateTime @default(now()) @db.Timestamptz(3)
-  floor Floor @relation(fields: [floorId], references: [id], onDelete: Restrict)
-  actor User @relation(fields: [actorUserId], references: [id], onDelete: Restrict)
+  floor Floor @relation(fields: [floorId], references: [id], onDelete: Cascade)
+  actor User? @relation(fields: [actorUserId], references: [id], onDelete: Restrict)
 
   @@index([floorId, createdAt, id], map: "floor_events_page_idx")
   @@map("floor_events")
+  @@schema("app")
+}
+
+model Space {
+  id String @id @default(uuid()) @db.Uuid
+  floorId String @db.Uuid
+  name String @db.VarChar(100)
+  nameKey String @db.VarChar(100)
+  type String @db.VarChar(24)
+  capacity Int
+  guide String? @db.VarChar(1000)
+  status String @default("ACTIVE") @db.VarChar(8)
+  amenitySet String @default("") @db.VarChar(147)
+  version Int @default(1)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  floor Floor @relation(fields: [floorId], references: [id], onDelete: Cascade)
+  amenities SpaceAmenity[]
+  events SpaceEvent[]
+
+  @@unique([floorId, nameKey], map: "spaces_floor_name_key")
+  @@index([floorId, status, createdAt, id], map: "spaces_page_idx")
+  @@map("spaces")
+  @@schema("app")
+}
+
+model Amenity {
+  id String @id @db.Uuid
+  code String @unique @db.VarChar(32)
+  name String @db.VarChar(100)
+  sortOrder Int
+  spaces SpaceAmenity[]
+
+  @@map("amenities")
+  @@schema("app")
+}
+
+model SpaceAmenity {
+  spaceId String @db.Uuid
+  amenityId String @db.Uuid
+  space Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  amenity Amenity @relation(fields: [amenityId], references: [id], onDelete: Restrict)
+
+  @@id([spaceId, amenityId])
+  @@map("space_amenities")
+  @@schema("app")
+}
+
+model SpaceEvent {
+  id String @id @default(uuid()) @db.Uuid
+  spaceId String @db.Uuid
+  actorUserId String? @db.Uuid
+  action String @db.VarChar(16)
+  previousVersion Int?
+  nextVersion Int
+  changedFields String[]
+  reason String? @db.VarChar(500)
+  source String @default(dbgenerated("'USER'::character varying")) @db.VarChar(24)
+  migrationKey String? @db.VarChar(64)
+  operationId String? @db.Uuid
+  cause String? @db.VarChar(24)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  space Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  actor User? @relation(fields: [actorUserId], references: [id], onDelete: Restrict)
+
+  @@index([spaceId, createdAt, id], map: "space_events_page_idx")
+  @@map("space_events")
   @@schema("app")
 }

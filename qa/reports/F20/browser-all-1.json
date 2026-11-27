@@ -1,0 +1,37 @@
+{
+  "feature": "F20",
+  "scope": "all-ui",
+  "attempt": 1,
+  "timestamp": "2026-11-26T01:46:55.111Z",
+  "result": "FAIL",
+  "retry": 0,
+  "results": [
+    {
+      "result": "FAIL",
+      "stage": "select-native-spaceFloorId"
+    }
+  ],
+  "observations": [
+    {
+      "failureStage": "select-native-spaceFloorId",
+      "classification": "WAIT_TIMEOUT",
+      "cdpMethod": null,
+      "cdpTimeout": false
+    },
+    {
+      "readiness": {
+        "floorSelect": true,
+        "spaceList": false,
+        "dialog": false,
+        "spaceForm": false,
+        "account": true
+      }
+    }
+  ],
+  "captures": [],
+  "blocked": 0,
+  "fixtureFault": false,
+  "realApiWrites": 0,
+  "realDatabase": false,
+  "remoteGoogle": false
+}

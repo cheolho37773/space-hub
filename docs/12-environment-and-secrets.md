@@ -1,5 +1,7 @@
 # 12. .env 및 비밀 설정 관리
 
+DEV02 포트 변경(PLAN-025 승인 범위): backend 비추적 `.env.app.dev`는 `API_PORT=3100` 한 필드만 수정하며 나머지 비밀/값·0600 권한을 보존한다. frontend의 기존 `API_PROXY_TARGET`이 있으면 개발 기준3100에 맞춘다. 전체 환경 재생성·키 교체·실제 값 출력은 하지 않는다. QA3001과 브라우저 Origin5173/Google redirect는 유지하며, inherited/IntelliJ override의 옛3000은 제거하거나3100으로 맞춘다.
+
 작성일: 2026-11-16 · 상태: 비밀 설정 외부화 규칙
 
 **노출되면 안 되는 고정 설정·인증정보는 하드코딩하지 않고 비추적 `.env`에서 읽는다.** 현재는 가이드 작성이며 실제 환경 파일·Git/Docker 제외 설정은 상세 구현계획 승인 후 소유자가 구성한다. 실제 키를 이 문서·프롬프트에 복사하지 않는다.
@@ -27,6 +29,8 @@
 ## 3. 역할별 파일 위치·로딩
 
 DEV01의 `DEV_MFA_SESSION_FRESHNESS`는 비밀이 아닌 서버 정책 설정이지만, 다른 서버 설정과 함께 비추적 `backend/.env.app.dev`에서 관리한다. 정확한true를 검증된 loopback dev에서만 허용하고 미지정/false는 기본5분이다. test true/오타/상속 충돌은 시작 거절한다. frontend 환경 변수로 옮기지 않는다. 변경 후 IntelliJ backend를 다시 시작해야 하며 false/키 삭제 후 재시작으로 해제한다. [DEV01 계획](plans/PLAN-015-DEV01-development-mfa-session.md)·[실행 안내](../backend/docs/dev01-mfa-freshness.md)를 따른다.
+
+DEV03의 `DEV_DISABLE_RESOURCE_RATE_LIMIT`도 서버 전용 비추적 `backend/.env.app.dev`에서 관리한다. 정확한 true는 검증된 dev/development·127.0.0.1:3100·dev DB 조합에서만 건물·층·공간 공통 요청 제한을 해제한다. 미지정/false는 기존 제한이며 test true/오타/빈 값/상속 충돌은 시작 거절한다. 인증·MFA·Origin/CSRF와 별도 로그인/비밀번호/회원 제한은 유지한다. 사용자 승인으로 실제 dev 파일의 해당 옵션만 true로 적용했고 다른 값·0600/비추적을 보존했다. IntelliJ backend 재시작 후 적용되며, false/키 삭제 후 재시작하면 복구된다. 기존 카운터는 삭제하지 않는다. [PLAN-027](plans/PLAN-027-DEV03-local-resource-rate-limit.md)·[실행 안내](../backend/docs/dev03-resource-rate-limit.md)를 따른다.
 
 | 위치 | 용도 |
 | --- | --- |

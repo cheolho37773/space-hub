@@ -32,6 +32,18 @@ export class MemberBuildingController {
     return this.buildings.detail(request, id, false);
   }
 
+  @Get(':buildingId/floors/:floorId')
+  floorDetail(
+    @Req() request: Request,
+    @Param('buildingId') buildingId: string,
+    @Param('floorId') floorId: string,
+    @Query() query: unknown
+  ) {
+    noBody(request);
+    reviewObject(query, [], []);
+    return this.buildings.floorDetail(request, buildingId, floorId, false);
+  }
+
   @Get(':buildingId/floors')
   floors(
     @Req() request: Request,
@@ -123,6 +135,18 @@ export class AdminBuildingController {
     return this.buildings.changeStatus(request, id, body, true);
   }
 
+  @Get(':buildingId/floors/:floorId')
+  floorDetail(
+    @Req() request: Request,
+    @Param('buildingId') buildingId: string,
+    @Param('floorId') floorId: string,
+    @Query() query: unknown
+  ) {
+    noBody(request);
+    reviewObject(query, [], []);
+    return this.buildings.floorDetail(request, buildingId, floorId, true);
+  }
+
   @Get(':buildingId/floors')
   floors(
     @Req() request: Request,
@@ -155,5 +179,31 @@ export class AdminBuildingController {
   ) {
     reviewObject(query, [], []);
     return this.buildings.updateFloor(request, buildingId, floorId, body);
+  }
+
+  @Post(':buildingId/floors/:floorId/deactivate')
+  @HttpCode(200)
+  deactivateFloor(
+    @Req() request: Request,
+    @Param('buildingId') buildingId: string,
+    @Param('floorId') floorId: string,
+    @Body() body: unknown,
+    @Query() query: unknown
+  ) {
+    reviewObject(query, [], []);
+    return this.buildings.changeFloorStatus(request, buildingId, floorId, body, false);
+  }
+
+  @Post(':buildingId/floors/:floorId/reactivate')
+  @HttpCode(200)
+  reactivateFloor(
+    @Req() request: Request,
+    @Param('buildingId') buildingId: string,
+    @Param('floorId') floorId: string,
+    @Body() body: unknown,
+    @Query() query: unknown
+  ) {
+    reviewObject(query, [], []);
+    return this.buildings.changeFloorStatus(request, buildingId, floorId, body, true);
   }
 }

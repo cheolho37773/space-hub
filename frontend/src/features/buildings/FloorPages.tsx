@@ -1,7 +1,10 @@
+import { DeletionDialog } from './DeletionDialog.tsx';
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
-import type { FormEvent } from 'react';
+import type { FormEvent, ReactNode } from 'react';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import type { AuthState } from '../auth/session.ts';
+import { ActivationForm } from './ActivationForm.tsx';
+import { buildingReasonError } from './buildings.ts';
 import { isFresh } from '../membership/review.ts';
 import { Button } from '../../shared/ui/Button.tsx';
 import { Input } from '../../shared/ui/Input.tsx';
@@ -93,25 +96,166 @@ export function FloorForm({ floor, busy, blocked, onSave, onCancel }: {
   </form>;
 }
 
-export function FloorItem({ floor, admin, writable, busy, onEdit }: {
+export function FloorItem({ floor, admin, busy, expanded = false, onToggle, panelId, children }: {
   floor: Floor | ManagedFloor;
   admin: boolean;
-  writable: boolean;
   busy: boolean;
-  onEdit: () => void;
+  writable?: boolean;
+  onEdit?: () => void;
+  onDelete?: () => void;
+  expanded?: boolean;
+  onToggle?: () => void;
+  panelId?: string;
+  children?: ReactNode;
 }) {
-  return <li className="floor-list-item">
-    <div>
-      <strong>{floor.name}</strong>
-      {admin && <small>표시 순서 {floor.sortOrder}</small>}
-    </div>
-    {admin && <Button
-      className="button--secondary"
-      disabled={busy || !writable}
-      onClick={onEdit}
-      aria-label={`${floor.name} 층 수정`}
-    >수정</Button>}
+  if (!admin) {
+    return <li className="floor-list-item"><strong>{floor.name}</strong></li>;
+  }
+  return <li className="floor-accordion-item">
+    <button
+      type="button"
+      className="floor-accordion-trigger"
+      disabled={busy}
+      aria-expanded={expanded}
+      aria-controls={panelId}
+      onClick={onToggle}
+    >
+      <span><strong>{floor.name}</strong><small>표시 순서 {floor.sortOrder}</small></span>
+      {'status' in floor && <span className="floor-accordion-status">{floor.status === 'ACTIVE' ? '운영 중' : '운영 중지'}</span>}
+      <span aria-hidden="true">{expanded ? '−' : '+'}</span>
+    </button>
+    {expanded && <div
+      id={panelId}
+      className="floor-accordion-detail"
+      role="region"
+      aria-label={`${floor.name} 층 상세`}
+    >{children}</div>}
   </li>;
+}
+
+function FloorStateForm({ floor, busy, blocked, controller, onCancel }: {
+  floor: ManagedFloor;
+  busy: boolean;
+  blocked: boolean;
+  controller: FloorsController;
+  onCancel: () => void;
+}) {
+  const [reason, setReason] = useState('');
+  const [confirming, setConfirming] = useState(false);
+  const label = floor.status === 'ACTIVE' ? '층 운영 중지' : '층 활성화';
+  const error = buildingReasonError(reason);
+  return <form
+    className="auth-form floor-form"
+    aria-label="층 상태 변경"
+    onSubmit={async (event) => {
+    event.preventDefault();
+    if (busy || blocked || error) {
+      return;
+    }
+    if (!confirming) {
+      setConfirming(true);
+      return;
+    }
+    if (await controller.transition(reason)) onCancel();
+  }}
+  >
+    <h4>{label}</h4>
+    <p className="auth-help">{floor.status === 'ACTIVE' ? '운영 중인 하위 공간도 함께 중지합니다. 이미 중지된 공간은 유지됩니다.' : '층만 활성화합니다. 하위 공간은 자동으로 복원되지 않습니다.'}</p>
+    <label className="field"><span>층 상태 변경 사유</span><textarea
+      name="floorReason"
+      required
+      value={reason}
+      disabled={busy || blocked || confirming}
+      onChange={(event) => setReason(event.target.value)}
+    /></label>
+    <p className="auth-help">{[...reason.trim()].length}/500자</p>
+    {confirming && <p role="status">{floor.name}의 {label} 작업을 확정하시겠습니까?</p>}
+    <div className="review-actions">
+      <Button
+        type="submit"
+        disabled={busy || blocked || !!error}
+      >{`${label} ${confirming ? '확정' : '내용 확인'}`}</Button>
+      <Button
+        className="button--secondary"
+        disabled={busy}
+        onClick={onCancel}
+      >층 상태 변경 취소</Button>
+    </div>
+  </form>;
+}
+
+function FloorDetails({ floor, building, controller, busy, writable }: {
+  floor: ManagedFloor;
+  building: Building | ManagedBuilding;
+  controller: FloorsController;
+  busy: boolean;
+  writable: boolean;
+}) {
+  const [action, setAction] = useState<'edit' | 'state' | 'bulk' | 'delete' | null>(null);
+  return <>
+    <dl className="building-fields">
+      <div><dt>층 이름</dt><dd>{floor.name}</dd></div>
+      <div><dt>표시 순서</dt><dd>{floor.sortOrder}</dd></div>
+      <div><dt>운영 상태</dt><dd>{floor.status === 'ACTIVE' ? '운영 중' : '운영 중지'}</dd></div>
+      <div><dt>등록 시각</dt><dd>{new Date(floor.createdAt).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })}</dd></div>
+      <div><dt>최근 수정</dt><dd>{new Date(floor.updatedAt).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })}</dd></div>
+    </dl>
+    <p className="floor-readonly-note">층 중지는 운영 중인 하위 공간도 중지합니다. 층만 활성화하면 하위 공간 상태는 유지됩니다.</p>
+    <div className="review-actions">
+      <Button
+        disabled={busy || !writable}
+        onClick={() => setAction('edit')}
+      >층 정보 수정</Button>
+      <Button
+        className="button--secondary"
+        disabled={busy || !writable}
+        onClick={() => setAction('state')}
+      >{floor.status === 'ACTIVE' ? '층 운영 중지 준비' : '층 활성화 준비'}</Button>
+      {floor.status === 'ACTIVE' && <Button
+        className="button--secondary"
+        disabled={busy || !writable}
+        onClick={() => setAction('bulk')}
+      >전체 공간 활성화</Button>}
+      <Button
+        className="button--danger"
+        disabled={busy}
+        onClick={() => setAction('delete')}
+      >층 삭제</Button>
+    </div>
+    {action === 'edit' && <FloorForm
+      floor={floor}
+      busy={busy}
+      blocked={!writable}
+      onSave={async (name, order) => { if (await controller.save(name, order, floor)) setAction(null); }}
+      onCancel={() => setAction(null)}
+    />}
+    {action === 'state' && <FloorStateForm
+      floor={floor}
+      busy={busy}
+      blocked={!writable}
+      controller={controller}
+      onCancel={() => setAction(null)}
+    />}
+    {action === 'bulk' && <ActivationForm
+      buildingId={building.id}
+      target={{ kind: 'FLOOR', id: floor.id, name: floor.name, version: floor.version }}
+      active={floor.status === 'ACTIVE' && 'status' in building && building.status === 'ACTIVE'}
+      onCancel={() => setAction(null)}
+      onDone={() => {
+        setAction(null);
+        void controller.load();
+      }}
+    />}
+    {action === 'delete' && <DeletionDialog
+      buildingId={building.id}
+      target={{ kind: 'FLOOR', id: floor.id, name: floor.name, version: floor.version }}
+      onClose={() => setAction(null)}
+      onReload={() => {
+        setAction(null);
+        void controller.load();
+      }}
+    />}
+  </>;
 }
 
 export function FloorsPanel({ building, admin = false, parentWritable = true }: {
@@ -122,55 +266,52 @@ export function FloorsPanel({ building, admin = false, parentWritable = true }: 
   const session = useAuth();
   const [controller] = useState(() => new FloorsController(session.controller, building, admin));
   const view = useSyncExternalStore(controller.subscribe, controller.getSnapshot, controller.getSnapshot);
-  const [editing, setEditing] = useState<{
-    auth: AuthState | null;
-    floor: ManagedFloor | null;
-  } | null>(null);
-  const editor = editing?.auth === session.auth ? editing : null;
+  const [createActor, setCreateActor] = useState<AuthState | null>(null);
+  const creating = !!createActor && createActor === session.auth;
   const active = !admin || ('status' in building && building.status === 'ACTIVE');
   const writable = admin && active && parentWritable && isFresh(session.auth) && !view.needsReload && !view.parentChanged;
-
+  const id = useId();
   useEffect(() => () => controller.dispose(), [controller]);
   useEffect(() => {
-    if (session.ready && !session.busy && !session.logoutUncertain) {
-      void controller.load();
-    }
+    if (session.ready && !session.busy && !session.logoutUncertain) void controller.load();
   }, [controller, session.auth, session.ready, session.busy, session.logoutUncertain]);
-
   return <div className="floor-section">
     <div className="floor-section-heading">
-      <div>
-        <h3>층</h3>
-        <p className="auth-help">등록된 표시 순서대로 안내합니다.</p>
-      </div>
+      <div><h3>층</h3><p className="auth-help">층을 선택하면 바로 아래에서 상세 정보를 확인할 수 있습니다.</p></div>
       <div className="floor-actions">
         <Button
           className="button--secondary"
           disabled={view.busy}
           onClick={() => {
-            setEditing(null);
-            void controller.load();
-          }}
+          setCreateActor(null);
+          void controller.load();
+        }}
         >층 목록 새로고침</Button>
         {admin && <Button
           disabled={view.busy || !writable}
-          onClick={() => setEditing({ auth: session.auth, floor: null })}
+          onClick={() => {
+          controller.deselect();
+          setCreateActor(session.auth);
+        }}
         >층 등록</Button>}
       </div>
     </div>
-    {admin && !active && <p className="floor-readonly-note">운영 중지된 건물의 층은 조회만 가능합니다. 건물 재활성화 후 변경할 수 있습니다.</p>}
-    {admin && active && !isFresh(session.auth) && <p className="floor-readonly-note">조회는 계속 이용할 수 있습니다. 층 변경 전 계정 보안에서 현재 정책에 맞는 추가 인증을 완료해 주세요.</p>}
-    {view.parentChanged && <p
-      className="floor-readonly-note"
-      role="alert"
-    >건물 상태가 변경되었습니다. 층 목록만 새로고쳐서는 변경할 수 없습니다. 건물 목록을 새로 확인한 뒤 건물을 다시 선택해 주세요.</p>}
+    {admin && !active && <p className="floor-readonly-note">운영 중지된 건물의 층은 조회·삭제만 가능합니다. 다른 변경은 건물 활성화 후 이용해 주세요.</p>}
+    {admin && active && !isFresh(session.auth) && <p className="floor-readonly-note">조회는 계속 이용할 수 있습니다. 변경 전 계정 보안에서 추가 인증을 완료해 주세요.</p>}
     {view.message && <p
       role={view.needsReload ? 'alert' : 'status'}
       className="floor-message"
     >{view.message}</p>}
-    {view.needsReload && <p className="floor-readonly-note">자동으로 다시 제출하지 않습니다. 층 목록 새로고침 후 현재 정보를 확인하고 직접 다시 결정해 주세요.</p>}
-    {view.busy && <p role="status">{view.page ? '기존 층 목록을 표시하며 확인하고 있습니다…' : '층 목록을 불러오고 있습니다…'}</p>}
+    {view.needsReload && <p className="auth-help">자동으로 다시 제출하지 않습니다. 층 목록을 새로 확인한 뒤 직접 결정해 주세요.</p>}
+    {view.parentChanged && <p role="alert">건물 목록에서 현재 건물을 다시 선택한 뒤 변경해 주세요.</p>}
+    {view.busy && <p role="status">층 정보를 불러오고 있습니다…</p>}
     {view.page?.items.length === 0 && !view.busy && <p className="auth-help">등록된 층이 없습니다.</p>}
+    {creating && <FloorForm
+      busy={view.busy}
+      blocked={!writable}
+      onSave={async (name, order) => { if (await controller.save(name, order)) setCreateActor(null); }}
+      onCancel={() => setCreateActor(null)}
+    />}
     {view.page && <ul
       className="floor-list"
       aria-label="층 목록"
@@ -180,26 +321,31 @@ export function FloorsPanel({ building, admin = false, parentWritable = true }: 
         floor={floor}
         admin={admin}
         busy={view.busy}
-        writable={writable}
-        onEdit={() => setEditing({ auth: session.auth, floor: floor as ManagedFloor })}
-      />)}
+        expanded={view.selected?.id === floor.id}
+        panelId={`${id}-${floor.id}`}
+        onToggle={() => {
+          setCreateActor(null);
+          if (view.selected?.id === floor.id) controller.deselect();
+          else void controller.select(floor.id);
+        }}
+      >
+        {view.selected?.id === floor.id && <FloorDetails
+          key={`${view.selected.id}/${view.selected.version}`}
+          floor={view.selected}
+          building={building}
+          controller={controller}
+          busy={view.busy}
+          writable={writable}
+        />}
+      </FloorItem>)}
     </ul>}
     {view.page?.nextCursor && <Button
       className="button--secondary"
       disabled={view.busy}
-      onClick={() => { void controller.load(true); }}
+      onClick={() => {
+      setCreateActor(null);
+      void controller.load(true);
+    }}
     >층 더 보기</Button>}
-    {editor && <FloorForm
-      key={editor.floor ? `edit/${editor.floor.id}/${editor.floor.version}` : 'create'}
-      floor={editor.floor ?? undefined}
-      busy={view.busy}
-      blocked={!writable}
-      onSave={async (name, order) => {
-        if (await controller.save(name, order, editor.floor ?? undefined)) {
-          setEditing(null);
-        }
-      }}
-      onCancel={() => setEditing(null)}
-    />}
   </div>;
 }

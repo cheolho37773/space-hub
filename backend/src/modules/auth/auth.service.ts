@@ -10,6 +10,7 @@ import { APP_CONFIG, type RuntimeConfig } from '../../common/config/runtime.js';
 import { mfaFreshUntil, requireFreshMfa, validMfa, type MfaFreshnessPolicy } from './mfa-freshness.js';
 import { AuthBrowserContextService } from './auth-browser-context.js';
 import { requireAuthCapability, type AuthCapability } from './auth-capability.js';
+import { TARGETS } from '../../../scripts/settings.mjs';
 
 type Tx = Prisma.TransactionClient;
 
@@ -65,7 +66,7 @@ export class AuthService {
       throw new Error('Authentication runtime policy mismatch; values hidden');
     }
     if (this.freshnessPolicy === 'DEV_SESSION'
-      && (runtime?.target !== 'dev' || runtime.host !== '127.0.0.1' || runtime.port !== 3000)) {
+      && (runtime?.target !== 'dev' || runtime.host !== '127.0.0.1' || runtime.port !== Number(TARGETS.dev.apiPort))) {
       throw new Error('Session MFA freshness requires loopback development; values hidden');
     }
   }

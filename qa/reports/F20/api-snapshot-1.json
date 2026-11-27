@@ -1,0 +1,30 @@
+{
+  "feature": "F20",
+  "scope": "snapshot",
+  "attempt": 1,
+  "timestamp": "2026-11-26T01:42:38.735Z",
+  "result": "PASS",
+  "retry": 0,
+  "observations": [
+    {
+      "otherActorSessionTargetAndMalformedTokenRejected": true,
+      "sameAllImpactCountsDifferentChildrenStale": true,
+      "replacedSpaceIdObservedInMemoryOnly": true,
+      "changedLinkSnapshotStale": true,
+      "currentCascadeSpaceEventLinksGone": true,
+      "independentParentAndCatalogAndCurrentSessionPreserved": true,
+      "pureExactTtlAndEmptyCascadeDeveloperPassReused": true
+    },
+    {
+      "businessReads": 4,
+      "businessWrites": 17,
+      "writeLimit": 20,
+      "rawLogGuard": true,
+      "quotaExhaustion": false
+    }
+  ],
+  "ownedCleanupAndBaseline": true,
+  "realTestDatabase": true,
+  "realDevMutation": false,
+  "remoteGoogle": false
+}

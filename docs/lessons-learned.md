@@ -260,6 +260,38 @@ F19 frontend 선택9건 중 제한 계정1건이 요청 전에 strict parseAuth�
 
 그 밖의 backend 생성/build/선택/test·dev migration/HTTP와 독립 API3그룹·UI는 모두 최초 통과했다. 전체 auth/Google/CSRF01/UI02 검사를 반복하지 않았고 두 모드/두 폭의 대표 PNG4장만 생성했다. 정량 사용량은 OPS04 경계 충돌로 집계하지 못하므로 토큰 과소모 비율·절감률을 추정하지 않는다.
 
+## F20-PORT-GATE-01: 포트 소유 확인과 변경 실행을 분리
+
+F20 dev 적용 직전 listener 조회 결과를 판단하기 전에 같은 도구 블록에서 migration을 연속 실행했다. 적용은 기존 데이터 보존 PASS·dev 삭제0이었지만 실행 절차 오류는 별도로 기록했다. root의 후속 cwd 조회에서3000 listener는 별도 프로젝트로 확인돼, 포트 번호만으로 space-hub 실행 중이라고 분류했던 초기 판단도 정정했다. 사용자 프로세스를 종료하거나 다른 프로젝트에 요청하지 않았다.
+
+예방은 대상 PID/cwd·명령/포트를 먼저 회수해 판정한 **다음 도구 호출**에서 의존하는 변경을 실행하는 것이다. 조회 exit code만 보지 말고 출력도 확인한다. 역할/대상이 확인되지 않으면 종료·설정 변경을 하지 않는다. 결과 PASS로 절차 위반을 지우지 않으며 이미 적용한 migration을 재실행하지 않는다. [backend 근거](../backend/docs/f20-spaces-and-deletion.md)와 [F20 계획](plans/PLAN-024-F20-space-management-and-cascade-delete.md)에 실제 경위를 보존했다. 사용자가 다른 프로젝트를 유지하도록 선택해 DEV02의 별도 계획/승인을 받은 뒤 space-hub만3100으로 변경한다.
+
+## F20-UI-FOCUS-01: 삭제창 키보드 경계와 인증 재조회
+
+F20 UI2는 dialog Tab 중 평가가 중단됐으나 단계/초점 관측이 부족했다. UI3에 키별 진단을 더해 Tab2 뒤 blur/focus·인증 GET 증가·bootstrap/dialog 소실을 관측했다. 읽기 대조에서 실제 auth 변화 시 폐기 정책은 유지해야 하므로, 승인받은 v1.1에서 dialog 내부의 현재 활성/보이는 탭 대상만 경계 순환하도록 최소 수정했다. 타입/build2와 승인된 UI4에서 Tab/ShiftTab·blur0/인증 GET 불변·Escape/취소0/확정 DELETE1·오류/late가 통과했다.
+
+native showModal 존재만으로 경계 이동을 완료 판정하지 않고 실제 키별 초점·문서 focus·인증 조회와 함께 확인한다. 원인 미확정이었던 UI1 select 준비와 UI2의 부족한 관측은 그대로 보존한다. [QA 원본](../qa/reports/F20/runs.md)·[frontend 인계](../frontend/docs/f20-spaces-and-deletion.md)가 근거다.
+
+UI4의 모바일 사진은 별도 촬영 준비 실패다. modal clip은 문서 원점0을 썼지만 현재 scroll/rect는 저장하지 않았고 사진이 잘렸다. 과거 좌표값을 추정해 확정하지 않는다. 당시 현재 viewport 촬영으로 보완하는 v1.2는 승인 대기였고 해결 검증 전이었다. 기능 PASS와 모바일 사진 미완료를 구분하고 이전 사진을 보존한다.
+
+후속: v1.2 사용자 승인 후 사진5차에서 clip 생략/captureBeyondViewport=false의 현재 viewport 촬영1장이 PASS했다. 그때의 scrollY733·rect상하151.6875/848.3125를 실제 관측하고7건수/2버튼 전체를 직접 확인했다. 이 값으로 과거4차의 미측정 좌표를 단정하지 않는다. 기존 기능/사진은 반복하지 않고 대표6+실패1을 보존했다. 촬영 전에 대상 rect/현재 scroll/좌표계를 확인하는 예방책을 QA Workflow에 유지한다.
+
+## UI03-CONTRACT-01: 입력 필수값과 공개 오류 변환을 실행 전에 대조
+
+UI03 상태 HTTP1은 테스트 driver의 필수 `guide:null` 누락으로400을 받았다. 입력만 수정한2회차에 통과했다. 관계/SPACE 삭제 HTTP1에서는 서비스가 올바른409를 반환했지만 새 `ACTIVATION_PREVIEW_STALE`가 공통 ErrorFilter allowlist에 없어 응답 코드가 `HTTP_ERROR`로 바뀌었다. 새 두 오류 코드를 최소 등록하고 build2·해당 HTTP2가 통과했다. [backend 인계](../backend/docs/ui03-resource-state.md)가 근거다.
+
+첫 실행 전 새 DTO의 필수/nullable 필드를 합성 입력과 대조하고, 계약의 새 오류를 서비스 생성부터 공통 필터의 최종 응답까지 확인한다. 공통 오류 변환만 수정했을 때 통과한 상태 suite 전체를 반복하지 않고 실패 범위만 검증했다. 독립 QA와 사용자 수용까지 완료됐다는 의미는 아니다.
+
+## UI03-QA-READY-01: 비동기 선택은 응답 완료 뒤 검증
+
+UI03 화면3차는 층 선택 change 직후 `value`가 즉시 일치할 것으로 기대해 실패했다. 실제 controller가 조회 중 선택 데이터를 비우므로 잠시 placeholder로 돌아갈 수 있었다. v1.1 사용자 승인 후4차에서 즉시 값 불일치, 해당 층 단건/공간 응답200, busy 해제 뒤 최종 값 일치를 순서대로 관측했고 미도달 refresh·partial/404·late 검증이 PASS했다. [QA 원본](../qa/reports/UI03/runs.md)이 근거다. 기대를 삭제하거나 제품 코드를 바꾸지 않았다.
+
+후속 준비는 선택 전 option과 change1회를 확인하고, 조회 완료·현재 대상 ID·최종 값을 묶어 기다린다. 목록/상세 존재만으로 다른 대상의 조회 완료를 추정하지 않는다. 키보드 동작은 준비 시 실제 enabled·focus를 별도로 관측한다. 명시 focus 후 Enter 성공을 조회 중 초점 유지 성공으로 확대하지 않으며, 최초 generic assertion의 정확 원인은 미확정으로 남긴다. 기존 helper의 동기 가정을 첫 실행 전에 대조해 준비 오류의 재작업을 줄인다.
+
+## UI03-DL-SPACING-01: 연속 정보 행의 목록 경계와 여백 확인
+
+같은 카드의 연속 정보 행을 서로 다른 dl로 나눠 공통 하단 margin20px와 부모 gap16px가 중복 적용됐다. 관리6행을 하나의 dl 직접 자식으로 합친 v1.3에서 실제1440/360의 행 사이 추가 gap0·동일 padding/구분선을 확인했다. 연속 정보는 목록 경계와 부모/자식 margin·gap을 함께 대조하고 전역 CSS를 줄여 다른 화면에 영향을 주지 않는다. [시각3차 근거](../qa/reports/UI03/runs.md)
+
 ## 기록 규칙
 
 - 토큰·저장 비용을 줄이기 위해 관련 구간·요약·근거 위치만 남긴다.

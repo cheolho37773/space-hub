@@ -1,0 +1,48 @@
+{
+  "feature": "UI03",
+  "scope": "bulk",
+  "attempt": 1,
+  "timestamp": "2026-11-26T04:15:10.324Z",
+  "result": "PASS",
+  "retry": 0,
+  "results": [
+    {
+      "scope": "bulk",
+      "result": "PASS"
+    }
+  ],
+  "observations": [
+    {
+      "frameNavigation": {
+        "sameOrigin": true,
+        "adminRoute": true,
+        "loginRoute": false
+      }
+    },
+    {
+      "accordionTarget": 1,
+      "expectedRowExpandedAndRegionReady": true
+    },
+    {
+      "accordionTarget": 1,
+      "expectedRowExpandedAndRegionReady": true
+    },
+    {
+      "upperOnlyAndFloorOnlyTwoStageUi": true,
+      "allDescendantsWarningAndExactFourCounts": true,
+      "cancelNoConfirmAndConfirmOnce": true,
+      "zeroAffectedMessage": true,
+      "staleNeedsPreviewAndLostNoRetry": true,
+      "floorTargetNoFloorCounts": true,
+      "actualTabCancelOfPreview": true,
+      "lateFulfillAccepted": false,
+      "rejectedFulfillNotDomDelivery": true
+    }
+  ],
+  "captures": [],
+  "blocked": 0,
+  "fixtureFault": false,
+  "realApiWrites": 0,
+  "realDatabase": false,
+  "remoteGoogle": false
+}

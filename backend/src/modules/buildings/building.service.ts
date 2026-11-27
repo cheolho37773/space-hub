@@ -1,7 +1,9 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import type { Request } from 'express';
 import { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../common/prisma/prisma.service.js';
+import { APP_CONFIG, resourceRateLimitDisabled, type RuntimeConfig } from '../../common/config/runtime.js';
 import { AuthService, type Actor } from '../auth/auth.service.js';
 import { AuthError, tokenHash } from '../auth/auth-security.js';
 import { validMfa } from '../auth/mfa-freshness.js';
@@ -9,6 +11,7 @@ import { resetCursor, resetPage } from '../auth/password-reset-policy.js';
 import { reviewObject, reviewUuid } from '../membership-review/review-policy.js';
 import { buildingInput, buildingLiteralPattern, buildingQuery, buildingTransition, buildingVersion } from './building-policy.js';
 import { floorCursor, floorInput, floorPage } from './floor-policy.js';
+import { changeFloorStates, changeSpaceStates, lockDescendants } from './resource-state.js';
 
 const BUILDING_SELECT = {
   id: true,
@@ -24,21 +27,23 @@ const BUILDING_SELECT = {
 
 type Tx = Prisma.TransactionClient;
 type BuildingRow = Prisma.BuildingGetPayload<{ select: typeof BUILDING_SELECT }>;
-const FLOOR_SELECT = {
+export const FLOOR_SELECT = {
   id: true,
   buildingId: true,
   name: true,
   sortOrder: true,
+  status: true,
   version: true,
   createdAt: true,
   updatedAt: true
 } as const;
 type FloorRow = Prisma.FloorGetPayload<{ select: typeof FLOOR_SELECT }>;
 
-function floorSummary(row: FloorRow, admin: boolean) {
+export function floorSummary(row: FloorRow, admin: boolean) {
   const common = { id: row.id, buildingId: row.buildingId, name: row.name, sortOrder: row.sortOrder };
   return admin ? {
     ...common,
+    status: row.status,
     version: row.version,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString()
@@ -64,12 +69,20 @@ function summary(row: BuildingRow, admin: boolean) {
 
 @Injectable()
 export class BuildingService {
+  private readonly disableResourceRateLimit: boolean;
+
   constructor(
     @Inject(PrismaService) private readonly db: PrismaService,
-    @Inject(AuthService) private readonly auth: AuthService
-  ) { }
+    @Inject(AuthService) private readonly auth: AuthService,
+    @Optional() @Inject(APP_CONFIG) runtime?: RuntimeConfig
+  ) {
+    this.disableResourceRateLimit = resourceRateLimitDisabled(runtime);
+    if (this.disableResourceRateLimit && auth.security.config.target !== 'dev') {
+      throw new Error('Resource rate authentication target mismatch; values hidden');
+    }
+  }
 
-  private async safe<T>(work: () => Promise<T>): Promise<T> {
+  async safe<T>(work: () => Promise<T>): Promise<T> {
     try {
       return await work();
     } catch (error) {
@@ -82,6 +95,8 @@ export class BuildingService {
         && error.meta?.modelName === 'Floor') {
         throw new AuthError('FLOOR_NAME_CONFLICT', 409);
       }
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002'
+        && error.meta?.modelName === 'Space') throw new AuthError('SPACE_NAME_CONFLICT', 409);
       throw new AuthError('SERVICE_NOT_READY', 503);
     }
   }
@@ -96,13 +111,14 @@ export class BuildingService {
     if (write) this.auth.requireFreshMfa(actor);
   }
 
-  private async initial(request: Request, admin: boolean, write: boolean): Promise<Actor> {
+  async initial(request: Request, admin: boolean, write: boolean): Promise<Actor> {
     const actor = await this.auth.authenticate(request, false);
     this.require(actor, admin, write);
     if (write) {
       this.auth.security.origin(request);
       this.auth.security.csrf(request, actor.tokenHash);
     }
+    if (this.disableResourceRateLimit) return actor;
     const purpose = write ? 'building-write' : 'building-read';
     const limit = write ? 20 : 100;
     await this.safe(async () => {
@@ -112,7 +128,7 @@ export class BuildingService {
     return actor;
   }
 
-  private async actor(
+  async actor(
     tx: Tx,
     request: Request,
     initial: Actor,
@@ -242,6 +258,14 @@ export class BuildingService {
       if (previous.version !== input.expectedVersion) throw new AuthError('BUILDING_VERSION_CONFLICT', 409);
       const status = active ? 'ACTIVE' : 'INACTIVE';
       if (previous.status === status) throw new AuthError('BUILDING_STATE_CONFLICT', 409);
+      const operationId = randomUUID();
+      if (!active) {
+        const children = await lockDescendants(tx, id, null, true);
+        await this.actor(tx, request, initial, true, true);
+        const operation = { actorId: actor.id, reason: input.reason, operationId, cause: 'BUILDING_DEACTIVATION' as const };
+        await changeFloorStates(tx, children.floors, 'INACTIVE', operation);
+        await changeSpaceStates(tx, children.spaces, 'INACTIVE', operation);
+      }
       const row = await tx.building.update({ where: { id }, data: { status }, select: BUILDING_SELECT });
       if (row.version !== previous.version + 1) throw new AuthError('SERVICE_NOT_READY', 503);
       await tx.buildingEvent.create({
@@ -252,7 +276,8 @@ export class BuildingService {
           previousVersion: previous.version,
           nextVersion: row.version,
           changedFields: ['status'],
-          reason: input.reason
+          reason: input.reason,
+          operationId
         },
         select: { id: true }
       });
@@ -316,6 +341,7 @@ export class BuildingService {
       const rows = await tx.floor.findMany({
         where: {
           buildingId,
+          ...(!admin ? { status: 'ACTIVE' } : {}),
           ...(page.boundary ? {
             OR: [
               { sortOrder: { gt: page.boundary.sortOrder } },
@@ -333,6 +359,58 @@ export class BuildingService {
         items: items.map(row => floorSummary(row, admin)),
         nextCursor: rows.length > page.limit ? floorCursor(items.at(-1)!, page.scope, this.auth.security) : null
       };
+    }));
+  }
+
+  async floorDetail(request: Request, buildingValue: unknown, floorValue: unknown, admin: boolean) {
+    const initial = await this.initial(request, admin, false);
+    const buildingId = reviewUuid(buildingValue);
+    const id = reviewUuid(floorValue);
+    return this.safe(() => this.db.$transaction(async tx => {
+      await this.actor(tx, request, initial, admin, false);
+      await this.lockFloorParent(tx, buildingId, false);
+      await this.building(tx, buildingId, admin);
+      const floor = await tx.floor.findFirst({
+        where: { id, buildingId, ...(!admin ? { status: 'ACTIVE' } : {}) },
+        select: FLOOR_SELECT
+      });
+      await this.actor(tx, request, initial, admin, false);
+      if (!floor) throw new AuthError('FLOOR_NOT_FOUND', 404);
+      return { floor: floorSummary(floor, admin) };
+    }));
+  }
+
+  async changeFloorStatus(
+    request: Request,
+    buildingValue: unknown,
+    floorValue: unknown,
+    value: unknown,
+    active: boolean
+  ) {
+    const initial = await this.initial(request, true, true);
+    const buildingId = reviewUuid(buildingValue);
+    const id = reviewUuid(floorValue);
+    const input = buildingTransition(value);
+    return this.safe(() => this.db.$transaction(async tx => {
+      await this.actor(tx, request, initial, true, true);
+      await this.lockFloorParent(tx, buildingId, true);
+      const parent = await this.building(tx, buildingId, true);
+      const children = await lockDescendants(tx, buildingId, id, true);
+      const actor = await this.actor(tx, request, initial, true, true);
+      if (parent.status !== 'ACTIVE') throw new AuthError('BUILDING_STATE_CONFLICT', 409);
+      const previous = children.floors[0];
+      if (!previous) throw new AuthError('FLOOR_NOT_FOUND', 404);
+      if (previous.version !== input.expectedVersion) throw new AuthError('FLOOR_VERSION_CONFLICT', 409);
+      const status = active ? 'ACTIVE' : 'INACTIVE';
+      if (previous.status === status) throw new AuthError('FLOOR_STATE_CONFLICT', 409);
+      const operation = { actorId: actor.id, reason: input.reason, operationId: randomUUID(), cause: 'DIRECT' as const };
+      await changeFloorStates(tx, [previous], status, operation);
+      if (!active) {
+        await changeSpaceStates(tx, children.spaces, 'INACTIVE', { ...operation, cause: 'FLOOR_DEACTIVATION' });
+      }
+      const floor = await tx.floor.findUniqueOrThrow({ where: { id }, select: FLOOR_SELECT });
+      await this.actor(tx, request, initial, true, true);
+      return { floor: floorSummary(floor, true) };
     }));
   }
 

@@ -1,7 +1,7 @@
 import { AuthError, authResponse } from '../auth/session.ts';
 import type { AuthTransport, SessionController } from '../auth/session.ts';
 import { isFresh } from '../membership/review.ts';
-import { canReadBuildings } from './buildings.ts';
+import { buildingReasonError, canReadBuildings } from './buildings.ts';
 import type { Building, ManagedBuilding } from './buildings.ts';
 
 export type Floor = {
@@ -11,6 +11,7 @@ export type Floor = {
   sortOrder: number;
 };
 export type ManagedFloor = Floor & {
+  status: 'ACTIVE' | 'INACTIVE';
   version: number;
   createdAt: string;
   updatedAt: string;
@@ -21,6 +22,7 @@ export type FloorPage = {
 };
 export type FloorView = {
   page: FloorPage | null;
+  selected: ManagedFloor | null;
   busy: boolean;
   needsReload: boolean;
   parentChanged: boolean;
@@ -50,7 +52,7 @@ export function floorFieldsError(name: string, order: string): string | null {
 
 export function parseFloor(value: unknown, buildingId: string, admin = false): Floor | ManagedFloor {
   const row = object(value);
-  const keys = ['id', 'buildingId', 'name', 'sortOrder', ...(admin ? ['version', 'createdAt', 'updatedAt'] : [])];
+  const keys = ['id', 'buildingId', 'name', 'sortOrder', ...(admin ? ['status', 'version', 'createdAt', 'updatedAt'] : [])];
   if (Object.keys(row).some((key) => !keys.includes(key))
     || typeof row.id !== 'string' || !uuid.test(row.id)
     || row.buildingId !== buildingId || !uuid.test(buildingId)
@@ -62,15 +64,15 @@ export function parseFloor(value: unknown, buildingId: string, admin = false): F
   if (!admin) {
     return base;
   }
-  if (!Number.isSafeInteger(row.version) || Number(row.version) < 1
+  if ((row.status !== 'ACTIVE' && row.status !== 'INACTIVE') || !Number.isSafeInteger(row.version) || Number(row.version) < 1
     || typeof row.createdAt !== 'string' || !Number.isFinite(Date.parse(row.createdAt))
     || typeof row.updatedAt !== 'string' || !Number.isFinite(Date.parse(row.updatedAt))) {
     throw new Error('Invalid managed floor');
   }
-  return { ...base, version: row.version as number, createdAt: row.createdAt, updatedAt: row.updatedAt };
+  return { ...base, status: row.status, version: row.version as number, createdAt: row.createdAt, updatedAt: row.updatedAt };
 }
 
-function parsePage(value: unknown, buildingId: string, admin: boolean): FloorPage {
+export function parseFloorPage(value: unknown, buildingId: string, admin: boolean): FloorPage {
   const result = object(value);
   if (!Array.isArray(result.items) || !(result.nextCursor === null
     || (typeof result.nextCursor === 'string' && result.nextCursor.length > 0 && result.nextCursor.length <= 4096))) {
@@ -88,6 +90,7 @@ export function floorMessage(error: unknown): string {
     const messages: Record<string, string> = {
       FLOOR_NAME_CONFLICT: '이 건물에 같은 이름의 층이 있습니다. 목록을 새로 확인하고 다른 이름을 입력해 주세요.',
       FLOOR_VERSION_CONFLICT: '다른 작업에서 층이 변경되었습니다. 목록을 새로 확인한 뒤 다시 수정해 주세요.',
+      FLOOR_STATE_CONFLICT: '층 상태가 바뀌었습니다. 최신 목록을 다시 확인해 주세요.',
       FLOOR_NOT_FOUND: '층을 찾을 수 없습니다. 목록을 새로 확인해 주세요.',
       BUILDING_NOT_FOUND: '건물을 찾을 수 없습니다. 건물 목록에서 다시 확인해 주세요.',
       BUILDING_STATE_CONFLICT: '건물이 운영 중이 아닙니다. 건물 목록에서 현재 상태를 다시 확인해 주세요.',
@@ -104,6 +107,7 @@ export function floorMessage(error: unknown): string {
 export class FloorsController {
   private view: FloorView = {
     page: null,
+    selected: null,
     busy: false,
     needsReload: false,
     parentChanged: false,
@@ -146,7 +150,7 @@ export class FloorsController {
     ++this.generation;
     this.request?.abort();
     this.request = null;
-    this.update({ page: null, busy: false, needsReload: false, parentChanged: false, message: '' });
+    this.update({ page: null, selected: null, busy: false, needsReload: false, parentChanged: false, message: '' });
   }
 
   dispose() {
@@ -219,13 +223,13 @@ export class FloorsController {
     }
     const previous = more ? this.view.page?.items ?? [] : [];
     const run = this.begin();
-    this.update({ ...this.view, page: more ? this.view.page : null, busy: true, message });
+    this.update({ ...this.view, selected: null, page: more ? this.view.page : null, busy: true, message });
     try {
       const params = new URLSearchParams({ limit: '20' });
       if (cursor) {
         params.set('cursor', cursor);
       }
-      const result = parsePage(await this.send(`${this.prefix()}?${params}`, run.signal), this.building.id, this.admin);
+      const result = parseFloorPage(await this.send(`${this.prefix()}?${params}`, run.signal), this.building.id, this.admin);
       if (run.generation === this.generation) {
         const items = [...new Map([...previous, ...result.items].map((item) => [item.id, item] as const)).values()];
         this.update({ ...this.view, page: { ...result, items }, busy: false, needsReload: false, message });
@@ -235,12 +239,76 @@ export class FloorsController {
     }
   }
 
+  deselect() {
+    ++this.generation;
+    this.request?.abort();
+    this.update({ ...this.view, selected: null, busy: false, message: '' });
+  }
+
+  async select(id: string): Promise<void> {
+    if (!this.admin || !this.available() || this.view.busy || !uuid.test(id)) {
+      return;
+    }
+    const run = this.begin();
+    this.update({ ...this.view, selected: null, busy: true, message: '' });
+    try {
+      const response = object(await this.send(`${this.prefix()}/${id}`, run.signal));
+      const floor = parseFloor(response.floor, this.building.id, true) as ManagedFloor;
+      if (floor.id !== id) {
+        throw new Error('Invalid selected floor');
+      }
+      if (run.generation === this.generation) {
+        this.update({
+          ...this.view,
+          selected: floor,
+          busy: false,
+          page: this.view.page ? {
+            ...this.view.page,
+            items: this.view.page.items.map((item) => item.id === floor.id ? floor : item),
+          } : null,
+        });
+      }
+    } catch (error) {
+      await this.failure(error, run.generation);
+    }
+  }
+
+  async transition(reason: string): Promise<boolean> {
+    const selected = this.view.selected;
+    if (!selected || !this.available(true) || this.view.busy || this.view.needsReload
+      || this.view.parentChanged || buildingReasonError(reason)) {
+      return false;
+    }
+    const inactive = selected.status === 'ACTIVE';
+    const run = this.begin();
+    this.update({ ...this.view, busy: true, message: '' });
+    try {
+      const body = object(await this.send(`${this.prefix()}/${selected.id}/${inactive ? 'deactivate' : 'reactivate'}`,
+        run.signal, 'POST', { expectedVersion: selected.version, reason: reason.trim() }));
+      const floor = parseFloor(body.floor, this.building.id, true) as ManagedFloor;
+      if (floor.id !== selected.id || floor.status !== (inactive ? 'INACTIVE' : 'ACTIVE')) {
+        throw new Error('Invalid floor transition');
+      }
+      if (run.generation !== this.generation) {
+        return false;
+      }
+      const refresh = this.read(false, inactive ? '층과 운영 중인 하위 공간을 중지했습니다.' : '층만 활성화했습니다. 하위 공간 상태는 유지됩니다.');
+      const generation = this.generation;
+      await refresh;
+      return generation === this.generation;
+    } catch (error) {
+      await this.failure(error, run.generation, '', true);
+      return false;
+    }
+  }
+
   async save(name: string, order: string, selected?: ManagedFloor): Promise<boolean> {
     if (!this.available(true) || this.view.busy || this.view.needsReload || this.view.parentChanged || floorFieldsError(name, order)) {
       return false;
     }
-    if (selected && (selected.buildingId !== this.building.id
-      || !this.view.page?.items.some((item) => item.id === selected.id && 'version' in item && item.version === selected.version))) {
+    const current = selected ? this.view.selected ?? this.view.page?.items.find((item) => item.id === selected.id) : null;
+    if (selected && (!current || selected.buildingId !== this.building.id || current.id !== selected.id
+      || !('version' in current) || current.version !== selected.version)) {
       return false;
     }
     const run = this.begin();
