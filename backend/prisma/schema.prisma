@@ -564,10 +564,12 @@ model Space {
   guide String? @db.VarChar(1000)
   status String @default("ACTIVE") @db.VarChar(8)
   amenitySet String @default("") @db.VarChar(147)
+  photoSet String @default("") @db.VarChar(184)
   version Int @default(1)
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
   floor Floor @relation(fields: [floorId], references: [id], onDelete: Cascade)
+  photos SpacePhoto[]
   amenities SpaceAmenity[]
   events SpaceEvent[]
 
@@ -618,5 +620,40 @@ model SpaceEvent {
 
   @@index([spaceId, createdAt, id], map: "space_events_page_idx")
   @@map("space_events")
+  @@schema("app")
+}
+
+model SpacePhoto {
+  id String @id @default(uuid()) @db.Uuid
+  spaceId String @db.Uuid
+  storageObjectId String @unique @db.Uuid
+  position Int
+  width Int
+  height Int
+  byteSize Int
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  space Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  storageObject PhotoStorageObject @relation(fields: [storageObjectId], references: [id], onDelete: Restrict)
+
+  @@unique([spaceId, position], map: "space_photos_position_key")
+  @@map("space_photos")
+  @@schema("app")
+}
+
+model PhotoStorageObject {
+  id String @id @db.Uuid
+  keyId String @db.VarChar(32)
+  cipherSha256 String? @db.VarChar(64)
+  cipherByteSize Int?
+  state String @default("STAGED") @db.VarChar(16)
+  leaseUntil DateTime @db.Timestamptz(3)
+  attempts Int @default(0)
+  retryAt DateTime @default(now()) @db.Timestamptz(3)
+  lastErrorCode String? @db.VarChar(32)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  photo SpacePhoto?
+
+  @@index([state, retryAt, leaseUntil], map: "photo_storage_cleanup_idx")
+  @@map("photo_storage_objects")
   @@schema("app")
 }

@@ -84,7 +84,9 @@ export const ModelName = {
   Space: 'Space',
   Amenity: 'Amenity',
   SpaceAmenity: 'SpaceAmenity',
-  SpaceEvent: 'SpaceEvent'
+  SpaceEvent: 'SpaceEvent',
+  SpacePhoto: 'SpacePhoto',
+  PhotoStorageObject: 'PhotoStorageObject'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -552,6 +554,7 @@ export const SpaceScalarFieldEnum = {
   guide: 'guide',
   status: 'status',
   amenitySet: 'amenitySet',
+  photoSet: 'photoSet',
   version: 'version',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -595,6 +598,36 @@ export const SpaceEventScalarFieldEnum = {
 } as const
 
 export type SpaceEventScalarFieldEnum = (typeof SpaceEventScalarFieldEnum)[keyof typeof SpaceEventScalarFieldEnum]
+
+
+export const SpacePhotoScalarFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  storageObjectId: 'storageObjectId',
+  position: 'position',
+  width: 'width',
+  height: 'height',
+  byteSize: 'byteSize',
+  createdAt: 'createdAt'
+} as const
+
+export type SpacePhotoScalarFieldEnum = (typeof SpacePhotoScalarFieldEnum)[keyof typeof SpacePhotoScalarFieldEnum]
+
+
+export const PhotoStorageObjectScalarFieldEnum = {
+  id: 'id',
+  keyId: 'keyId',
+  cipherSha256: 'cipherSha256',
+  cipherByteSize: 'cipherByteSize',
+  state: 'state',
+  leaseUntil: 'leaseUntil',
+  attempts: 'attempts',
+  retryAt: 'retryAt',
+  lastErrorCode: 'lastErrorCode',
+  createdAt: 'createdAt'
+} as const
+
+export type PhotoStorageObjectScalarFieldEnum = (typeof PhotoStorageObjectScalarFieldEnum)[keyof typeof PhotoStorageObjectScalarFieldEnum]
 
 
 export const SortOrder = {

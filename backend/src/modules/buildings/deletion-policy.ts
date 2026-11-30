@@ -3,7 +3,7 @@ import { AuthError, type AuthSecurity } from '../auth/auth-security.js';
 import { reviewObject } from '../membership-review/review-policy.js';
 
 export type DeleteKind = 'BUILDING' | 'FLOOR' | 'SPACE';
-export type DeleteImpact = { buildings: number; floors: number; spaces: number; spaceAmenityLinks: number; buildingEvents: number; floorEvents: number; spaceEvents: number; hasRelatedData: boolean };
+export type DeleteImpact = { buildings: number; floors: number; spaces: number; spaceAmenityLinks: number; spacePhotos: number; buildingEvents: number; floorEvents: number; spaceEvents: number; hasRelatedData: boolean };
 
 export function deletionImpact(counts: Omit<DeleteImpact, 'hasRelatedData'>): DeleteImpact {
   if (Object.values(counts).some(value => !Number.isSafeInteger(value) || value < 0)) throw new AuthError('SERVICE_NOT_READY', 503);

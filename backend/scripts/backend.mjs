@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process';
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { BACKEND, loadTargetEnv, toolEnvironment } from './settings.mjs';
+import { loadPhotoSettings } from './photo-settings.mjs';
 import { loadAuthSettings } from './auth-settings.mjs';
 import { loadGoogleSettings } from './google-settings.mjs';
 import { loadMfaSettings } from './mfa-settings.mjs';
@@ -26,6 +27,7 @@ try {
         loadAuthSettings(target);
         loadMfaSettings(target);
         loadGoogleSettings(target);
+        loadPhotoSettings(target);
 
       } // Validate conflicts before sanitizing the child environment.
       if (command === 'watch') {

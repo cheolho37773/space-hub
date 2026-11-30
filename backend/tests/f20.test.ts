@@ -39,19 +39,20 @@ test('F20 unknown authorities invalid range guide type and duplicate equipment a
   assert.throws(() => spaceQuery({ status: 'ALL' }, false), invalid);
 });
 
-test('F20 deletion impact has exactly eight fields including the target and its history', () => {
+test('F20 deletion impact has exactly nine fields including the target and its history', () => {
   const counts = {
     buildings: 1,
     floors: 0,
     spaces: 0,
     spaceAmenityLinks: 0,
+    spacePhotos: 0,
     buildingEvents: 0,
     floorEvents: 0,
     spaceEvents: 0
   };
   assert.equal(deletionImpact(counts).hasRelatedData, false);
   assert.equal(deletionImpact({ ...counts, buildingEvents: 1 }).hasRelatedData, true);
-  assert.equal(Object.keys(deletionImpact(counts)).length, 8);
+  assert.equal(Object.keys(deletionImpact(counts)).length, 9);
   assert.equal(deletionImpact({ ...counts, buildings: 0, floors: 1 }).hasRelatedData, false);
 });
 

@@ -292,6 +292,18 @@ UI03 화면3차는 층 선택 change 직후 `value`가 즉시 일치할 것으�
 
 같은 카드의 연속 정보 행을 서로 다른 dl로 나눠 공통 하단 margin20px와 부모 gap16px가 중복 적용됐다. 관리6행을 하나의 dl 직접 자식으로 합친 v1.3에서 실제1440/360의 행 사이 추가 gap0·동일 padding/구분선을 확인했다. 연속 정보는 목록 경계와 부모/자식 margin·gap을 함께 대조하고 전역 CSS를 줄여 다른 화면에 영향을 주지 않는다. [시각3차 근거](../qa/reports/UI03/runs.md)
 
+## F21-DB-PREFLIGHT-01: DB 준비 상태와 절대 작업 경로를 실행 전에 확인
+
+F21 test 보존 검사는 중지된 소유 DB에 연결해1/2회 ECONNREFUSED로 실패했다. DB를 기존 볼륨 그대로 준비한 뒤에도3회차 launcher가 backend 스크립트를 저장소 root에서 찾아 MODULE_NOT_FOUND로 실패했다. migration은 이3회에 실행되지 않았다. 명시 승인된4차에서 healthy/소유·절대 backend cwd를 확인하고 보존/마이그레이션/사진 제약·권한/전후 비교가 통과했다. [계획의 실패/추가 승인·결과](plans/PLAN-029-F21-space-photos.md#10-db-검증-추가1회-요청--승인-대기)가 근거다.
+
+DB를 쓰는 검증 전에 소유 컨테이너의 healthy/정확 포트와 실제 workdir/스크립트 경로를 회수·판정하고 다음 호출에서 실행한다. 이전 셸의 cd나 기본 cwd를 가정하지 않으며 원인 확인 없이 같은 연결 실패를 반복하지 않는다. 환경 실패도 실행 회차로 보존하고 실제 미실행 단계는 성공으로 표시하지 않는다.
+
+## F21-ASYNC-LIFETIME-01: 응답·DB 만료와 실제 작업 종료를 구분
+
+F21 읽기 검토에서 생성 전 FS 지연 뒤 journal이 먼저 삭제되는 경계와 HTTP timeout 때 실제 Promise보다 먼저 슬롯/입력 버퍼를 반환하는 누락을 확인했다. 보완 build4·이미지 영향2차가 통과했고, journal5에서 실제 DB 5초 만료·늦은 open/write·생성 직후 프로세스 종료/재시작 회수와 보호 파일 보존을 검증했다. [계획 §11~12](plans/PLAN-029-F21-space-photos.md#11-v11--지연-io시간-초과-보완안과-추가-검증-요청)·[backend 증거 인계](../backend/docs/f21-space-photos.md)를 따른다.
+
+자원·버퍼는 응답 종료가 아니라 실제 비동기 작업 정착에 맞춰 반환한다. callback 자체 finally와 종료 직후 crash를 회수하는 제한된 정리 경계를 함께 설계한다. 장애 테스트에서는 DB 내부 잠금 해제, callback 종료, 외부 Promise 실패 관측을 별개로 확인한다. journal4는 설치 Prisma가 callback 종료를 기다리는데 테스트가 release 전에 외부 실패를 기다려 순환 대기했다. 설치 구현 대조 후 worker의 같은 journal 잠금/정리→release→P2028 관측으로 테스트만 수정한5차가 통과했다. timeout 값을 근거 없이 늘리거나 제품 제한을 완화하지 않았다.
+
 ## 기록 규칙
 
 - 토큰·저장 비용을 줄이기 위해 관련 구간·요약·근거 위치만 남긴다.

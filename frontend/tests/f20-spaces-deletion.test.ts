@@ -45,7 +45,7 @@ function preview(value = target) {
   return {
     target: value,
     impact: { buildings: value.kind === 'BUILDING' ? 1 : 0, floors: value.kind === 'FLOOR' ? 1 : 0,
-      spaces: 0, spaceAmenityLinks: 0, buildingEvents: value.kind === 'BUILDING' ? 1 : 0,
+      spaces: 0, spaceAmenityLinks: 0, spacePhotos: 0, buildingEvents: value.kind === 'BUILDING' ? 1 : 0,
       floorEvents: value.kind === 'FLOOR' ? 1 : 0, spaceEvents: 0, hasRelatedData: true },
     confirmationToken: 'synthetic-memory-token', expiresAt: '2030-01-01T00:05:00Z',
   };
@@ -167,7 +167,7 @@ test('F20 충돌/응답유실 뒤 공간 쓰기 재전송0·부모 상태 충돌
   }
 });
 
-test('F20 preview 정확4/8필드·자신1건·생성이력 관련flag·타대상·불명확0건을 검사한다', () => {
+test('F20 preview 정확4/9필드·자신1건·생성이력 관련flag·타대상·불명확0건을 검사한다', () => {
   const value = preview();
   assert.equal(parseDeletionPreview(value, 'BUILDING', building.id).impact.hasRelatedData, true);
   for (const patch of [
@@ -283,7 +283,9 @@ test('F20 폼/평문/삭제summary는 서버소유·token·예약PII를 노출�
     assert.match(info, /&lt;script/);
     assert.doesNotMatch(info, /<img|<script|version|운영 상태|참석자|예약 수/);
     const summary = renderToStaticMarkup(createElement(deletion.DeletionSummary, { preview: preview() }));
-    assert.equal((summary.match(/<dt>/g) || []).length, 7);
+    assert.equal((summary.match(/<dt>/g) || []).length, 8);
+    assert.match(summary, /공간 사진/);
+    assert.match(summary, /물리 파일 정리는 지연될 수 있습니다/);
     assert.match(summary, /관련 데이터가 있습니다/);
     assert.doesNotMatch(summary, /synthetic-memory-token|confirmationToken|version/);
     const floorsUi = await vite.ssrLoadModule('/src/features/buildings/FloorPages.tsx') as typeof import('../src/features/buildings/FloorPages.tsx');

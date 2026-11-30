@@ -31,10 +31,13 @@ export async function resourceManifest(
   const links = await tx.spaceAmenity.findMany({
     where: { spaceId: { in: spaceIds } }, orderBy: [{ spaceId: 'asc' }, { amenityId: 'asc' }]
   });
+  const photos = await tx.spacePhoto.findMany({
+    where: { spaceId: { in: spaceIds } }, orderBy: [{ spaceId: 'asc' }, { position: 'asc' }, { id: 'asc' }]
+  });
   const target = space ? { id: space.id, name: '', version: space.version } : floor ?? parent;
   if (space) {
     const named = await tx.space.findUniqueOrThrow({ where: { id: space.id }, select: { name: true } });
     target.name = named.name;
   }
-  return { parent, floors: descendants.floors, spaces, target, buildingEvents, floorEvents, spaceEvents, links };
+  return { parent, floors: descendants.floors, spaces, target, buildingEvents, floorEvents, spaceEvents, links, photos };
 }
