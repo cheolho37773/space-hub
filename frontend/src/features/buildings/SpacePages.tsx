@@ -5,6 +5,7 @@ import type { AuthState } from '../auth/session.ts';
 import { isFresh } from '../membership/review.ts';
 import { Button } from '../../shared/ui/Button.tsx';
 import { Input } from '../../shared/ui/Input.tsx';
+import { SpacePhotos } from './SpacePhotos.tsx';
 import { DeletionDialog } from './DeletionDialog.tsx';
 import type { Floor } from './floors.ts';
 import type { Building, ManagedBuilding } from './buildings.ts';
@@ -286,6 +287,12 @@ function SpaceScope({ building, floor, admin, parentWritable, controller, view }
           <SpaceInformation
             space={view.selected}
             admin={admin}
+          />
+          <SpacePhotos
+            space={view.selected}
+            admin={admin}
+            active={active && parentWritable && !view.blocked && !view.parentChanged && (!admin || (view.selected as ManagedSpace).status === 'ACTIVE')}
+            onSpace={(latest) => controller.acceptPhotoSpace(latest)}
           />
           {admin && <div className="review-actions">
             <Button

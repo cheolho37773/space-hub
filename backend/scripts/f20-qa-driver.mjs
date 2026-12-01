@@ -68,7 +68,7 @@ try {
   assert.deepEqual(await fixture.inspectFloor(f.id), floorBefore);
   step = 'preview-exact-impact-and-stale-child-version';
   const stalePreview = (await call(staff, `admin/buildings/${a.id}/deletion-preview`)).body;
-  assert.deepEqual(Object.keys(stalePreview.impact).sort(), ['buildings', 'floors', 'spaces', 'spaceAmenityLinks', 'buildingEvents', 'floorEvents', 'spaceEvents', 'hasRelatedData'].sort());
+  assert.deepEqual(Object.keys(stalePreview.impact).sort(), ['buildings', 'floors', 'spaces', 'spaceAmenityLinks', 'spacePhotos', 'buildingEvents', 'floorEvents', 'spaceEvents', 'hasRelatedData'].sort());
   assert.equal(stalePreview.impact.buildings, 1);
   assert.equal(stalePreview.impact.floors, 2);
   assert.equal(stalePreview.impact.spaces, 3);
@@ -83,6 +83,7 @@ try {
     floors: 1,
     spaces: 2,
     spaceAmenityLinks: 2,
+    spacePhotos: 0,
     buildingEvents: 0,
     floorEvents: 1,
     spaceEvents: 6,

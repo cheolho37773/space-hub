@@ -1,3 +1,6 @@
+import { AdminPhotoController, MemberPhotoController, PhotoUploadGuard, PhotoMultipartInterceptor } from './modules/buildings/photo.controller.js';
+import { PhotoService } from './modules/buildings/photo.service.js';
+import { PhotoStorageService, PHOTO_CONFIG, DISABLED_PHOTOS, type PhotoConfig } from './modules/buildings/photo-storage.service.js';
 import { AccountService } from './modules/auth/account.service.js';
 import { BuildingService } from './modules/buildings/building.service.js';
 import { SpaceService } from './modules/buildings/space.service.js';
@@ -45,10 +48,12 @@ import { PasswordResetThrottleService } from './modules/auth/password-reset-thro
 
 @Module({})
 export class AppModule {
-  static register(config: RuntimeConfig, authConfig: AuthConfig = loadAuthSettings(config.target) as AuthConfig, mfaConfig: MfaConfig = loadMfaSettings(config.target) as MfaConfig, googleConfig: GoogleConfig = loadGoogleSettings(config.target) as GoogleConfig): DynamicModule {
+  static register(config: RuntimeConfig, authConfig: AuthConfig = loadAuthSettings(config.target) as AuthConfig, mfaConfig: MfaConfig = loadMfaSettings(config.target) as MfaConfig, googleConfig: GoogleConfig = loadGoogleSettings(config.target) as GoogleConfig, photoConfig: PhotoConfig = DISABLED_PHOTOS): DynamicModule {
     return {
       module: AppModule,
       controllers: [
+        AdminPhotoController,
+        MemberPhotoController,
         AmenityController,
         MemberSpaceController,
         AdminSpaceController,
@@ -70,6 +75,11 @@ export class AppModule {
         AdminPasswordResetController
       ],
       providers: [
+        PhotoService,
+        PhotoStorageService,
+        PhotoUploadGuard,
+        PhotoMultipartInterceptor,
+        { provide: PHOTO_CONFIG, useValue: photoConfig },
         SpaceService,
         DeletionService,
         ActivationService,

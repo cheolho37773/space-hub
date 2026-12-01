@@ -6,6 +6,7 @@
 
 ## 입력
 
+- 신규 회귀 대역은 소비자의 MIME·DTO·응답 상태와 기존 성공 fixture를 사전 대조한다. 테스트 작성 오류도 실제 실패 회차에 포함하며, 미도달 업로드/브라우저 구간을 PASS로 확대하지 않는다([F21 receiver fixture](../docs/lessons-learned.md#f21-receiver-fixture-01-새-회귀도-기존-content-mime-계약을-유지)).
 - 승인된 기능·대상 버전·계약·AC ID와 검증 범위.
 - 준비된 API/웹·팀 공용 로컬 DB(`127.0.0.1:15432 / space_hub_dev`)·검증별 고유 합성 데이터. 2026-12-01 사용자 변경에 따라 별도 QA DB/컨테이너/스키마를 생성하지 않는다. 개발계/운영계 환경 분리는 별도로 유지한다.
 - `qa/reports/<작업-ID>/runs.md`의 기존 회차·결함·추가 승인.

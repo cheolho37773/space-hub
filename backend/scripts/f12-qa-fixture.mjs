@@ -92,9 +92,10 @@ export async function createGoogleAuthFixture() {
   const api = {
     namespace,
     config,
-    async startApi({ port = 0, sink = () => { } } = {}) {
+    async startApi({ port = 0, sink = () => { }, photoConfig, onApp } = {}) {
       if (app) throw new Error('Owned API already started');
-      app = await NestFactory.create(AppModule.register(readRuntimeConfig(loadTargetEnv('app', 'test')), authConfig, loadMfaSettings('test'), config), { bodyParser: false, logger: false, forceCloseConnections: true });
+      app = await NestFactory.create(AppModule.register(readRuntimeConfig(loadTargetEnv('app', 'test')), authConfig, loadMfaSettings('test'), config, photoConfig), { bodyParser: false, logger: false, forceCloseConnections: true });
+      onApp?.(app);
       app.get(GoogleOidcProvider).testTransport(transport);
       configureHttp(app, sink);
       await app.listen(port, '127.0.0.1');

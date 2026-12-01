@@ -412,6 +412,12 @@ export class SpacesController {
     }
   }
 
+  acceptPhotoSpace(space: Space) {
+    if (space.id !== this.view.selected?.id || space.buildingId !== this.building.id || space.floorId !== this.floor?.id) return;
+    this.update({ ...this.view, selected: space,
+      items: this.view.items?.map((item) => item.id === space.id ? space : item) ?? null });
+  }
+
   async select(id: string): Promise<void> {
     if (!this.floor || !this.allowed() || this.view.busy || !uuid.test(id)) {
       return;

@@ -430,7 +430,9 @@ export const ModelName = {
   Space: 'Space',
   Amenity: 'Amenity',
   SpaceAmenity: 'SpaceAmenity',
-  SpaceEvent: 'SpaceEvent'
+  SpaceEvent: 'SpaceEvent',
+  SpacePhoto: 'SpacePhoto',
+  PhotoStorageObject: 'PhotoStorageObject'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -446,7 +448,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "foundationProbe" | "user" | "passwordCredential" | "memberSecurityEvent" | "bootstrapState" | "session" | "authThrottle" | "mfaFactor" | "mfaEnrollment" | "mfaRecoveryCode" | "offlineMfaRecoveryRequest" | "mfaSecurityEvent" | "membershipReview" | "membershipReviewEvent" | "memberStatusEvent" | "memberRoleEvent" | "passwordResetRequest" | "passwordResetEvent" | "providerIdentity" | "authBrowserContext" | "googleAuthFlow" | "googleSignupProof" | "loginMethodOperation" | "loginMethodFlow" | "loginMethodEvent" | "accountEvent" | "building" | "buildingEvent" | "floor" | "floorEvent" | "space" | "amenity" | "spaceAmenity" | "spaceEvent"
+    modelProps: "foundationProbe" | "user" | "passwordCredential" | "memberSecurityEvent" | "bootstrapState" | "session" | "authThrottle" | "mfaFactor" | "mfaEnrollment" | "mfaRecoveryCode" | "offlineMfaRecoveryRequest" | "mfaSecurityEvent" | "membershipReview" | "membershipReviewEvent" | "memberStatusEvent" | "memberRoleEvent" | "passwordResetRequest" | "passwordResetEvent" | "providerIdentity" | "authBrowserContext" | "googleAuthFlow" | "googleSignupProof" | "loginMethodOperation" | "loginMethodFlow" | "loginMethodEvent" | "accountEvent" | "building" | "buildingEvent" | "floor" | "floorEvent" | "space" | "amenity" | "spaceAmenity" | "spaceEvent" | "spacePhoto" | "photoStorageObject"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2966,6 +2968,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    SpacePhoto: {
+      payload: Prisma.$SpacePhotoPayload<ExtArgs>
+      fields: Prisma.SpacePhotoFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SpacePhotoFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpacePhotoPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SpacePhotoFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpacePhotoPayload>
+        }
+        findFirst: {
+          args: Prisma.SpacePhotoFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpacePhotoPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SpacePhotoFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpacePhotoPayload>
+        }
+        findMany: {
+          args: Prisma.SpacePhotoFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpacePhotoPayload>[]
+        }
+        create: {
+          args: Prisma.SpacePhotoCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpacePhotoPayload>
+        }
+        createMany: {
+          args: Prisma.SpacePhotoCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SpacePhotoCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpacePhotoPayload>[]
+        }
+        delete: {
+          args: Prisma.SpacePhotoDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpacePhotoPayload>
+        }
+        update: {
+          args: Prisma.SpacePhotoUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpacePhotoPayload>
+        }
+        deleteMany: {
+          args: Prisma.SpacePhotoDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SpacePhotoUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SpacePhotoUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpacePhotoPayload>[]
+        }
+        upsert: {
+          args: Prisma.SpacePhotoUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpacePhotoPayload>
+        }
+        aggregate: {
+          args: Prisma.SpacePhotoAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSpacePhoto>
+        }
+        groupBy: {
+          args: Prisma.SpacePhotoGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SpacePhotoGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SpacePhotoCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SpacePhotoCountAggregateOutputType> | number
+        }
+      }
+    }
+    PhotoStorageObject: {
+      payload: Prisma.$PhotoStorageObjectPayload<ExtArgs>
+      fields: Prisma.PhotoStorageObjectFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PhotoStorageObjectFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhotoStorageObjectPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PhotoStorageObjectFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhotoStorageObjectPayload>
+        }
+        findFirst: {
+          args: Prisma.PhotoStorageObjectFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhotoStorageObjectPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PhotoStorageObjectFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhotoStorageObjectPayload>
+        }
+        findMany: {
+          args: Prisma.PhotoStorageObjectFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhotoStorageObjectPayload>[]
+        }
+        create: {
+          args: Prisma.PhotoStorageObjectCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhotoStorageObjectPayload>
+        }
+        createMany: {
+          args: Prisma.PhotoStorageObjectCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PhotoStorageObjectCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhotoStorageObjectPayload>[]
+        }
+        delete: {
+          args: Prisma.PhotoStorageObjectDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhotoStorageObjectPayload>
+        }
+        update: {
+          args: Prisma.PhotoStorageObjectUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhotoStorageObjectPayload>
+        }
+        deleteMany: {
+          args: Prisma.PhotoStorageObjectDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PhotoStorageObjectUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PhotoStorageObjectUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhotoStorageObjectPayload>[]
+        }
+        upsert: {
+          args: Prisma.PhotoStorageObjectUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhotoStorageObjectPayload>
+        }
+        aggregate: {
+          args: Prisma.PhotoStorageObjectAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePhotoStorageObject>
+        }
+        groupBy: {
+          args: Prisma.PhotoStorageObjectGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PhotoStorageObjectGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PhotoStorageObjectCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PhotoStorageObjectCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -3454,6 +3604,7 @@ export const SpaceScalarFieldEnum = {
   guide: 'guide',
   status: 'status',
   amenitySet: 'amenitySet',
+  photoSet: 'photoSet',
   version: 'version',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -3497,6 +3648,36 @@ export const SpaceEventScalarFieldEnum = {
 } as const
 
 export type SpaceEventScalarFieldEnum = (typeof SpaceEventScalarFieldEnum)[keyof typeof SpaceEventScalarFieldEnum]
+
+
+export const SpacePhotoScalarFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  storageObjectId: 'storageObjectId',
+  position: 'position',
+  width: 'width',
+  height: 'height',
+  byteSize: 'byteSize',
+  createdAt: 'createdAt'
+} as const
+
+export type SpacePhotoScalarFieldEnum = (typeof SpacePhotoScalarFieldEnum)[keyof typeof SpacePhotoScalarFieldEnum]
+
+
+export const PhotoStorageObjectScalarFieldEnum = {
+  id: 'id',
+  keyId: 'keyId',
+  cipherSha256: 'cipherSha256',
+  cipherByteSize: 'cipherByteSize',
+  state: 'state',
+  leaseUntil: 'leaseUntil',
+  attempts: 'attempts',
+  retryAt: 'retryAt',
+  lastErrorCode: 'lastErrorCode',
+  createdAt: 'createdAt'
+} as const
+
+export type PhotoStorageObjectScalarFieldEnum = (typeof PhotoStorageObjectScalarFieldEnum)[keyof typeof PhotoStorageObjectScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -3818,6 +3999,8 @@ export type GlobalOmitConfig = {
   amenity?: Prisma.AmenityOmit
   spaceAmenity?: Prisma.SpaceAmenityOmit
   spaceEvent?: Prisma.SpaceEventOmit
+  spacePhoto?: Prisma.SpacePhotoOmit
+  photoStorageObject?: Prisma.PhotoStorageObjectOmit
 }
 
 /* Types for Logging */

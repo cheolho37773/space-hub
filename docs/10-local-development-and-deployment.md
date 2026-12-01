@@ -6,6 +6,8 @@ DEV02 승인 기준(2026-11-26): [PLAN-025 v1.0](plans/PLAN-025-DEV02-developmen
 
 DEV03 로컬 자원 요청 제한: [PLAN-027](plans/PLAN-027-DEV03-local-resource-rate-limit.md) 승인으로 `backend/.env.app.dev`의 `DEV_DISABLE_RESOURCE_RATE_LIMIT=true`를 적용했다. IntelliJ backend를 재시작하면 건물·층·공간 API의 공통 요청 제한만 해제된다. frontend 재시작은 필요 없다. 로그인/가입·비밀번호/MFA·회원 관리 제한은 그대로이며, test/외부 배포에 이 개발 예외를 적용하지 않는다. 원복은 false/키 삭제 후 backend 재시작이다. 실제 사용자 수용과 독립 검증 상태는 [DEV03 실행 안내](../backend/docs/dev03-resource-rate-limit.md)·계획의 최신 기록을 따른다.
 
+F21 공간 사진은 로컬 `backend/.private/photos/dev`·`test`의 환경별 비공개 root와 별도0600 사진 설정을 사용한다. 개발계는 컨테이너 내부 동일 비공개 경로에 환경 전용 영속 볼륨을 연결하는 방향이며 전체 Docker 배포/볼륨 생성은 F43에서 수행한다. 사진을 이미지/web public에 넣지 않고 DB·암호화 파일·해당 키를 함께 백업/복원한다. 기존 사진 키를 prepare로 교체하지 않는다. 상세 실행·정리/실패 재처리는 [F21 인계](../backend/docs/f21-space-photos.md)·[계획](plans/PLAN-029-F21-space-photos.md)을 따르며 보존 기간/백업 스케줄 미정을 임의 확정하지 않는다.
+
 접속 범위 후속 결정(D-42, 2026-11-18): 외부 인터넷 접속을 허용하는 방향이다. 실제 공개 배포에는 HTTPS·Secure Cookie·운영 Origin·신뢰 프록시와 관리자 MFA를 검증한다. F06의 로컬 dev/test loopback과 PostgreSQL 비공개 경계는 그대로 유지하며, 이 결정만으로 서버를 외부에 노출하지 않는다.
 
 

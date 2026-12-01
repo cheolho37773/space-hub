@@ -1,4 +1,6 @@
 import 'reflect-metadata';
+import { loadPhotoSettings } from '../scripts/photo-settings.mjs';
+import type { PhotoConfig } from './modules/buildings/photo-storage.service.js';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module.js';
@@ -7,7 +9,7 @@ import { configureHttp } from './common/http/configure.js';
 
 async function bootstrap(): Promise<void> {
   const config = readRuntimeConfig(process.env);
-  const app = await NestFactory.create<NestExpressApplication>(AppModule.register(config), {
+  const app = await NestFactory.create<NestExpressApplication>(AppModule.register(config, undefined, undefined, undefined, loadPhotoSettings(config.target) as PhotoConfig), {
     bodyParser: false,
     logger: false,
     forceCloseConnections: true
