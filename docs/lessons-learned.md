@@ -330,6 +330,12 @@ F21 읽기 검토에서 생성 전 FS 지연 뒤 journal이 먼저 삭제되는 
 
 2026-12-01 backend/QA 사용량 등록을 동시에 요청해 backend1회가 LOCAL_USAGE_UNAVAILABLE로 실패하고 QA는 성공했다. service.mjs의 등록 경로가 동일 프로젝트 배타 잠금을 사용하고 backend 등록파일이 없음을 확인했다. 완료된 QA 등록 뒤 backend만 직렬2회차에 성공했다. 도구·원본·잠금파일 수정은 없었다. 재사용 예방: 조회와 달리 start/register/finish는 같은 프로젝트에서 직렬 실행한다([사용량 Workflow](../workflows/record-usage.md)).
 
+## BOOT01-SHARED-CONFIG-01: bootstrap의 shadow·과거 표식 전제를 국소 분리
+
+2026-12-01 사용자 bootstrap run1은 일반 입력/환경 오류로 거절됐다. 실제 입력은 유효했고 migration 환경에 shadow URL이 없었으며, 이후에는 없는 F01 테이블 직접 조회도 차단이었다. Node patch 버전 경고와 이 원인을 구분했다. 승인된 [PLAN-030](plans/PLAN-030-BOOT01-shared-db-bootstrap.md)으로 dev bootstrap 전용 helper·읽기 check·안전 phase/code만 보완하고, 공통 migration/QA 설정과 계정 transaction은 유지했다. 대역15/15와 실제 check가 같은 누적2회차 묶음에 PASS했으며 계정 생성·입력 재발급/표식 추가·별도 DB는 실행하지 않았다. [검증 기록](../qa/reports/BOOT01/runs.md).
+
+예방: 공용 DB로 운영 경로를 옮길 때 shadow나 과거 기술 표식이 모든 CLI에 여전히 필수인지 실제 입력/스키마와 대조한다. 여러 소비자가 있는 공유 보호를 일괄 완화하지 않고 특정 CLI의 강화된 대상 검증으로 분리한다. 진단은 읽기 전용 사전 check와 안전한 단계/코드로 제공하며 Node 경고·입력·환경·DB 상태를 하나의 원인으로 단정하지 않는다.
+
 ## 기록 규칙
 
 - 토큰·저장 비용을 줄이기 위해 관련 구간·요약·근거 위치만 남긴다.
