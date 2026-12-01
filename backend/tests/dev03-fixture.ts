@@ -15,7 +15,7 @@ export function dev03Values(target: 'dev' | 'test' = 'dev') {
   return {
     DATABASE_URL: databaseUrl(target, 'space_hub_app', 'Synthetic DEV03 configuration credential'),
     API_HOST: '127.0.0.1',
-    API_PORT: target === 'dev' ? '3100' : '3001',
+    API_PORT: target === 'dev' ? '43121' : '3001',
     NODE_ENV: target === 'dev' ? 'development' : 'test'
   };
 }
@@ -93,7 +93,7 @@ export async function createDev03Fixture(options: { runtime?: RuntimeConfig; aut
       { provide: PrismaService, useValue: db },
       {
         provide: AUTH_CONFIG,
-        useValue: { target, secret: 'D'.repeat(43), origin: `http://127.0.0.1:${target === 'dev' ? 5173 : 5174}`, secure: false }
+        useValue: { target, secret: 'D'.repeat(43), origin: `http://127.0.0.1:${target === 'dev' ? 43122 : 5174}`, secure: false }
       },
       ...(options.runtime ? [{ provide: APP_CONFIG, useValue: options.runtime }] : [])
     ]

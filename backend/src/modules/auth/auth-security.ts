@@ -27,7 +27,7 @@ export class AuthSecurity {
     // This runtime supports HTTP loopback only. Never silently extend the exception.
     const url = new URL(config.origin);
     if (!['dev', 'test'].includes(config.target) || !/^[A-Za-z0-9_-]{43}$/.test(config.secret)
-      || url.origin !== `http://127.0.0.1:${config.target === 'dev' ? '5173' : '5174'}`
+      || url.origin !== `http://127.0.0.1:${config.target === 'dev' ? '43122' : '5174'}`
       || config.secure !== false) throw new Error('Unsupported authentication deployment');
     this.sessionName = `sh_session_${config.target}`;
     this.csrfName = `sh_csrf_${config.target}`;

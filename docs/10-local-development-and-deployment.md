@@ -2,7 +2,9 @@
 
 2026-12-01 사용자 변경: 로컬 팀 작업은 기존 Docker 개발 DB `127.0.0.1:15432 / space_hub_dev` 하나를 공용으로 사용한다. 에이전트/역할/worktree/QA별 DB·컨테이너·스키마를 추가 생성하지 않는다. 아래 과거 dev/test 분리 설명·15433 실행 경로는 이전 이력이며 현재 로컬 작업에 자동 적용하지 않는다. 기존 QA 데이터·볼륨은 삭제하지 않고 QA 컨테이너는 중지한다. 공용 DB 변경은 backend와 오케스트레이터가 직렬 조율하며 초기화성 테스트는 금지한다. 기존 test 전용 도구의 설정 변경은 별도 상세 계획 대상이다. 개발계·운영계는 이 로컬 공용화와 구분한다. [공통 정책](../AGENTS.md#로컬-db-공용-사용--2026-12-01-사용자-변경)
 
-DEV02 승인 기준(2026-11-26): [PLAN-025 v1.0](plans/PLAN-025-DEV02-development-api-port.md)에 따라 개발 API를 `http://127.0.0.1:3100`으로 변경했다. 실제 IntelliJ 사용자 수용은 대기다. 웹5173→상대 `/api` 프록시→3100, QA API3001/웹5174·debug9229·DB15432/15433은 유지한다. 실제 적용/수동 확인 상태는 해당 계획과 역할별 현재 실행 문서를 따른다. 과거 F02~F20 실행 기록의3000은 당시 이력이다. 다른 프로젝트의3000을 종료하거나 설정을 바꾸지 않는다.
+DEV04 현재 포트(2026-12-01): [PLAN-031 v1.0](plans/PLAN-031-DEV04-local-web-api-ports.md) 승인으로 로컬 개발 API는 `http://127.0.0.1:43121`, 웹·로컬 preview는 `http://127.0.0.1:43122`로 변경한다. 프록시·허용 Origin·Google callback도 함께 맞춘다. DB15432·debug9229·QA API3001/웹5174는 유지하며 별도 QA DB를 만들지 않는다. 구현/검증 결과는 계획의 완료 기록을 따르고 실제 IntelliJ 사용자 확인은 별도다. 기존 실행을 중지 후 backend `start:dev` → frontend `dev` 순으로 재실행하고, IDE의 Browser URL이 있으면43122로 변경한다. [백엔드 안내](../backend/docs/dev04-local-ports.md) · [프론트엔드 안내](../frontend/docs/local-development.md).
+
+DEV02 과거 승인 기준(2026-11-26): [PLAN-025 v1.0](plans/PLAN-025-DEV02-development-api-port.md)에 따라 개발 API를 `http://127.0.0.1:3100`으로 변경했다. 실제 IntelliJ 사용자 수용은 대기다. 웹5173→상대 `/api` 프록시→3100, QA API3001/웹5174·debug9229·DB15432/15433은 유지한다. 실제 적용/수동 확인 상태는 해당 계획과 역할별 현재 실행 문서를 따른다. 과거 F02~F20 실행 기록의3000은 당시 이력이다. 다른 프로젝트의3000을 종료하거나 설정을 바꾸지 않는다.
 
 DEV03 로컬 자원 요청 제한: [PLAN-027](plans/PLAN-027-DEV03-local-resource-rate-limit.md) 승인으로 `backend/.env.app.dev`의 `DEV_DISABLE_RESOURCE_RATE_LIMIT=true`를 적용했다. IntelliJ backend를 재시작하면 건물·층·공간 API의 공통 요청 제한만 해제된다. frontend 재시작은 필요 없다. 로그인/가입·비밀번호/MFA·회원 관리 제한은 그대로이며, test/외부 배포에 이 개발 예외를 적용하지 않는다. 원복은 false/키 삭제 후 backend 재시작이다. 실제 사용자 수용과 독립 검증 상태는 [DEV03 실행 안내](../backend/docs/dev03-resource-rate-limit.md)·계획의 최신 기록을 따른다.
 

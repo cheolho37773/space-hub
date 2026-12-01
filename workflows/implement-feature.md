@@ -12,6 +12,8 @@
 
 ## 사용할 Tool
 
+공용 DB 구성에서 운영 CLI를 보완할 때는 shadow/과거 표식 등 공유 전제를 실제 환경과 대조한다. 특정 CLI 때문에 공통 보호를 일괄 완화하지 않고 범위를 좁힌 대상 검증과 읽기 전용 사전 check로 확인한다([BOOT01 교훈](../docs/lessons-learned.md#boot01-shared-config-01-bootstrap의-shadow과거-표식-전제를-국소-분리)).
+
 공용 로컬 DB의 기존 이력을 적용할 때는 준비 wrapper의 shadow/test 생성 전제를 먼저 확인하고, 추가 DB 없이 기존 Prisma config의 정식 deploy/status 경로를 사용한다. Docker SQL에 stdin을 전달하면 입력 연결과 예상 결과를 함께 검증한다([LOCALDB-MIGRATE-01](../docs/lessons-learned.md#localdb-migrate-01-공용-db에는-shadow-없는-deploy-경로-사용)).
 
 실제 설치된 Node.js·TypeScript·NestJS·React 개발 도구, Prisma·PostgreSQL·Docker, API 클라이언트, 빌드·테스트·브라우저 검증 도구 중 계획에 필요한 것만 사용한다. 명령·패키지는 현재 파일·설정으로 확인한다. [Tool 목록](../tools/README.md)을 참고한다.
