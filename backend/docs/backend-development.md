@@ -6,7 +6,7 @@
 
 Node **24.22.2**, pnpm **10.34.9**, NestJS **12.5.1**, Nest CLI **12.0.13**, TypeScript **6.0.3**, Prisma/client/adapter-pg **7.10.1**을 고정한다. Prisma 8 RC가 `latest`에 있으므로 버전 없는 prisma 설치·npx 실행을 사용하지 않는다. 기존 Docker PostgreSQL 18.7·개발 15432·QA 15433과 F01 설정은 유지한다.
 
-아래 명령은 별도 표시가 없으면 `/Users/jason/sourceCode/space-hub/backend`에서 실행한다. 루트에서 실행하려면 `pnpm --dir backend <script>` 또는 `node backend/scripts/<도구>.mjs`를 사용한다. IDE도 backend를 작업 디렉터리로 지정한다.
+아래 명령은 별도 표시가 없으면 `/Users/jason/IdeaProjects/toy_project/space-hub/backend`에서 실행한다. 루트에서 실행하려면 `pnpm --dir backend <script>` 또는 `node backend/scripts/<도구>.mjs`를 사용한다. IDE도 backend를 작업 디렉터리로 지정한다.
 
 ```sh
 node scripts/backend.mjs install
@@ -76,7 +76,7 @@ pnpm start:test
 pnpm start
 ```
 
-개발 주소는 `http://127.0.0.1:3100`, QA 주소는 `http://127.0.0.1:3001`이다. `start:dev`는 Nest CLI/tsc watch, 나머지는 빌드한 `dist/src/main.js`를 직접 실행한다. watch 시작도 TypeScript 컴파일을 하므로 검증 목적으로 무관하게 반복하지 않는다. 다른 프로세스가 포트를 쓰면 종료하거나 포트를 바꾸지 말고 충돌을 확인한다.
+개발 주소는 `http://127.0.0.1:43121`, 개발 웹의 허용 Origin은 `http://127.0.0.1:43122`다([DEV04 인계](dev04-local-ports.md)). QA API3001/웹5174와 debugger9229·공용 DB15432는 유지한다. Google dev callback은 `http://127.0.0.1:43122/api/auth/google/callback`이며 기존5173 Origin/callback은 거절한다. `.env.google.dev`가 없으면 비활성 상태를 유지하고 새 파일·키를 준비하지 않는다. `start:dev`는 Nest CLI/tsc watch, 나머지는 빌드한 `dist/src/main.js`를 직접 실행한다. watch 시작도 TypeScript 컴파일을 하므로 검증 목적으로 무관하게 반복하지 않는다. 다른 프로세스가 포트를 쓰면 종료하거나 포트를 바꾸지 말고 충돌을 확인한다.
 
 - `GET /api/health/live`: 프로세스 생존이면 200 `{"status":"ok"}`.
 - `GET /api/health/ready`: 앱 Prisma 계정으로 기술 표식을 읽으면 200 `{"status":"ready"}`. DB/권한/표식 문제는 503 `SERVICE_NOT_READY`이며 원본 오류를 감춘다.
@@ -91,11 +91,11 @@ Prisma pool은 최대 5, connect/query/statement timeout은 각각 2초다. DB �
 현재 IntelliJ UI에서 실행·중단점 적중을 자동 확인하지 않았다. 설치된 2026.2.4의 NodeJS 플러그인 활성화·기능 사용 가능 여부를 사용자가 확인해야 한다. 공유 .idea나 비밀을 담은 Run configuration은 만들지 않는다.
 
 1. 프로젝트를 IntelliJ에서 열고 Node interpreter를 기존 Node 24.22.2로 지정한다. Node/pnpm 경로는 터미널 `command -v node`, `command -v pnpm`으로 확인한다.
-2. NPM/pnpm Run configuration의 package.json을 `/Users/jason/sourceCode/space-hub/backend/package.json`, 작업 디렉터리를 `/Users/jason/sourceCode/space-hub/backend`, script를 `start:dev`로 지정해 **Run**한다. 환경 파일 값은 IDE에 복사하지 않는다. wrapper가 `.env.app.dev`만 읽는다.
+2. NPM/pnpm Run configuration의 package.json을 `/Users/jason/IdeaProjects/toy_project/space-hub/backend/package.json`, 작업 디렉터리를 `/Users/jason/IdeaProjects/toy_project/space-hub/backend`, script를 `start:dev`로 지정해 **Run**한다. 환경 파일 값은 IDE에 복사하지 않는다. wrapper가 `.env.app.dev`와 기존 auth/MFA/선택 Google 설정을 loader로 읽는다.
 3. 개발 live/ready URL을 확인하고 `backend/src/modules/health/health.controller.ts`의 `live()` 본문에 중단점을 둔다.
 4. watch Run을 먼저 중지한 뒤 별도 Run configuration에서 script `start:debug`를 실행한다. 이 명령은 빌드 JS를 `--inspect=127.0.0.1:9229`로 연다. 최신 소스가 필요하면 먼저 빌드한다.
 5. IntelliJ의 **Attach to Node.js/Chrome** 유형에서 host `127.0.0.1`, port `9229`로 붙인다. source map은 `dist/src/**/*.js.map`이며 TypeScript 소스가 연결되는지 확인한다. wrapper가 NODE_OPTIONS를 상속하지 않으므로 NPM의 Debug 버튼이 자식 API에 자동으로 붙는다고 전제하지 않는다.
-6. live URL을 다시 요청해 TypeScript 중단점 적중·step/continue를 확인한다. 자신의 Run을 중지하고 3100/9229가 해제되는지, Run을 다시 시작할 수 있는지 확인한다.
+6. live URL을 다시 요청해 TypeScript 중단점 적중·step/continue를 확인한다. 자신의 Run을 중지하고 43121/9229가 해제되는지, Run을 다시 시작할 수 있는지 확인한다.
 
 기록할 증거: 확인 시점, Run 성공·live/ready 결과, TS 중단점 적중·continue, stop/재시작 결과. 안내 문서·CLI smoke만으로 IntelliJ 확인 완료를 표시하지 않는다. 이 수동 확인이 남으면 F02의 IntelliJ AC는 미검증이다.
 

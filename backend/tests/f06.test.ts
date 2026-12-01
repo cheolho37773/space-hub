@@ -50,7 +50,7 @@ test('F06 CSRF binds target, signed issue time, session hash, exact origin; stri
   const dev = new AuthSecurity({
     ...config,
     target: 'dev',
-    origin: 'http://127.0.0.1:5173'
+    origin: 'http://127.0.0.1:43122'
   });
   assert.notEqual(dev.sessionCsrf(hash), bound);
   assert.notEqual(dev.sessionName, security.sessionName);

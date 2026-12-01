@@ -9,7 +9,7 @@ export const TARGETS = Object.freeze({
   dev: {
     db: 'space_hub_dev',
     dbPort: '15432',
-    apiPort: '3100',
+    apiPort: '43121',
     nodeEnv: 'development',
     project: 'space-hub-local'
   },

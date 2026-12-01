@@ -16,7 +16,7 @@ export class GoogleOidcProvider {
   private readonly oidc: oidc.Configuration | null;
   constructor(@Inject(GOOGLE_CONFIG) readonly settings: GoogleConfig) {
     if (!['dev', 'test'].includes(settings.target)
-      || settings.redirectUri !== `http://127.0.0.1:${settings.target === 'dev' ? '5173' : '5174'}/api/auth/google/callback`
+      || settings.redirectUri !== `http://127.0.0.1:${settings.target === 'dev' ? '43122' : '5174'}/api/auth/google/callback`
       || settings.enabled && !/^[A-Za-z0-9_-]{43}$/.test(settings.encryptionKey)) throw new Error('Unsupported Google configuration');
     this.oidc = settings.enabled ? new oidc.Configuration({
       issuer: 'https://accounts.google.com',

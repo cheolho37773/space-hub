@@ -12,7 +12,7 @@ export function validateAuthSettings(values, target, inherited = {}) {
   return Object.freeze({
     target,
     secret: values.AUTH_SECRET,
-    origin: `http://127.0.0.1:${target === 'dev' ? '5173' : '5174'}`,
+    origin: `http://127.0.0.1:${target === 'dev' ? '43122' : '5174'}`,
     secure: false
   });
 }

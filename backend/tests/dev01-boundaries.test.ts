@@ -26,7 +26,7 @@ const enrollmentId = '33333333-3333-4333-8333-333333333333';
 const token = 'A'.repeat(43);
 const password = 'Synthetic DEV01 password for fake provider';
 const authConfig: AuthConfig = {
-  target: 'dev', secret: 'E'.repeat(43), origin: 'http://127.0.0.1:5173', secure: false
+  target: 'dev', secret: 'E'.repeat(43), origin: 'http://127.0.0.1:43122', secure: false
 };
 const mfaConfig = { ...syntheticMfaConfig(), target: 'dev' as const, keyId: 'local-dev-v1' };
 const isCode = (expected: string) => (error: unknown) => error instanceof AuthError && error.code === expected;
@@ -108,7 +108,7 @@ async function fixture(enabled: boolean) {
   };
   const runtime = readRuntimeConfig({
     DATABASE_URL: databaseUrl('dev', 'space_hub_app', 'Synthetic fake provider password'),
-    API_HOST: '127.0.0.1', API_PORT: '3100', NODE_ENV: 'development',
+    API_HOST: '127.0.0.1', API_PORT: '43121', NODE_ENV: 'development',
     DEV_MFA_SESSION_FRESHNESS: String(enabled)
   });
   const module = await Test.createTestingModule({ imports: [AppModule.register(runtime, authConfig, mfaConfig)] })

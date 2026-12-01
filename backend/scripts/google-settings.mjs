@@ -9,7 +9,7 @@ export function validateGoogleSettings(values, target, inherited = {}) {
   if (Object.keys(values).some(key => !keys.includes(key)) || keys.some(key => inherited[key] !== undefined && inherited[key] !== values[key])) throw new Error('Invalid or conflicting Google settings; values hidden');
   const enabled = values.GOOGLE_OAUTH_ENABLED ?? 'false';
   if (!['true', 'false'].includes(enabled)) throw new Error('Invalid GOOGLE_OAUTH_ENABLED');
-  const redirectUri = `http://127.0.0.1:${target === 'dev' ? '5173' : '5174'}/api/auth/google/callback`;
+  const redirectUri = `http://127.0.0.1:${target === 'dev' ? '43122' : '5174'}/api/auth/google/callback`;
   if (values.GOOGLE_REDIRECT_URI !== undefined && values.GOOGLE_REDIRECT_URI !== redirectUri) throw new Error('Invalid GOOGLE_REDIRECT_URI');
   const key = values.GOOGLE_FLOW_ENCRYPTION_KEY;
   if (key !== undefined && (!/^[A-Za-z0-9_-]{43}$/.test(key) || Buffer.from(key, 'base64url').toString('base64url') !== key)) throw new Error('Invalid GOOGLE_FLOW_ENCRYPTION_KEY');
@@ -37,7 +37,7 @@ export function prepareGoogleSettings(target) {
   }
   const values = {
     GOOGLE_OAUTH_ENABLED: 'false',
-    GOOGLE_REDIRECT_URI: `http://127.0.0.1:${target === 'dev' ? '5173' : '5174'}/api/auth/google/callback`,
+    GOOGLE_REDIRECT_URI: `http://127.0.0.1:${target === 'dev' ? '43122' : '5174'}/api/auth/google/callback`,
     GOOGLE_FLOW_ENCRYPTION_KEY: randomBytes(32).toString('base64url')
   };
   validateGoogleSettings(values, target);

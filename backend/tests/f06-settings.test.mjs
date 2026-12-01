@@ -6,6 +6,7 @@ import { validateAuthSettings } from '../scripts/auth-settings.mjs';
 test('F06 auth settings require exact target, canonical random secret and reject inherited conflict', () => {
   const values = { AUTH_TARGET: 'test', AUTH_SECRET: 'A'.repeat(43) };
   assert.equal(validateAuthSettings(values, 'test').origin, 'http://127.0.0.1:5174');
+  assert.equal(validateAuthSettings({ ...values, AUTH_TARGET: 'dev' }, 'dev').origin, 'http://127.0.0.1:43122');
   for (const [input, target, inherited] of [
     [values, 'dev', {}],
     [{ ...values, AUTH_SECRET: 'REPLACE_ME' }, 'test', {}],

@@ -14,7 +14,7 @@ test('DEV03 configuration defaults strict false and accepts only explicit valida
   assert.equal(runtimeConfig({ ...dev, DEV_DISABLE_RESOURCE_RATE_LIMIT: 'true' }).disableResourceRateLimit, true);
   assert.equal(runtimeConfig(testValues).disableResourceRateLimit, false);
   assert.equal(runtimeConfig({ ...testValues, DEV_DISABLE_RESOURCE_RATE_LIMIT: 'false' }).disableResourceRateLimit, false);
-  assert.equal(validateTargetEnv('app', 'dev', dev, { DEV_DISABLE_RESOURCE_RATE_LIMIT: 'false' }).API_PORT, '3100');
+  assert.equal(validateTargetEnv('app', 'dev', dev, { DEV_DISABLE_RESOURCE_RATE_LIMIT: 'false' }).API_PORT, '43121');
   const enabled = { ...dev, DEV_DISABLE_RESOURCE_RATE_LIMIT: 'true' };
   assert.equal(validateTargetEnv('app', 'dev', enabled, { DEV_DISABLE_RESOURCE_RATE_LIMIT: 'true' }).DEV_DISABLE_RESOURCE_RATE_LIMIT, 'true');
   for (const value of [

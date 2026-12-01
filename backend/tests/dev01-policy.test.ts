@@ -15,7 +15,7 @@ const token = 'A'.repeat(43);
 const authConfig: AuthConfig = {
   target: 'dev',
   secret: 'E'.repeat(43),
-  origin: 'http://127.0.0.1:5173',
+  origin: 'http://127.0.0.1:43122',
   secure: false
 };
 const isCode = (expected: string) => (error: unknown) => error instanceof AuthError && error.code === expected;
@@ -24,7 +24,7 @@ function appValues(target: 'dev' | 'test') {
   return {
     DATABASE_URL: databaseUrl(target, 'space_hub_app', 'Synthetic development policy password'),
     API_HOST: '127.0.0.1',
-    API_PORT: target === 'dev' ? '3100' : '3001',
+    API_PORT: target === 'dev' ? '43121' : '3001',
     NODE_ENV: target === 'dev' ? 'development' : 'test'
   };
 }
@@ -58,7 +58,7 @@ test('DEV01 configuration accepts only explicit loopback dev opt-in and rejects 
   assert.equal(runtimeConfig({ ...dev, DEV_MFA_SESSION_FRESHNESS: 'true' }).mfaFreshnessPolicy, 'DEV_SESSION');
   assert.equal(runtimeConfig({ ...testValues, DEV_MFA_SESSION_FRESHNESS: 'false' }).mfaFreshnessPolicy, 'RECENT');
   assert.equal(validateTargetEnv('app', 'dev', { ...dev, DEV_MFA_SESSION_FRESHNESS: 'true' }).DEV_MFA_SESSION_FRESHNESS, 'true');
-  assert.equal(validateTargetEnv('app', 'dev', dev, { DEV_MFA_SESSION_FRESHNESS: 'false' }).API_PORT, '3100');
+  assert.equal(validateTargetEnv('app', 'dev', dev, { DEV_MFA_SESSION_FRESHNESS: 'false' }).API_PORT, '43121');
   for (const input of [
     { ...testValues, DEV_MFA_SESSION_FRESHNESS: 'true' },
     { ...dev, DEV_MFA_SESSION_FRESHNESS: 'TRUE' },

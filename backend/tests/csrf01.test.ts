@@ -105,7 +105,7 @@ test('CSRF01 security-only login logout bootstrap permits the first subsequent m
 });
 
 test('CSRF01 missing malformed tampered expired future and other-target anonymous tokens are replaced and rejected by POST', () => {
-  const dev = new AuthSecurity({ ...security.config, target: 'dev', origin: 'http://127.0.0.1:5173' });
+  const dev = new AuthSecurity({ ...security.config, target: 'dev', origin: 'http://127.0.0.1:43122' });
   const otherTarget = dev.anonymous(response(), now);
   const candidates = [
     undefined,
