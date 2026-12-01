@@ -1,0 +1,18 @@
+{
+  "feature": "F21",
+  "attempt": 2,
+  "scope": "UI-file-state-permission-transition",
+  "command": "node qa/scripts/f21-browser.mjs 2",
+  "cwd": "/Users/jason/sourceCode/space-hub",
+  "startedAt": null,
+  "finishedAt": null,
+  "timestampNote": "Exact times were not collected; completed before UI3 on 2026-11-30. No inferred timestamp.",
+  "result": "FAIL",
+  "classification": "PREPARATION_MODULE_NOT_FOUND",
+  "missingEntrypoint": "backend/node_modules/sharp/lib/index.js",
+  "confirmedInstalledEntrypoint": "sharp package exports/main: dist/index.mjs / dist/index.cjs",
+  "browserStarted": false,
+  "writes": 0,
+  "captures": 0,
+  "retries": 0
+}

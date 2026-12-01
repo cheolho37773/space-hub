@@ -28,6 +28,8 @@ DEV02 포트 변경(PLAN-025 승인 범위): backend 비추적 `.env.app.dev`는
 
 ## 3. 역할별 파일 위치·로딩
 
+F21 사진 설정은 `backend/.env.photos.dev`/`.env.photos.test`의 `PHOTO_TARGET`, `PHOTO_ROOT`, `PHOTO_KEY_ID`, `PHOTO_ENCRYPTION_KEY`로 분리한다. 준비 도구는 기존 설정/키를 덮지 않으며0600·환경별 키 분리·비공개 root0700을 검증한다. 실제 main/start/watch/debug는 사진 설정을 필수 로딩하고, 합성 DI fixture의 disabled 기본값을 실제 시작 경로의 fallback으로 사용하지 않는다. 암호화 파일·DB 참조·해당 keyId 키를 함께 복원해야 하며 키 분실을 자동 재생성으로 숨기지 않는다. 사진 원문/원본명·키를 채팅/로그/정적 public/이미지에 넣지 않는다. [PLAN-029](plans/PLAN-029-F21-space-photos.md)·[backend 인계](../backend/docs/f21-space-photos.md)를 따른다. 현재 UI/독립 QA 진행 상태는 계획의 최신 기록을 확인한다.
+
 DEV01의 `DEV_MFA_SESSION_FRESHNESS`는 비밀이 아닌 서버 정책 설정이지만, 다른 서버 설정과 함께 비추적 `backend/.env.app.dev`에서 관리한다. 정확한true를 검증된 loopback dev에서만 허용하고 미지정/false는 기본5분이다. test true/오타/상속 충돌은 시작 거절한다. frontend 환경 변수로 옮기지 않는다. 변경 후 IntelliJ backend를 다시 시작해야 하며 false/키 삭제 후 재시작으로 해제한다. [DEV01 계획](plans/PLAN-015-DEV01-development-mfa-session.md)·[실행 안내](../backend/docs/dev01-mfa-freshness.md)를 따른다.
 
 DEV03의 `DEV_DISABLE_RESOURCE_RATE_LIMIT`도 서버 전용 비추적 `backend/.env.app.dev`에서 관리한다. 정확한 true는 검증된 dev/development·127.0.0.1:3100·dev DB 조합에서만 건물·층·공간 공통 요청 제한을 해제한다. 미지정/false는 기존 제한이며 test true/오타/빈 값/상속 충돌은 시작 거절한다. 인증·MFA·Origin/CSRF와 별도 로그인/비밀번호/회원 제한은 유지한다. 사용자 승인으로 실제 dev 파일의 해당 옵션만 true로 적용했고 다른 값·0600/비추적을 보존했다. IntelliJ backend 재시작 후 적용되며, false/키 삭제 후 재시작하면 복구된다. 기존 카운터는 삭제하지 않는다. [PLAN-027](plans/PLAN-027-DEV03-local-resource-rate-limit.md)·[실행 안내](../backend/docs/dev03-resource-rate-limit.md)를 따른다.

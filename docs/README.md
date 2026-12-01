@@ -73,6 +73,9 @@ space-hub는 한 회사의 여러 건물에 있는 회의실·상담실을 예�
 | [PLAN-026 · UI03 상세 화면·상태 전파](plans/PLAN-026-UI03-resource-details-and-state-policy.md) | v1.4 일반 건물 안내 위치 행 통합·QA·사용자 확인 완료, 기존 전체 UI03 수용과 구분 |
 | [PLAN-027 · DEV03 로컬 자원 요청 제한](plans/PLAN-027-DEV03-local-resource-rate-limit.md) | v1.0 구현·개발/독립 QA·IntelliJ 사용자 수용 완료 |
 | [PLAN-028 · UI04 공간 행 내부 상세](plans/PLAN-028-UI04-space-inline-detail.md) | v1.1 층과 동일한 연결형 카드 구현·시각 QA 완료, IntelliJ 사용자 수용 대기 |
+| [PLAN-029 · F21 공간 사진](plans/PLAN-029-F21-space-photos.md) | v1.1 승인·backend 지연 I/O/시간 초과 보완 중, 이후 사진 UI·독립 QA |
+| [F21 사진 API 계약](contracts/F21-space-photos-api.md) | 사진 DTO/업로드·순서·내용·삭제·부모 삭제 영향9필드 |
+| [F21 IntelliJ 확인](f21-intellij-check.md) | 사진 업로드·선택/순서·삭제·일반 회원·테마·정리 상태 수동 확인 |
 | [UI03 IntelliJ 확인](ui03-intellij-check.md) |4탭·층 상세·통합 새로고침·중지/개별·전체 활성화·공간 삭제 |
 | [UI03 상태·조회·삭제 계약](contracts/UI03-resources-api.md) | 층 상태/단건·중지 전파·별도 하위 전체 활성화·SPACE 삭제 확장 |
 | [PLAN-022 · CSRF01 로그아웃 후 재로그인](plans/PLAN-022-CSRF01-post-logout-login.md) | 유효 토큰 재사용 수정·한정 검증 완료, 동시 최초/invalid 발급 경계 미해결·[사용자 확인 대기](csrf01-intellij-check.md) |

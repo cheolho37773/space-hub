@@ -211,3 +211,13 @@ export type SpaceAmenity = Prisma.SpaceAmenityModel
  * 
  */
 export type SpaceEvent = Prisma.SpaceEventModel
+/**
+ * Model SpacePhoto
+ * 
+ */
+export type SpacePhoto = Prisma.SpacePhotoModel
+/**
+ * Model PhotoStorageObject
+ * 
+ */
+export type PhotoStorageObject = Prisma.PhotoStorageObjectModel

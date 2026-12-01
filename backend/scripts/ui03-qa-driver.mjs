@@ -96,7 +96,7 @@ try {
     const siblingBefore = await fixture.inspectResource('SPACE', sibling.id);
     const floorBefore = await fixture.inspectResource('FLOOR', floor.id);
     const deletion = (await call(staff, roomPath + '/deletion-preview')).body;
-    assert.deepEqual(deletion.impact, { buildings: 0, floors: 0, spaces: 1, spaceAmenityLinks: 0, buildingEvents: 0, floorEvents: 0, spaceEvents: 1, hasRelatedData: true });
+    assert.deepEqual(deletion.impact, { buildings: 0, floors: 0, spaces: 1, spaceAmenityLinks: 0, spacePhotos: 0, buildingEvents: 0, floorEvents: 0, spaceEvents: 1, hasRelatedData: true });
     assert.equal(deletion.target.kind, 'SPACE');
     assert.equal(Object.keys(deletion.target).length, 4);
     step = 'action-separation-and-state-stale';

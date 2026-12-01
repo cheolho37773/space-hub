@@ -6,6 +6,7 @@ import { AuthService, type Actor } from '../auth/auth.service.js';
 import { AuthError } from '../auth/auth-security.js';
 import { reviewUuid } from '../membership-review/review-policy.js';
 import { BuildingService } from './building.service.js';
+import { PhotoStorageService } from './photo-storage.service.js';
 import { resourceManifest } from './resource-manifest.js';
 import { confirmationInput, deletionImpact, issueConfirmation, verifyConfirmation, type DeleteKind } from './deletion-policy.js';
 
@@ -16,7 +17,8 @@ export class DeletionService {
   constructor(
     @Inject(PrismaService) private readonly db: PrismaService,
     @Inject(BuildingService) private readonly gate: BuildingService,
-    @Inject(AuthService) private readonly auth: AuthService
+    @Inject(AuthService) private readonly auth: AuthService,
+    @Inject(PhotoStorageService) private readonly photoStorage: PhotoStorageService
   ) { }
 
   private async manifest(
@@ -36,6 +38,7 @@ export class DeletionService {
       floors: spaceId ? 0 : snapshot.floors.length,
       spaces: snapshot.spaces.length,
       spaceAmenityLinks: snapshot.links.length,
+      spacePhotos: snapshot.photos.length,
       buildingEvents: snapshot.buildingEvents.length,
       floorEvents: snapshot.floorEvents.length,
       spaceEvents: snapshot.spaceEvents.length
@@ -93,5 +96,6 @@ export class DeletionService {
       await this.gate.actor(tx, request, initial, true, true);
       verifyConfirmation(token, scope, current.digest, this.auth.security);
     }));
+    await this.photoStorage.cleanupBatch();
   }
 }

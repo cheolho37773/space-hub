@@ -1,0 +1,24 @@
+{
+  "feature": "F21",
+  "attempt": 3,
+  "scope": "UI-file-state-permission-transition",
+  "visualAttempt": 0,
+  "startedAt": "2026-11-30T06:27:01.789Z",
+  "finishedAt": "2026-11-30T06:27:08.851Z",
+  "result": "FAIL",
+  "retries": 0,
+  "observations": [
+    {
+      "failureStage": "photo-ready",
+      "classification": "WAIT_TIMEOUT"
+    }
+  ],
+  "captures": [],
+  "writes": [],
+  "blockedExternalRequests": 0,
+  "fixtureFault": false,
+  "cancellationEvents": 0,
+  "realApiWrites": 0,
+  "realDatabase": false,
+  "nativeOsPickerVerified": false
+}

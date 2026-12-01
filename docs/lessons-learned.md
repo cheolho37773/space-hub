@@ -292,6 +292,32 @@ UI03 화면3차는 층 선택 change 직후 `value`가 즉시 일치할 것으�
 
 같은 카드의 연속 정보 행을 서로 다른 dl로 나눠 공통 하단 margin20px와 부모 gap16px가 중복 적용됐다. 관리6행을 하나의 dl 직접 자식으로 합친 v1.3에서 실제1440/360의 행 사이 추가 gap0·동일 padding/구분선을 확인했다. 연속 정보는 목록 경계와 부모/자식 margin·gap을 함께 대조하고 전역 CSS를 줄여 다른 화면에 영향을 주지 않는다. [시각3차 근거](../qa/reports/UI03/runs.md)
 
+## F21-DB-PREFLIGHT-01: DB 준비 상태와 절대 작업 경로를 실행 전에 확인
+
+F21 test 보존 검사는 중지된 소유 DB에 연결해1/2회 ECONNREFUSED로 실패했다. DB를 기존 볼륨 그대로 준비한 뒤에도3회차 launcher가 backend 스크립트를 저장소 root에서 찾아 MODULE_NOT_FOUND로 실패했다. migration은 이3회에 실행되지 않았다. 명시 승인된4차에서 healthy/소유·절대 backend cwd를 확인하고 보존/마이그레이션/사진 제약·권한/전후 비교가 통과했다. [계획의 실패/추가 승인·결과](plans/PLAN-029-F21-space-photos.md#10-db-검증-추가1회-요청--승인-대기)가 근거다.
+
+DB를 쓰는 검증 전에 소유 컨테이너의 healthy/정확 포트와 실제 workdir/스크립트 경로를 회수·판정하고 다음 호출에서 실행한다. 이전 셸의 cd나 기본 cwd를 가정하지 않으며 원인 확인 없이 같은 연결 실패를 반복하지 않는다. 환경 실패도 실행 회차로 보존하고 실제 미실행 단계는 성공으로 표시하지 않는다.
+
+## F21-ASYNC-LIFETIME-01: 응답·DB 만료와 실제 작업 종료를 구분
+
+F21 읽기 검토에서 생성 전 FS 지연 뒤 journal이 먼저 삭제되는 경계와 HTTP timeout 때 실제 Promise보다 먼저 슬롯/입력 버퍼를 반환하는 누락을 확인했다. 보완 build4·이미지 영향2차가 통과했고, journal5에서 실제 DB 5초 만료·늦은 open/write·생성 직후 프로세스 종료/재시작 회수와 보호 파일 보존을 검증했다. [계획 §11~12](plans/PLAN-029-F21-space-photos.md#11-v11--지연-io시간-초과-보완안과-추가-검증-요청)·[backend 증거 인계](../backend/docs/f21-space-photos.md)를 따른다.
+
+자원·버퍼는 응답 종료가 아니라 실제 비동기 작업 정착에 맞춰 반환한다. callback 자체 finally와 종료 직후 crash를 회수하는 제한된 정리 경계를 함께 설계한다. 장애 테스트에서는 DB 내부 잠금 해제, callback 종료, 외부 Promise 실패 관측을 별개로 확인한다. journal4는 설치 Prisma가 callback 종료를 기다리는데 테스트가 release 전에 외부 실패를 기다려 순환 대기했다. 설치 구현 대조 후 worker의 같은 journal 잠금/정리→release→P2028 관측으로 테스트만 수정한5차가 통과했다. timeout 값을 근거 없이 늘리거나 제품 제한을 완화하지 않았다.
+
+## F21-RECEIVER-FIXTURE-01: 새 회귀도 기존 content MIME 계약을 유지
+
+후속 검증(2026-12-01): 사용자 §14 “진행해주세요.” 승인 후 새 테스트의 MIME 한 줄만 WebP로 바꾼 receiver5가 1/1 PASS했고 명시 업로드까지 도달했다. 독립 합성 브라우저6도 1회 PASS·대표4PNG 확인으로 이어졌다. 타입3/build2는 반복하지 않았다. [§14 승인·결과](plans/PLAN-029-F21-space-photos.md#14-재개-결과테스트-mime-수정-및-receiver-추가-1회-승인-요청). 원래 UI3 timeout을 별도 재현해 원인을 확정한 것은 아니다.
+
+2026-12-01 §13 재개에서 fetch bare 호출 수정 후 타입3/build2는 PASS했지만 신규 receiver UI4는 URL 기대1/실제0으로 FAIL했다. 신규 대역만 content MIME을 image/png로 작성했고 실제 load와 기존 대역은 image/webp를 요구했다. 수신자 검사·목록/단건/내용 호출 이후 실패했으며 upload는 미도달이다. 제품 MIME 검증을 완화하거나 전체 수신자 회귀 PASS로 표시하지 않는다. 수정/재실행은 중단했고 [PLAN-029 §14](plans/PLAN-029-F21-space-photos.md#14-재개-결과테스트-mime-수정-및-receiver-추가-1회-승인-요청)에 테스트 헤더 한 줄 정정·receiver 추가1회 승인안을 기록했다. [frontend 인계](../frontend/docs/f21-space-photos.md)·[QA 기록](../qa/reports/F21/runs.md). 예방: 새 회귀 fixture의 MIME·응답 DTO·상태를 기존 성공 대역과 소비자 검사 양쪽에 대조한다. 실패 이후 미실행 구간을 통과로 확대하지 않는다.
+
+## F21-USAGE-LOCK-01: 사용량 등록은 공유 잠금 때문에 직렬 실행
+
+§14 계측은 새 구간 ID F21-S14를 기존 CLI에 전달해 INVALID_FEATURE로 거절됐다. core.featureId가 F/OPS+2~6자리 숫자만 허용함을 읽어 확인하고 수집을 중단했다. 종료된 F21 양식을 덮거나 임의의 다른 기능 ID로 우회하지 않았으며 이번 구간 수치는 확인 불가로 기록한다. 승인 문서 갱신에서도 문장의 일부를 전체 줄로 가정한 패치1회가 문맥 불일치로 실패했고, 실제 독립 제목을 기준으로 한 2회차 패치에서 승인 기록을 반영했다. 제품/QA 실행은 이 문서 오류로 재실행하지 않았다. 입력 형식·실제 전체 문맥을 먼저 확인하는 기존 절차를 재사용한다.
+
+동일 재개 구간의 finish가 만든 analysis.md를 확인하지 않고 배타 생성해 FileExistsError가 발생했다. 기존 분석 대기 양식이 보존됐음을 읽어 확인한 뒤 해당 양식만 갱신했다. finish 재실행·기존 파일 삭제는 하지 않았다. 생성물 존재를 먼저 확인하는 절차를 사용량 Workflow에 반영했다.
+
+2026-12-01 backend/QA 사용량 등록을 동시에 요청해 backend1회가 LOCAL_USAGE_UNAVAILABLE로 실패하고 QA는 성공했다. service.mjs의 등록 경로가 동일 프로젝트 배타 잠금을 사용하고 backend 등록파일이 없음을 확인했다. 완료된 QA 등록 뒤 backend만 직렬2회차에 성공했다. 도구·원본·잠금파일 수정은 없었다. 재사용 예방: 조회와 달리 start/register/finish는 같은 프로젝트에서 직렬 실행한다([사용량 Workflow](../workflows/record-usage.md)).
+
 ## 기록 규칙
 
 - 토큰·저장 비용을 줄이기 위해 관련 구간·요약·근거 위치만 남긴다.

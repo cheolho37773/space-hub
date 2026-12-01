@@ -2,6 +2,13 @@ import { Catch, HttpException, type ArgumentsHost, type ExceptionFilter } from '
 import type { Response } from 'express';
 
 const AUTH_ERRORS: Record<string, [number, string]> = {
+  PHOTO_NOT_FOUND: [404, 'Photo not found'],
+  PHOTO_LIMIT_REACHED: [409, 'Photo limit reached'],
+  PHOTO_INPUT_INVALID: [400, 'Photo input invalid'],
+  PHOTO_TYPE_UNSUPPORTED: [415, 'Photo type unsupported'],
+  PHOTO_TOO_LARGE: [413, 'Photo exceeds the allowed size'],
+  PHOTO_PROCESSING_BUSY: [503, 'Photo processing busy'],
+  PHOTO_STORAGE_UNAVAILABLE: [503, 'Photo storage unavailable'],
   SPACE_NOT_FOUND: [404, 'Space not found'],
   SPACE_NAME_CONFLICT: [409, 'Space name unavailable'],
   SPACE_VERSION_CONFLICT: [409, 'Space changed'],
@@ -95,7 +102,7 @@ export class ErrorFilter implements ExceptionFilter {
         code = candidate;
         message = AUTH_ERRORS[candidate]![1];
       }
-      if (code === 'AUTH_RATE_LIMITED') {
+      if (code === 'AUTH_RATE_LIMITED' || code === 'PHOTO_PROCESSING_BUSY') {
         const retry = (exception as { retryAfter?: number }).retryAfter;
         if (Number.isSafeInteger(retry) && retry! > 0 && retry! <= 900) response.setHeader('Retry-After', retry!);
       }
