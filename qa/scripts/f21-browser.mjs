@@ -9,21 +9,14 @@ import { ui03Preview } from '../fixtures/ui03-preview.mjs';
 
 // Independent DOM extension of the developer UI-state scope; no automatic retries.
 const attempt = Number(process.argv[2]);
-assert.ok([2, 3].includes(attempt));
+assert.ok([2, 3, 6].includes(attempt));
 const root = resolve(new URL('../..', import.meta.url).pathname);
 const artifacts = join(root, 'qa/artifacts/F21');
 const reports = join(root, 'qa/reports/F21');
-mkdirSync(artifacts, { recursive: true, mode: 0o700 });
-mkdirSync(reports, { recursive: true });
-const freeze = JSON.parse(readFileSync(join(root, 'frontend/.cache/F21/source-freeze.json')));
-assert.ok(Object.entries(freeze.files).every(([path, hash]) =>
-  createHash('sha256').update(readFileSync(join(root, 'frontend', path))).digest('hex') === hash));
-const sharp = createRequire(join(root, 'backend/package.json'))('sharp');
-const image = await sharp(Buffer.from('<svg width="640" height="360"><rect width="640" height="360" fill="#acd4d8"/><rect x="100" y="160" width="440" height="100" rx="24" fill="#526879"/><rect x="160" y="70" width="320" height="70" fill="#eef8ea"/><circle cx="60" cy="110" r="30" fill="#d9aa71"/></svg>')).webp().toBuffer();
+let freeze;
+let image;
 const imagePath = join(artifacts, 'synthetic-room.webp');
-writeFileSync(imagePath, image, { mode: 0o600 });
 const invalidPath = join(artifacts, 'invalid.txt');
-writeFileSync(invalidPath, 'synthetic invalid image', { mode: 0o600 });
 const fixture = ui03Preview();
 fixture.buildings[0].name = '합성 사진 안내 건물';
 fixture.buildings[0].locationGuide = '합성 위치 안내';
@@ -36,6 +29,8 @@ const observations = [];
 const captures = [];
 const writes = [];
 const startedAt = new Date().toISOString();
+const diagnostics = { requests: {}, responses: {}, errorCodes: {}, photoReady: [], photoLists: [],
+  pageFetch: {}, nativeExceptions: {}, loadingFailures: 0, fixtureFailures: {} };
 let browser;
 let stage = 'prepare';
 let identity = 'admin';
@@ -49,6 +44,38 @@ let cancelled = 0;
 let photos = [];
 const ids = Array.from({ length: 5 }, (_, i) => `11111111-1111-4111-8111-11111111111${i + 1}`);
 const check = value => assert.equal(Boolean(value), true);
+function increment(counters, key) {
+  counters[key] = (counters[key] ?? 0) + 1;
+}
+function requestKind(path, method = 'GET') {
+  if (/\/photos\/[^/]+\/content$/.test(path)) return 'photo-content';
+  if (path.endsWith('/photos/order')) return 'photo-order';
+  if (/\/photos\/[^/]+$/.test(path)) return 'photo-delete';
+  if (path.endsWith('/photos')) return method === 'GET' ? 'photo-list' : 'photo-upload';
+  if (/\/spaces\/[^/]+$/.test(path)) return 'space-detail';
+  if (path.endsWith('/spaces')) return 'space-list';
+  if (path.endsWith('/deletion-preview')) return 'deletion-preview';
+  if (path.startsWith('/api/auth/')) return 'auth';
+  return path.startsWith('/api/') ? 'other-api' : 'web-resource';
+}
+function exceptionKind(error) {
+  if (error?.name === 'AssertionError') return 'BOOLEAN_ASSERTION';
+  if (error?.message === 'SAFE_WAIT_TIMEOUT') return 'WAIT_TIMEOUT';
+  if (error?.message === 'SAFE_EVALUATION') return 'BROWSER_EVALUATION';
+  if (error?.code === 'MODULE_NOT_FOUND' || error?.code === 'ERR_MODULE_NOT_FOUND') return 'MODULE_NOT_FOUND';
+  if (error?.code === 'ENOENT') return 'MISSING_PREPARATION_FILE';
+  return ['TypeError', 'AbortError', 'SyntaxError'].includes(error?.name) ? error.name : 'CDP_OR_ENVIRONMENT';
+}
+async function samplePageDiagnostics() {
+  if (!browser) return;
+  try {
+    const value = await inspect(() => window.__f21?.fetchDiagnostics ?? {});
+    for (const [key, count] of Object.entries(value)) {
+      if (/^(photo-(list|content|order|delete|upload)|space-(detail|list)|deletion-preview|auth|other-api|web-resource):(called|resolved|http-[1-5][0-9]{2}|TypeError|AbortError|OtherError|illegal-invocation)$/.test(key)
+        && Number.isSafeInteger(count) && count >= 0) diagnostics.pageFetch[key] = Math.max(diagnostics.pageFetch[key] ?? 0, count);
+    }
+  } catch (error) { increment(diagnostics.nativeExceptions, exceptionKind(error)); }
+}
 function reset(count = 2) {
   photos = ids.slice(0, count).map(id => ({ id }));
   mode = 'normal';
@@ -90,12 +117,28 @@ async function pointer(selector, label = null) {
 const button = text => pointer('button', text);
 async function photoReady(count = photos.length, allowImageError = false) {
   stage = 'photo-ready';
-  await wait(() => inspect((count, allowImageError) => {
-    const section = document.querySelector('.space-photos');
-    return section && !section.textContent.includes('사진을 확인하고 있습니다')
-      && section.querySelectorAll('.space-photo-thumbnails li').length === count
-      && (!count || allowImageError || section.querySelector('.space-photo-preview img')?.naturalWidth > 0);
-  }, count, allowImageError));
+  const record = { expectedCount: count, allowImageError, samples: 0, first: null, last: null, ready: false };
+  diagnostics.photoReady.push(record);
+  await wait(async () => {
+    const snapshot = await inspect((count, allowImageError) => {
+      const section = document.querySelector('.space-photos');
+      const preview = section?.querySelector('.space-photo-preview img');
+      const busy = section?.textContent.includes('사진을 확인하고 있습니다') ?? false;
+      const listCount = section?.querySelectorAll('.space-photo-thumbnails li').length ?? 0;
+      const imageReady = !!preview && preview.naturalWidth > 0;
+      return { section: !!section, detail: !!document.querySelector('.space-detail-card'),
+        selected: !!document.querySelector('.space-accordion-trigger[aria-expanded=true]'), busy,
+        listCount, countMatches: listCount === count, imagePresent: !!preview,
+        imageComplete: preview?.complete ?? false, naturalWidth: preview?.naturalWidth ?? 0, imageReady,
+        ready: !!section && !busy && listCount === count && (!count || allowImageError || imageReady) };
+    }, count, allowImageError);
+    record.samples++;
+    record.first ??= snapshot;
+    record.last = snapshot;
+    record.ready = snapshot.ready;
+    await samplePageDiagnostics();
+    return snapshot.ready;
+  });
 }
 async function enter(as = 'admin') {
   identity = as;
@@ -132,6 +175,10 @@ async function reload() {
   await photoReady();
 }
 async function fulfill(event, value, status = 200, mime = 'application/json') {
+  const kind = requestKind(new URL(event.request.url).pathname, event.request.method);
+  increment(diagnostics.responses, `${kind}:${status}`);
+  const code = value?.error?.code;
+  if (['SPACE_VERSION_CONFLICT', 'PHOTO_PROCESSING_BUSY', 'PHOTO_STORAGE_UNAVAILABLE'].includes(code)) increment(diagnostics.errorCodes, code);
   await browser.send('Fetch.fulfillRequest', { requestId: event.requestId, responseCode: status,
     responseHeaders: [{ name: 'Content-Type', value: mime }, { name: 'Cache-Control', value: 'no-store' }],
     body: (Buffer.isBuffer(value) ? value : Buffer.from(JSON.stringify(value))).toString('base64') });
@@ -177,6 +224,9 @@ async function respond(event) {
     if (mode === 'list-error') return fulfill(event, { error: { code: 'PHOTO_STORAGE_UNAVAILABLE', message: '합성 실패' }, requestId: 'synthetic' }, 503);
     const rows = photoRows(spacePath);
     if (mode === 'unsafe-url' && rows.length) rows[0].contentUrl = 'https://example.invalid/secret.webp';
+    diagnostics.photoLists.push({ count: rows.length, admin, spaceMatches: fixture.spaces.includes(space),
+      versionPositive: Number.isSafeInteger(space.version) && space.version > 0,
+      contentPathsMatch: rows.every(row => row.contentUrl === `${spacePath}/photos/${row.id}/content`) });
     return fulfill(event, { photos: rows, ...(admin ? { spaceVersion: space.version } : {}) });
   }
   if (space && path.endsWith('/content')) {
@@ -225,23 +275,62 @@ async function capture(name, width, dark) {
   captures.push(`qa/artifacts/F21/${name}.png`);
 }
 try {
+  stage = 'prepare-fingerprint';
+  mkdirSync(artifacts, { recursive: true, mode: 0o700 });
+  mkdirSync(reports, { recursive: true });
+  freeze = JSON.parse(readFileSync(join(root, 'frontend/.cache/F21/source-freeze.json')));
+  check(Object.entries(freeze.files).every(([path, hash]) =>
+    createHash('sha256').update(readFileSync(join(root, 'frontend', path))).digest('hex') === hash));
+  stage = 'prepare-sharp';
+  const sharp = createRequire(join(root, 'backend/package.json'))('sharp');
+  image = await sharp(Buffer.from('<svg width="640" height="360"><rect width="640" height="360" fill="#acd4d8"/><rect x="100" y="160" width="440" height="100" rx="24" fill="#526879"/><rect x="160" y="70" width="320" height="70" fill="#eef8ea"/><circle cx="60" cy="110" r="30" fill="#d9aa71"/></svg>')).webp().toBuffer();
+  writeFileSync(imagePath, image, { mode: 0o600 });
+  writeFileSync(invalidPath, 'synthetic invalid image', { mode: 0o600 });
+  stage = 'prepare-browser';
   reset();
   browser = await createBrowser(mkdtempSync(join(artifacts, 'chrome-')));
   await browser.attach();
   await browser.send('Page.enable');
   await browser.send('Runtime.enable');
   await browser.send('Network.enable');
-  browser.listeners.set('Network.loadingFailed', event => { if (event.canceled) cancelled++; });
-  await browser.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__f21={created:[],revoked:[]};const c=URL.createObjectURL,r=URL.revokeObjectURL;URL.createObjectURL=function(v){const u=c.call(URL,v);window.__f21.created.push(u);return u};URL.revokeObjectURL=function(u){window.__f21.revoked.push(u);return r.call(URL,u)};` });
+  browser.listeners.set('Network.loadingFailed', event => {
+    diagnostics.loadingFailures++;
+    if (event.canceled) cancelled++;
+  });
+  browser.listeners.set('Runtime.exceptionThrown', event => {
+    const name = event.exceptionDetails?.exception?.className;
+    increment(diagnostics.nativeExceptions, ['TypeError', 'Error', 'DOMException'].includes(name) ? name : 'OtherError');
+  });
+  await browser.send('Page.addScriptToEvaluateOnNewDocument', { source: `
+    window.__f21={created:[],revoked:[],fetchDiagnostics:{}};
+    const c=URL.createObjectURL,r=URL.revokeObjectURL;
+    URL.createObjectURL=function(v){const u=c.call(URL,v);window.__f21.created.push(u);return u};
+    URL.revokeObjectURL=function(u){window.__f21.revoked.push(u);return r.call(URL,u)};
+    const nativeFetch=window.fetch,kindOf=${requestKind.toString()};
+    window.fetch=function(input,init){
+      'use strict';
+      let kind='other-api';
+      try{kind=kindOf(new URL(typeof input==='string'?input:input.url,location.href).pathname,init?.method??'GET')}catch{}
+      const add=suffix=>{const key=kind+':'+suffix;window.__f21.fetchDiagnostics[key]=(window.__f21.fetchDiagnostics[key]??0)+1};
+      const failed=error=>{add(['TypeError','AbortError'].includes(error?.name)?error.name:'OtherError');if(/illegal invocation/i.test(error?.message??''))add('illegal-invocation');throw error};
+      add('called');
+      try{return Reflect.apply(nativeFetch,this,[input,init]).then(response=>{add('resolved');add('http-'+response.status);return response},failed)}catch(error){return failed(error)}
+    };
+  ` });
   await browser.send('Fetch.enable', { patterns: [{ urlPattern: '*', requestStage: 'Request' }] });
   browser.listeners.set('Fetch.requestPaused', async event => {
     const url = new URL(event.request.url);
+    increment(diagnostics.requests, requestKind(url.pathname, event.request.method));
     if (url.origin !== 'http://127.0.0.1:5175' || !url.pathname.startsWith('/api/') && !['GET', 'HEAD'].includes(event.request.method)) {
       // Locally created blob URLs are handled inside the browser, never forwarded.
       blocked++;
       await browser.send('Fetch.failRequest', { requestId: event.requestId, errorReason: 'BlockedByClient' });
     } else if (!url.pathname.startsWith('/api/')) await browser.send('Fetch.continueRequest', { requestId: event.requestId });
-    else try { await respond(event); } catch { fixtureFault = true; await browser.send('Fetch.failRequest', { requestId: event.requestId, errorReason: 'BlockedByClient' }); }
+    else try { await respond(event); } catch (error) {
+      fixtureFault = true;
+      increment(diagnostics.fixtureFailures, exceptionKind(error));
+      await browser.send('Fetch.failRequest', { requestId: event.requestId, errorReason: 'BlockedByClient' });
+    }
   });
   await browser.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
   await enter();
@@ -381,13 +470,20 @@ try {
   check(captures.length === 4 && !fixtureFault && !browser.interceptionError && blocked === 0);
 } catch (failure) {
   process.exitCode = 1;
-  observations.push({ failureStage: stage, classification: failure.message === 'SAFE_WAIT_TIMEOUT' ? 'WAIT_TIMEOUT'
-    : failure.message === 'SAFE_EVALUATION' ? 'BROWSER_EVALUATION' : failure.name === 'AssertionError' ? 'BOOLEAN_ASSERTION' : 'CDP_OR_ENVIRONMENT' });
+  observations.push({ failureStage: stage, classification: exceptionKind(failure) });
 } finally {
-  if (browser) await browser.close();
+  await samplePageDiagnostics();
+  if (browser) {
+    try { await browser.close(); }
+    catch (error) {
+      process.exitCode = 1;
+      observations.push({ failureStage: 'browser-cleanup', classification: exceptionKind(error) });
+    }
+  }
   const result = { feature: 'F21', attempt, scope: 'UI-file-state-permission-transition', visualAttempt: captures.length ? 1 : 0,
     startedAt, finishedAt: new Date().toISOString(), result: process.exitCode ? 'FAIL' : 'PASS', retries: 0,
-    observations, captures, writes, blockedExternalRequests: blocked, fixtureFault, cancellationEvents: cancelled,
+    observations, captures, writes, diagnostics, sourceFingerprint: freeze?.files ?? null,
+    blockedExternalRequests: blocked, fixtureFault, cancellationEvents: cancelled,
     realApiWrites: 0, realDatabase: false, nativeOsPickerVerified: false };
   const text = JSON.stringify(result, null, 2) + '\n';
   check(fixture.privateValues.every(value => !text.includes(value)));

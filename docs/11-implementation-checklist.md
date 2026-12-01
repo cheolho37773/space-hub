@@ -437,6 +437,8 @@ DEV03 별도 로컬 개발 개선은 [PLAN-027 v1.0](plans/PLAN-027-DEV03-local-
 
 ### F21. 공간 사진
 
+2026-12-01 후속: PLAN-029 §13~14의 fetch 수신자 보완·테스트 MIME 정정, 타입3/build2·receiver5·독립 브라우저6은 PASS했다. 관리자/회원 1440/360 라이트/다크 대표4PNG도 직접 확인했다. [QA 회차](../qa/reports/F21/runs.md)·[§14 결과](plans/PLAN-029-F21-space-photos.md#14-재개-결과테스트-mime-수정-및-receiver-추가-1회-승인-요청)를 참조한다. 합성 UI 결과이며 IntelliJ/native picker 사용자 수용과 공용 dev 실사진/저장소 연동은 미완료이므로 기능 전체 완료 체크는 유지하지 않는다.
+
 선행: F20, 저장소 결정 · 담당: backend → frontend → qa · 관련: SPACE-03, SEC-04
 
 계획: [PLAN-029 v1.1](plans/PLAN-029-F21-space-photos.md)을 따른다. v1.0 전체 구현은 2026-11-27, §11 지연 I/O/시간 초과 보완 및 추가 build·journal 각 1회(누적 4회차)는 2026-11-30 사용자 “승인 합니다.”로 승인받았다. backend 보완 후 frontend→독립 QA로 직렬 진행한다. 로컬 비공개 폴더/개발계 Docker 영속 볼륨·최대5장/각5MB·JPEG/PNG/WebP(D-83~84)와 [사진 API 계약](contracts/F21-space-photos-api.md)을 따른다. 기존 F20 등의 미확인 수용 범위는 임의 마감하지 않는다.

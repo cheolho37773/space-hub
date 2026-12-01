@@ -1,0 +1,818 @@
+{
+  "feature": "F21",
+  "attempt": 6,
+  "scope": "UI-file-state-permission-transition",
+  "visualAttempt": 1,
+  "startedAt": "2026-12-01T00:08:32.124Z",
+  "finishedAt": "2026-12-01T00:08:37.038Z",
+  "result": "PASS",
+  "retries": 0,
+  "observations": [
+    {
+      "explicitSelectCancelUploadOrderDelete": true,
+      "selectedOnlyWrites": 0,
+      "nativeFileInput": "CDP DOM.setFileInputFiles; OS picker not opened"
+    },
+    {
+      "failure": "SPACE_VERSION_CONFLICT",
+      "automaticWrites": 0,
+      "explicitReload": true
+    },
+    {
+      "failure": "PHOTO_PROCESSING_BUSY",
+      "automaticWrites": 0,
+      "explicitReload": true
+    },
+    {
+      "failure": "lost",
+      "automaticWrites": 0,
+      "explicitReload": true
+    },
+    {
+      "max5EmptyListFailureUnsafeUrlContentFailure": true
+    },
+    {
+      "spaceSwitchRevokeDiscard": true,
+      "requestCancellationObserved": true,
+      "lateResponseNotRendered": true
+    },
+    {
+      "parentSelectionDiscardAndRevoke": true
+    },
+    {
+      "actorChangeRevokeDiscard": true
+    },
+    {
+      "deletionImpact9AndPhotoCountAndCleanupDelay": true
+    },
+    {
+      "nativeFocusEnter": {
+        "focused": true,
+        "documentFocused": true,
+        "enabled": true
+      }
+    },
+    {
+      "visual": "admin-1440-light",
+      "geometry": {
+        "noOverflow": true,
+        "minHeight": 44,
+        "privateDomAbsent": true,
+        "imageDecoded": true
+      }
+    },
+    {
+      "visual": "admin-360-dark",
+      "geometry": {
+        "noOverflow": true,
+        "minHeight": 44,
+        "privateDomAbsent": true,
+        "imageDecoded": true
+      }
+    },
+    {
+      "visual": "member-1440-dark",
+      "geometry": {
+        "noOverflow": true,
+        "minHeight": 44,
+        "privateDomAbsent": true,
+        "imageDecoded": true
+      }
+    },
+    {
+      "visual": "member-360-light",
+      "geometry": {
+        "noOverflow": true,
+        "minHeight": 44,
+        "privateDomAbsent": true,
+        "imageDecoded": true
+      }
+    }
+  ],
+  "captures": [
+    "qa/artifacts/F21/admin-1440-light.png",
+    "qa/artifacts/F21/admin-360-dark.png",
+    "qa/artifacts/F21/member-1440-dark.png",
+    "qa/artifacts/F21/member-360-light.png"
+  ],
+  "writes": [
+    {
+      "method": "POST",
+      "suffix": "upload"
+    },
+    {
+      "method": "PUT",
+      "suffix": "order"
+    },
+    {
+      "method": "DELETE",
+      "suffix": "delete"
+    },
+    {
+      "method": "POST",
+      "suffix": "upload"
+    },
+    {
+      "method": "POST",
+      "suffix": "upload"
+    },
+    {
+      "method": "POST",
+      "suffix": "upload"
+    }
+  ],
+  "diagnostics": {
+    "requests": {
+      "web-resource": 219,
+      "auth": 9,
+      "other-api": 33,
+      "space-list": 4,
+      "space-detail": 23,
+      "photo-list": 18,
+      "photo-content": 33,
+      "photo-upload": 4,
+      "photo-order": 1,
+      "photo-delete": 1,
+      "deletion-preview": 1
+    },
+    "responses": {
+      "auth:200": 9,
+      "other-api:200": 33,
+      "space-list:200": 4,
+      "space-detail:200": 23,
+      "photo-list:200": 17,
+      "photo-content:200": 31,
+      "photo-upload:201": 1,
+      "photo-order:200": 1,
+      "photo-delete:200": 1,
+      "photo-upload:409": 1,
+      "photo-upload:503": 1,
+      "photo-list:503": 1,
+      "photo-content:503": 2,
+      "deletion-preview:200": 1
+    },
+    "errorCodes": {
+      "SPACE_VERSION_CONFLICT": 1,
+      "PHOTO_PROCESSING_BUSY": 1,
+      "PHOTO_STORAGE_UNAVAILABLE": 3
+    },
+    "photoReady": [
+      {
+        "expectedCount": 2,
+        "allowImageError": false,
+        "samples": 2,
+        "first": {
+          "section": false,
+          "detail": false,
+          "selected": false,
+          "busy": false,
+          "listCount": 0,
+          "countMatches": false,
+          "imagePresent": false,
+          "imageComplete": false,
+          "naturalWidth": 0,
+          "imageReady": false,
+          "ready": false
+        },
+        "last": {
+          "section": true,
+          "detail": true,
+          "selected": true,
+          "busy": false,
+          "listCount": 2,
+          "countMatches": true,
+          "imagePresent": true,
+          "imageComplete": true,
+          "naturalWidth": 640,
+          "imageReady": true,
+          "ready": true
+        },
+        "ready": true
+      },
+      {
+        "expectedCount": 3,
+        "allowImageError": false,
+        "samples": 3,
+        "first": {
+          "section": true,
+          "detail": true,
+          "selected": true,
+          "busy": true,
+          "listCount": 2,
+          "countMatches": false,
+          "imagePresent": true,
+          "imageComplete": true,
+          "naturalWidth": 640,
+          "imageReady": true,
+          "ready": false
+        },
+        "last": {
+          "section": true,
+          "detail": true,
+          "selected": true,
+          "busy": false,
+          "listCount": 3,
+          "countMatches": true,
+          "imagePresent": true,
+          "imageComplete": true,
+          "naturalWidth": 640,
+          "imageReady": true,
+          "ready": true
+        },
+        "ready": true
+      },
+      {
+        "expectedCount": 3,
+        "allowImageError": false,
+        "samples": 3,
+        "first": {
+          "section": true,
+          "detail": true,
+          "selected": true,
+          "busy": true,
+          "listCount": 3,
+          "countMatches": true,
+          "imagePresent": true,
+          "imageComplete": true,
+          "naturalWidth": 640,
+          "imageReady": true,
+          "ready": false
+        },
+        "last": {
+          "section": true,
+          "detail": true,
+          "selected": true,
+          "busy": false,
+          "listCount": 3,
+          "countMatches": true,
+          "imagePresent": true,
+          "imageComplete": true,
+          "naturalWidth": 640,
+          "imageReady": true,
+          "ready": true
+        },
+        "ready": true
+      },
+      {
+        "expectedCount": 2,
+        "allowImageError": false,
+        "samples": 3,
+        "first": {
+          "section": true,
+          "detail": true,
+          "selected": true,
+          "busy": true,
+          "listCount": 3,
+          "countMatches": false,
+          "imagePresent": true,
+          "imageComplete": true,
+          "naturalWidth": 640,
+          "imageReady": true,
+          "ready": false
+        },
+        "last": {
+          "section": true,
+          "detail": true,
+          "selected": true,
+          "busy": false,
+          "listCount": 2,
+          "countMatches": true,
+          "imagePresent": true,
+          "imageComplete": true,
+          "naturalWidth": 640,
+          "imageReady": true,
+          "ready": true
+        },
+        "ready": true
+      },
+      {
+        "expectedCount": 2,
+        "allowImageError": false,
+        "samples": 2,
+        "first": {
+          "section": true,
+          "detail": true,
+          "selected": true,
+          "busy": true,
+          "listCount": 0,
+          "countMatches": false,
+          "imagePresent": false,
+          "imageComplete": false,
+          "naturalWidth": 0,
+          "imageReady": false,
+          "ready": false
+        },
+        "last": {
+          "section": true,
+          "detail": true,
+          "selected": true,
+          "busy": false,
+          "listCount": 2,
+          "countMatches": true,
+          "imagePresent": true,
+          "imageComplete": true,
+          "naturalWidth": 640,
+          "imageReady": true,
+          "ready": true
+        },
+        "ready": true
+      },
+      {
+        "expectedCount": 2,
+        "allowImageError": false,
+        "samples": 2,
+        "first": {
+          "section": true,
+          "detail": true,
+          "selected": true,
+          "busy": true,
+          "listCount": 0,
+          "countMatches": false,
+          "imagePresent": false,
+          "imageComplete": false,
+          "naturalWidth": 0,
+          "imageReady": false,
+          "ready": false
+        },
+        "last": {
+          "section": true,
+          "detail": true,
+          "selected": true,
+          "busy": false,
+          "listCount": 2,
+          "countMatches": true,
+          "imagePresent": true,
+          "imageComplete": true,
+          "naturalWidth": 640,
+          "imageReady": true,
+          "ready": true
+        },
+        "ready": true
+      },
+      {
+        "expectedCount": 2,
+        "allowImageError": false,
+        "samples": 2,
+        "first": {
+          "section": true,
+          "detail": true,
+          "selected": true,
+          "busy": true,
+          "listCount": 0,
+          "countMatches": false,
+          "imagePresent": false,
+          "imageComplete": false,
+          "naturalWidth": 0,
+          "imageReady": false,
+          "ready": false
+        },
+        "last": {
+          "section": true,
+          "detail": true,
+          "selected": true,
+          "busy": false,
+          "listCount": 2,
+          "countMatches": true,
+          "imagePresent": true,
+          "imageComplete": true,
+          "naturalWidth": 640,
+          "imageReady": true,
+          "ready": true
+        },
+        "ready": true
+      },
+      {
+        "expectedCount": 5,
+        "allowImageError": false,
+        "samples": 2,
+        "first": {
+          "section": true,
+          "detail": true,
+          "selected": true,
+          "busy": true,
+          "listCount": 0,
+          "countMatches": false,
+          "imagePresent": false,
+          "imageComplete": false,
+          "naturalWidth": 0,
+          "imageReady": false,
+          "ready": false
+        },
+        "last": {
+          "section": true,
+          "detail": true,
+          "selected": true,
+          "busy": false,
+          "listCount": 5,
+          "countMatches": true,
+          "imagePresent": true,
+          "imageComplete": true,
+          "naturalWidth": 640,
+          "imageReady": true,
+          "ready": true
+        },
+        "ready": true
+      },
+      {
+        "expectedCount": 0,
+        "allowImageError": false,
+        "samples": 2,
+        "first": {
+          "section": true,
+          "detail": true,
+          "selected": true,
+          "busy": true,
+          "listCount": 0,
+          "countMatches": true,
+          "imagePresent": false,
+          "imageComplete": false,
+          "naturalWidth": 0,
+          "imageReady": false,
+          "ready": false
+        },
+        "last": {
+          "section": true,
+          "detail": true,
+          "selected": true,
+          "busy": false,
+          "listCount": 0,
+          "countMatches": true,
+          "imagePresent": false,
+          "imageComplete": false,
+          "naturalWidth": 0,
+          "imageReady": false,
+          "ready": true
+        },
+        "ready": true
+      },
+      {
+        "expectedCount": 2,
+        "allowImageError": true,
+        "samples": 2,
+        "first": {
+          "section": true,
+          "detail": true,
+          "selected": true,
+          "busy": true,
+          "listCount": 0,
+          "countMatches": false,
+          "imagePresent": false,
+          "imageComplete": false,
+          "naturalWidth": 0,
+          "imageReady": false,
+          "ready": false
+        },
+        "last": {
+          "section": true,
+          "detail": true,
+          "selected": true,
+          "busy": false,
+          "listCount": 2,
+          "countMatches": true,
+          "imagePresent": false,
+          "imageComplete": false,
+          "naturalWidth": 0,
+          "imageReady": false,
+          "ready": true
+        },
+        "ready": true
+      },
+      {
+        "expectedCount": 2,
+        "allowImageError": false,
+        "samples": 2,
+        "first": {
+          "section": true,
+          "detail": true,
+          "selected": true,
+          "busy": true,
+          "listCount": 0,
+          "countMatches": false,
+          "imagePresent": false,
+          "imageComplete": false,
+          "naturalWidth": 0,
+          "imageReady": false,
+          "ready": false
+        },
+        "last": {
+          "section": true,
+          "detail": true,
+          "selected": true,
+          "busy": false,
+          "listCount": 2,
+          "countMatches": true,
+          "imagePresent": true,
+          "imageComplete": true,
+          "naturalWidth": 640,
+          "imageReady": true,
+          "ready": true
+        },
+        "ready": true
+      },
+      {
+        "expectedCount": 2,
+        "allowImageError": false,
+        "samples": 2,
+        "first": {
+          "section": false,
+          "detail": false,
+          "selected": false,
+          "busy": false,
+          "listCount": 0,
+          "countMatches": false,
+          "imagePresent": false,
+          "imageComplete": false,
+          "naturalWidth": 0,
+          "imageReady": false,
+          "ready": false
+        },
+        "last": {
+          "section": true,
+          "detail": true,
+          "selected": true,
+          "busy": false,
+          "listCount": 2,
+          "countMatches": true,
+          "imagePresent": true,
+          "imageComplete": true,
+          "naturalWidth": 640,
+          "imageReady": true,
+          "ready": true
+        },
+        "ready": true
+      },
+      {
+        "expectedCount": 2,
+        "allowImageError": false,
+        "samples": 2,
+        "first": {
+          "section": false,
+          "detail": false,
+          "selected": false,
+          "busy": false,
+          "listCount": 0,
+          "countMatches": false,
+          "imagePresent": false,
+          "imageComplete": false,
+          "naturalWidth": 0,
+          "imageReady": false,
+          "ready": false
+        },
+        "last": {
+          "section": true,
+          "detail": true,
+          "selected": true,
+          "busy": false,
+          "listCount": 2,
+          "countMatches": true,
+          "imagePresent": true,
+          "imageComplete": true,
+          "naturalWidth": 640,
+          "imageReady": true,
+          "ready": true
+        },
+        "ready": true
+      },
+      {
+        "expectedCount": 2,
+        "allowImageError": false,
+        "samples": 2,
+        "first": {
+          "section": false,
+          "detail": false,
+          "selected": false,
+          "busy": false,
+          "listCount": 0,
+          "countMatches": false,
+          "imagePresent": false,
+          "imageComplete": false,
+          "naturalWidth": 0,
+          "imageReady": false,
+          "ready": false
+        },
+        "last": {
+          "section": true,
+          "detail": true,
+          "selected": true,
+          "busy": false,
+          "listCount": 2,
+          "countMatches": true,
+          "imagePresent": true,
+          "imageComplete": true,
+          "naturalWidth": 640,
+          "imageReady": true,
+          "ready": true
+        },
+        "ready": true
+      },
+      {
+        "expectedCount": 2,
+        "allowImageError": false,
+        "samples": 2,
+        "first": {
+          "section": false,
+          "detail": false,
+          "selected": false,
+          "busy": false,
+          "listCount": 0,
+          "countMatches": false,
+          "imagePresent": false,
+          "imageComplete": false,
+          "naturalWidth": 0,
+          "imageReady": false,
+          "ready": false
+        },
+        "last": {
+          "section": true,
+          "detail": true,
+          "selected": true,
+          "busy": false,
+          "listCount": 2,
+          "countMatches": true,
+          "imagePresent": true,
+          "imageComplete": true,
+          "naturalWidth": 640,
+          "imageReady": true,
+          "ready": true
+        },
+        "ready": true
+      }
+    ],
+    "photoLists": [
+      {
+        "count": 2,
+        "admin": true,
+        "spaceMatches": true,
+        "versionPositive": true,
+        "contentPathsMatch": true
+      },
+      {
+        "count": 3,
+        "admin": true,
+        "spaceMatches": true,
+        "versionPositive": true,
+        "contentPathsMatch": true
+      },
+      {
+        "count": 3,
+        "admin": true,
+        "spaceMatches": true,
+        "versionPositive": true,
+        "contentPathsMatch": true
+      },
+      {
+        "count": 2,
+        "admin": true,
+        "spaceMatches": true,
+        "versionPositive": true,
+        "contentPathsMatch": true
+      },
+      {
+        "count": 2,
+        "admin": true,
+        "spaceMatches": true,
+        "versionPositive": true,
+        "contentPathsMatch": true
+      },
+      {
+        "count": 2,
+        "admin": true,
+        "spaceMatches": true,
+        "versionPositive": true,
+        "contentPathsMatch": true
+      },
+      {
+        "count": 2,
+        "admin": true,
+        "spaceMatches": true,
+        "versionPositive": true,
+        "contentPathsMatch": true
+      },
+      {
+        "count": 5,
+        "admin": true,
+        "spaceMatches": true,
+        "versionPositive": true,
+        "contentPathsMatch": true
+      },
+      {
+        "count": 0,
+        "admin": true,
+        "spaceMatches": true,
+        "versionPositive": true,
+        "contentPathsMatch": true
+      },
+      {
+        "count": 2,
+        "admin": true,
+        "spaceMatches": true,
+        "versionPositive": true,
+        "contentPathsMatch": false
+      },
+      {
+        "count": 2,
+        "admin": true,
+        "spaceMatches": true,
+        "versionPositive": true,
+        "contentPathsMatch": true
+      },
+      {
+        "count": 2,
+        "admin": true,
+        "spaceMatches": true,
+        "versionPositive": true,
+        "contentPathsMatch": true
+      },
+      {
+        "count": 2,
+        "admin": true,
+        "spaceMatches": true,
+        "versionPositive": true,
+        "contentPathsMatch": true
+      },
+      {
+        "count": 2,
+        "admin": true,
+        "spaceMatches": true,
+        "versionPositive": true,
+        "contentPathsMatch": true
+      },
+      {
+        "count": 2,
+        "admin": true,
+        "spaceMatches": true,
+        "versionPositive": true,
+        "contentPathsMatch": true
+      },
+      {
+        "count": 2,
+        "admin": false,
+        "spaceMatches": true,
+        "versionPositive": true,
+        "contentPathsMatch": true
+      }
+    ],
+    "pageFetch": {
+      "auth:called": 2,
+      "auth:resolved": 2,
+      "auth:http-200": 2,
+      "other-api:called": 8,
+      "other-api:resolved": 8,
+      "other-api:http-200": 8,
+      "space-list:called": 1,
+      "space-list:resolved": 1,
+      "space-list:http-200": 1,
+      "space-detail:called": 17,
+      "space-detail:resolved": 16,
+      "space-detail:http-200": 16,
+      "photo-list:called": 15,
+      "photo-list:resolved": 14,
+      "photo-list:http-200": 13,
+      "photo-content:called": 27,
+      "photo-content:resolved": 27,
+      "photo-content:http-200": 25,
+      "photo-upload:called": 4,
+      "photo-upload:resolved": 3,
+      "photo-upload:http-201": 1,
+      "photo-order:called": 1,
+      "photo-order:resolved": 1,
+      "photo-order:http-200": 1,
+      "photo-delete:called": 1,
+      "photo-delete:resolved": 1,
+      "photo-delete:http-200": 1,
+      "photo-upload:http-409": 1,
+      "photo-upload:http-503": 1,
+      "photo-upload:TypeError": 1,
+      "photo-list:http-503": 1,
+      "photo-content:http-503": 2,
+      "photo-list:AbortError": 1,
+      "space-detail:AbortError": 1
+    },
+    "nativeExceptions": {},
+    "loadingFailures": 5,
+    "fixtureFailures": {}
+  },
+  "sourceFingerprint": {
+    "src/features/buildings/photos.ts": "452532c38587061756fcac2a921688776035385dbfdb6fc7a4dce19919e0abca",
+    "src/features/buildings/SpacePhotos.tsx": "1d6925481ace0b3c2e68ea5d9ae45d4699c318c1ebeafd5adc6d48dc4a9cf604",
+    "src/features/buildings/SpacePages.tsx": "e65e0be634e0a0d51c055c2cf5ef070477dff1e11b226ade076dec8140c118c7",
+    "src/features/buildings/spaces.ts": "a60230180b4000fe6e380655c72596a39edeec78315416431040f152e0c8934d",
+    "src/features/buildings/deletion.ts": "8cae2cd3e6079a089d86ecb4af1eb49d53e546d6242713904f87721a396f3012",
+    "src/features/buildings/DeletionDialog.tsx": "a60a4bc4c3b72e8313dceff37f01bcbe1b1df6a2a086f68b63e215471ae1e0f6",
+    "src/app/styles.css": "53022fd24f9ae7426229b9121b1da3c4b0d2984e6864d1c0e485752169c5ac57",
+    "tests/f21-photos.test.ts": "1e2e8429047430ac0473e1493038ecdbb6b8ed36e052a57b1cd26417d8fd27f9",
+    "tests/f20-spaces-deletion.test.ts": "df1c149407c4ffabf3c4fd4c70834d6e4b148a985868178f7f3ba67930e25e6e",
+    "tests/ui03-resources.test.ts": "ff305294723d6df0c6f4d5009a22ee0a7fdf3933411dd7bd445557fe95a01c8f",
+    "vite.config.ts": "329c496bc52b20a818af99f4058e9b8819532ae2df8decbcf4a7dcf7ad8eda50",
+    "config/proxy.ts": "5725d4b4e7b4ef0f6c5ea7136a1f3a04cb143f52e82a3b90280d088f67548e20",
+    "tsconfig.json": "f4ac885120581411df6b0887661d8fdd80bd6b09fe3caa29b2a2fd851a589cd4",
+    "package.json": "21ca1dd6352152fe7c2807960f52113c63bcf256f98a878f3706949c6e3f8534",
+    "pnpm-lock.yaml": "8c5898353879c618396a5141e4022604384111702d647c9ff93c063d19f5531d"
+  },
+  "blockedExternalRequests": 0,
+  "fixtureFault": false,
+  "cancellationEvents": 4,
+  "realApiWrites": 0,
+  "realDatabase": false,
+  "nativeOsPickerVerified": false
+}

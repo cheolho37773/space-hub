@@ -68,6 +68,47 @@ function setup(options: { active?: boolean; failWrite?: string; identity?: AuthS
   return { controller, session, writes, reads, observed: () => observed };
 }
 
+test('F21 receiver: 목록·공간·내용·업로드 transport는 수신자 없이 호출한다', async () => {
+  const session = new SessionController();
+  session.acceptAuth(identity);
+  const calls: string[] = [];
+  let version = space.version;
+  const transport: AuthTransport = async function (this: undefined, path, init) {
+    assert.equal(this, undefined);
+    calls.push(`${init.method} ${path}`);
+
+    if (init.method === 'POST') {
+      version += 1;
+      return Response.json({ photo: photo(), spaceVersion: version }, { status: 201 });
+    }
+
+    if (path === prefix) {
+      return Response.json({ space: { ...space, version } });
+    }
+
+    if (path.endsWith('/content')) {
+      return new Response('synthetic-image', { headers: { 'Content-Type': 'image/webp' } });
+    }
+
+    return Response.json({ photos: [photo()], spaceVersion: version });
+  };
+  const controller = new PhotosController(session, space, true, true, () => {}, transport);
+
+  try {
+    await controller.load();
+    assert.equal(controller.getSnapshot().photos?.length, 1);
+    assert.equal(Object.keys(controller.getSnapshot().urls).length, 1);
+    controller.choose(file());
+    assert.equal(await controller.upload(), true);
+    assert.ok(calls.includes(`GET ${prefix}/photos`));
+    assert.ok(calls.includes(`GET ${prefix}`));
+    assert.ok(calls.includes(`GET ${photo().contentUrl}`));
+    assert.equal(calls.filter((call) => call === `POST ${prefix}/photos`).length, 1);
+  } finally {
+    controller.dispose();
+  }
+});
+
 test('F21 exact6 DTO와 URL·순서·파일·삭제 impact9 경계를 거절한다', () => {
   assert.deepEqual(parsePhoto(photo(), prefix), photo());
   for (const patch of [{ contentUrl: `https://evil.invalid${photo().contentUrl}` }, { contentUrl: `${photo().contentUrl}?x=1` },

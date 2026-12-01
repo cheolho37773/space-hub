@@ -130,7 +130,8 @@ export class PhotosController {
     return { signal: this.request.signal, generation: ++this.generation };
   }
   private send(path: string, signal: AbortSignal, method = 'GET', body?: FormData | Record<string, unknown>) {
-    return authResponse((_path, init) => this.transport(path, init), '', {
+    const transport = this.transport;
+    return authResponse((_path, init) => transport(path, init), '', {
       signal, method,
       ...(body === undefined ? {} : {
         headers: { 'X-CSRF-Token': this.session.getSnapshot().auth!.csrfToken,

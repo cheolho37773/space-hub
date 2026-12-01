@@ -299,3 +299,50 @@ journal5는 약19.6초에 PASS했다. 세 지연 모드에서 같은 journal의 
 기존 소유 웹5175·API3001과 합성 대역을 사용한다. 웹5175의 실 API 쓰기 Origin 제한은 유지하고 대역 UI·실 backend 증거·실 사용자 수용을 구분한다. 설치·스키마·환경 변수·dev DB·사용자 프로세스·외부 전송·Git 변경은 없다. frontend와 QA는 직렬로 인계하고 각 역할 문서와 `qa/reports/F21/runs.md`에 명령·시각·결과를 남긴다. 예상 10~15분이며 추가 실행 실패 시 다음 승인 없이 수정·재실행하지 않는다.
 
 최소 코드 수정은 원래 `send` 구간으로 복구 가능하며 데이터 되돌리기는 필요 없다. 이 요청은 [AGENTS.md](../../AGENTS.md)의 **“4회차 이상은 사용자 명시적 승인 후에만”** 규칙에 따른 것이다. 사용자 승인 전 이 절의 코드·테스트 수정이나 추가 검증을 시작하지 않는다.
+
+### §13 재개 승인·현재 환경 보강 — 2026-12-01
+
+- 승인 참조: §13 최소 수정·회귀/UI 추가 2회 검토 보고 직후 사용자 **“보강해야 될게 있으면 보강해주고, 작업 이어서 진행해줘.”** 요청. fetch 수신자 최소 수정·진단 보강, 타입3/build2 각 1회, UI 누적4 회귀 1회→누적5 브라우저 1회와 아래 현재 환경 준비를 승인 범위로 기록한다. 실패하면 해당 루프를 멈추며 과거 회차를 초기화하지 않는다.
+- 이슈 #47과 기존 `47-f21` 브랜치를 재사용한다. 기준은 원격 최신 `d5439a44e70ce6a757a69711fac2059feebf5d21`, 작업 경로는 `/private/tmp/space-hub-f21`이다. 기존 `/Users/jason/IdeaProjects/toy_project/space-hub`의 dev·미커밋 문서·공용 DB 환경을 보존하고 브랜치를 전환하지 않는다. 예전 `/Users/jason/sourceCode/space-hub` 경로와 서비스 PID는 현재 자원으로 간주하지 않는다.
+- 변경 예상은 약 9개 추적 파일(계획·개선 기록·Workflow, frontend source/test/인계문서, QA runner/회차/browser5 결과)과 Git 제외 fingerprint/최대4 합성 PNG다. 팀 재사용을 요청한 세션이므로 frontend 담당 `/root/frontend`→독립 QA `/root/qa` 순으로 인계한다. backend `/root/backend`는 backend 고정 잠금파일 의존성 복원만 맡으며 코드·DB·서비스를 변경하지 않는다. 역할별 폴더 소유권은 유지한다.
+- 현재 의존성·서비스·fingerprint가 없으면 각 소유자가 기존 잠금파일의 frozen 설치만 복원한다. frontend/backend 내부 캐시·기존 ignore-scripts를 유지하고 package/lock·공개 환경·API 설정·의존성 버전을 바꾸지 않는다. QA의 기존 sharp 사용을 위한 backend 의존성 복원도 포함한다. 다른 프로젝트 자원·기존 프로세스를 종료하거나 DB/test fixture·사진 암호키를 준비하지 않는다.
+- frontend는 타입3/build2/receiver4가 모두 통과한 뒤 최종 source fingerprint를 새 작업 경로의 비추적 파일에 기록한다. 기존 브라우저 runner의 fingerprint 형식·입력 목록을 대조한다. 빈 포트5175 gate를 회수한 다음 기존 `dev:qa --host 127.0.0.1 --port 5175 --strictPort`로 소유 웹만 기동하고 실제 PID/cwd를 인계한다. QA 종료 후 소유 웹을 정리한다.
+- QA는 실행 번호5를 명시 허용하고 UI3 실패 원인을 확정하지 않은 상태로 요청/응답 상태·DOM 준비 하위조건·native 오류의 안전한 단계 진단을 보강한다. 실행 전 DTO/선택자·sharp 공식 export·Chrome 실행파일·웹 소유·새 fingerprint를 읽기로 대조한다. 실패 경로에서도 같은 진단이 남아야 하며 입력 경로·준비 오류를 성공으로 처리하지 않는다. 런타임 사전 확인을 목적으로 브라우저 시나리오를 추가 실행하지 않는다.
+- UI5는 같은 원점 합성 API/이미지 응답을 사용하는 기존 시나리오 한 번이다. 실제 DB/API 쓰기·API3001 재기동·추가 DB/스키마·F21 migration 적용·seed·설치 패키지 추가·auth/photo 환경·외부 요청·Git commit/push/PR/병합은 제외한다. 공용 DB 사용 지시는 다른 worktree에도 유지한다. backend 기존 PASS를 현재 공용 DB의 사진 기능 PASS로 확대하지 않는다.
+- 복원된 환경에 따라 과거 10~15분 예측은 달라질 수 있다. UI5 통과 후 실제 PNG를 확인하고 자동 QA와 미완료 IntelliJ/native picker 수용을 구분한다. 완료 기록에 명령·회차·source SHA·실제 결과·한계를 남긴다. 계측 경계가 확인되지 않으면 사용량 확인 불가로 기록하고 수치를 추정하지 않는다.
+
+## 14. 재개 결과·테스트 MIME 수정 및 receiver 추가 1회 승인 요청
+
+**승인 기록 (2026-12-01):** 직전 §14의 테스트 헤더 한 줄 정정·receiver 추가1회(누적5)와 미소진 브라우저1회(누적6 번호 조정) 요청에 사용자가 **“진행해주세요.”**라고 답했다. 이 범위의 frontend→QA 직렬 실행을 승인받았다. 아래 승인 대기 문구는 요청 당시 이력이다. 타입3/build2 PASS를 재사용하고 추가 타입/빌드·backend/API/DB/설치·Git 전송은 하지 않는다. 각 검증은 1회만 실행하고 실패하면 중단한다.
+
+**2026-12-01 승인 대기.** §13 재개 범위에서 fetch bare 호출 최소 수정·frontend 진단 회귀·QA 진단 준비를 진행했다. 타입 누적3회차와 build 누적2회차는 PASS, receiver UI 누적4회차는 FAIL이다. 최초 실패 후 코드·테스트 수정/재실행·웹 기동·Chrome 시나리오는 중단했다. 기존 과거 QA 및 backend 제품 검사·공용 DB는 재실행/변경하지 않았다. 상세 실행 원본은 [QA 기록](../../qa/reports/F21/runs.md)과 [frontend 인계](../../frontend/docs/f21-space-photos.md)를 따른다.
+
+### 확인된 원인·영향
+
+신규 `frontend/tests/f21-photos.test.ts`의 receiver 회귀만 사진 내용 응답을 `Content-Type: image/png`로 작성했다. 실제 `PhotosController.load`와 기존 합성 transport는 `image/webp`를 요구한다. 신규 테스트에서 `this === undefined`·목록/단건/내용 호출은 통과했으나, 이 MIME 불일치로 content를 거절해 URL이 0개인 상태에서 기대1 assertion이 실패했다. 이후 명시 업로드 assertion에는 도달하지 못했다. 제품 MIME 기준을 완화할 문제가 아니라 이번 추가 테스트 fixture의 작성 오류다. 과거 UI3 timeout 원인 확정과는 구분한다.
+
+### 다음 최소 조치·추가 실행 범위
+
+| 항목 | 제안 |
+| --- | --- |
+| 수정 | frontend 담당자가 신규 receiver 테스트의 응답 헤더 한 줄만 `image/png`→`image/webp`로 정정. 제품 소스·기존5개 테스트·QA 기대값·API/DB/설정은 변경하지 않음 |
+| 추가 요청 | receiver 선별검사 **1회 추가**, UI 누적 **5회차**. 실패 시 즉시 해당 루프 중단 |
+| 기존 잔여 | §13에서 승인된 브라우저1회는 **미실행·미소진**. receiver PASS 뒤에만 실행하고 누적 **6회차**로 번호만 변경. 브라우저 실행 허용 총수는 증가하지 않음 |
+| QA 파일 | 재승인 후 runner의 허용 실행번호·기록을6으로 대조하고 final fingerprint/소유 웹/DTO/도구 준비를 먼저 확인. UI4 실패·구형 UI2/3 기록은 덮어쓰지 않음 |
+| 타입·빌드 | 제품소스는 타입3/build2 PASS와 동일. 테스트의 응답 MIME 상수 한 줄 정정만이므로 추가 typecheck/build를 요청하지 않음 |
+| 검증 기준 | 수신자 undefined·사진 URL 생성·명시 업로드와 공통 send 후속 조회까지 도달. 성공 뒤 기존 브라우저의 파일/전환/명시쓰기/오류/대표4PNG 기준을 그대로 유지 |
+| 준비·제외 | frozen 의존성 복원 완료. 추가 설치·실API/DB·migration·환경변수·사용자 프로세스 조작·Git 전송 없음. 웹5175 소유 확인 후 필요 시 frontend만 기동/종료 |
+| 예상·복구 | 헤더 정정·소유 웹 준비·회귀/브라우저 및 기록 약5~10분. 데이터 롤백 없음. 준비 실패도 숨기지 않고 실제 회차에 포함 |
+
+이 절의 테스트 수정·추가 검증은 사용자 승인 전 실행하지 않는다. 근거는 [AGENTS.md QA 규칙](../../AGENTS.md#qa-반복-제한초과-승인)의 **“추가 한도를 소진하면 다시 승인받는다”**다. 요청은 receiver 1회 추가와 기존 미사용 브라우저 1회의 실행번호 조정이며, 재승인되지 않은 반복 예산을 만들지 않는다.
+
+### §14 승인 범위 실행 결과 — 2026-12-01
+
+후속 GitHub 전송 승인(2026-12-01): 사용자가 **“임시 경로에서 작업한건 우선 푸쉬해주고, 앞으로는 기존 경로에서만 작업하도록 해주세요.”**라고 요청했다. `origin`=`https://github.com/cheolho37773/space-hub.git`, 대상은 기존 `47-f21` 브랜치다. 원격 기준 `d5439a44e70ce6a757a69711fac2059feebf5d21` 이후 이번 fetch 최소 수정·회귀 테스트·QA 진단/회차/browser6 안전 결과·계획/검증된 교훈과 기존 경로 고정 지침만 한 커밋으로 전송한다. 기존 dev의 무관한 미커밋 문서·비밀·환경·캐시·의존성·PNG·DB는 전송하지 않는다. `git diff --check`, 실제 변경/기록·비밀 제외·원격 기준을 확인한 뒤 커밋·일반 push를 수행하고 실제 SHA/원격 일치는 최종 완료 보고와 Git 제외 전송 기록에 남긴다. 현재 상태는 push 승인 확인/전송 준비다. 이번 요청은 PR/병합·force push·브랜치/작업 경로 삭제를 포함하지 않는다.
+
+- frontend의 신규 receiver 테스트 응답 MIME 한 줄을 WebP로 정정했다. 제품 fetch 최소 수정본은 타입3/build2 PASS의 SHA와 동일하며 타입·빌드·기존5개 검사를 반복하지 않았다. receiver **누적5회차 단1회 1/1 PASS**(UTC00:06:11.905Z 시작, 00:06:12.145Z 완료 회수)로 목록·단건·내용·명시 업로드까지 도달했다.
+- 읽기 대조한 runtime/test/config 15파일의 final fingerprint는 `fabf7e9a30576f4ff8c5d4850a66281c8c5fe07c83e4f5ce42a8e9a315cce1bb`다. 문서는 동결 대상에서 제외했다. 소유 웹5175/PID71080/cwd를 확인하고 이 fingerprint로 QA 실행 gate를 최종 정정했다.
+- 독립 Chrome **누적6회차 단1회 PASS**, UTC00:08:32.124Z~00:08:37.038Z, 자동 retry0. 파일 선택/취소·명시 upload/order/delete·한도/오류/늦은 응답·공간/계정 전환·일반 회원/키보드·1440/360·라이트/다크 시나리오에 도달했다. source 동결 일치, fixtureFault false, 실제 API쓰기0·DB접근false·외부요청차단0이다. [실제 안전 결과](../../qa/reports/F21/browser-6.json)·[누적 명령/회차](../../qa/reports/F21/runs.md)를 원본으로 삼는다.
+- 생성한 합성 PNG4개를 오케스트레이터가 직접 열어 사진표시·썸네일·관리자/회원 UI 구분·모바일 줄바꿈과 가로 잘림 없음을 확인했다. 브라우저 geometry의 noOverflow/minHeight44/imageDecoded/privateDomAbsent도 PASS했다. 추가 캡처·브라우저 실행은 하지 않았다. 실제 OS 파일 선택창·IntelliJ 사용자 수용·공용 dev의 사진 스키마/키/파일 저장·실사진·배포 검증은 이 결과에 포함하지 않는다.
+- §13 재개 구간 사용량은 원래 checkout의 Git 제외 로컬 기록에 종료 스냅샷과 분석이 있다. 이번 §14는 별도 구간 ID `F21-S14`가 기존 CLI의 F/OPS+숫자 형식 검증에서 거절돼 수집을 시작하지 못했다. 이미 끝난 F21 기록을 덮거나 다른 기능 ID로 위장하지 않았으며 이번 구간 실제 사용량은 확인 불가다. 이전 숫자를 확장/추정하지 않는다.
+- **§14 승인 범위의 코드 수정·자동 검증은 완료**다. F21 전체 사용자 수용과 현재 공용 DB의 실연동 완료는 구분하고 체크리스트 전체 완료로 표시하지 않는다. DB·backend·환경·추가 설치·Git commit/push/PR/병합 변경은 없다. 이번에 만든 Chrome/profile·소유 웹의 정리 결과는 역할별 인계·QA 기록에서 확인한다.

@@ -1,15 +1,15 @@
 # F21 QA 누적 검증 원본
 
-기준: [PLAN-029 v1.1 및 §12](../../../docs/plans/PLAN-029-F21-space-photos.md), [사진 계약](../../../docs/contracts/F21-space-photos-api.md). QA 작성자는 `/root/qa_f21` (실제 GPT-6.1 Sol high). backend→frontend→QA 직렬 인계. 모든 회차는 자동 retry 0이며 개발자·QA 동일 실행을 중복 집계하지 않는다.
+기준: [PLAN-029 v1.1 및 §12~14](../../../docs/plans/PLAN-029-F21-space-photos.md), [사진 계약](../../../docs/contracts/F21-space-photos-api.md). 기존 QA 작성자는 `/root/qa_f21` (당시 GPT-6.1 Sol high), 2026-12-01 재개 기록 작성자는 `/root/qa`다. backend→frontend→QA 직렬 인계. 모든 회차는 자동 retry 0이며 개발자·QA 동일 실행을 중복 집계하지 않는다.
 
 ## 현재 판정
 
-**독립 UI QA 미완료 / UI 누적 3회 한도 도달 / 추가 승인 대기.** backend 최종 build4·image2·testDB4·devDB1·API2·journal5 PASS는 기존 증거를 재사용한다. frontend type2·build1·개발 UI1·삭제 영향1 PASS도 재실행하지 않았다. 독립 UI2·UI3는 모두 실패했고 시각 캡처는 0장이다. 제품 결함 여부를 확정하지 않았다. Git stage/commit/push, 서비스 시작·종료, DB 변경, 실 API 쓰기, 외부 전송, 비공개 자격 fixture 읽기 모두 0.
+**§14 receiver UI5 PASS / 독립 브라우저 UI6 PASS·추가retry0 / 대표PNG4장 root 시각 확인 완료.** frontend 타입3/build2 PASS는 재사용했고, UI4의 신규 fixture MIME 불일치만 정정한 receiver UI5 1/1 PASS 뒤 동결 source15파일·소유 웹 gate와 root 실행신호를 확인해 UI6를 단1회 실행했다. 기존 UI2·UI3·UI4 실패는 보존한다. backend 최종 build4·image2·testDB4·devDB1·API2·journal5와 frontend 기존 UI1·삭제 영향1 PASS는 반복하지 않았다. 실제 dev 사진·IntelliJ/native OS picker 수용은 미완료이며 현재 공용 DB 사진 기능 PASS로 확대하지 않는다. QA의 실 DB/API 접근·쓰기, 환경 변경·설치·Git 작업은 0이다.
 
 ## 실행 증거 수집·동결
 
 - frontend `.cache/F21/source-freeze.json`의 11개 파일 SHA-256을 QA 준비에서 대조하여 전부 일치했다. source 쓰기 0. 웹5175의 실제 LISTEN PID81894는 소유 인계와 일치했다.
-- backend 원본은 [verification.json](../../../backend/.cache/F21/verification.json). 출력·비공개 fixture를 복사하지 않고 허용된 명령/회차/시각/결과 필드만 [backend-evidence.json](backend-evidence.json)에 투영했다. 초기 정확 시각은 미수집이며 추정하지 않는다.
+- 기존 backend 원본 경로는 `backend/.cache/F21/verification.json`이며 현재 재개 worktree에는 없다. 기존 QA가 출력·비공개 fixture를 복사하지 않고 허용된 명령/회차/시각/결과 필드만 투영한 [backend-evidence.json](backend-evidence.json)을 재사용한다. 초기 정확 시각은 미수집이며 이번에 원본을 재검증한 것으로 표시하거나 시각을 추정하지 않는다.
 - backend docs의 build3/이전 서비스·NOT_RUN 표현은 당시 이력이다. 최종 판정은 verification 실제 attempts 및 docs 마지막 §12 결과를 사용한다.
 
 ## backend 인계 실행 기록 (재실행 0)
@@ -89,3 +89,38 @@ cwd는 frontend (diff만 저장소 root). source11파일 동결과 최종 인계
 ## QA 문서 검사
 
 허용된 메타데이터만 추출했으며 비공개 fixture 본문/키/seed/password/cookie를 읽거나 출력하지 않았다. QA 스크립트 구문 검사는 실행 전 `node --check qa/scripts/f21-browser.mjs` exit0. 최종 읽기 검사에서 로컬 링크7개 전부 존재·JSON3개 parse·코드 fence 균형·문서 표 구분을 확인했다. `git diff --check --no-index /dev/null`로 신규 QA 스크립트/보고서의 whitespace 진단0을 확인했다(신규 파일 diff 존재의 exit1과 whitespace 오류를 구분). PNG0·격리 Chrome profile 디렉터리0을 확인했다.
+
+## 2026-12-01 §13 재개 — UI4 실패 gate·독립 브라우저 미실행
+
+- 사용자 승인 참조: §13 보고 뒤 **“보강해야 될게 있으면 보강해주고, 작업 이어서 진행해줘.”** 승인 범위는 frontend 최소 수정·타입3/build2·개발 receiver UI4 1회 뒤 독립 브라우저 UI5 1회, 자동 retry0다. 작업 경로 `/private/tmp/space-hub-f21`, 배정 브랜치 `47-f21`, 이슈 #47을 유지한다. QA가 Git 명령으로 재조회하거나 브랜치를 전환하지 않았다.
+- frontend 인계 원본: `frontend/.cache/F21/receiver4-evidence.json`의 안전 전사 기록(원본 전체 로그 아님). cwd는 `/private/tmp/space-hub-f21/frontend`다. 정확 프로세스 종료시각은 미수집이며 아래 완료 시각은 결과 회수시각이다.
+
+| 범위 | 누적 | 실제 명령 | UTC 시작 ~ 완료 회수 | 결과 |
+| --- | ---: | --- | --- | --- |
+| 타입 | 3 | `node /Users/jason/IdeaProjects/toy_project/space-hub/backend/.cache/corepack/v1/pnpm/10.34.9/bin/pnpm.cjs typecheck` | 2026-11-30T23:58:03.800Z ~ 23:58:07.471Z | PASS exit0 |
+| build | 2 | `node /Users/jason/IdeaProjects/toy_project/space-hub/backend/.cache/corepack/v1/pnpm/10.34.9/bin/pnpm.cjs build` | 2026-11-30T23:58:11.900Z ~ 23:58:17.735Z | PASS exit0, 기존 bundle >500kB 경고 |
+| UI receiver | 4 | `node --disable-warning=ExperimentalWarning --test --test-name-pattern='F21 receiver:' tests/f21-photos.test.ts` | 2026-11-30T23:58:22.196Z ~ 정확 종료 미수집; runner duration78.521458ms | FAIL exit1, 0/1 |
+| 독립 브라우저 | 5 예정 | 미실행 | 시작/종료 없음 | NOT_RUN, gate 실패, 0회·미소진 |
+
+`F21-RECEIVER-FIXTURE-01`: UI4의 `tests/f21-photos.test.ts:100`에서 blob URL 수 기대1/실제0. 목록·공간·content 호출과 일반 function의 undefined receiver 검사는 도달했으나 upload는 미도달했다. 신규 content 대역의 `Content-Type: image/png`가 제품의 기존 `image/webp` 필수 검사와 불일치함을 읽기로 확인했다. 제품 fetch 수정의 추가 결함이나 UI3 원인으로 확대하지 않는다. frontend·QA 모두 실패 뒤 추가 수정/재실행0이며 최소 fixture 수정·receiver 추가1회는 root가 별도 승인을 요청한다.
+
+- frontend 안전 증거 SHA-256(담당자 인계): `046bf70f2e16dbfb4277c4c7cdda5778ec180241b1024911b993a0228d09159c`. 제품 `photos.ts`: `452532c38587061756fcac2a921688776035385dbfdb6fc7a4dce19919e0abca`, 회귀 test: `0a3137eda52e2a9a1d46e7bf6b8c2a9e229139402ac3705f29c8d39734542439`. QA의 새 source-freeze 런타임 대조를 대신하지 않는다.
+- QA runner 진단 보강만 보존했다. 실행번호5 허용, 고정 요청 종류/개수·HTTP 상태·허용 오류코드, photo-ready 최초/최종 section·detail·selected·busy·목록수·imageComplete·naturalWidth 준비값, fetch/native 예외 분류와 fixture 실패 분류를 수집하도록 했다. 준비·cleanup 실패도 실패 JSON에 남기며 원문 body·계정·쿠키·선택 파일명·원문 URL은 진단에 저장하지 않는다. 기존 AC/기대값·동일 원점 합성 route·최대4PNG·자동 retry0를 유지한다. pageFetch는 페이지별 관측 카운터의 최고값이며 전체 interception 요청수는 별도 requests에 누적한다. 진단의 실제 수집 동작은 미검증이다.
+- QA 준비 검사는 `node --check qa/scripts/f21-browser.mjs` 1회 exit0뿐이다. 구문 검사이며 UI 실행으로 집계하거나 runtime PASS로 표시하지 않는다. Chrome 실행파일 존재와 sharp0.35.5 manifest의 공식 `require` export `./dist/index.cjs`를 읽기로 확인했고 shared browser helper의 종료/격리 profile 정리 경계를 확인했다. source-freeze 파일·`qa/artifacts/F21`·`browser-5.json`은 현재 작업 경로에 없으므로 fingerprint·웹·시나리오 준비 통과가 아니다.
+- UI2/3 JSON은 수정하지 않았다. 이번 재개 QA는 Chrome/파일 선택/시나리오0·PNG0·설치0·서비스 기동/종료0·auth/photo/DB 환경·비밀 읽기0·실 DB/API 접근/쓰기0·Git 작업0이다. 계측 등록을 위해 허용된 `CODEX_THREAD_ID`만 별도 조회·인계했다. 공용 local dev DB 정책을 유지하며 다른 DB를 생성하지 않는다. F21-07/08 남은 DOM·시각 항목과 IntelliJ/native picker 수용은 여전히 미완료다.
+
+## 2026-12-01 §14 승인 — receiver5·독립 브라우저6
+
+- 승인 참조: §14 추가 receiver1회 및 미소진 브라우저1회 번호 조정 요청에 사용자 **“진행해주세요.”** 승인. UI5를 frontend receiver로 사용하고 독립 브라우저를 UI6로 조정했다. runner 허용번호는 `[2, 3, 6]`이며 과거2/3 JSON을 보존했다. QA의 변경범위 구문 검사 `node --check qa/scripts/f21-browser.mjs` 1회 exit0, 브라우저 사전 실행0.
+- frontend receiver5 인계: `node --disable-warning=ExperimentalWarning --test --test-name-pattern='F21 receiver:' tests/f21-photos.test.ts`, cwd `/private/tmp/space-hub-f21/frontend`, 시작2026-12-01T00:06:11.905Z·완료회수00:06:12.145Z·runner duration76.528167ms, exit0·1/1 PASS. 정확 종료시각은 미수집이다. `receiver5-evidence.json`은 안전 전사 원본이며 SHA-256 `16659d79aca6400f3662c37d4ad84c3117609d2c485bf132f8f17515a252b99c`를 frontend가 인계했다. 타입3/build2는 재실행하지 않았다.
+- 실행 전 gate: root가 정정 확인한 최종 source-freeze SHA-256 `fabf7e9a30576f4ff8c5d4850a66281c8c5fe07c83e4f5ce42a8e9a315cce1bb`, 제품7·테스트3·config/package5의 실파일15개 해시가 전부 일치했다. 이전 인계 SHA와 차이를 root에게 확인한 뒤 진행했으며 QA가 freeze를 생성하지 않았다. 제품 `photos.ts` SHA는 UI4와 같고 test SHA는 `1e2e8429047430ac0473e1493038ecdbb6b8ed36e052a57b1cd26417d8fd27f9`다. `lsof`로 PID71080이 `127.0.0.1:5175` LISTEN·cwd `/private/tmp/space-hub-f21/frontend`임을 확인했다. 웹 소유자는 frontend, session76803이다. DTO/선택자·sharp 공식export·Chrome 경로는 기존 읽기 준비 결과를 재사용했다.
+
+| 범위 | 누적 | 실제 명령 (root cwd) | UTC 시작 ~ 종료 | 결과 |
+| --- | ---: | --- | --- | --- |
+| 독립 UI 파일/상태/권한/전환 및 대표시각 | 6 | `node qa/scripts/f21-browser.mjs 6` | 2026-12-01T00:08:32.124Z ~ 00:08:37.038Z | PASS exit0, 단1회, 자동retry0, PNG4 |
+
+실행 원본: [browser-6.json](browser-6.json). 첫 photo-ready는 section/detail/selected 미준비에서 목록2·busy해제·640px 이미지 준비까지 도달했다. 파일선택만으로 쓰기0·취소/revoke·잘못된형식 거절·명시upload/order/delete·max5/빈목록·목록실패/외부URL 거절/content실패·version충돌/processing busy/응답유실 후 자동 재제출0·명시reload·공간/부모/계정 전환 폐기와 늦은응답 비노출·요청취소·삭제영향 사진수/정리지연 안내·실제focus/Enter·일반회원 관리UI 비노출을 모두 검사했다. 시뮬레이션 쓰기는 정상upload/order/delete3건과 의도한 실패주입upload3건으로 총6건이며 실API 쓰기0다.
+
+- 안전 진단: fixtureFault false·fixtureFailures 없음·nativeExceptions 없음·외부 차단요청0. 취소event4·loadingFailure5와 pageFetch의 upload TypeError1/AbortError2는 의도한 응답유실·취소 시나리오에서 관측됐다. unsafe-url 시나리오의 contentPathsMatch false는 외부URL 거절 검사 입력이며 정상 목록 PASS로 바꾸지 않았다. 실제 API/DB 결과와 합성 대역 결과를 구분한다.
+- 대표 캡처: [admin1440 Light](../../artifacts/F21/admin-1440-light.png), [admin360 Dark](../../artifacts/F21/admin-360-dark.png), [member1440 Dark](../../artifacts/F21/member-1440-dark.png), [member360 Light](../../artifacts/F21/member-360-light.png). 네 장 모두 noOverflow true·버튼 최소높이44px·privateDomAbsent true·imageDecoded true. PNG signature4/4와 profile 잔여0을 읽기 확인했다. root가 네 이미지를 직접 열어 사진·썸네일·관리/일반 권한UI·모바일 줄바꿈에서 시각상 특이사항 없음을 인계했다. 이는 자동 기하 검사·실사용자 수용과 구분하며 추가 캡처/브라우저 실행0이다.
+- Browser.close·소유 격리 profile 정리가 실행됐고 `qa/artifacts/F21/chrome-*` 잔여0이다. QA는 frontend 웹을 중지하지 않았다. 설치·실 API/DB 접근/쓰기·환경변경·추가DB·Git 작업0. native OS picker는 열지 않았고 `DOM.setFileInputFiles`만 검증했다. 실제 dev 사진·전체배포·IntelliJ F21-09 수용은 미완료다. 이번 확장의 사용량 계측은 도구 지원이 없어 확인불가이며 숫자를 추정하지 않는다.
