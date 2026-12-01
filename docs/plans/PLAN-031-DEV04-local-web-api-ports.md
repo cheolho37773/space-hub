@@ -1,6 +1,6 @@
 # PLAN-031 — DEV04 로컬 API·웹 포트 변경
 
-버전 **v1.0** · 작성일 **2026-12-01** · 작성자 orchestrator · 상태 **구현 완료 / push·PR·dev 병합 승인 완료**
+버전 **v1.0** · 작성일 **2026-12-01** · 작성자 orchestrator · 상태 **구현·push 완료 / PR 생성 완료**
 
 승인 기록(2026-12-01): 직전 v1.0 API43121·웹43122·연관 설정/검증·BOOT01 보존/의존 분기 요청에 사용자가 **“승인합니다.”**라고 답했다. 이 범위의 backend→frontend→QA 직렬 실행을 승인받았다. 최종 push·외부 Console·계정/DB 변경·QA 초과 실행은 포함하지 않는다. 실제 메타데이터 도구가 DEV04 식별자를 지원하지 않아 이 승인 작업의 로컬 계측 식별자는 계획번호에 대응하는 OPS31로 명시하며, 기능/QA ID와 회차는 DEV04로 유지한다.
 
@@ -100,3 +100,5 @@ API43121·웹/로컬 preview43122·프록시·Origin·Google callback 정합을 
 ## 9. 원격 반영 승인 (2026-12-01)
 
 사용자가 “네 확인하였습니다. 푸쉬, PR, 머지까지 진행해주세요.”라고 명시 요청했다. 대상은 `origin=https://github.com/cheolho37773/space-hub.git`, head `feat/52-local-web-api-ports`, base `dev`다. 선행 BOOT01 커밋 `0aa04bc`와 이번 DEV04 변경29개 파일·승인/결과 문서가 전송 범위다. 사용자 미추적 도구/skill 파일·실제 환경파일은 제외한다. 원격 dev 추가 변경 없음과 기존 동일 PR 없음 확인 후 범위 지정 커밋·push·PR·병합을 진행한다. 검증/사용량은 §8의 기록을 재사용하며 전체 테스트를 반복하지 않는다. 과거 미승인/미전송 문구는 이 승인 전의 이력이다.
+
+원격 실행 기록: BOOT01 `0aa04bc`와 DEV04 `c52dd41`을 작업 브랜치로 push 완료했다. [PR #53](https://github.com/cheolho37773/space-hub/pull/53)을 생성했으며 base=dev·head=c52dd41·MERGEABLE/CLEAN을 확인했다. dev 보호 비활성·적용 rules0·필수 검사0·리뷰 변경요청0을 조회했다. 이 전송 기록 문서 커밋도 같은 승인 범위로 push한 뒤 최종 head SHA를 확인해 merge commit 방식으로 병합한다. 최종 병합 여부·merge SHA의 원격 증거는 위 PR에 유지하고 사용자 완료 보고에 기록한다. 코드 검증 대상은 바뀌지 않았다.
