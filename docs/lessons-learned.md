@@ -292,6 +292,18 @@ UI03 화면3차는 층 선택 change 직후 `value`가 즉시 일치할 것으�
 
 같은 카드의 연속 정보 행을 서로 다른 dl로 나눠 공통 하단 margin20px와 부모 gap16px가 중복 적용됐다. 관리6행을 하나의 dl 직접 자식으로 합친 v1.3에서 실제1440/360의 행 사이 추가 gap0·동일 padding/구분선을 확인했다. 연속 정보는 목록 경계와 부모/자식 margin·gap을 함께 대조하고 전역 CSS를 줄여 다른 화면에 영향을 주지 않는다. [시각3차 근거](../qa/reports/UI03/runs.md)
 
+## DOC-GITHUB-PATCH-01: 문서 패치의 문맥은 실제 원문과 대조
+
+2026-12-01 GitHub 태스크 지침 작성 중 실제 문장의 일부만 전체 줄로 가정하거나 확인하지 않은 제목을 패치 문맥으로 사용해 `apply_patch verification failed`가 발생했다. 패치 시도는 총 3회(문맥 불일치, 루트 지침·새 Workflow·목차 반영 성공, 추가 문서 보강의 문맥 불일치)였으며 추가 보강 루프는 중단했다. 원인 확인은 `git diff`로 수행했고, 반영된 요청 범위는 `git diff --check` 및 새 Workflow·목차의 로컬 링크 13개·표·코드 블록 검사로 확인했다. 부가 문서까지 갱신했다고 보고하지 않는다. 예방: 패치 전 실제 전체 줄을 확인하고 독립 파일 보강을 불필요하게 하나의 패치에 결합하지 않는다. 적용 절차: [자기 개선 Workflow](../workflows/self-improvement.md#3-담당자의-최소-수정). 변경 결과: [공통 지침](../AGENTS.md#github-이슈작업-브랜치prdev-병합), [GitHub 태스크 Workflow](../workflows/github-task.md).
+
+## LOCALDB-ENV-01: 로컬 실행 기록과 현재 자원 존재를 구분
+
+2026-12-01 공용 DB 기동에서 `node backend/scripts/local-db.mjs status` 첫 실행은 `backend/.env` 부재(ENOENT)로 중단됐다. 비밀 없는 Docker 프로젝트 label 제한 조회로 개발/QA 컨테이너와 볼륨 모두 0개임을 확인했다. 기존 성공 기록만으로 현재 DB가 있다고 간주하지 않고, 사용자 기동 요청 범위에서 기존 도구의 `init-env`(0600) → `check` → `up dev` → `status`로 공용 개발 DB 하나를 새로 준비해 running/healthy를 확인했다. 별도 test DB·업무 스키마는 생성하지 않았다. 최초 status 실패와 이후 준비/기동 성공을 구분하며 SQL 연결 판정은 [backend 실행 안내](../backend/docs/local-database.md)의 실제 결과를 따른다. 예방: 현재 환경파일 존재·Docker 자원을 먼저 확인하고 미준비 환경이면 준비 절차로 진행한다. 자격정보 원문을 진단 로그에 출력하지 않는다.
+
+## LOCALDB-MIGRATE-01: 공용 DB에는 shadow 없는 deploy 경로 사용
+
+2026-12-01 기존 이력 적용에서 과거 `db.mjs prepare`의 shadow DB 생성과 F01 표식 전제를 사전 발견해 실행하지 않았다. 기존 Prisma config에 migration URL만 내부 주입하는 정식 CLI 경로로 단일 dev의 16개 이력을 deploy·status 각각 1회에 통과했고, DB 이력·파일 체크섬 일치와 shadow/test 미생성을 확인했다. 환경 복원은 고정 잠금파일 설치만 수행했다. 사전 SQL 조회는 최초 `docker exec`의 stdin 연결 누락으로 SQL 실행·출력이 없었고 `-i`를 연결한 2회차에 실제 조회를 확인했다. 종료코드만으로 SQL 성공을 판정하지 않는다. 예방: 입력 파이프가 있는 Docker SQL 명령은 stdin 전달과 예상 결과 형식을 먼저 확인하고, 과거 준비 wrapper가 추가 DB를 만드는지 검사한다. [실행 근거](../backend/docs/local-database.md#기존-마이그레이션-적용-결과-2026-12-01) · [공용 DB 정책](../AGENTS.md#로컬-db-공용-사용--2026-12-01-사용자-변경)
+
 ## 기록 규칙
 
 - 토큰·저장 비용을 줄이기 위해 관련 구간·요약·근거 위치만 남긴다.

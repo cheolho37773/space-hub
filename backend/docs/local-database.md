@@ -1,5 +1,38 @@
 # F01 로컬 PostgreSQL
 
+## 현재 공용 DB 운영 (2026-12-01)
+
+사용자 요청에 따라 모든 에이전트는 **공용 개발 DB 하나**인 `space-hub-local` / `127.0.0.1:15432` / `space_hub_dev`를 함께 사용한다. 역할별·QA용 별도 DB를 생성하지 않고 `test` DB를 자동 기동하지 않는다. 공용 DB의 파괴적 테스트·reset·데이터/볼륨 삭제는 금지한다. migration·seed·스키마/계정·데이터 변경은 오케스트레이터가 범위·순서·소유자를 조율한 뒤 승인된 범위에서 직렬 수행한다.
+
+현재 운영에 사용하는 기존 명령은 다음과 같다.
+
+```sh
+node backend/scripts/local-db.mjs up dev
+node backend/scripts/local-db.mjs status dev
+```
+
+기존 앱·QA 설정과 fixture에는 별도 test DB 전제가 남아 있다. 이를 임의로 dev로 치환하거나 공용 DB에서 기존 쓰기·파괴 검증을 실행하지 않는다. `local-db.mjs verify`는 과거 F01 표식·인증 검사를 포함하므로 이번 접속 확인에 사용하지 않았다. `init-env`가 생성하는 test 설정 변수는 기존 도구의 입력 계약이며 test DB 기동·생성을 뜻하지 않는다.
+
+### 이번 준비·기동 결과
+
+- 최초 `node backend/scripts/local-db.mjs status`는 `backend/.env` 부재로 `ENOENT` 1회 실패했다. Docker 소켓 접근은 샌드박스에서 거절되어 권한 승인 후 제한 필드로 확인했다. 로컬 `desktop-linux` / Engine `29.9.3` / Linux ARM64에서 기존 dev/test 컨테이너와 해당 프로젝트 볼륨이 없었다.
+- 사용자의 공용 로컬 DB 준비 요청 범위에서 기존 `init-env`로 `backend/.env`를 배타적 생성했다(mode `0600`, 비밀 출력 없음). 기존 `check`는 설정·소유권·포트 검사를 통과했다(Node `24.22.3`, Compose `5.7.1`). 소스·Compose·실행 설정은 수정하지 않았다.
+- `up dev` 1회로 고정 PostgreSQL `18.7`의 공용 dev 하나를 생성·기동했다. 후속 `status`는 `running` / `healthy`, loopback `127.0.0.1:15432`, 볼륨 `space-hub-local_postgres-data`, 네트워크 `space-hub-local_default`를 확인했다. test 컨테이너가 없어 정지 대상이 없었으며 test DB는 생성하지 않았다. 기존 삭제·초기화·볼륨 제거는 없었다.
+- 확인한 dev 컨테이너에서 `POSTGRES_*` 값을 내부 환경변수로만 사용해 TCP `psql` 접속을 1회 실행했다. `default_transaction_read_only=on`에서 `SELECT 1, current_database(), current_user, current_setting('server_version_num'), current_setting('transaction_read_only')` 결과는 `1 | space_hub_dev | space_hub_dev_admin | 180007 | on`이었다. 자격정보 원문·URL·전체 inspect 출력은 없었다.
+- 업무 스키마·migration·seed·추가 계정·앱 설정은 생성하지 않았다. `.env.app.dev`, `.env.app.test`, `.env.migrate.dev`, `.env.migrate.test`가 없어 앱/Prisma 연결은 미설정·미검증이다. 기본 이미지가 처음 만드는 초기 관리자 외 앱 계정은 없다. 호스트 앱의 SQL 접속·기존 기능 QA·업무 동작은 이번 검증에 포함하지 않았다.
+
+### 기존 마이그레이션 적용 결과 (2026-12-01)
+
+- 사용자 “마이그레이션도 진행해줘” 요청으로 같은 공용 dev에 저장소의 기존 migration **16개**를 적용했다. 사전 읽기 확인은 업무 테이블·app schema·이력·앱/migrator 역할·shadow DB 모두 없음이었다. SQL 전달용 최초 `docker exec`는 stdin 옵션 누락으로 출력·SQL 실행이 없었고, `-i`를 추가한 2회차 확인에서 통과했다. DB 쓰기 전 gate를 확인했다.
+- 기존 의존성이 없어 고정 pnpm `10.34.9`를 backend 내부 Corepack 캐시에 준비하고 `pnpm install --frozen-lockfile --reporter append-only`를 backend 작업 경로·기존 캐시 경계에서 1회 성공했다. 최초 격리 pnpm 버전 조회 실패 후 Corepack 캐시·네트워크 권한을 준비한 2회차 조회가 성공했다. Node `24.22.3`과 선언 `24.22.2` 차이는 경고였으며 package·lockfile·기존 소스는 변경하지 않았다. 자동 설치 스크립트는 기존 `.npmrc`에 따라 비활성화했다.
+- 기존 `infra/db/bootstrap.sql`로 같은 DB 내부 `app` schema와 `space_hub_app` / `space_hub_migrator`를 준비했다. 두 역할은 superuser·DB/역할 생성·replication·RLS 우회·권한 상속 없이 생성했다. `.env.app.dev`와 `.env.migrate.dev`만 배타적 `0600`으로 생성했고, migration 환경에는 `MIGRATION_DATABASE_URL`만 넣었다. 과거 `db.mjs prepare/deploy`는 shadow/F01 표식 전제 때문에 실행하지 않고, 기존 `prisma.config.ts`와 설치 CLI의 정식 `migrate deploy` / `migrate status` 경로에 환경값을 내부 주입했다. [Prisma deploy](https://www.prisma.io/docs/cli/v7/migrate/deploy)는 shadow DB를 사용하지 않는다.
+- 적용·검증은 각각 **deploy 1회 PASS / status 1회 PASS / 실제 DB 읽기 검증 1회 PASS**다. `_prisma_migrations`는 완료 **16**, 미완료 **0**, rollback **0**, 실패 로그 **0**이며 적용 목록·SQL SHA-256이 저장소와 모두 일치했다. 최신 migration은 `20261126020000_ui03_resource_state`다.
+- `app` 테이블 **35개**, 사용자·건물·층·공간 **각 0건**, migration 자체 기준값 amenities **4건**, 최초 운영자 미완료 표식 **1건**을 확인했다. 앱의 schema CREATE와 migration 이력 SELECT 권한은 모두 없었다. shadow/test DB 생성·reset/drop·seed·최초 운영자 생성·앱 실행·Git/원격 작업은 없었다. 앱 인증 설정·Prisma Client 생성·실제 API/업무 QA는 미수행이며, 앞 절의 앱/migration 환경 미설정 상태는 이 작업으로 위 dev DB 환경파일 두 개에 한해 해소했다.
+
+## 과거 F01 구축·검증 기록
+
+아래 dev/test 분리, test 기동·재생성, F01 표식 쓰기·QA 절차는 과거 구축·검증 기록이다. 현재의 공용 DB 운영 지시가 아니며, 위 공용 정책을 우선한다.
+
 이 단계는 승인된 `PLAN-001`의 로컬 개발·QA DB만 준비한다. NestJS·Prisma·앱 계정·업무 테이블은 다음 계획의 범위다. 설치·패키지 의존성 없이 기존 Node.js와 Docker CLI를 사용한다.
 
 ## 환경과 이미지

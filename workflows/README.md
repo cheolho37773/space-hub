@@ -8,6 +8,7 @@ Workflow는 특정 업무를 어떻게 수행할지 설명하는 쉬운 말의 �
 | --- | --- | --- |
 | 다음 한 기능의 상세 구현계획 작성 | [plan-feature.md](plan-feature.md) | 검토 가능한 계획서·승인 요청 |
 | 승인된 기능 구현·통합 | [implement-feature.md](implement-feature.md) | 실제 코드·검증 증거·결과 보고 |
+| GitHub 이슈·dev 기반 브랜치·PR·병합 | [github-task.md](github-task.md) | 태스크 이슈·작업 브랜치·dev 대상 PR·병합 결과 |
 | 기능 시작/완료 사용량 기록·개선 | [record-usage.md](record-usage.md) | Git 제외 역할별 스냅샷·누락 상태·분석·검증된 교훈 |
 | QA 설계·실행·결함 재검증 | [qa-feature.md](qa-feature.md) | 테스트·회차·결함·추가 승인 기록 |
 | 오류 분석·수정·문서 학습 | [self-improvement.md](self-improvement.md) | 원인·검증·예방책·Workflow 갱신, QA와 공유하는 총 3회 한도 |
