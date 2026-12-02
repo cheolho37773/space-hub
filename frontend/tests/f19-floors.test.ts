@@ -227,7 +227,7 @@ test('F19 건물/탭 해제와 계정 전환은 GET·POST를 취소하고 후기
   }
 });
 
-test('F19 폼/일반행·관리5탭/일반3탭은 평문·서버소유필드 미입력·초기층요청0을 보존한다', async () => {
+test('F19 폼/일반행·관리5탭/일반4탭은 평문·서버소유필드 미입력·초기층요청0을 보존한다', async () => {
   const vite = await createServer({
     configFile: false, appType: 'custom', cacheDir: '.cache/f19/ssr',
     server: { middlewareMode: true, ws: false, watch: null },
@@ -263,7 +263,8 @@ test('F19 폼/일반행·관리5탭/일반3탭은 평문·서버소유필드 미
     assert.doesNotMatch(managed, /name="floorName"|층 목록 새로고침/);
     const { AuthProvider } = await vite.ssrLoadModule('/src/features/auth/AuthProvider.tsx') as typeof import('../src/features/auth/AuthProvider.tsx');
     const general = renderToStaticMarkup(createElement(AuthProvider, null, createElement(pages.PublicBuildingDetail, { building })));
-    assert.equal((general.match(/role="tab"/g) || []).length, 3);
+    assert.equal((general.match(/role="tab"/g) || []).length, 4);
+    assert.doesNotMatch(general, /class="operating-hours/);
     assert.equal((general.match(/aria-selected="true"/g) || []).length, 1);
     assert.doesNotMatch(general, /name="floorName"|층 등록|표시 순서|층 목록 새로고침/);
     assert.equal(pages.buildingTabIndex(0, 'ArrowLeft'), 4);

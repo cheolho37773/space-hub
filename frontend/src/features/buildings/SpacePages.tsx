@@ -290,9 +290,9 @@ function SpaceScope({ building, floor, admin, parentWritable, controller, view, 
             space={view.selected}
             admin={admin}
           />
-          {admin ? <Button className="button--secondary" disabled={view.busy || !onOperating}
+          {admin || onOperating ? <Button className="button--secondary" disabled={view.busy || !onOperating}
             onClick={() => { if (view.selected) onOperating?.(view.selected); }}
-          >이 공간 운영 설정</Button> : <OperatingHours
+          >{admin ? '이 공간 운영 설정' : '운영 시간·휴무 보기'}</Button> : <OperatingHours
             key={view.selected.id}
             target={{ scope: 'SPACE', buildingId: view.selected.buildingId,
               floorId: view.selected.floorId, targetId: view.selected.id }}

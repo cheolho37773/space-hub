@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 export async function runResourceBrowser({ attempt, scope = 'F22' }) {
 
-  assert.ok(['F22', 'UI05', 'UI06', 'UI07', 'F22-FLOOR', 'UI08'].includes(scope));
+  assert.ok(['F22', 'UI05', 'UI06', 'UI07', 'F22-FLOOR', 'UI08', 'UI09'].includes(scope));
   assert.ok((scope === 'F22' ? [1, 2, 3, 4] : [1, 2, 3]).includes(attempt));
   const root = resolve(new URL('../..', import.meta.url).pathname);
   const artifacts = join(root, 'qa/artifacts', scope);
@@ -99,11 +99,12 @@ export async function runResourceBrowser({ attempt, scope = 'F22' }) {
     sessionGets++;
     if (scope === 'UI05' && sessionFailure) return fulfill(event, { error: { code: 'SERVICE_NOT_READY' } }, 503);
     const state = structuredClone(fixture.states[identity]);
-    if (['UI05', 'UI06', 'UI07', 'F22-FLOOR', 'UI08'].includes(scope) && state.session) state.session.idleExpiresAt = new Date(Date.now() + 1800000).toISOString();
+    if (['UI05', 'UI06', 'UI07', 'F22-FLOOR', 'UI08', 'UI09'].includes(scope) && state.session) state.session.idleExpiresAt = new Date(Date.now() + 1800000).toISOString();
     return fulfill(event, state);
   }
     if (path === '/api/amenities') return fulfill(event, { items: fixture.amenities });
     const admin = path.startsWith('/api/admin/');
+    if (scope === 'UI09' && identity === 'member') check(!admin && method === 'GET');
     const prefix = `/api/${admin ? 'admin/' : ''}buildings`;
     const building = fixture.buildings[0], floor = fixture.floors.find(row => path.includes(`/floors/${row.id}`)) ?? fixture.floors[0];
     const parent = `${prefix}/${building.id}`, floorPath = `${parent}/floors/${floor.id}`;
@@ -198,6 +199,61 @@ export async function runResourceBrowser({ attempt, scope = 'F22' }) {
     const shot = await browser.send('Page.captureScreenshot', { format: 'png' });
     writeFileSync(join(artifacts, name + '.png'), Buffer.from(shot.data, 'base64'), { mode: 0o600 });
     captures.push({ path: `qa/artifacts/${scope}/${name}.png`, ...geometry });
+  }
+  async function publicOperatingTabUI() {
+    flow = 'public-tab-entry';
+    identity = 'member';
+    await browser.send('Page.navigate', { url: 'http://127.0.0.1:43122/buildings' });
+    await browser.send('Page.bringToFront');
+    await pointer('.building-list-row');
+    await wait(() => inspect(() => document.querySelectorAll('[role=tab]').length === 4));
+    check(await inspect(() => !document.querySelector('.operating-hours')));
+    await pointer('[role=tab]', '운영 시간·휴무');
+    await ready();
+    check(await inspect(() => document.querySelector('.operating-policy-panel h3').textContent === '운영 시간·휴무 조회'
+      && !document.querySelector('.operating-heading button,.operating-day-actions button,.operating-closure-list button')));
+    await capture('public-building-light-1440', 1440, false);
+    flow = 'public-floor-space-targets';
+    await selectValue('operatingScope', 'FLOOR');
+    await selectValue('operatingFloor', fixture.floors[0].id);
+    await ready();
+    check(await inspect(() => document.querySelector('.operating-target-name').textContent.includes('합성 1층')));
+    await selectValue('operatingScope', 'SPACE');
+    await selectValue('operatingSpace', fixture.spaces[1].id);
+    await ready();
+    const before = sessionGets;
+    await inspect(() => { window.__ui09Panel = document.querySelector('.operating-policy-panel'); window.dispatchEvent(new Event('focus')); });
+    await wait(() => sessionGets > before);
+    await inspect(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    check(await inspect(id => window.__ui09Panel.isConnected && document.querySelector('[name=operatingSpace]').value === id, fixture.spaces[1].id));
+    flow = 'public-space-shortcut';
+    await pointer('[role=tab]', '공간');
+    await wait(() => inspect(() => document.querySelector('[name=spaceFloorId]')?.options.length === 2));
+    await selectValue('spaceFloorId', fixture.floors[0].id);
+    await pointer('.space-accordion-item:first-child > .space-accordion-trigger');
+    check(await inspect(() => !document.querySelector('.operating-hours')));
+    await pointer('button', '운영 시간·휴무 보기');
+    await ready();
+    check(await inspect(id => document.querySelector('[role=tab][aria-selected=true]').textContent === '운영 시간·휴무'
+      && document.querySelector('[name=operatingSpace]').value === id && document.querySelectorAll('.operating-hours').length === 1, fixture.spaces[0].id));
+    await capture('public-space-dark-360', 360, true);
+    flow = 'public-tab-keyboard';
+    await inspect(() => document.querySelector('[role=tab][aria-selected=true]').focus());
+    await browser.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Home', code: 'Home', windowsVirtualKeyCode: 36 });
+    await browser.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Home', code: 'Home', windowsVirtualKeyCode: 36 });
+    await wait(() => inspect(() => document.querySelector('[role=tab][aria-selected=true]').textContent === '건물 안내'));
+    check(await inspect(() => !document.querySelector('.operating-hours')));
+    flow = 'admin-mode-regression';
+    identity = 'admin';
+    await browser.send('Page.navigate', { url: 'http://127.0.0.1:43122/admin/buildings' });
+    await pointer('.building-list-row');
+    await pointer('[role=tab]', '운영 시간·휴무');
+    await ready();
+    check(await inspect(() => document.querySelector('.operating-policy-panel h3').textContent === '운영 시간·휴무 관리'
+      && !!document.querySelector('.operating-heading button')));
+    check(apiForwarded === 0 && writes.length === 0 && !browser.interceptionError);
+    observations.push({ publicTabs: 4, publicTargets: 3, duplicateCards: 0, shortcutTarget: true, sameAuthFocusSelection: true,
+      keyboardHome: true, publicAdminApi: 0, writes: 0, adminEditorPreserved: true });
   }
   async function memberFloorDetailsUI() {
     flow = 'member-floor-open';
@@ -524,7 +580,9 @@ export async function runResourceBrowser({ attempt, scope = 'F22' }) {
       try { await respond(event); } catch { failures.push('MOCK_ROUTE'); await browser.send('Fetch.failRequest', { requestId: event.requestId, errorReason: 'BlockedByClient' }); }
     });
     await browser.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
-    if (scope === 'UI08') {
+    if (scope === 'UI09') {
+      await publicOperatingTabUI();
+    } else if (scope === 'UI08') {
       await memberFloorDetailsUI();
     } else if (scope === 'F22-FLOOR') {
       await floorOperatingUI();

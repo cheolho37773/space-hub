@@ -43,3 +43,7 @@ v1.0 · 2026-12-02 · 구현 완료 / push 승인 대기.
 회원 FloorItem을 실제 버튼/아코디언으로 연결하고 FloorsController의 관리자 전용 선택 제한을 제거했다. 현재 admin 여부에 맞춰 기존 공개/관리 DTO를 파싱하며 관리 상태 전이는 ManagedFloor일 때만 허용한다. 공개 상세는 층 이름·소속 건물·표시 순서만 표시한다. 서버·DB·권한은 변경하지 않았다.
 
 층 단위/SSR11건 및 관리자 최소 회귀2건, 타입 최종2차·빌드1차 통과. 브라우저는 환경 준비와 포커스 준비 실패를 보존하고 누적3차에서 완료했다. 성공한 클릭/Enter/캡처를 재실행하지 않고 Space 접기만 최종 확인했다. [QA 원본](../../qa/reports/UI08/runs.md), [IntelliJ 안내](../ui08-intellij-check.md), [실제 사용량](../usage/UI08-token-usage.md). 실제 사용자 수용과 push는 별도 대기다.
+
+## GitHub 전송 승인
+
+사용자 “푸쉬해주세요.”로 UI08 64a36fc 및 UI09 완료 변경의 전송을 승인했다. origin=cheolho37773/space-hub, feat/61-public-operating-tab → dev. 기존 요청에 따라 push 성공 후 같은 범위의 PR/병합을 진행한다. 로컬 도구·env/비밀·캐시/스크린샷은 제외한다. 실제 결과는 .cache/delivery/ui08-ui09.json 완료 기록과 GitHub PR 상태에 남긴다.

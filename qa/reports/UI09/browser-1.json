@@ -1,0 +1,38 @@
+{
+  "feature": "UI09",
+  "attempt": 1,
+  "startedAt": "2026-12-02T14:18:13.685Z",
+  "finishedAt": "2026-12-02T14:18:15.738Z",
+  "result": "PASS",
+  "scope": "isolated-synthetic-api-browser",
+  "retries": 0,
+  "apiForwarded": 0,
+  "realApi": false,
+  "captures": [
+    {
+      "path": "qa/artifacts/UI09/public-building-light-1440.png",
+      "noOverflow": true,
+      "inputsLabeled": true
+    },
+    {
+      "path": "qa/artifacts/UI09/public-space-dark-360.png",
+      "noOverflow": true,
+      "inputsLabeled": true
+    }
+  ],
+  "observations": [
+    {
+      "publicTabs": 4,
+      "publicTargets": 3,
+      "duplicateCards": 0,
+      "shortcutTarget": true,
+      "sameAuthFocusSelection": true,
+      "keyboardHome": true,
+      "publicAdminApi": 0,
+      "writes": 0,
+      "adminEditorPreserved": true
+    }
+  ],
+  "failures": [],
+  "cancelled": 6
+}

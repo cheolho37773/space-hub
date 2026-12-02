@@ -1,7 +1,6 @@
 import { ActivationForm } from './ActivationForm.tsx';
 import { OperatingPolicyPanel } from './OperatingPolicyPanel.tsx';
 import type { Space } from './spaces.ts';
-import { OperatingHours } from './OperatingHours.tsx';
 import { SpacesPanel } from './SpacePages.tsx';
 import { DeletionDialog } from './DeletionDialog.tsx';
 import { FloorsPanel } from './FloorPages.tsx';
@@ -414,6 +413,7 @@ export function ManagedBuildingDetail({ building, view, controller, writable }: 
         key={building.id}
         building={building}
         initialSpace={operatingSpace}
+        admin
         onParentRefresh={(value) => controller.acceptRefreshed(value)}
         onParentMissing={() => controller.clearSelection()}
       />}
@@ -450,9 +450,10 @@ export function PublicBuildingDetail({ building, onParentRefresh, onParentMissin
   onParentMissing?: () => void;
 }) {
   const [tab, setTab] = useState(0);
+  const [operatingSpace, setOperatingSpace] = useState<Space | null>(null);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const id = useId();
-  const labels = ['건물 안내', '층', '공간'];
+  const labels = ['건물 안내', '층', '공간', '운영 시간·휴무'];
   return <>
     <header className="building-detail-heading"><h2>{building.name}</h2></header>
     <div
@@ -497,10 +498,17 @@ export function PublicBuildingDetail({ building, onParentRefresh, onParentMissin
             <dd className="building-plain-text">{building.locationGuide || '등록된 위치 안내가 없습니다.'}</dd>
           </div>
         </BuildingInformation>
-        <OperatingHours target={{ scope: 'BUILDING', buildingId: building.id, targetId: building.id }} />
         </>
-        : index === 1 ? <FloorsPanel building={building} /> : <SpacesPanel
+        : index === 1 ? <FloorsPanel building={building} /> : index === 2 ? <SpacesPanel
           building={building}
+          onParentRefresh={onParentRefresh}
+          onParentMissing={onParentMissing}
+          onOperating={(space) => { setOperatingSpace(space); setTab(3); }}
+        /> : <OperatingPolicyPanel
+          key={building.id}
+          building={building}
+          initialSpace={operatingSpace}
+          admin={false}
           onParentRefresh={onParentRefresh}
           onParentMissing={onParentMissing}
         />)}
