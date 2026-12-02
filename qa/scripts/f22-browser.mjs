@@ -5,261 +5,346 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { createBrowser } from './lib/cdp.mjs';
 import { ui03Preview } from '../fixtures/ui03-preview.mjs';
 
-const attempt = Number(process.argv[2]);
-assert.ok([1, 2, 3, 4].includes(attempt));
-const root = resolve(new URL('../..', import.meta.url).pathname);
-const artifacts = join(root, 'qa/artifacts/F22');
-const output = join(root, `qa/reports/F22/browser-${attempt}.json`);
-assert.ok(!existsSync(output));
-const fixture = ui03Preview();
-fixture.buildings = fixture.buildings.slice(0, 1);
-fixture.buildings[0].name = '합성 운영 시간 건물';
-fixture.buildings[0].locationGuide = '실제 회사 정보가 아닌 합성 안내';
-fixture.floors = fixture.floors.slice(0, 1);
-fixture.floors[0].name = '합성 1층';
-fixture.spaces = fixture.spaces.slice(0, 2);
-fixture.spaces.forEach((space, index) => Object.assign(space, { name: `합성 공간 ${index + 1}`, status: 'ACTIVE', guide: '합성 이용 안내', version: 1 }));
-const full = () => Array.from({ length: 7 }, (_, weekday) => ({ weekday, start: '00:00', end: '24:00' }));
-const date = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
-const weekDay = new Date(date + 'T00:00Z').getUTCDay();
-const names = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
-const policies = new Map([[fixture.buildings[0].id, { version: 1, mode: 'WEEKLY', windows: full(), closures: [] }],
-  ...fixture.spaces.map(space => [space.id, { version: 0, mode: 'INHERIT', windows: [], closures: [] }])]);
-let browser, stage = 'prepare', flow = 'prepare', identity = 'admin', conflict = false, hold = false, held;
-let success = false, apiForwarded = 0, cancelled = 0, sessionGets = 0;
-const writes = [], observations = [], captures = [], failures = [];
-const startedAt = new Date().toISOString();
-const check = value => assert.equal(Boolean(value), true);
+import { fileURLToPath } from 'node:url';
 
-async function inspect(fn, ...args) {
-  const response = await browser.send('Runtime.evaluate', { expression: `(${fn})(...${JSON.stringify(args)})`, returnByValue: true, awaitPromise: true });
-  if (response.exceptionDetails) throw new Error('SAFE_EVALUATION');
-  return response.result.value;
-}
-async function wait(fn) {
-  for (let i = 0; i < 125; i++) {
-    try { if (await fn()) return; } catch (error) { if (!error.navigationInProgress) throw error; }
-    await delay(40);
+export async function runResourceBrowser({ attempt, scope = 'F22' }) {
+
+  assert.ok(['F22', 'UI05'].includes(scope));
+  assert.ok((scope === 'F22' ? [1, 2, 3, 4] : [1, 2, 3]).includes(attempt));
+  const root = resolve(new URL('../..', import.meta.url).pathname);
+  const artifacts = join(root, 'qa/artifacts', scope);
+  const output = join(root, `qa/reports/${scope}/browser-${attempt}.json`);
+  assert.ok(!existsSync(output));
+  const fixture = ui03Preview();
+  fixture.buildings = fixture.buildings.slice(0, 1);
+  fixture.buildings[0].name = '합성 운영 시간 건물';
+  fixture.buildings[0].locationGuide = '실제 회사 정보가 아닌 합성 안내';
+  fixture.floors = fixture.floors.slice(0, 1);
+  fixture.floors[0].name = '합성 1층';
+  fixture.spaces = fixture.spaces.slice(0, 2);
+  fixture.spaces.forEach((space, index) => Object.assign(space, { name: `합성 공간 ${index + 1}`, status: 'ACTIVE', guide: '합성 이용 안내', version: 1 }));
+  const full = () => Array.from({ length: 7 }, (_, weekday) => ({ weekday, start: '00:00', end: '24:00' }));
+  const date = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+  const weekDay = new Date(date + 'T00:00Z').getUTCDay();
+  const names = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+  const policies = new Map([[fixture.buildings[0].id, { version: 1, mode: 'WEEKLY', windows: full(), closures: [] }],
+    ...fixture.spaces.map(space => [space.id, { version: 0, mode: 'INHERIT', windows: [], closures: [] }])]);
+  let browser, stage = 'prepare', flow = 'prepare', identity = 'admin', conflict = false, hold = false, held;
+  let sessionFailure = false;
+  let success = false, apiForwarded = 0, cancelled = 0, sessionGets = 0;
+  const writes = [], observations = [], captures = [], failures = [];
+  const startedAt = new Date().toISOString();
+  const check = value => assert.equal(Boolean(value), true);
+
+  async function inspect(fn, ...args) {
+    const response = await browser.send('Runtime.evaluate', { expression: `(${fn})(...${JSON.stringify(args)})`, returnByValue: true, awaitPromise: true });
+    if (response.exceptionDetails) throw new Error('SAFE_EVALUATION');
+    return response.result.value;
   }
-  throw new Error('SAFE_WAIT_TIMEOUT');
-}
-async function pointer(selector, label = null) {
-  stage = `pointer:${label ?? selector}`;
-  await wait(() => inspect((selector, label) => [...document.querySelectorAll(selector)].filter(node =>
-    (!label || node.textContent.trim() === label) && !node.disabled && node.getClientRects().length).length === 1, selector, label));
-  const point = await inspect((selector, label) => {
-    const node = [...document.querySelectorAll(selector)].find(node => (!label || node.textContent.trim() === label) && node.getClientRects().length);
-    node.scrollIntoView({ block: 'center' });
-    const r = node.getBoundingClientRect();
-    return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
-  }, selector, label);
-  await browser.send('Input.dispatchMouseEvent', { type: 'mousePressed', ...point, button: 'left', clickCount: 1 });
-  await browser.send('Input.dispatchMouseEvent', { type: 'mouseReleased', ...point, button: 'left', clickCount: 1 });
-}
-const button = text => pointer('.operating-hours button', text);
-async function ready() {
-  stage = 'policy-ready';
-  await wait(() => inspect(() => document.querySelector('.operating-result') && !document.querySelector('.operating-hours [role=status]')));
-}
-async function fulfill(event, body, status = 200) {
-  await browser.send('Fetch.fulfillRequest', { requestId: event.requestId, responseCode: status,
-    responseHeaders: [{ name: 'Content-Type', value: 'application/json' }, { name: 'Cache-Control', value: 'no-store' }],
-    body: Buffer.from(JSON.stringify(body)).toString('base64') });
-}
-function policy(id) {
-  const own = policies.get(id), building = policies.get(fixture.buildings[0].id);
-  return { scope: id === fixture.buildings[0].id ? 'BUILDING' : 'SPACE', targetId: id, timeZone: 'Asia/Seoul',
-    version: own.version, mode: own.mode, windows: own.windows, buildingPolicy: { version: building.version, windows: building.windows } };
-}
-async function respond(event) {
-  const { pathname: path, searchParams } = new URL(event.request.url);
-  const method = event.request.method;
-  if (path === '/api/auth/providers') return fulfill(event, { google: { enabled: false } });
-  if (path === '/api/auth/session') { sessionGets++; return fulfill(event, fixture.states[identity]); }
-  if (path === '/api/amenities') return fulfill(event, { items: fixture.amenities });
-  const admin = path.startsWith('/api/admin/');
-  const prefix = `/api/${admin ? 'admin/' : ''}buildings`;
-  const building = fixture.buildings[0], floor = fixture.floors[0];
-  const parent = `${prefix}/${building.id}`, floorPath = `${parent}/floors/${floor.id}`;
-  const space = fixture.spaces.find(row => path.startsWith(`${floorPath}/spaces/${row.id}`));
-  const id = space?.id ?? building.id, own = policies.get(id);
-  if (/\/(operating-policy|closures|operating-availability)(\/|$)/.test(path)) {
-    if (hold && path.endsWith('/operating-policy') && method === 'GET') { hold = false; held = event; return; }
-    if (method !== 'GET') {
-      check(admin);
-      writes.push({ method, kind: path.includes('/closures/') ? 'closure' : 'policy' });
-      if (conflict) { conflict = false; return fulfill(event, { error: { code: 'OPERATING_POLICY_CONFLICT' } }, 409); }
-      const body = JSON.parse(event.request.postData);
-      check(body.expectedVersion === own.version);
-      own.version++;
-      (space ?? building).version++;
-      if (path.endsWith('/operating-policy')) {
-        Object.assign(own, { mode: body.mode, windows: body.windows });
-        return fulfill(event, policy(id));
-      }
-      const d = path.split('/').at(-1);
-      own.closures = method === 'PUT' ? [...new Set([...own.closures, d])] : own.closures.filter(value => value !== d);
-      return fulfill(event, { version: own.version, date: d, closed: method === 'PUT' });
+  async function wait(fn) {
+    for (let i = 0; i < 125; i++) {
+      try { if (await fn()) return; } catch (error) { if (!error.navigationInProgress) throw error; }
+      await delay(40);
     }
-    if (path.endsWith('/operating-policy')) return fulfill(event, policy(id));
-    const d = searchParams.get('from');
-    if (path.endsWith('/closures')) return fulfill(event, { version: own.version, from: d, to: d, dates: own.closures.filter(value => value === d) });
-    const buildingPolicy = policies.get(building.id);
-    const closed = buildingPolicy.closures.includes(d) || own.closures.includes(d);
-    const day = new Date(d + 'T00:00Z').getUTCDay();
-    const minute = clock => Number(clock.slice(0, 2)) * 60 + Number(clock.slice(3));
-    const windows = own.mode === 'INHERIT' ? full() : own.windows;
-    const intervals = [];
-    if (!closed) for (const outer of buildingPolicy.windows.filter(row => row.weekday === day)) {
-      for (const inner of windows.filter(row => row.weekday === day)) {
-        const start = minute(outer.start) >= minute(inner.start) ? outer.start : inner.start;
-        const end = minute(outer.end) <= minute(inner.end) ? outer.end : inner.end;
-        if (minute(start) < minute(end)) intervals.push({ start, end });
-      }
-    }
-    return fulfill(event, { timeZone: 'Asia/Seoul', buildingVersion: buildingPolicy.version, policyVersion: own.version,
-      days: [{ date: d, intervals, reason: closed ? 'CLOSED' : intervals.length ? null : 'OUTSIDE_HOURS' }] });
+    throw new Error('SAFE_WAIT_TIMEOUT');
   }
-  check(method === 'GET');
-  if (path === prefix) return fulfill(event, { items: [admin ? building : fixture.publicBuilding(building)], nextCursor: null });
-  if (path === parent) return fulfill(event, { building: admin ? building : fixture.publicBuilding(building), ...(admin ? { reservationImpact: { state: 'NOT_IMPLEMENTED' } } : {}) });
-  if (path === parent + '/floors') return fulfill(event, { items: [admin ? floor : fixture.publicFloor(floor)], nextCursor: null });
-  if (path === floorPath) return fulfill(event, { floor: admin ? floor : fixture.publicFloor(floor) });
-  if (path === floorPath + '/spaces') return fulfill(event, { items: fixture.spaces.map(row => admin ? row : fixture.publicSpace(row)), nextCursor: null });
-  if (space && path.endsWith('/photos')) return fulfill(event, { photos: [], ...(admin ? { spaceVersion: space.version } : {}) });
-  check(space && path === `${floorPath}/spaces/${space.id}`);
-  return fulfill(event, { space: admin ? space : fixture.publicSpace(space) });
-}
-async function enter(as, space = false) {
-  identity = as;
-  stage = 'navigate-' + as;
-  const path = as === 'admin' ? '/admin/buildings' : '/buildings';
-  await browser.send('Page.navigate', { url: 'http://127.0.0.1:43122' + path });
-  await browser.send('Page.bringToFront');
-  await pointer('.building-list-row');
-  await wait(() => inspect(() => !!document.querySelector('.building-detail-heading')));
-  if (space) {
-    await pointer('[role=tab]', '공간');
-    await wait(() => inspect(() => document.querySelector('[name=spaceFloorId]')?.options.length === 2));
-    await inspect(id => {
-      const node = document.querySelector('[name=spaceFloorId]');
-      Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(node, id);
+  async function pointer(selector, label = null) {
+    stage = `pointer:${label ?? selector}`;
+    await wait(() => inspect((selector, label) => [...document.querySelectorAll(selector)].filter(node =>
+      (!label || node.textContent.trim() === label) && !node.disabled && node.getClientRects().length).length === 1, selector, label));
+    const point = await inspect((selector, label) => {
+      const node = [...document.querySelectorAll(selector)].find(node => (!label || node.textContent.trim() === label) && node.getClientRects().length);
+      node.scrollIntoView({ block: 'center' });
+      const r = node.getBoundingClientRect();
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+    }, selector, label);
+    await browser.send('Input.dispatchMouseEvent', { type: 'mousePressed', ...point, button: 'left', clickCount: 1 });
+    await browser.send('Input.dispatchMouseEvent', { type: 'mouseReleased', ...point, button: 'left', clickCount: 1 });
+  }
+  const button = text => pointer('.operating-hours button', text);
+  async function ready() {
+    stage = 'policy-ready';
+    await wait(() => inspect(() => document.querySelector('.operating-result') && !document.querySelector('.operating-hours [role=status]')));
+  }
+  async function fulfill(event, body, status = 200) {
+    await browser.send('Fetch.fulfillRequest', { requestId: event.requestId, responseCode: status,
+      responseHeaders: [{ name: 'Content-Type', value: 'application/json' }, { name: 'Cache-Control', value: 'no-store' }],
+      body: Buffer.from(JSON.stringify(body)).toString('base64') });
+  }
+  function policy(id) {
+    const own = policies.get(id), building = policies.get(fixture.buildings[0].id);
+    return { scope: id === fixture.buildings[0].id ? 'BUILDING' : 'SPACE', targetId: id, timeZone: 'Asia/Seoul',
+      version: own.version, mode: own.mode, windows: own.windows, buildingPolicy: { version: building.version, windows: building.windows } };
+  }
+  async function respond(event) {
+    const { pathname: path, searchParams } = new URL(event.request.url);
+    const method = event.request.method;
+    if (path === '/api/auth/providers') return fulfill(event, { google: { enabled: false } });
+    if (path === '/api/auth/session') {
+    sessionGets++;
+    if (scope === 'UI05' && sessionFailure) return fulfill(event, { error: { code: 'SERVICE_NOT_READY' } }, 503);
+    const state = structuredClone(fixture.states[identity]);
+    if (scope === 'UI05' && state.session) state.session.idleExpiresAt = new Date(Date.now() + 1800000).toISOString();
+    return fulfill(event, state);
+  }
+    if (path === '/api/amenities') return fulfill(event, { items: fixture.amenities });
+    const admin = path.startsWith('/api/admin/');
+    const prefix = `/api/${admin ? 'admin/' : ''}buildings`;
+    const building = fixture.buildings[0], floor = fixture.floors[0];
+    const parent = `${prefix}/${building.id}`, floorPath = `${parent}/floors/${floor.id}`;
+    const space = fixture.spaces.find(row => path.startsWith(`${floorPath}/spaces/${row.id}`));
+    const id = space?.id ?? building.id, own = policies.get(id);
+    if (/\/(operating-policy|closures|operating-availability)(\/|$)/.test(path)) {
+      if (hold && path.endsWith('/operating-policy') && method === 'GET') { hold = false; held = event; return; }
+      if (method !== 'GET') {
+        check(admin);
+        writes.push({ method, kind: path.includes('/closures/') ? 'closure' : 'policy' });
+        if (conflict) { conflict = false; return fulfill(event, { error: { code: 'OPERATING_POLICY_CONFLICT' } }, 409); }
+        const body = JSON.parse(event.request.postData);
+        check(body.expectedVersion === own.version);
+        own.version++;
+        (space ?? building).version++;
+        if (path.endsWith('/operating-policy')) {
+          Object.assign(own, { mode: body.mode, windows: body.windows });
+          return fulfill(event, policy(id));
+        }
+        const d = path.split('/').at(-1);
+        own.closures = method === 'PUT' ? [...new Set([...own.closures, d])] : own.closures.filter(value => value !== d);
+        return fulfill(event, { version: own.version, date: d, closed: method === 'PUT' });
+      }
+      if (path.endsWith('/operating-policy')) return fulfill(event, policy(id));
+      const d = searchParams.get('from');
+      if (path.endsWith('/closures')) return fulfill(event, { version: own.version, from: d, to: d, dates: own.closures.filter(value => value === d) });
+      const buildingPolicy = policies.get(building.id);
+      const closed = buildingPolicy.closures.includes(d) || own.closures.includes(d);
+      const day = new Date(d + 'T00:00Z').getUTCDay();
+      const minute = clock => Number(clock.slice(0, 2)) * 60 + Number(clock.slice(3));
+      const windows = own.mode === 'INHERIT' ? full() : own.windows;
+      const intervals = [];
+      if (!closed) for (const outer of buildingPolicy.windows.filter(row => row.weekday === day)) {
+        for (const inner of windows.filter(row => row.weekday === day)) {
+          const start = minute(outer.start) >= minute(inner.start) ? outer.start : inner.start;
+          const end = minute(outer.end) <= minute(inner.end) ? outer.end : inner.end;
+          if (minute(start) < minute(end)) intervals.push({ start, end });
+        }
+      }
+      return fulfill(event, { timeZone: 'Asia/Seoul', buildingVersion: buildingPolicy.version, policyVersion: own.version,
+        days: [{ date: d, intervals, reason: closed ? 'CLOSED' : intervals.length ? null : 'OUTSIDE_HOURS' }] });
+    }
+    check(method === 'GET');
+    if (path === prefix) return fulfill(event, { items: [admin ? building : fixture.publicBuilding(building)], nextCursor: null });
+    if (path === parent) return fulfill(event, { building: admin ? building : fixture.publicBuilding(building), ...(admin ? { reservationImpact: { state: 'NOT_IMPLEMENTED' } } : {}) });
+    if (path === parent + '/floors') return fulfill(event, { items: [admin ? floor : fixture.publicFloor(floor)], nextCursor: null });
+    if (path === floorPath) return fulfill(event, { floor: admin ? floor : fixture.publicFloor(floor) });
+    if (path === floorPath + '/spaces') return fulfill(event, { items: fixture.spaces.map(row => admin ? row : fixture.publicSpace(row)), nextCursor: null });
+    if (space && path.endsWith('/photos')) return fulfill(event, { photos: [], ...(admin ? { spaceVersion: space.version } : {}) });
+    check(space && path === `${floorPath}/spaces/${space.id}`);
+    return fulfill(event, { space: admin ? space : fixture.publicSpace(space) });
+  }
+  async function enter(as, space = false) {
+    identity = as;
+    stage = 'navigate-' + as;
+    const path = as === 'admin' ? '/admin/buildings' : '/buildings';
+    await browser.send('Page.navigate', { url: 'http://127.0.0.1:43122' + path });
+    await browser.send('Page.bringToFront');
+    await pointer('.building-list-row');
+    await wait(() => inspect(() => !!document.querySelector('.building-detail-heading')));
+    if (space) {
+      await pointer('[role=tab]', '공간');
+      await wait(() => inspect(() => document.querySelector('[name=spaceFloorId]')?.options.length === 2));
+      await inspect(id => {
+        const node = document.querySelector('[name=spaceFloorId]');
+        Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(node, id);
+        node.dispatchEvent(new Event('change', { bubbles: true }));
+      }, fixture.floors[0].id);
+      await pointer('.space-accordion-item:first-child > .space-accordion-trigger');
+    }
+    await ready();
+  }
+  async function capture(name, width, dark) {
+    stage = 'capture-' + name;
+    await browser.send('Emulation.setDeviceMetricsOverride', { width, height: 1000, deviceScaleFactor: 1, mobile: false });
+    if (await inspect(() => document.documentElement.dataset.theme) !== (dark ? 'dark' : 'light')) await pointer('.theme-switch');
+    await inspect(async () => { await document.fonts.ready; document.querySelector('.operating-hours').scrollIntoView({ block: 'start' }); });
+    const geometry = await inspect(() => ({ noOverflow: document.documentElement.scrollWidth <= innerWidth,
+      inputsLabeled: [...document.querySelectorAll('.operating-hours input')].every(node => document.querySelector(`label[for="${CSS.escape(node.id)}"]`)) }));
+    check(geometry.noOverflow && geometry.inputsLabeled);
+    const shot = await browser.send('Page.captureScreenshot', { format: 'png' });
+    writeFileSync(join(artifacts, name + '.png'), Buffer.from(shot.data, 'base64'), { mode: 0o600 });
+    captures.push({ path: `qa/artifacts/${scope}/${name}.png`, ...geometry });
+  }
+  async function focusPreservation() {
+    await enter('admin', true);
+    await button('운영 시간 수정');
+    await inspect(() => {
+      const node = document.querySelector('.operating-editor select');
+      Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(node, 'WEEKLY');
       node.dispatchEvent(new Event('change', { bubbles: true }));
-    }, fixture.floors[0].id);
-    await pointer('.space-accordion-item:first-child > .space-accordion-trigger');
-  }
-  await ready();
-}
-async function capture(name, width, dark) {
-  stage = 'capture-' + name;
-  await browser.send('Emulation.setDeviceMetricsOverride', { width, height: 1000, deviceScaleFactor: 1, mobile: false });
-  if (await inspect(() => document.documentElement.dataset.theme) !== (dark ? 'dark' : 'light')) await pointer('.theme-switch');
-  await inspect(async () => { await document.fonts.ready; document.querySelector('.operating-hours').scrollIntoView({ block: 'start' }); });
-  const geometry = await inspect(() => ({ noOverflow: document.documentElement.scrollWidth <= innerWidth,
-    inputsLabeled: [...document.querySelectorAll('.operating-hours input')].every(node => document.querySelector(`label[for="${CSS.escape(node.id)}"]`)) }));
-  check(geometry.noOverflow && geometry.inputsLabeled);
-  const shot = await browser.send('Page.captureScreenshot', { format: 'png' });
-  writeFileSync(join(artifacts, name + '.png'), Buffer.from(shot.data, 'base64'), { mode: 0o600 });
-  captures.push({ path: `qa/artifacts/F22/${name}.png`, ...geometry });
-}
-try {
-  mkdirSync(artifacts, { recursive: true, mode: 0o700 });
-  browser = await createBrowser(mkdtempSync(join(artifacts, 'chrome-')));
-  await browser.attach();
-  await browser.send('Page.enable');
-  await browser.send('Runtime.enable');
-  await browser.send('Network.enable');
-  await browser.send('Page.addScriptToEvaluateOnNewDocument', { source: `
-    window.__f22Events=[];
-    for(const type of ['focus','blur','keydown','keyup','click','submit']) {
-      window.addEventListener(type,event=>{
-        const row={type,key:event.key??null,tag:event.target?.tagName??null,
-          button:event.target?.tagName==='BUTTON'?event.target.textContent.trim().slice(0,40):null};
-        window.__f22Events.push(row); if(window.__f22Events.length>60)window.__f22Events.shift();
-      },true);
+    });
+    await pointer('.operating-day:nth-of-type(' + (weekDay + 1) + ') button', '24시간');
+    await inspect(day => {
+      const node = document.querySelector(`.operating-day:nth-of-type(${day + 1}) input`);
+      node.focus(); node.select();
+    }, weekDay);
+    await browser.send('Input.insertText', { text: '09:00' });
+    await inspect(() => { document.querySelector('.operating-hours').scrollIntoView({ block: 'start' }); window.scrollBy(0,80); });
+    const snapshot = await inspect(day => {
+      window.__ui05Node = document.querySelector('.operating-hours');
+      return { url: location.href, scroll: scrollY,
+        tab: document.querySelector('[role=tab][aria-selected=true]')?.textContent,
+        space: document.querySelector('.space-accordion-trigger[aria-expanded=true]')?.textContent,
+        draft: document.querySelector(`.operating-day:nth-of-type(${day + 1}) input`)?.value };
+    }, weekDay);
+    check(snapshot.draft === '09:00' && snapshot.tab === '공간');
+    const targets = await browser.send('Target.getTargets', {}, null);
+    const main = targets.targetInfos.find(target => target.url.startsWith('http://127.0.0.1:43122/admin/buildings'));
+    check(main);
+    const other = await browser.send('Target.createTarget', { url: 'about:blank' }, null);
+    async function roundTrip() {
+      const before = sessionGets;
+      await browser.send('Target.activateTarget', { targetId: other.targetId }, null);
+      await wait(() => inspect(() => document.visibilityState === 'hidden'));
+      await browser.send('Target.activateTarget', { targetId: main.targetId }, null);
+      await wait(() => sessionGets > before);
+      await inspect(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      return sessionGets - before;
     }
-  ` });
-  browser.listeners.set('Network.loadingFailed', event => { if (event.canceled) cancelled++; });
-  await browser.send('Fetch.enable', { patterns: [{ urlPattern: '*', requestStage: 'Request' }] });
-  browser.listeners.set('Fetch.requestPaused', async event => {
-    const url = new URL(event.request.url);
-    if (url.origin !== 'http://127.0.0.1:43122') return browser.send('Fetch.failRequest', { requestId: event.requestId, errorReason: 'BlockedByClient' });
-    if (!url.pathname.startsWith('/api/')) return browser.send('Fetch.continueRequest', { requestId: event.requestId });
-    try { await respond(event); } catch { failures.push('MOCK_ROUTE'); await browser.send('Fetch.failRequest', { requestId: event.requestId, errorReason: 'BlockedByClient' }); }
-  });
-  await browser.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
-  await enter('admin');
-  check(await inspect(() => document.querySelectorAll('[role=tab]').length === 4));
-  const before = writes.length;
-  flow = 'pointer-edit-cancel';
-  await button('운영 시간 수정');
-  await button('운영 시간 편집 취소');
-  check(writes.length === before);
-  flow = 'keyboard-edit-cancel';
-  await inspect(() => [...document.querySelectorAll('.operating-hours button')].find(node => node.textContent === '운영 시간 수정').focus());
-  // Let focus-triggered auth refresh finish before taking the current button.
-  await delay(150);
-  await ready();
-  await inspect(() => [...document.querySelectorAll('.operating-hours button')].find(node => node.textContent === '운영 시간 수정').focus());
-  const beforeKeys = sessionGets;
-  // Existing F20 Enter helper sends its character together with keyDown.
-  await browser.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r', unmodifiedText: '\r' });
-  await browser.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
-  await wait(() => inspect(() => !!document.querySelector('.operating-editor')));
-  await inspect(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-  observations.push({ keyboardSessionGets: sessionGets - beforeKeys, events: await inspect(() => window.__f22Events) });
-  check(writes.length === before);
-  await button('운영 시간 편집 취소');
-  await button(`${date} 휴무 등록`);
-  await ready();
-  check(policies.get(fixture.buildings[0].id).closures.includes(date));
-  await capture('admin-building-light-1440', 1440, false);
-  await enter('admin', true);
-  check(await inspect(() => document.querySelector('.operating-result').textContent.includes('휴무')));
-  await button('운영 시간 수정');
-  await inspect(() => {
-    const node = document.querySelector('.operating-editor select');
-    Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(node, 'WEEKLY');
-    node.dispatchEvent(new Event('change', { bubbles: true }));
-  });
-  await pointer('.operating-day:nth-of-type(' + (weekDay + 1) + ') button', '24시간');
-  conflict = true;
-  await button('운영 시간 저장');
-  await wait(() => inspect(() => document.querySelector('.operating-hours [role=alert]')?.textContent.includes('충돌')));
-  check(await inspect(() => !!document.querySelector('.operating-editor')));
-  await button('최신 운영 정보 다시 확인');
-  await ready();
-  await button('운영 시간 저장');
-  await ready();
-  await capture('admin-space-dark-360', 360, true);
-  await enter('member');
-  check(await inspect(() => ![...document.querySelectorAll('.operating-hours button')].some(node => node.textContent.includes('수정') || node.textContent.includes('휴무 등록'))));
-  await capture('member-building-dark-1440', 1440, true);
-  await enter('member', true);
-  hold = true;
-  await button('최신 운영 정보 다시 확인');
-  await wait(() => !!held);
-  await pointer('.space-accordion-item:nth-child(2) > .space-accordion-trigger');
-  try { await fulfill(held, policy(fixture.spaces[0].id)); } catch { /* canceled request */ }
-  await ready();
-  check(await inspect(() => !document.querySelector('.operating-editor')));
-  await capture('member-space-light-360', 360, false);
-  check(!browser.interceptionError && failures.length === 0 && apiForwarded === 0 && cancelled > 0);
-  observations.push({ cancelWritesZero: true, keyboardEnter: true, closureInheritance: true, conflictDraftPreserved: true,
-    memberReadOnly: true, targetChangeCancelled: true });
-  success = true;
-} catch (error) {
-  const diagnostics = browser ? await inspect(() => ({
-    focused: document.hasFocus(), editors: document.querySelectorAll('.operating-editor').length,
-    events: window.__f22Events,
-    buttons: [...document.querySelectorAll('.operating-hours button')].map(node => ({ text: node.textContent.trim(), disabled: node.disabled, visible: !!node.getClientRects().length })),
-    alerts: [...document.querySelectorAll('.operating-hours [role=alert]')].map(node => node.textContent),
-  })).catch(() => null) : null;
-  failures.push({ stage, flow, diagnostics, classification: error.name === 'AssertionError' ? 'ASSERTION' : error.message === 'SAFE_WAIT_TIMEOUT' ? 'WAIT_TIMEOUT' : 'ENVIRONMENT_OR_CDP' });
-  process.exitCode = 1;
-} finally {
-  if (browser) await browser.close();
-  writeFileSync(output, JSON.stringify({ feature: 'F22', attempt, startedAt, finishedAt: new Date().toISOString(), result: success ? 'PASS' : 'FAIL',
-    scope: 'isolated-synthetic-api-browser', retries: 0, apiForwarded, realApi: false, captures, observations, failures, cancelled }, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
-  console.log(JSON.stringify({ result: success ? 'PASS' : 'FAIL', failures, captures: captures.length }));
+    stage = 'focus-same-auth';
+    const requests = await roundTrip();
+    await ready();
+    const after = await inspect(day => ({ url: location.href, scroll: scrollY,
+      tab: document.querySelector('[role=tab][aria-selected=true]')?.textContent,
+      space: document.querySelector('.space-accordion-trigger[aria-expanded=true]')?.textContent,
+      draft: document.querySelector(`.operating-day:nth-of-type(${day + 1}) input`)?.value,
+      sameNode: window.__ui05Node === document.querySelector('.operating-hours') }), weekDay);
+    check(after.url === snapshot.url && after.scroll === snapshot.scroll && after.tab === snapshot.tab
+      && after.space === snapshot.space && after.draft === snapshot.draft && after.sameNode && writes.length === 0);
+    observations.push({ sameAuthPreserved: true, selectedSpaceTabDraftScrollPreserved: true, sessionRequests: requests, writes: 0 });
+    stage = 'focus-changed-account';
+    identity = 'member';
+    await roundTrip();
+    await wait(() => inspect(() => !window.__ui05Node.isConnected && !document.querySelector('.operating-editor')));
+    observations.push({ changedIdentityCleared: true });
+    await enter('admin', true);
+    await button('운영 시간 수정');
+    await inspect(() => { window.__ui05Node = document.querySelector('.operating-hours'); });
+    stage = 'focus-verification-error';
+    sessionFailure = true;
+    await roundTrip();
+    await wait(() => inspect(() => !window.__ui05Node.isConnected && !document.querySelector('.operating-editor')));
+    check(!browser.interceptionError && failures.length === 0 && apiForwarded === 0 && writes.length === 0);
+    observations.push({ failedVerificationCleared: true, apiForwarded: 0, databaseWrites: 0 });
+    await browser.send('Target.closeTarget', { targetId: other.targetId }, null);
+  }
+
+  try {
+    mkdirSync(artifacts, { recursive: true, mode: 0o700 });
+    mkdirSync(join(root, 'qa/reports', scope), { recursive: true });
+    browser = await createBrowser(mkdtempSync(join(artifacts, 'chrome-')));
+    await browser.attach();
+    await browser.send('Page.enable');
+    await browser.send('Runtime.enable');
+    await browser.send('Network.enable');
+    await browser.send('Page.addScriptToEvaluateOnNewDocument', { source: `
+      window.__f22Events=[];
+      for(const type of ['focus','blur','keydown','keyup','click','submit']) {
+        window.addEventListener(type,event=>{
+          const row={type,key:event.key??null,tag:event.target?.tagName??null,
+            button:event.target?.tagName==='BUTTON'?event.target.textContent.trim().slice(0,40):null};
+          window.__f22Events.push(row); if(window.__f22Events.length>60)window.__f22Events.shift();
+        },true);
+      }
+    ` });
+    browser.listeners.set('Network.loadingFailed', event => { if (event.canceled) cancelled++; });
+    await browser.send('Fetch.enable', { patterns: [{ urlPattern: '*', requestStage: 'Request' }] });
+    browser.listeners.set('Fetch.requestPaused', async event => {
+      const url = new URL(event.request.url);
+      if (url.origin !== 'http://127.0.0.1:43122') return browser.send('Fetch.failRequest', { requestId: event.requestId, errorReason: 'BlockedByClient' });
+      if (!url.pathname.startsWith('/api/')) return browser.send('Fetch.continueRequest', { requestId: event.requestId });
+      try { await respond(event); } catch { failures.push('MOCK_ROUTE'); await browser.send('Fetch.failRequest', { requestId: event.requestId, errorReason: 'BlockedByClient' }); }
+    });
+    await browser.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
+    if (scope === 'UI05') {
+      await focusPreservation();
+    } else {
+    await enter('admin');
+    check(await inspect(() => document.querySelectorAll('[role=tab]').length === 4));
+    const before = writes.length;
+    flow = 'pointer-edit-cancel';
+    await button('운영 시간 수정');
+    await button('운영 시간 편집 취소');
+    check(writes.length === before);
+    flow = 'keyboard-edit-cancel';
+    await inspect(() => [...document.querySelectorAll('.operating-hours button')].find(node => node.textContent === '운영 시간 수정').focus());
+    // Let focus-triggered auth refresh finish before taking the current button.
+    await delay(150);
+    await ready();
+    await inspect(() => [...document.querySelectorAll('.operating-hours button')].find(node => node.textContent === '운영 시간 수정').focus());
+    const beforeKeys = sessionGets;
+    // Existing F20 Enter helper sends its character together with keyDown.
+    await browser.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r', unmodifiedText: '\r' });
+    await browser.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+    await wait(() => inspect(() => !!document.querySelector('.operating-editor')));
+    await inspect(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    observations.push({ keyboardSessionGets: sessionGets - beforeKeys, events: await inspect(() => window.__f22Events) });
+    check(writes.length === before);
+    await button('운영 시간 편집 취소');
+    await button(`${date} 휴무 등록`);
+    await ready();
+    check(policies.get(fixture.buildings[0].id).closures.includes(date));
+    await capture('admin-building-light-1440', 1440, false);
+    await enter('admin', true);
+    check(await inspect(() => document.querySelector('.operating-result').textContent.includes('휴무')));
+    await button('운영 시간 수정');
+    await inspect(() => {
+      const node = document.querySelector('.operating-editor select');
+      Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(node, 'WEEKLY');
+      node.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    await pointer('.operating-day:nth-of-type(' + (weekDay + 1) + ') button', '24시간');
+    conflict = true;
+    await button('운영 시간 저장');
+    await wait(() => inspect(() => document.querySelector('.operating-hours [role=alert]')?.textContent.includes('충돌')));
+    check(await inspect(() => !!document.querySelector('.operating-editor')));
+    await button('최신 운영 정보 다시 확인');
+    await ready();
+    await button('운영 시간 저장');
+    await ready();
+    await capture('admin-space-dark-360', 360, true);
+    await enter('member');
+    check(await inspect(() => ![...document.querySelectorAll('.operating-hours button')].some(node => node.textContent.includes('수정') || node.textContent.includes('휴무 등록'))));
+    await capture('member-building-dark-1440', 1440, true);
+    await enter('member', true);
+    hold = true;
+    await button('최신 운영 정보 다시 확인');
+    await wait(() => !!held);
+    await pointer('.space-accordion-item:nth-child(2) > .space-accordion-trigger');
+    try { await fulfill(held, policy(fixture.spaces[0].id)); } catch { /* canceled request */ }
+    await ready();
+    check(await inspect(() => !document.querySelector('.operating-editor')));
+    await capture('member-space-light-360', 360, false);
+    check(!browser.interceptionError && failures.length === 0 && apiForwarded === 0 && cancelled > 0);
+    observations.push({ cancelWritesZero: true, keyboardEnter: true, closureInheritance: true, conflictDraftPreserved: true,
+      memberReadOnly: true, targetChangeCancelled: true });
+    }
+    success = true;
+  } catch (error) {
+    const diagnostics = browser ? await inspect(() => ({
+      focused: document.hasFocus(), editors: document.querySelectorAll('.operating-editor').length,
+      events: window.__f22Events,
+      buttons: [...document.querySelectorAll('.operating-hours button')].map(node => ({ text: node.textContent.trim(), disabled: node.disabled, visible: !!node.getClientRects().length })),
+      alerts: [...document.querySelectorAll('.operating-hours [role=alert]')].map(node => node.textContent),
+    })).catch(() => null) : null;
+    failures.push({ stage, flow, diagnostics, classification: error.name === 'AssertionError' ? 'ASSERTION' : error.message === 'SAFE_WAIT_TIMEOUT' ? 'WAIT_TIMEOUT' : 'ENVIRONMENT_OR_CDP' });
+    process.exitCode = 1;
+  } finally {
+    if (browser) await browser.close();
+    writeFileSync(output, JSON.stringify({ feature: scope, attempt, startedAt, finishedAt: new Date().toISOString(), result: success ? 'PASS' : 'FAIL',
+      scope: scope === 'UI05' ? 'window-focus-state-preservation' : 'isolated-synthetic-api-browser', retries: 0, apiForwarded, realApi: false, captures, observations, failures, cancelled }, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
+    console.log(JSON.stringify({ result: success ? 'PASS' : 'FAIL', failures, captures: captures.length }));
+  }
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  await runResourceBrowser({ attempt: Number(process.argv[2]) });
 }

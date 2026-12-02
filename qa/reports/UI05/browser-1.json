@@ -1,0 +1,30 @@
+{
+  "feature": "UI05",
+  "attempt": 1,
+  "startedAt": "2026-12-02T07:21:44.399Z",
+  "finishedAt": "2026-12-02T07:21:49.850Z",
+  "result": "PASS",
+  "scope": "window-focus-state-preservation",
+  "retries": 0,
+  "apiForwarded": 0,
+  "realApi": false,
+  "captures": [],
+  "observations": [
+    {
+      "sameAuthPreserved": true,
+      "selectedSpaceTabDraftScrollPreserved": true,
+      "sessionRequests": 1,
+      "writes": 0
+    },
+    {
+      "changedIdentityCleared": true
+    },
+    {
+      "failedVerificationCleared": true,
+      "apiForwarded": 0,
+      "databaseWrites": 0
+    }
+  ],
+  "failures": [],
+  "cancelled": 0
+}
