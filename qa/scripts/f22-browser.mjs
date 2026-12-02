@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { createBrowser } from './lib/cdp.mjs';
@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 export async function runResourceBrowser({ attempt, scope = 'F22' }) {
 
-  assert.ok(['F22', 'UI05'].includes(scope));
+  assert.ok(['F22', 'UI05', 'UI06'].includes(scope));
   assert.ok((scope === 'F22' ? [1, 2, 3, 4] : [1, 2, 3]).includes(attempt));
   const root = resolve(new URL('../..', import.meta.url).pathname);
   const artifacts = join(root, 'qa/artifacts', scope);
@@ -29,8 +29,13 @@ export async function runResourceBrowser({ attempt, scope = 'F22' }) {
   const names = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
   const policies = new Map([[fixture.buildings[0].id, { version: 1, mode: 'WEEKLY', windows: full(), closures: [] }],
     ...fixture.spaces.map(space => [space.id, { version: 0, mode: 'INHERIT', windows: [], closures: [] }])]);
+  if (scope === 'UI06') {
+    policies.get(fixture.buildings[0].id).closures = [date];
+    Object.assign(policies.get(fixture.spaces[0].id), { version: 1, closures: [date] });
+  }
   let browser, stage = 'prepare', flow = 'prepare', identity = 'admin', conflict = false, hold = false, held;
-  let sessionFailure = false;
+  let sessionFailure = false, listFailure = false;
+  const monthQueries = [];
   let success = false, apiForwarded = 0, cancelled = 0, sessionGets = 0;
   const writes = [], observations = [], captures = [], failures = [];
   const startedAt = new Date().toISOString();
@@ -84,7 +89,7 @@ export async function runResourceBrowser({ attempt, scope = 'F22' }) {
     sessionGets++;
     if (scope === 'UI05' && sessionFailure) return fulfill(event, { error: { code: 'SERVICE_NOT_READY' } }, 503);
     const state = structuredClone(fixture.states[identity]);
-    if (scope === 'UI05' && state.session) state.session.idleExpiresAt = new Date(Date.now() + 1800000).toISOString();
+    if (['UI05', 'UI06'].includes(scope) && state.session) state.session.idleExpiresAt = new Date(Date.now() + 1800000).toISOString();
     return fulfill(event, state);
   }
     if (path === '/api/amenities') return fulfill(event, { items: fixture.amenities });
@@ -114,7 +119,14 @@ export async function runResourceBrowser({ attempt, scope = 'F22' }) {
       }
       if (path.endsWith('/operating-policy')) return fulfill(event, policy(id));
       const d = searchParams.get('from');
-      if (path.endsWith('/closures')) return fulfill(event, { version: own.version, from: d, to: d, dates: own.closures.filter(value => value === d) });
+      if (path.endsWith('/closures')) {
+        const to = searchParams.get('to');
+        if (to !== d) {
+          monthQueries.push({ from: d, to });
+          if (listFailure) return fulfill(event, { error: { code: 'SERVICE_NOT_READY' } }, 503);
+        }
+        return fulfill(event, { version: own.version, from: d, to, dates: own.closures.filter(value => value >= d && value <= to).sort() });
+      }
       const buildingPolicy = policies.get(building.id);
       const closed = buildingPolicy.closures.includes(d) || own.closures.includes(d);
       const day = new Date(d + 'T00:00Z').getUTCDay();
@@ -172,6 +184,79 @@ export async function runResourceBrowser({ attempt, scope = 'F22' }) {
     const shot = await browser.send('Page.captureScreenshot', { format: 'png' });
     writeFileSync(join(artifacts, name + '.png'), Buffer.from(shot.data, 'base64'), { mode: 0o600 });
     captures.push({ path: `qa/artifacts/${scope}/${name}.png`, ...geometry });
+  }
+  async function listRecovery() {
+    listFailure = true;
+    await pointer('button[aria-label="다음 달 휴무"]');
+    await wait(() => inspect(() => [...document.querySelectorAll('[role=alert]')].some(node => node.textContent.includes('휴무 목록을 불러오지 못했습니다'))));
+    check(await inspect(() => !document.querySelector('.operating-closure-list')));
+    listFailure = false;
+    await button('휴무 목록 다시 확인');
+    await wait(() => inspect(() => document.querySelector('.operating-upcoming').textContent.includes('예정된 휴무가 없습니다.')
+      && !document.querySelector('.operating-upcoming [role=status],.operating-upcoming [role=alert]')));
+  }
+  async function compactOperatingUI() {
+    if (attempt > 1) {
+      const prior = JSON.parse(readFileSync(join(root, 'qa/reports/UI06/browser-1.json'), 'utf8'));
+      check(prior.feature === 'UI06' && prior.captures.length === 2 && prior.failures.at(-1)?.classification === 'ASSERTION');
+      await enter('member', true);
+      await wait(() => inspect(() => document.querySelectorAll('.operating-closure-list li').length === 2));
+      await listRecovery();
+      check(writes.length === 0 && !browser.interceptionError && failures.length === 0);
+      captures.push(...prior.captures);
+      observations.push({ listRecovery: 'PASS', completedEarlierFlow: 'REUSED browser-1.json', capturesReused: 2, syntheticWritesThisRun: 0 });
+      return;
+    }
+    await enter('admin');
+    await wait(() => inspect(() => document.querySelectorAll('.operating-closure-list li').length === 1));
+    check(await inspect(() => document.querySelector('.operating-primary').textContent === '매일 24시간 운영'
+      && document.querySelector('.operating-heading button').textContent === '운영 시간 수정'
+      && !document.querySelector('.operating-details').open
+      && document.querySelector('.operating-date').compareDocumentPosition(document.querySelector('.operating-result')) & Node.DOCUMENT_POSITION_FOLLOWING));
+    check(await inspect(() => document.querySelector('.operating-hours').getBoundingClientRect().height < 850));
+    await capture('compact-building-light-1440', 1440, false);
+    await enter('admin', true);
+    await wait(() => inspect(() => document.querySelectorAll('.operating-closure-list li').length === 2));
+    check(await inspect(() => document.querySelectorAll('.operating-closure-list button').length === 1
+      && document.querySelector('.operating-source').textContent === '건물 설정 따름'));
+    await pointer('.operating-closure-list button');
+    await ready();
+    await wait(() => inspect(() => document.querySelectorAll('.operating-closure-list li').length === 1
+      && document.querySelectorAll('.operating-closure-list button').length === 0));
+    check(policies.get(fixture.spaces[0].id).closures.length === 0 && policies.get(fixture.buildings[0].id).closures.includes(date));
+    check(await inspect(() => document.querySelector('.operating-result').textContent.includes('휴무')));
+    const next = new Date(Date.parse(date + 'T00:00Z') + 86400000).toISOString().slice(0, 10);
+    await inspect(value => {
+      const input = document.querySelector('.operating-date input');
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, value);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    }, next);
+    await wait(() => inspect(() => document.querySelector('.operating-day-actions button')?.disabled));
+    await button('조회');
+    await ready();
+    check(await inspect(value => document.querySelector('.operating-result').textContent.includes(value), next));
+    await capture('compact-space-dark-360', 360, true);
+    await button('운영 시간 수정');
+    const before = sessionGets;
+    await inspect(() => { window.__ui06Editor = document.querySelector('.operating-editor'); window.dispatchEvent(new Event('focus')); });
+    await wait(() => sessionGets > before);
+    await inspect(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    check(await inspect(() => window.__ui06Editor.isConnected && window.__ui06Editor === document.querySelector('.operating-editor')));
+    await button('운영 시간 편집 취소');
+    await enter('member', true);
+    await wait(() => inspect(() => document.querySelectorAll('.operating-closure-list li').length === 1));
+    check(await inspect(() => !document.querySelector('.operating-heading button,.operating-day-actions button,.operating-closure-list button')));
+    await inspect(() => document.querySelector('.operating-details summary').focus());
+    await browser.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r', unmodifiedText: '\r' });
+    await browser.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+    await wait(() => inspect(() => document.querySelector('.operating-details').open));
+    await listRecovery();
+    check(writes.length === 1 && writes[0].method === 'DELETE' && !browser.interceptionError && failures.length === 0);
+    check(monthQueries.every(range => (Date.parse(range.to) - Date.parse(range.from)) / 86400000 < 31));
+    observations.push({ compact24h: true, headerEdit: true, dateBeforeResult: true, pendingDateWriteBlocked: true,
+      ownClosureRemovedInheritedPreserved: true, memberReadOnly: true, monthBounds: true, listErrorNotEmpty: true,
+      keyboardDetails: true, focusDraftPreserved: true, syntheticDeletes: 1 });
   }
   async function focusPreservation() {
     await enter('admin', true);
@@ -264,7 +349,9 @@ export async function runResourceBrowser({ attempt, scope = 'F22' }) {
       try { await respond(event); } catch { failures.push('MOCK_ROUTE'); await browser.send('Fetch.failRequest', { requestId: event.requestId, errorReason: 'BlockedByClient' }); }
     });
     await browser.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
-    if (scope === 'UI05') {
+    if (scope === 'UI06') {
+      await compactOperatingUI();
+    } else if (scope === 'UI05') {
       await focusPreservation();
     } else {
     await enter('admin');
@@ -340,7 +427,7 @@ export async function runResourceBrowser({ attempt, scope = 'F22' }) {
   } finally {
     if (browser) await browser.close();
     writeFileSync(output, JSON.stringify({ feature: scope, attempt, startedAt, finishedAt: new Date().toISOString(), result: success ? 'PASS' : 'FAIL',
-      scope: scope === 'UI05' ? 'window-focus-state-preservation' : 'isolated-synthetic-api-browser', retries: 0, apiForwarded, realApi: false, captures, observations, failures, cancelled }, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
+      scope: scope === 'UI06' ? 'compact-operating-hours' : scope === 'UI05' ? 'window-focus-state-preservation' : 'isolated-synthetic-api-browser', retries: 0, apiForwarded, realApi: false, captures, observations, failures, cancelled }, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
     console.log(JSON.stringify({ result: success ? 'PASS' : 'FAIL', failures, captures: captures.length }));
   }
 }

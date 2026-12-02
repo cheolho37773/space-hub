@@ -145,13 +145,60 @@ export function parseOperatingPolicy(value: unknown, target: OperatingTarget): O
 }
 
 export function parseClosures(value: unknown, date: string): Closures {
+  return parseClosureRange(value, date, date);
+}
+
+export function parseClosureRange(value: unknown, from: string, to: string): Closures {
   const closures = row(value);
   exact(closures, ['version', 'from', 'to', 'dates']);
-  if (closures.from !== date || closures.to !== date || !Array.isArray(closures.dates)
-    || closures.dates.length > 1 || closures.dates.some((item) => item !== date)) {
+  const days = (Date.parse(to) - Date.parse(from)) / 86400000 + 1;
+  if (!validOperatingDate(from) || !validOperatingDate(to) || days < 1 || days > 31
+    || closures.from !== from || closures.to !== to || !Array.isArray(closures.dates)
+    || closures.dates.length > days || closures.dates.some((item, index, dates) => !validOperatingDate(item)
+      || item < from || item > to || index > 0 && String(dates[index - 1]) >= item)) {
     throw new Error('Invalid closures');
   }
-  return { version: version(closures.version), from: date, to: date, dates: closures.dates as string[] };
+  return { version: version(closures.version), from, to, dates: closures.dates as string[] };
+}
+
+export function shiftOperatingMonth(month: string, delta: number): string {
+  if (!/^\d{4}-(?:0[1-9]|1[0-2])$/.test(month) || !validOperatingDate(month + '-01') || ![-1, 1].includes(delta)) {
+    throw new Error('Invalid month');
+  }
+  const date = new Date(month + '-01T00:00:00Z');
+  date.setUTCMonth(date.getUTCMonth() + delta);
+  const next = date.toISOString().slice(0, 7);
+  if (!validOperatingDate(next + '-01')) throw new Error('Invalid month');
+  return next;
+}
+
+export function operatingMonthRange(month: string, today = koreanToday()) {
+  if (!validOperatingDate(today) || !/^\d{4}-(?:0[1-9]|1[0-2])$/.test(month)
+    || !validOperatingDate(month + '-01') || month < today.slice(0, 7)) throw new Error('Invalid month');
+  const end = new Date(month + '-01T00:00:00Z');
+  end.setUTCMonth(end.getUTCMonth() + 1);
+  end.setUTCDate(0);
+  return { from: month === today.slice(0, 7) ? today : month + '-01', to: end.toISOString().slice(0, 10) };
+}
+
+export type UpcomingClosure = { date: string; inherited: boolean };
+export async function loadUpcomingClosures(target: OperatingTarget, admin: boolean, policy: OperatingPolicy,
+  month: string, signal: AbortSignal, transport: AuthTransport = fetch): Promise<UpcomingClosure[]> {
+  const { from, to } = operatingMonthRange(month);
+  const base = `/api${admin ? '/admin' : ''}/buildings/${target.buildingId}`;
+  const path = target.scope === 'SPACE' ? `${base}/floors/${target.floorId}/spaces/${target.targetId}` : base;
+  const read = async (path: string) => {
+    const response = await authResponse((_path, init) => transport(`${path}/closures?from=${from}&to=${to}`, init), '', { method: 'GET', signal });
+    if (response.status !== 200) throw new Error('Invalid closure response');
+    return parseClosureRange(await response.json(), from, to);
+  };
+  const [own, building] = await Promise.all([read(path), target.scope === 'SPACE' ? read(base) : Promise.resolve(null)]);
+  if (own.version !== policy.version || building && building.version !== policy.buildingPolicy.version) {
+    throw new Error('Inconsistent closure versions');
+  }
+  return [...own.dates.map(date => ({ date, inherited: false })),
+    ...(building?.dates ?? []).map(date => ({ date, inherited: true }))]
+    .sort((a, b) => a.date.localeCompare(b.date) || Number(a.inherited) - Number(b.inherited));
 }
 
 export function parseAvailability(value: unknown, date: string): Availability {
@@ -419,5 +466,12 @@ export class OperatingController {
       }
     }
     return this.write(`closures/${this.view.date}`, closed ? 'PUT' : 'DELETE', { expectedVersion: this.view.policy.version }, false);
+  }
+
+  async removeClosure(date: string): Promise<boolean> {
+    if (!this.allowed(true) || this.view.busy || this.view.blocked || this.view.draft || !validOperatingDate(date)) return false;
+    await this.load(date);
+    if (this.view.date !== date || this.view.message || !this.view.availability || !this.view.closures?.dates.includes(date)) return false;
+    return this.closure(false);
   }
 }

@@ -282,12 +282,12 @@ test('F22 주간입력·상속/교집합·휴무실제결과·한국표준시 �
     const summary = renderToStaticMarkup(createElement(ui.OperatingSummary, { policy: initialPolicy(), availability: {
       ...available(date), days: [{ date, intervals: [], reason: 'CLOSED' }],
     } }));
-    assert.match(summary, /건물 설정 상속/);
-    assert.match(summary, /Asia\/Seoul/);
+    assert.match(summary, /건물 설정 따름/);
+    assert.match(summary, /매일 24시간 운영/);
     assert.match(summary, /24:00/);
-    assert.match(summary, /휴무/);
-    assert.match(summary, /겹치는 구간/);
-    assert.match(summary, /예약·점검과의 충돌은 확인하지 않습니다/);
+    assert.match(summary, /요일별 시간 보기/);
+    assert.doesNotMatch(summary, /공간의 실제 운영 시간/);
+    assert.doesNotMatch(summary, /예약·점검과의 충돌/);
     assert.doesNotMatch(summary, /<button|<input|targetId|expectedVersion|33333333|개발 단계/);
     const editor = renderToStaticMarkup(createElement(ui.OperatingEditor, { draft: { mode: 'WEEKLY', windows: fullWeek },
       scope: 'SPACE', disabled: false, onChange: () => {} }));
