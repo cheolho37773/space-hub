@@ -279,7 +279,7 @@ test('UI03 SPACE 삭제는부모건수0/공간1·경로관계·204본문없음·
   controller.dispose();
 });
 
-test('UI03 4탭/기본구획·층row아래accordion은header안작업버튼0·초기폼0·평문을 유지한다', async () => {
+test('UI07 5탭/기본구획·층row아래accordion은header안작업버튼0·초기폼0·평문을 유지한다', async () => {
   const vite = await createServer({ configFile: false, appType: 'custom', cacheDir: '.cache/ui03/ssr',
     server: { middlewareMode: true, ws: false, watch: null } });
   const parent = new BuildingsController(session(), true);
@@ -288,7 +288,7 @@ test('UI03 4탭/기본구획·층row아래accordion은header안작업버튼0·�
     const floors = await vite.ssrLoadModule('/src/features/buildings/FloorPages.tsx') as typeof import('../src/features/buildings/FloorPages.tsx');
     const { AuthProvider } = await vite.ssrLoadModule('/src/features/auth/AuthProvider.tsx') as typeof import('../src/features/auth/AuthProvider.tsx');
     const markup = renderToStaticMarkup(createElement(AuthProvider, null, createElement(pages.ManagedBuildingDetail, { building, controller: parent, writable: true, view: parent.getSnapshot() })));
-    assert.equal((markup.match(/role="tab"/g) || []).length, 4);
+    assert.equal((markup.match(/role="tab"/g) || []).length, 5);
     for (const title of ['건물 정보', '운영 관리', '전체 층 활성화', '건물 삭제']) assert.ok(markup.includes(title));
     assert.equal((markup.match(/class="resource-basic-card"/g) || []).length, 2);
     assert.equal((markup.match(/<dt>주소<\/dt>/g) || []).length, 1);
@@ -296,7 +296,12 @@ test('UI03 4탭/기본구획·층row아래accordion은header안작업버튼0·�
     assert.doesNotMatch(markup, /<h3>주소·위치 안내|resource-delete-card/);
     assert.match(markup, /운영 시간·휴무/);
     assert.doesNotMatch(markup, /aria-label="운영 시간 편집"|activationReason|<dialog/);
-    assert.equal(pages.buildingTabIndex(0, 'ArrowLeft'), 3);
+    assert.equal(pages.buildingTabIndex(0, 'ArrowLeft'), 4);
+    assert.equal(pages.buildingTabIndex(4, 'ArrowRight'), 0);
+    assert.equal(pages.buildingTabIndex(0, 'End'), 4);
+    assert.equal(pages.buildingTabIndex(4, 'Home'), 0);
+    assert.doesNotMatch(markup, /class="operating-hours/);
+    assert.match(markup, /운영 시간·휴무 관리/);
     const row = renderToStaticMarkup(createElement(floors.FloorItem, {
       floor: { ...floor, name: '<img src=x>' }, admin: true, busy: false, expanded: true, panelId: 'synthetic-detail', onToggle: () => {},
     }, createElement('button', { type: 'button' }, '상세 동작')));
@@ -312,4 +317,30 @@ test('UI03 4탭/기본구획·층row아래accordion은header안작업버튼0·�
     parent.dispose();
     await vite.close();
   }
+});
+
+
+test('UI07 페이지 밖 비활성 공간 직접 조회·더보기·최신 부모 버전·폐기 시 취소', async () => {
+  const signals: AbortSignal[] = [];
+  const parents: number[] = [];
+  const controller = new SpacesController(session(), building, null, true, async (path, init) => {
+    signals.push(init.signal!);
+    if (path === '/api/amenities') return Response.json({ items: amenities });
+    if (path.endsWith(`/spaces/${space.id}`)) return Response.json({ space });
+    if (path.includes('/spaces?')) return Response.json({ items: [], nextCursor: path.includes('cursor=') ? null : 'next-page' });
+    if (path.endsWith(`/floors/${floor.id}`)) return Response.json({ floor });
+    if (path.includes('/floors?')) return Response.json({ items: [other], nextCursor: null });
+    return Response.json({ building: { ...building, version: 2 } });
+  }, value => parents.push((value as ManagedBuilding).version));
+  await controller.refresh(floor.id);
+  assert.equal(controller.getSnapshot().items?.length, 0);
+  await controller.select(space.id);
+  assert.equal(controller.getSnapshot().selected?.id, space.id);
+  assert.equal((controller.getSnapshot().selected as ManagedSpace).status, 'INACTIVE');
+  assert.equal(parents.at(-1), 2);
+  await controller.load('ALL', true);
+  assert.equal(controller.getSnapshot().nextCursor, null);
+  assert.equal(controller.getSnapshot().selected, null);
+  controller.dispose();
+  assert.ok(signals.every(signal => signal.aborted));
 });

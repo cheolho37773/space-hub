@@ -72,3 +72,5 @@
 - 제한 계정 테스트 대역은 access만 바꾸지 말고 회원 상태·강제 변경 flag/expiry·assurance·MFA/fresh 조합을 실제 strict parser 계약과 함께 대조한다. 실패하면 통과 항목 대신 해당 대역 항목만 보완·재검증한다. [F19 근거](../docs/lessons-learned.md#f19-fixture-01-제한-계정-대역은-전체-상태-조합을-유지)
 - 공통 CSS 재사용 시 직접 자식 구조·grid/flex 열·긴 이름 옆 배지 수축·모바일 override를 대조한다. 시각 표시의 명시 시간대도 첫 검사 전에 확인한다. 동작/SSR과 시각 검토를 구분하고 스타일 결함은 scoped 수정 후 영향만 확인한다. [F16 grid 교훈](../docs/lessons-learned.md#f16-dl-grid-01-공통-스타일을-재사용할-때-직접-자식-구조-확인)·[F18 표시/관측 교훈](../docs/lessons-learned.md#f18-lock-deadline-01-리소스-잠금-대기-뒤-인증-기한-재확인)
 - 새 리소스/UNIQUE 잠금 대기 뒤 현재 시각의 세션·MFA 기한 재검사를 검토한다. 첫 시간 경계 검사 전에 합성 기한/대기와 실제 DB·transaction timeout을 대조하고 제품 제한을 완화해 테스트를 통과시키지 않는다. [F18 시간 경계 교훈](../docs/lessons-learned.md#f18-lock-deadline-01-리소스-잠금-대기-뒤-인증-기한-재확인)
+
+- CSS 속성 치환은 값만 검색하지 않고 대상 선택자를 포함해 한정한다. 같은 값의 무관한 선택자가 바뀌지 않았는지 diff로 확인한다([UI07 근거](../docs/lessons-learned.md#ui07-css-01--같은-속성의-일괄-치환은-선택자까지-한정)).

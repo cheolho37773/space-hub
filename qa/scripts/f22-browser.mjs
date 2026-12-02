@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 export async function runResourceBrowser({ attempt, scope = 'F22' }) {
 
-  assert.ok(['F22', 'UI05', 'UI06'].includes(scope));
+  assert.ok(['F22', 'UI05', 'UI06', 'UI07'].includes(scope));
   assert.ok((scope === 'F22' ? [1, 2, 3, 4] : [1, 2, 3]).includes(attempt));
   const root = resolve(new URL('../..', import.meta.url).pathname);
   const artifacts = join(root, 'qa/artifacts', scope);
@@ -89,7 +89,7 @@ export async function runResourceBrowser({ attempt, scope = 'F22' }) {
     sessionGets++;
     if (scope === 'UI05' && sessionFailure) return fulfill(event, { error: { code: 'SERVICE_NOT_READY' } }, 503);
     const state = structuredClone(fixture.states[identity]);
-    if (['UI05', 'UI06'].includes(scope) && state.session) state.session.idleExpiresAt = new Date(Date.now() + 1800000).toISOString();
+    if (['UI05', 'UI06', 'UI07'].includes(scope) && state.session) state.session.idleExpiresAt = new Date(Date.now() + 1800000).toISOString();
     return fulfill(event, state);
   }
     if (path === '/api/amenities') return fulfill(event, { items: fixture.amenities });
@@ -184,6 +184,78 @@ export async function runResourceBrowser({ attempt, scope = 'F22' }) {
     const shot = await browser.send('Page.captureScreenshot', { format: 'png' });
     writeFileSync(join(artifacts, name + '.png'), Buffer.from(shot.data, 'base64'), { mode: 0o600 });
     captures.push({ path: `qa/artifacts/${scope}/${name}.png`, ...geometry });
+  }
+  async function selectValue(name, value) {
+    await inspect((name, value) => {
+      const node = document.querySelector(`[name="${name}"]`);
+      Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(node, value);
+      node.dispatchEvent(new Event('change', { bubbles: true }));
+    }, name, value);
+  }
+  async function centralOperatingUI() {
+    flow = 'central-building-entry';
+    identity = 'admin';
+    await browser.send('Page.navigate', { url: 'http://127.0.0.1:43122/admin/buildings' });
+    await browser.send('Page.bringToFront');
+    await pointer('.building-list-row');
+    await wait(() => inspect(() => document.querySelectorAll('[role=tab]').length === 5));
+    check(await inspect(() => !document.querySelector('.operating-hours')));
+    await pointer('button', '운영 시간·휴무 관리');
+    await ready();
+    check(await inspect(() => document.querySelector('[role=tab][aria-selected=true]').textContent === '운영 시간·휴무'
+      && document.querySelector('[name=operatingScope]').value === 'BUILDING'));
+    await capture('central-building-light-1440', 1440, false);
+    check(await inspect(() => document.querySelector('[name=operatingScope]').getBoundingClientRect().height >= 44));
+    if (attempt >= 2) {
+      check(await inspect(() => new Set([...document.querySelectorAll('[role=tab]')].map(node => node.getBoundingClientRect().top)).size === 1));
+      await selectValue('operatingScope', 'SPACE');
+      await selectValue('operatingFloor', fixture.floors[0].id);
+      await wait(() => inspect(() => document.querySelector('[name=operatingSpace]')?.options.length === 3));
+      await selectValue('operatingSpace', fixture.spaces[1].id);
+      await ready();
+      await capture('central-space-dark-360', 360, true);
+      check(await inspect(() => [...document.querySelectorAll('.operating-policy-panel select')].every(node => node.getBoundingClientRect().height >= 44)));
+      observations.push({ layoutOnly: true, selectsMin44: true, noApiForwarded: apiForwarded === 0 });
+      return;
+    }
+    flow = 'space-shortcut';
+    await pointer('[role=tab]', '공간');
+    await wait(() => inspect(() => document.querySelector('[name=spaceFloorId]')?.options.length === 2));
+    await selectValue('spaceFloorId', fixture.floors[0].id);
+    await pointer('.space-accordion-item:first-child > .space-accordion-trigger');
+    await pointer('button', '이 공간 운영 설정');
+    await ready();
+    check(await inspect(id => document.querySelector('[name=operatingSpace]').value === id
+      && document.querySelectorAll('.operating-hours').length === 1, fixture.spaces[0].id));
+    await selectValue('operatingSpace', fixture.spaces[1].id);
+    await ready();
+    check(await inspect(() => document.querySelector('.operating-target-name').textContent.includes('합성 공간 2')));
+    flow = 'focus-draft';
+    await button('운영 시간 수정');
+    const before = sessionGets;
+    await inspect(() => { window.__ui07Editor = document.querySelector('.operating-editor'); window.dispatchEvent(new Event('focus')); });
+    await wait(() => sessionGets > before);
+    await inspect(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    check(await inspect(() => window.__ui07Editor.isConnected && window.__ui07Editor === document.querySelector('.operating-editor')));
+    await button('운영 시간 편집 취소');
+    await capture('central-space-dark-360', 360, true);
+    flow = 'target-switch-clears-draft';
+    await button('운영 시간 수정');
+    await selectValue('operatingScope', 'BUILDING');
+    await ready();
+    check(await inspect(() => !document.querySelector('.operating-editor') && document.querySelector('.operating-target-name').textContent.includes('건물 기본 설정')));
+    flow = 'tab-keyboard';
+    await inspect(() => document.querySelector('[role=tab][aria-selected=true]').focus());
+    await browser.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Home', code: 'Home', windowsVirtualKeyCode: 36 });
+    await browser.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Home', code: 'Home', windowsVirtualKeyCode: 36 });
+    await wait(() => inspect(() => document.querySelector('[role=tab][aria-selected=true]').textContent === '기본 정보'));
+    check(await inspect(() => !document.querySelector('.operating-hours')));
+    flow = 'member-readonly';
+    await enter('member', true);
+    check(await inspect(() => !document.querySelector('[name=operatingScope],.operating-heading button,.operating-day-actions button')));
+    check(writes.length === 0 && apiForwarded === 0 && !browser.interceptionError);
+    observations.push({ centralTab: true, shortcutTarget: true, switchTarget: true, keyboard: true,
+      noDuplicateForms: true, focusDraft: true, memberReadonly: true, realDatabaseWrites: 0 });
   }
   async function listRecovery() {
     listFailure = true;
@@ -349,7 +421,9 @@ export async function runResourceBrowser({ attempt, scope = 'F22' }) {
       try { await respond(event); } catch { failures.push('MOCK_ROUTE'); await browser.send('Fetch.failRequest', { requestId: event.requestId, errorReason: 'BlockedByClient' }); }
     });
     await browser.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
-    if (scope === 'UI06') {
+    if (scope === 'UI07') {
+      await centralOperatingUI();
+    } else if (scope === 'UI06') {
       await compactOperatingUI();
     } else if (scope === 'UI05') {
       await focusPreservation();

@@ -200,13 +200,14 @@ function SpaceTransition({ space, busy, blocked, controller, onCancel }: {
     </div>
   </form>;
 }
-function SpaceScope({ building, floor, admin, parentWritable, controller, view }: {
+function SpaceScope({ building, floor, admin, parentWritable, controller, view, onOperating }: {
   building: Building | ManagedBuilding;
   floor: Floor;
   admin: boolean;
   parentWritable: boolean;
   controller: SpacesController;
   view: SpaceView;
+  onOperating?: (space: Space) => void;
 }) {
   const session = useAuth();
   const id = useId();
@@ -289,13 +290,15 @@ function SpaceScope({ building, floor, admin, parentWritable, controller, view }
             space={view.selected}
             admin={admin}
           />
-          <OperatingHours
+          {admin ? <Button className="button--secondary" disabled={view.busy || !onOperating}
+            onClick={() => { if (view.selected) onOperating?.(view.selected); }}
+          >이 공간 운영 설정</Button> : <OperatingHours
             key={view.selected.id}
             target={{ scope: 'SPACE', buildingId: view.selected.buildingId,
               floorId: view.selected.floorId, targetId: view.selected.id }}
             admin={admin}
             onChanged={() => { void controller.select(space.id); }}
-          />
+          />}
           <SpacePhotos
             space={view.selected}
             admin={admin}
@@ -387,12 +390,13 @@ function SpaceScope({ building, floor, admin, parentWritable, controller, view }
     />}
   </div>;
 }
-export function SpacesPanel({ building, admin = false, parentWritable = true, onParentRefresh, onParentMissing }: {
+export function SpacesPanel({ building, admin = false, parentWritable = true, onParentRefresh, onParentMissing, onOperating }: {
   building: Building | ManagedBuilding;
   admin?: boolean;
   parentWritable?: boolean;
   onParentRefresh?: (building: Building | ManagedBuilding) => void;
   onParentMissing?: () => void;
+  onOperating?: (space: Space) => void;
 }) {
   const session = useAuth();
   const [controller] = useState(() => new SpacesController(
@@ -465,6 +469,7 @@ export function SpacesPanel({ building, admin = false, parentWritable = true, on
       parentWritable={parentWritable}
       controller={controller}
       view={view}
+      onOperating={onOperating}
     />}
   </div>;
 }
