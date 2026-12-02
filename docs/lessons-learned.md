@@ -356,3 +356,7 @@ F22 API1은 검증 준비 뒤 도구 승인 대기 중5분 proof가 만료됐다
 ## F22-FLOOR-PREP-01 — 스크립트 작성 경로와 실행 cwd 재확인
 
 backend cwd에서 backend/scripts 경로로 쓰려다 파일 생성 실패 후 MODULE_NOT_FOUND가 발생했다. 원래 저장소의 절대 경로로 파일을 작성한 뒤 backend cwd의 scripts 경로로 실행해 보존 기준 기록2차를 통과했다. DB 연결/변경 전 준비 실패였으며 별도 DB를 만들지 않았다. 기존 implement-feature의 F06 cwd/편집 성공 확인 규칙을 재사용한다. 이번 증거는 [F22-FLOOR QA 기록](../qa/reports/F22-FLOOR/runs.md)이며 동일 오류에 새 재시도 예산을 만들지 않았다.
+
+## UI08-READY-01 — 공개 페이지 SSR과 비동기 조회 후 키보드 준비
+
+공개 건물 상세 SSR도 하위 OperatingHours가 useAuth를 사용하므로 AuthProvider가 필요하다. 준비 누락을 보완한 해당 SSR만2차 통과했다. 브라우저2차는 층 조회 중 버튼 disabled 뒤 blur되어 Space가 BODY로 전달된 것을 이벤트로 확인했다. 활성 버튼/실제 포커스를 확인한 뒤 native Space 접기만3차 검증해 통과했다. 클릭·Enter·캡처는2차 증거를 재사용했다. [원본](../qa/reports/UI08/runs.md).

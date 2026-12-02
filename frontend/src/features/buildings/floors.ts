@@ -22,7 +22,7 @@ export type FloorPage = {
 };
 export type FloorView = {
   page: FloorPage | null;
-  selected: ManagedFloor | null;
+  selected: Floor | ManagedFloor | null;
   busy: boolean;
   needsReload: boolean;
   parentChanged: boolean;
@@ -246,14 +246,14 @@ export class FloorsController {
   }
 
   async select(id: string): Promise<void> {
-    if (!this.admin || !this.available() || this.view.busy || !uuid.test(id)) {
+    if (!this.available() || this.view.busy || !uuid.test(id)) {
       return;
     }
     const run = this.begin();
     this.update({ ...this.view, selected: null, busy: true, message: '' });
     try {
       const response = object(await this.send(`${this.prefix()}/${id}`, run.signal));
-      const floor = parseFloor(response.floor, this.building.id, true) as ManagedFloor;
+      const floor = parseFloor(response.floor, this.building.id, this.admin);
       if (floor.id !== id) {
         throw new Error('Invalid selected floor');
       }
@@ -275,7 +275,7 @@ export class FloorsController {
 
   async transition(reason: string): Promise<boolean> {
     const selected = this.view.selected;
-    if (!selected || !this.available(true) || this.view.busy || this.view.needsReload
+    if (!selected || !('status' in selected) || !this.available(true) || this.view.busy || this.view.needsReload
       || this.view.parentChanged || buildingReasonError(reason)) {
       return false;
     }
