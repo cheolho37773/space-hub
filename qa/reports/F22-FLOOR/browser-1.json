@@ -1,0 +1,36 @@
+{
+  "feature": "F22-FLOOR",
+  "attempt": 1,
+  "startedAt": "2026-12-02T09:53:33.155Z",
+  "finishedAt": "2026-12-02T09:53:34.923Z",
+  "result": "PASS",
+  "scope": "isolated-synthetic-api-browser",
+  "retries": 0,
+  "apiForwarded": 0,
+  "realApi": false,
+  "captures": [
+    {
+      "path": "qa/artifacts/F22-FLOOR/floor-policy-light-1440.png",
+      "noOverflow": true,
+      "inputsLabeled": true
+    },
+    {
+      "path": "qa/artifacts/F22-FLOOR/space-floor-inherit-dark-360.png",
+      "noOverflow": true,
+      "inputsLabeled": true
+    }
+  ],
+  "observations": [
+    {
+      "floorSelector": true,
+      "basicShortcutRemoved": true,
+      "inheritedSources": true,
+      "onlyOwnDelete": true,
+      "otherFloorIsolated": true,
+      "spaceFollowsFloor": true,
+      "memberReadonly": true
+    }
+  ],
+  "failures": [],
+  "cancelled": 7
+}

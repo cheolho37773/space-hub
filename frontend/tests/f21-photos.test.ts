@@ -109,7 +109,7 @@ test('F21 receiver: 목록·공간·내용·업로드 transport는 수신자 없
   }
 });
 
-test('F21 exact6 DTO와 URL·순서·파일·삭제 impact9 경계를 거절한다', () => {
+test('F21 exact6 DTO와 URL·순서·파일·삭제 impact13 경계를 거절한다', () => {
   assert.deepEqual(parsePhoto(photo(), prefix), photo());
   for (const patch of [{ contentUrl: `https://evil.invalid${photo().contentUrl}` }, { contentUrl: `${photo().contentUrl}?x=1` },
     { contentUrl: photo().contentUrl.replace(space.floorId, space.id) }, { originalName: 'private' }, { width: 2049 }, { position: 5 }]) {
@@ -121,7 +121,7 @@ test('F21 exact6 DTO와 URL·순서·파일·삭제 impact9 경계를 거절한�
   assert.ok(photoFileError(new File(['x'], 'x.svg', { type: 'image/svg+xml' })));
   assert.ok(photoFileError(new File([new Uint8Array(5_000_001)], 'x.png', { type: 'image/png' })));
   const preview = { target: { kind: 'SPACE', id: space.id, name: space.name, version: 1 },
-    impact: { buildings: 0, floors: 0, spaces: 1, spaceAmenityLinks: 0, spacePhotos: 2,
+    impact: { buildings: 0, floors: 0, spaces: 1, spaceAmenityLinks: 0, spacePhotos: 2, operatingPolicies: 0, operatingWindows: 0, operatingClosures: 0, operatingPolicyEvents: 0,
       buildingEvents: 0, floorEvents: 0, spaceEvents: 0, hasRelatedData: true }, confirmationToken: 'synthetic', expiresAt: '2030-01-01T00:00:00Z' };
   assert.equal(parseDeletionPreview(preview, 'SPACE', space.id).impact.spacePhotos, 2);
   const { spacePhotos, ...old } = preview.impact;

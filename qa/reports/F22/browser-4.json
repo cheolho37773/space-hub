@@ -1,0 +1,140 @@
+{
+  "feature": "F22",
+  "attempt": 4,
+  "startedAt": "2026-12-02T02:10:00.695Z",
+  "finishedAt": "2026-12-02T02:10:03.037Z",
+  "result": "PASS",
+  "scope": "isolated-synthetic-api-browser",
+  "retries": 0,
+  "apiForwarded": 0,
+  "realApi": false,
+  "captures": [
+    {
+      "path": "qa/artifacts/F22/admin-building-light-1440.png",
+      "noOverflow": true,
+      "inputsLabeled": true
+    },
+    {
+      "path": "qa/artifacts/F22/admin-space-dark-360.png",
+      "noOverflow": true,
+      "inputsLabeled": true
+    },
+    {
+      "path": "qa/artifacts/F22/member-building-dark-1440.png",
+      "noOverflow": true,
+      "inputsLabeled": true
+    },
+    {
+      "path": "qa/artifacts/F22/member-space-light-360.png",
+      "noOverflow": true,
+      "inputsLabeled": true
+    }
+  ],
+  "observations": [
+    {
+      "keyboardSessionGets": 0,
+      "events": [
+        {
+          "type": "focus",
+          "key": null,
+          "tag": null,
+          "button": null
+        },
+        {
+          "type": "focus",
+          "key": null,
+          "tag": "BUTTON",
+          "button": "합성 운영 시간 건물합성 주소 · 실제 장소 아님운영 중"
+        },
+        {
+          "type": "click",
+          "key": null,
+          "tag": "BUTTON",
+          "button": "합성 운영 시간 건물합성 주소 · 실제 장소 아님운영 중"
+        },
+        {
+          "type": "blur",
+          "key": null,
+          "tag": "BUTTON",
+          "button": "합성 운영 시간 건물합성 주소 · 실제 장소 아님운영 중"
+        },
+        {
+          "type": "focus",
+          "key": null,
+          "tag": "BUTTON",
+          "button": "운영 시간 수정"
+        },
+        {
+          "type": "click",
+          "key": null,
+          "tag": "BUTTON",
+          "button": "운영 시간 수정"
+        },
+        {
+          "type": "blur",
+          "key": null,
+          "tag": "BUTTON",
+          "button": "운영 시간 수정"
+        },
+        {
+          "type": "focus",
+          "key": null,
+          "tag": "BUTTON",
+          "button": "운영 시간 편집 취소"
+        },
+        {
+          "type": "click",
+          "key": null,
+          "tag": "BUTTON",
+          "button": "운영 시간 편집 취소"
+        },
+        {
+          "type": "blur",
+          "key": null,
+          "tag": "BUTTON",
+          "button": "운영 시간 편집 취소"
+        },
+        {
+          "type": "focus",
+          "key": null,
+          "tag": "BUTTON",
+          "button": "운영 시간 수정"
+        },
+        {
+          "type": "keydown",
+          "key": "Enter",
+          "tag": "BUTTON",
+          "button": "운영 시간 수정"
+        },
+        {
+          "type": "click",
+          "key": null,
+          "tag": "BUTTON",
+          "button": "운영 시간 수정"
+        },
+        {
+          "type": "blur",
+          "key": null,
+          "tag": "BUTTON",
+          "button": "운영 시간 수정"
+        },
+        {
+          "type": "keyup",
+          "key": "Enter",
+          "tag": "BODY",
+          "button": null
+        }
+      ]
+    },
+    {
+      "cancelWritesZero": true,
+      "keyboardEnter": true,
+      "closureInheritance": true,
+      "conflictDraftPreserved": true,
+      "memberReadOnly": true,
+      "targetChangeCancelled": true
+    }
+  ],
+  "failures": [],
+  "cancelled": 3
+}

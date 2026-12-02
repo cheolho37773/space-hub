@@ -197,6 +197,26 @@ export type FloorEvent = Prisma.FloorEventModel
  */
 export type Space = Prisma.SpaceModel
 /**
+ * Model OperatingPolicy
+ *
+ */
+export type OperatingPolicy = Prisma.OperatingPolicyModel
+/**
+ * Model OperatingWindow
+ *
+ */
+export type OperatingWindow = Prisma.OperatingWindowModel
+/**
+ * Model OperatingClosure
+ *
+ */
+export type OperatingClosure = Prisma.OperatingClosureModel
+/**
+ * Model OperatingPolicyEvent
+ *
+ */
+export type OperatingPolicyEvent = Prisma.OperatingPolicyEventModel
+/**
  * Model Amenity
  * 
  */

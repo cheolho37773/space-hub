@@ -41,7 +41,11 @@ export class DeletionService {
       spacePhotos: snapshot.photos.length,
       buildingEvents: snapshot.buildingEvents.length,
       floorEvents: snapshot.floorEvents.length,
-      spaceEvents: snapshot.spaceEvents.length
+      spaceEvents: snapshot.spaceEvents.length,
+      operatingPolicies: snapshot.operatingPolicies.length,
+      operatingWindows: snapshot.operatingWindows.length,
+      operatingClosures: snapshot.operatingClosures.length,
+      operatingPolicyEvents: snapshot.operatingPolicyEvents.length
     });
     return { target: snapshot.target, impact, digest };
   }

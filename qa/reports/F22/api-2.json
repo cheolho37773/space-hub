@@ -1,0 +1,689 @@
+{
+  "feature": "F22",
+  "attempt": 2,
+  "scope": "independent-api-auth-boundary-concurrency-deletion",
+  "startedAt": "2026-12-02T01:59:18.040Z",
+  "finishedAt": "2026-12-02T01:59:18.810Z",
+  "result": "PASS",
+  "retries": 0,
+  "observations": [
+    {
+      "scope": "default-week-and-lazy-space-inheritance",
+      "result": "REUSED",
+      "evidence": "api-1.json"
+    },
+    {
+      "scope": "real-auth-mfa-origin-csrf-and-owned-parent-boundaries",
+      "result": "PASS"
+    },
+    {
+      "scope": "strict-input-and-get-body-http-validation",
+      "result": "PASS"
+    },
+    {
+      "scope": "weekly-intersection-adjacency-and-exact-noop-version",
+      "result": "PASS"
+    },
+    {
+      "scope": "building-space-closures-priority-noop-and-date-bounds",
+      "result": "PASS"
+    },
+    {
+      "scope": "first-policy-creation-and-policy-closure-version-races",
+      "result": "PASS"
+    },
+    {
+      "scope": "deletion-manifest-stale-token-and-policy-delete-race",
+      "result": "PASS"
+    }
+  ],
+  "requests": [
+    {
+      "kind": "operating-policy",
+      "method": "GET",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "GET",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "GET",
+      "role": "anonymous",
+      "status": 401,
+      "errorCode": "SESSION_REQUIRED",
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "GET",
+      "role": "suspended",
+      "status": 401,
+      "errorCode": "SESSION_INVALID",
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "GET",
+      "role": "pending",
+      "status": 403,
+      "errorCode": "FORBIDDEN",
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "GET",
+      "role": "expired",
+      "status": 401,
+      "errorCode": "SESSION_INVALID",
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "PUT",
+      "role": "member",
+      "status": 403,
+      "errorCode": "FORBIDDEN",
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "PUT",
+      "role": "noMfa",
+      "status": 403,
+      "errorCode": "MFA_REQUIRED",
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "PUT",
+      "role": "recovery",
+      "status": 403,
+      "errorCode": "MFA_RECOVERY_RESTRICTED",
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "PUT",
+      "role": "admin",
+      "status": 403,
+      "errorCode": "ORIGIN_FORBIDDEN",
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "PUT",
+      "role": "admin",
+      "status": 403,
+      "errorCode": "CSRF_INVALID",
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "GET",
+      "role": "admin",
+      "status": 404,
+      "errorCode": "FLOOR_NOT_FOUND",
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "GET",
+      "role": "admin",
+      "status": 404,
+      "errorCode": "SPACE_NOT_FOUND",
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "GET",
+      "role": "member",
+      "status": 404,
+      "errorCode": "BUILDING_NOT_FOUND",
+      "classification": null
+    },
+    {
+      "kind": "operating-availability",
+      "method": "GET",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "GET",
+      "role": "member",
+      "status": 404,
+      "errorCode": "FLOOR_NOT_FOUND",
+      "classification": null
+    },
+    {
+      "kind": "operating-availability",
+      "method": "GET",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "GET",
+      "role": "member",
+      "status": 404,
+      "errorCode": "SPACE_NOT_FOUND",
+      "classification": null
+    },
+    {
+      "kind": "operating-availability",
+      "method": "GET",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "PUT",
+      "role": "admin",
+      "status": 400,
+      "errorCode": "VALIDATION_FAILED",
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "PUT",
+      "role": "admin",
+      "status": 400,
+      "errorCode": "VALIDATION_FAILED",
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "PUT",
+      "role": "admin",
+      "status": 400,
+      "errorCode": "VALIDATION_FAILED",
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "PUT",
+      "role": "admin",
+      "status": 400,
+      "errorCode": "VALIDATION_FAILED",
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "PUT",
+      "role": "admin",
+      "status": 400,
+      "errorCode": "VALIDATION_FAILED",
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "PUT",
+      "role": "admin",
+      "status": 400,
+      "errorCode": "VALIDATION_FAILED",
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "PUT",
+      "role": "admin",
+      "status": 400,
+      "errorCode": "VALIDATION_FAILED",
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "PUT",
+      "role": "admin",
+      "status": 400,
+      "errorCode": "VALIDATION_FAILED",
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "PUT",
+      "role": "admin",
+      "status": 400,
+      "errorCode": "VALIDATION_FAILED",
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "PUT",
+      "role": "admin",
+      "status": 400,
+      "errorCode": "VALIDATION_FAILED",
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "PUT",
+      "role": "admin",
+      "status": 400,
+      "errorCode": "VALIDATION_FAILED",
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "GET",
+      "role": "admin",
+      "status": 400,
+      "errorCode": "VALIDATION_FAILED",
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "GET",
+      "role": "admin",
+      "status": 400,
+      "errorCode": "VALIDATION_FAILED",
+      "classification": null
+    },
+    {
+      "kind": "closures",
+      "method": "GET",
+      "role": "admin",
+      "status": 400,
+      "errorCode": "VALIDATION_FAILED",
+      "classification": null
+    },
+    {
+      "kind": "closures",
+      "method": "GET",
+      "role": "admin",
+      "status": 400,
+      "errorCode": "VALIDATION_FAILED",
+      "classification": null
+    },
+    {
+      "kind": "closures",
+      "method": "GET",
+      "role": "admin",
+      "status": 400,
+      "errorCode": "VALIDATION_FAILED",
+      "classification": null
+    },
+    {
+      "kind": "closures",
+      "method": "GET",
+      "role": "admin",
+      "status": 400,
+      "errorCode": "VALIDATION_FAILED",
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "GET",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "GET",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "PUT",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "PUT",
+      "role": "admin",
+      "status": 409,
+      "errorCode": "OPERATING_POLICY_CONFLICT",
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "PUT",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "PUT",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "operating-availability",
+      "method": "GET",
+      "role": "member",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "closures",
+      "method": "PUT",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "operating-availability",
+      "method": "GET",
+      "role": "member",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "closures",
+      "method": "GET",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "closures",
+      "method": "PUT",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "closures",
+      "method": "PUT",
+      "role": "admin",
+      "status": 409,
+      "errorCode": "OPERATING_POLICY_CONFLICT",
+      "classification": null
+    },
+    {
+      "kind": "closures",
+      "method": "DELETE",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "closures",
+      "method": "DELETE",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "GET",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "closures",
+      "method": "PUT",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "closures",
+      "method": "GET",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "operating-availability",
+      "method": "GET",
+      "role": "member",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "closures",
+      "method": "DELETE",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "GET",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "operating-availability",
+      "method": "GET",
+      "role": "member",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "closures",
+      "method": "PUT",
+      "role": "admin",
+      "status": 400,
+      "errorCode": "VALIDATION_FAILED",
+      "classification": null
+    },
+    {
+      "kind": "closures",
+      "method": "PUT",
+      "role": "admin",
+      "status": 400,
+      "errorCode": "VALIDATION_FAILED",
+      "classification": null
+    },
+    {
+      "kind": "closures",
+      "method": "PUT",
+      "role": "admin",
+      "status": 400,
+      "errorCode": "VALIDATION_FAILED",
+      "classification": null
+    },
+    {
+      "kind": "closures",
+      "method": "DELETE",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "GET",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "deletion-preview",
+      "method": "GET",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "PUT",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "PUT",
+      "role": "admin",
+      "status": 409,
+      "errorCode": "OPERATING_POLICY_CONFLICT",
+      "classification": null
+    },
+    {
+      "kind": "deletion-preview",
+      "method": "GET",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "GET",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "closures",
+      "method": "PUT",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "PUT",
+      "role": "admin",
+      "status": 409,
+      "errorCode": "OPERATING_POLICY_CONFLICT",
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "GET",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "GET",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "deletion-preview",
+      "method": "GET",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "PUT",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "delete-space",
+      "method": "DELETE",
+      "role": "admin",
+      "status": 409,
+      "errorCode": "DELETE_PREVIEW_STALE",
+      "classification": null
+    },
+    {
+      "kind": "deletion-preview",
+      "method": "GET",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "delete-space",
+      "method": "DELETE",
+      "role": "admin",
+      "status": 204,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "PUT",
+      "role": "admin",
+      "status": 404,
+      "errorCode": "SPACE_NOT_FOUND",
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "GET",
+      "role": "admin",
+      "status": 404,
+      "errorCode": "SPACE_NOT_FOUND",
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "GET",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "GET",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    }
+  ],
+  "fixtureLoaded": true,
+  "directDatabaseConnection": false,
+  "accountChangesByQa": false,
+  "fixtureCleanupOwner": "backend",
+  "realApi": true,
+  "realDatabaseFixture": true,
+  "browserUsed": false
+}

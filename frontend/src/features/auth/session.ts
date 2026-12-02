@@ -184,12 +184,28 @@ export async function authRequest(transport: AuthTransport, path: string, init: 
   return state;
 }
 
+// The rolling idle deadline is metadata; every authentication boundary stays exact.
+function authBoundary(state: AuthState): string {
+  return JSON.stringify([
+    state.user && [state.user.id, state.user.email, state.user.name, state.user.status, state.user.role],
+    state.session?.absoluteExpiresAt, state.access, state.authenticationMethod,
+    state.loginMethods.password, state.loginMethods.google,
+    state.passwordChangeRequired, state.passwordChangeExpiresAt, state.assurance,
+    state.mfa.required, state.mfa.factorState, state.mfa.verified,
+    state.mfa.freshUntil, state.mfa.freshnessPolicy, state.csrfToken,
+  ]);
+}
+
 /** All authentication data is transient. Every replacement cancels older requests. */
 export class SessionController {
   private view: AuthView = { auth: null, busy: false, ready: false, message: '', logoutUncertain: false };
   private listeners = new Set<() => void>();
   private generation = 0;
   private request: AbortController | null = null;
+  private backgroundRequest: AbortController | null = null;
+  private backgroundPromise: Promise<void> | null = null;
+  private validatedIdleDeadline: number | null = null;
+  private deadlineListeners = new Set<() => void>();
   private logoutToken: string | null = null;
   private transport: AuthTransport;
   private changed: () => void;
@@ -205,6 +221,15 @@ export class SessionController {
     this.changed();
   }
   getSnapshot = () => this.view;
+  getSessionDeadline = (): number | null => {
+    const session = this.view.auth?.session;
+    return session ? Math.min(Date.parse(session.absoluteExpiresAt),
+      this.validatedIdleDeadline ?? Date.parse(session.idleExpiresAt)) : null;
+  };
+  subscribeDeadline = (listener: () => void) => {
+    this.deadlineListeners.add(listener);
+    return () => { this.deadlineListeners.delete(listener); };
+  };
   subscribe = (listener: () => void) => {
     this.listeners.add(listener);
     return () => {
@@ -212,18 +237,68 @@ export class SessionController {
     };
   };
   private update(view: AuthView) {
+    this.validatedIdleDeadline = null;
     this.view = view;
     this.listeners.forEach((listener) => listener());
   }
   private begin() {
+    this.backgroundRequest?.abort();
+    this.backgroundRequest = null;
+    this.backgroundPromise = null;
     this.request?.abort();
     this.request = new AbortController();
     return { generation: ++this.generation, signal: this.request.signal };
   }
   dispose() {
+    this.backgroundRequest?.abort();
+    this.backgroundRequest = null;
+    this.backgroundPromise = null;
     this.request?.abort();
     ++this.generation;
     this.logoutToken = null;
+  }
+  revalidateInBackground(): Promise<void> {
+    if (this.backgroundPromise) return this.backgroundPromise;
+    if (!this.view.ready || this.view.busy || this.view.logoutUncertain) return Promise.resolve();
+    const previous = this.view.auth;
+    const deadline = this.getSessionDeadline();
+    if (!previous?.user || deadline === null || deadline <= Date.now()) return this.refresh();
+    const generation = this.generation;
+    const request = new AbortController();
+    this.backgroundRequest = request;
+    const work = (async () => {
+      try {
+        const auth = await authRequest(this.transport, 'session', { signal: request.signal });
+        if (generation !== this.generation || request.signal.aborted) return;
+        const idle = auth?.session ? Date.parse(auth.session.idleExpiresAt) : NaN;
+        const absolute = auth?.session ? Date.parse(auth.session.absoluteExpiresAt) : NaN;
+        if (auth?.user && (!Number.isFinite(idle) || !Number.isFinite(absolute)
+          || idle <= Date.now() || absolute <= Date.now() || idle > absolute)) {
+          throw new Error('Invalid authentication deadline');
+        }
+        if (auth?.user && authBoundary(previous) === authBoundary(auth)
+          && idle > Date.now() && absolute > Date.now() && idle <= absolute) {
+          this.validatedIdleDeadline = idle;
+          this.deadlineListeners.forEach(listener => listener());
+          return;
+        }
+        this.begin();
+        this.logoutToken = null;
+        this.update({ auth, busy: false, ready: true, message: '', logoutUncertain: false });
+      } catch (error) {
+        if (generation !== this.generation || request.signal.aborted) return;
+        this.begin();
+        this.logoutToken = null;
+        this.update({ auth: null, busy: false, ready: false, message: authMessage(error), logoutUncertain: false });
+      }
+    })().finally(() => {
+      if (this.backgroundRequest === request) {
+        this.backgroundRequest = null;
+        this.backgroundPromise = null;
+      }
+    });
+    this.backgroundPromise = work;
+    return work;
   }
   async refresh(force = false) {
     if (!force && (this.view.busy || this.view.logoutUncertain)) return;

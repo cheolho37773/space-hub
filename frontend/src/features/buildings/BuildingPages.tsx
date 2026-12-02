@@ -1,4 +1,7 @@
 import { ActivationForm } from './ActivationForm.tsx';
+import { OperatingPolicyPanel } from './OperatingPolicyPanel.tsx';
+import type { Space } from './spaces.ts';
+import { OperatingHours } from './OperatingHours.tsx';
 import { SpacesPanel } from './SpacePages.tsx';
 import { DeletionDialog } from './DeletionDialog.tsx';
 import { FloorsPanel } from './FloorPages.tsx';
@@ -19,6 +22,7 @@ const tabs = [
   { id: 'basic', label: '기본 정보' },
   { id: 'floors', label: '층' },
   { id: 'spaces', label: '공간' },
+  { id: 'operating', label: '운영 시간·휴무' },
   { id: 'history', label: '변경 이력' },
 ] as const;
 type BuildingTab = typeof tabs[number]['id'];
@@ -223,6 +227,7 @@ export function ManagedBuildingDetail({ building, view, controller, writable }: 
   writable: boolean;
 }) {
   const [tab, setTab] = useState<BuildingTab>('basic');
+  const [operatingSpace, setOperatingSpace] = useState<Space | null>(null);
   const [editing, setEditing] = useState(false);
   const [changingStatus, setChangingStatus] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -328,6 +333,7 @@ export function ManagedBuildingDetail({ building, view, controller, writable }: 
               >기본 정보 수정</Button>
             </>}
         </section>
+
         <section className="resource-basic-card">
           <h3>운영 관리</h3>
           <p>현재 {statusLabels[building.status]} 상태입니다.</p>
@@ -397,6 +403,17 @@ export function ManagedBuildingDetail({ building, view, controller, writable }: 
         building={building}
         admin
         parentWritable={writable}
+        onParentRefresh={(value) => controller.acceptRefreshed(value)}
+        onParentMissing={() => controller.clearSelection()}
+        onOperating={(space) => {
+          setOperatingSpace(space);
+          selectTab('operating');
+        }}
+      />}
+      {tab === item.id && item.id === 'operating' && <OperatingPolicyPanel
+        key={building.id}
+        building={building}
+        initialSpace={operatingSpace}
         onParentRefresh={(value) => controller.acceptRefreshed(value)}
         onParentMissing={() => controller.clearSelection()}
       />}
@@ -474,12 +491,14 @@ export function PublicBuildingDetail({ building, onParentRefresh, onParentMissin
       className="building-tab-panel"
     >
       {tab === index && (index === 0
-        ? <BuildingInformation building={building}>
+        ? <><BuildingInformation building={building}>
           <div>
             <dt>위치 안내</dt>
             <dd className="building-plain-text">{building.locationGuide || '등록된 위치 안내가 없습니다.'}</dd>
           </div>
         </BuildingInformation>
+        <OperatingHours target={{ scope: 'BUILDING', buildingId: building.id, targetId: building.id }} />
+        </>
         : index === 1 ? <FloorsPanel building={building} /> : <SpacesPanel
           building={building}
           onParentRefresh={onParentRefresh}

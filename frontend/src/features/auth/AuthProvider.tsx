@@ -8,13 +8,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [controller] = useState(() => new SessionController(fetch, () => {
     channelRef.current?.postMessage('changed');
   }));
-  const checkedExpiry = useRef<string | null>(null);
   const view = useSyncExternalStore(controller.subscribe, controller.getSnapshot, controller.getSnapshot);
   useEffect(
     () => {
       void controller.refresh(true);
       const onFocus = () => {
-        if (document.visibilityState === 'visible') void controller.refresh();
+        if (document.visibilityState === 'visible') void controller.revalidateInBackground();
       };
       const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('space-hub-auth') : null;
       channelRef.current = channel;
@@ -35,19 +34,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
   useEffect(
     () => {
-      const session = view.auth?.session;
-      if (!session) return;
-      const expiryKey = `${session.absoluteExpiresAt}/${session.idleExpiresAt}`;
-      if (checkedExpiry.current === expiryKey) return;
-      const remaining = Math.min(Date.parse(session.absoluteExpiresAt), Date.parse(session.idleExpiresAt)) - Date.now();
-      const timer = window.setTimeout(
-        () => {
-          checkedExpiry.current = expiryKey;
-          void controller.refresh();
-        },
-        Math.max(0, Math.min(remaining + 50, 2_147_483_647))
-      );
-      return () => window.clearTimeout(timer);
+      if (!view.auth?.session) return;
+      let timer: number;
+      const schedule = () => {
+        window.clearTimeout(timer);
+        const deadline = controller.getSessionDeadline();
+        if (deadline === null) return;
+        timer = window.setTimeout(() => {
+          const latest = controller.getSessionDeadline();
+          if (latest !== null && latest > Date.now()) schedule();
+          else void controller.refresh();
+        }, Math.max(0, Math.min(deadline - Date.now() + 50, 2_147_483_647)));
+      };
+      const unsubscribe = controller.subscribeDeadline(schedule);
+      schedule();
+      return () => { window.clearTimeout(timer); unsubscribe(); };
     },
     [controller, view.auth]
   );

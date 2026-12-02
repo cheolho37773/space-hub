@@ -82,6 +82,10 @@ export const ModelName = {
   Floor: 'Floor',
   FloorEvent: 'FloorEvent',
   Space: 'Space',
+  OperatingPolicy: 'OperatingPolicy',
+  OperatingWindow: 'OperatingWindow',
+  OperatingClosure: 'OperatingClosure',
+  OperatingPolicyEvent: 'OperatingPolicyEvent',
   Amenity: 'Amenity',
   SpaceAmenity: 'SpaceAmenity',
   SpaceEvent: 'SpaceEvent',
@@ -487,6 +491,7 @@ export const BuildingScalarFieldEnum = {
   timeZone: 'timeZone',
   status: 'status',
   version: 'version',
+  operatingRevision: 'operatingRevision',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -511,6 +516,7 @@ export type BuildingEventScalarFieldEnum = (typeof BuildingEventScalarFieldEnum)
 
 
 export const FloorScalarFieldEnum = {
+  operatingRevision: 'operatingRevision',
   id: 'id',
   buildingId: 'buildingId',
   name: 'name',
@@ -557,10 +563,58 @@ export const SpaceScalarFieldEnum = {
   photoSet: 'photoSet',
   version: 'version',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  operatingRevision: 'operatingRevision'
 } as const
 
 export type SpaceScalarFieldEnum = (typeof SpaceScalarFieldEnum)[keyof typeof SpaceScalarFieldEnum]
+
+
+export const OperatingPolicyScalarFieldEnum = {
+  floorId: 'floorId',
+  id: 'id',
+  buildingId: 'buildingId',
+  spaceId: 'spaceId',
+  mode: 'mode',
+  version: 'version',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type OperatingPolicyScalarFieldEnum = (typeof OperatingPolicyScalarFieldEnum)[keyof typeof OperatingPolicyScalarFieldEnum]
+
+
+export const OperatingWindowScalarFieldEnum = {
+  policyId: 'policyId',
+  weekday: 'weekday',
+  startMinute: 'startMinute',
+  endMinute: 'endMinute'
+} as const
+
+export type OperatingWindowScalarFieldEnum = (typeof OperatingWindowScalarFieldEnum)[keyof typeof OperatingWindowScalarFieldEnum]
+
+
+export const OperatingClosureScalarFieldEnum = {
+  policyId: 'policyId',
+  date: 'date',
+  createdAt: 'createdAt'
+} as const
+
+export type OperatingClosureScalarFieldEnum = (typeof OperatingClosureScalarFieldEnum)[keyof typeof OperatingClosureScalarFieldEnum]
+
+
+export const OperatingPolicyEventScalarFieldEnum = {
+  id: 'id',
+  policyId: 'policyId',
+  actorUserId: 'actorUserId',
+  action: 'action',
+  previousVersion: 'previousVersion',
+  nextVersion: 'nextVersion',
+  changedFields: 'changedFields',
+  createdAt: 'createdAt'
+} as const
+
+export type OperatingPolicyEventScalarFieldEnum = (typeof OperatingPolicyEventScalarFieldEnum)[keyof typeof OperatingPolicyEventScalarFieldEnum]
 
 
 export const AmenityScalarFieldEnum = {

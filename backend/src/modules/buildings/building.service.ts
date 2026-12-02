@@ -12,6 +12,7 @@ import { reviewObject, reviewUuid } from '../membership-review/review-policy.js'
 import { buildingInput, buildingLiteralPattern, buildingQuery, buildingTransition, buildingVersion } from './building-policy.js';
 import { floorCursor, floorInput, floorPage } from './floor-policy.js';
 import { changeFloorStates, changeSpaceStates, lockDescendants } from './resource-state.js';
+import { createBuildingOperatingPolicy } from './operating-store.js';
 
 const BUILDING_SELECT = {
   id: true,
@@ -199,6 +200,7 @@ export class BuildingService {
     return this.safe(() => this.db.$transaction(async tx => {
       const actor = await this.actor(tx, request, initial, true, true);
       const row = await tx.building.create({ data: input, select: BUILDING_SELECT });
+      await createBuildingOperatingPolicy(tx, row.id);
       await tx.buildingEvent.create({
         data: {
           buildingId: row.id,

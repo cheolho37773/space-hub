@@ -1055,7 +1055,7 @@ h1, h2, h3, p { margin: 0; }
 }
 .building-detail-tabs {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 4px;
   padding: 4px;
   border-radius: 10px;
@@ -1508,7 +1508,8 @@ input[type="checkbox"], input[type="radio"] {
   flex: 1 1 200px;
   min-width: 0;
 }
-.space-section select {
+.space-section select,
+.operating-policy-panel select {
   min-width: 0;
   min-height: 44px;
   max-width: 100%;
@@ -1851,3 +1852,194 @@ input[type="checkbox"], input[type="radio"] {
   .space-photo-heading > .button { width: 100%; }
   .space-photo-management .review-actions > .button { flex: 1 1 auto; }
 }
+
+.operating-hours {
+  min-width: 0;
+  margin-block: 1rem;
+}
+
+.operating-week {
+  margin-block: 1rem;
+}
+
+.operating-week > div {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr);
+  gap: 0.75rem;
+  padding-block: 0.4rem;
+}
+
+.operating-week dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.operating-editor,
+.operating-day {
+  min-width: 0;
+  margin-block: 1rem;
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+}
+
+.operating-interval {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: end;
+  margin-block: 0.75rem;
+}
+
+.operating-interval > .field {
+  flex: 1 1 9rem;
+  min-width: 0;
+}
+
+.operating-hours input,
+.operating-hours select {
+  min-height: 44px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.operating-hours button,
+.operating-hours summary {
+  min-height: 44px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.operating-date {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem;
+  margin-block: 1rem;
+}
+
+.operating-result {
+  border-inline-start: 3px solid var(--line);
+  padding-inline-start: 0.75rem;
+}
+
+.operating-heading,
+.operating-list-heading,
+.operating-day-actions,
+.operating-month-nav,
+.operating-closure-list > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.operating-heading h3,
+.operating-list-heading h4,
+.operating-closure-section h4 {
+  margin: 0;
+}
+
+.operating-summary {
+  margin-block: 0.75rem;
+}
+
+.operating-primary {
+  margin-block: 0.5rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.operating-source,
+.operating-closure-source {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.operating-grouped {
+  margin-block: 0.5rem;
+}
+
+.operating-grouped > div {
+  display: grid;
+  grid-template-columns: minmax(3rem, auto) minmax(0, 1fr);
+  gap: 1rem;
+  padding-block: 0.25rem;
+}
+
+.operating-grouped dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.operating-details > summary {
+  display: list-item;
+  align-content: center;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 0.875rem;
+}
+
+.operating-closure-section,
+.operating-upcoming,
+.operating-help {
+  border-block-start: 1px solid var(--line);
+  margin-block-start: 0.75rem;
+  padding-block-start: 0.75rem;
+}
+
+.operating-date {
+  margin-block: 0.75rem;
+}
+
+.operating-date > .field {
+  flex: 1 1 10rem;
+  min-width: 0;
+  max-width: 15rem;
+}
+
+.operating-day-actions .operating-result {
+  border: 0;
+  padding: 0;
+}
+
+.operating-result p {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-block: 0;
+}
+
+.operating-month-nav {
+  justify-content: flex-start;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.operating-closure-list {
+  list-style: none;
+  margin-block: 0.5rem 0;
+  padding: 0;
+}
+
+.operating-closure-list > li {
+  padding-block: 0.5rem;
+  border-block-end: 1px solid var(--line);
+}
+
+.operating-closure-list > li:last-child {
+  border: 0;
+}
+
+.operating-closure-source {
+  display: block;
+  margin-block-start: 0.25rem;
+}
+
+.operating-feedback {
+  margin-block: 0.5rem;
+}
+
+.operating-policy-panel select { font: inherit; }
+.operating-target-name { overflow-wrap: anywhere; }

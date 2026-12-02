@@ -45,7 +45,7 @@ function preview(value = target) {
   return {
     target: value,
     impact: { buildings: value.kind === 'BUILDING' ? 1 : 0, floors: value.kind === 'FLOOR' ? 1 : 0,
-      spaces: 0, spaceAmenityLinks: 0, spacePhotos: 0, buildingEvents: value.kind === 'BUILDING' ? 1 : 0,
+      spaces: 0, spaceAmenityLinks: 0, spacePhotos: 0, operatingPolicies: 0, operatingWindows: 0, operatingClosures: 0, operatingPolicyEvents: 0, buildingEvents: value.kind === 'BUILDING' ? 1 : 0,
       floorEvents: value.kind === 'FLOOR' ? 1 : 0, spaceEvents: 0, hasRelatedData: true },
     confirmationToken: 'synthetic-memory-token', expiresAt: '2030-01-01T00:05:00Z',
   };
@@ -283,7 +283,7 @@ test('F20 폼/평문/삭제summary는 서버소유·token·예약PII를 노출�
     assert.match(info, /&lt;script/);
     assert.doesNotMatch(info, /<img|<script|version|운영 상태|참석자|예약 수/);
     const summary = renderToStaticMarkup(createElement(deletion.DeletionSummary, { preview: preview() }));
-    assert.equal((summary.match(/<dt>/g) || []).length, 8);
+    assert.equal((summary.match(/<dt>/g) || []).length, 12);
     assert.match(summary, /공간 사진/);
     assert.match(summary, /물리 파일 정리는 지연될 수 있습니다/);
     assert.match(summary, /관련 데이터가 있습니다/);
@@ -294,8 +294,9 @@ test('F20 폼/평문/삭제summary는 서버소유·token·예약PII를 노출�
     }));
     assert.doesNotMatch(inactiveRow, /층 삭제|account-menu/);
 
-    const managed = renderToStaticMarkup(createElement(pages.ManagedBuildingDetail, { building, controller: parent, writable: true, view: parent.getSnapshot() }));
-    const general = renderToStaticMarkup(createElement(pages.PublicBuildingDetail, { building }));
+    const { AuthProvider } = await vite.ssrLoadModule('/src/features/auth/AuthProvider.tsx') as typeof import('../src/features/auth/AuthProvider.tsx');
+    const managed = renderToStaticMarkup(createElement(AuthProvider, null, createElement(pages.ManagedBuildingDetail, { building, controller: parent, writable: true, view: parent.getSnapshot() })));
+    const general = renderToStaticMarkup(createElement(AuthProvider, null, createElement(pages.PublicBuildingDetail, { building })));
     assert.equal((managed.match(/role="tab"/g) || []).length, 4);
     assert.equal((general.match(/role="tab"/g) || []).length, 3);
     assert.doesNotMatch(managed, /<dialog|name="spaceName"/);

@@ -22,6 +22,8 @@ import { PrismaService } from './common/prisma/prisma.service.js';
 import { MembersService } from './modules/members/members.service.js';
 import { PasswordCredentialsService } from './modules/auth/password-credentials.service.js';
 import { HealthController } from './modules/health/health.controller.js';
+import { OperatingService } from './modules/buildings/operating.service.js';
+import { MemberOperatingController, AdminOperatingController } from './modules/buildings/operating.controller.js';
 
 import { AUTH_CONFIG, type AuthConfig } from './modules/auth/auth-security.js';
 import { AuthService } from './modules/auth/auth.service.js';
@@ -52,6 +54,8 @@ export class AppModule {
     return {
       module: AppModule,
       controllers: [
+        MemberOperatingController,
+        AdminOperatingController,
         AdminPhotoController,
         MemberPhotoController,
         AmenityController,
@@ -75,6 +79,7 @@ export class AppModule {
         AdminPasswordResetController
       ],
       providers: [
+        OperatingService,
         PhotoService,
         PhotoStorageService,
         PhotoUploadGuard,
