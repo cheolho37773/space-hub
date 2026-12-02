@@ -7,6 +7,7 @@ export type OperatingInterval = { start: string; end: string };
 export type OperatingSnapshot = {
   active: boolean;
   building: { windows: OperatingWindow[]; closures: string[] };
+  floor?: { mode: OperatingMode; windows: OperatingWindow[]; closures: string[] } | null;
   space: { mode: OperatingMode; windows: OperatingWindow[]; closures: string[] } | null;
 };
 const DAY = 86400000;
@@ -88,7 +89,7 @@ export const publicWindows = (windows: OperatingWindow[]) => windows.map(row => 
 export function effectiveDay(snapshot: OperatingSnapshot, value: unknown) {
   const date = operatingDate(value);
   if (!snapshot.active) return { date, intervals: [] as OperatingInterval[], reason: 'NOT_OPERATING' as const };
-  if (snapshot.building.closures.includes(date) || snapshot.space?.closures.includes(date)) {
+  if (snapshot.building.closures.includes(date) || snapshot.floor?.closures.includes(date) || snapshot.space?.closures.includes(date)) {
     return { date, intervals: [] as OperatingInterval[], reason: 'CLOSED' as const };
   }
   const weekday = new Date(date + 'T00:00:00Z').getUTCDay();
@@ -96,13 +97,20 @@ export function effectiveDay(snapshot: OperatingSnapshot, value: unknown) {
   const space = !snapshot.space || snapshot.space.mode === 'INHERIT'
     ? [{ weekday, startMinute: 0, endMinute: 1440 }]
     : snapshot.space.windows.filter(row => row.weekday === weekday);
+  const floor = !snapshot.floor || snapshot.floor.mode === 'INHERIT'
+    ? [{ weekday, startMinute: 0, endMinute: 1440 }]
+    : snapshot.floor.windows.filter(row => row.weekday === weekday);
   const intervals: OperatingInterval[] = [];
   for (const outer of building) {
     for (const inner of space) {
-      const start = Math.max(outer.startMinute, inner.startMinute), end = Math.min(outer.endMinute, inner.endMinute);
-      if (start < end) intervals.push({ start: clock(start), end: clock(end) });
+      for (const middle of floor) {
+        const start = Math.max(outer.startMinute, middle.startMinute, inner.startMinute);
+        const end = Math.min(outer.endMinute, middle.endMinute, inner.endMinute);
+        if (start < end) intervals.push({ start: clock(start), end: clock(end) });
+      }
     }
   }
+  intervals.sort((a, b) => a.start.localeCompare(b.start));
   return { date, intervals, reason: intervals.length ? null : 'OUTSIDE_HOURS' as const };
 }
 

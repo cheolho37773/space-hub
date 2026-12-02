@@ -301,7 +301,7 @@ test('UI07 5탭/기본구획·층row아래accordion은header안작업버튼0·�
     assert.equal(pages.buildingTabIndex(0, 'End'), 4);
     assert.equal(pages.buildingTabIndex(4, 'Home'), 0);
     assert.doesNotMatch(markup, /class="operating-hours/);
-    assert.match(markup, /운영 시간·휴무 관리/);
+    assert.doesNotMatch(markup, />운영 시간·휴무 관리<\/button>/);
     const row = renderToStaticMarkup(createElement(floors.FloorItem, {
       floor: { ...floor, name: '<img src=x>' }, admin: true, busy: false, expanded: true, panelId: 'synthetic-detail', onToggle: () => {},
     }, createElement('button', { type: 'button' }, '상세 동작')));

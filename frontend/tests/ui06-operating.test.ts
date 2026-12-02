@@ -11,7 +11,7 @@ import type { OperatingPolicy, OperatingTarget } from '../src/features/buildings
 const buildingId = '11111111-1111-4111-8111-111111111111';
 const target: OperatingTarget = { scope: 'SPACE', buildingId, floorId: '22222222-2222-4222-8222-222222222222', targetId: '33333333-3333-4333-8333-333333333333' };
 const full = Array.from({ length: 7 }, (_, weekday) => ({ weekday, start: '00:00', end: '24:00' }));
-const policy: OperatingPolicy = { scope: 'SPACE', targetId: target.targetId, timeZone: 'Asia/Seoul', version: 2, mode: 'INHERIT', windows: [], buildingPolicy: { version: 3, windows: full } };
+const policy: OperatingPolicy = { scope: 'SPACE', targetId: target.targetId, timeZone: 'Asia/Seoul', version: 2, mode: 'INHERIT', windows: [], floorPolicy: { version: 0, mode: 'INHERIT', windows: [] }, buildingPolicy: { version: 3, windows: full } };
 
 test('UI06 month ranges respect today, leap years, year boundaries and strict sorted closures', () => {
   assert.deepEqual(operatingMonthRange('2026-12', '2026-12-02'), { from: '2026-12-02', to: '2026-12-31' });
@@ -36,12 +36,12 @@ test('UI06 monthly requests keep own/inherited sources, native receiver and poli
     assert.equal(init.method, 'GET');
     assert.equal(init.credentials, 'same-origin');
     paths.push(path);
-    return Response.json({ ...range, version: path.includes('/spaces/') ? 2 : 3, dates: [today] });
+    return Response.json({ ...range, version: path.includes('/spaces/') ? 2 : path.includes('/floors/') ? 0 : 3, dates: path.includes('/floors/') && !path.includes('/spaces/') ? [] : [today] });
   };
   assert.deepEqual(await loadUpcomingClosures(target, true, policy, month, new AbortController().signal, transport), [
-    { date: today, inherited: false }, { date: today, inherited: true },
+    { date: today, inherited: false, source: 'SPACE' }, { date: today, inherited: true, source: 'BUILDING' },
   ]);
-  assert.equal(paths.length, 2);
+  assert.equal(paths.length, 3);
   assert.ok(paths.every(path => path.includes(`from=${range.from}&to=${range.to}`)));
   await assert.rejects(loadUpcomingClosures(target, true, policy, month, new AbortController().signal,
     async () => Response.json({ ...range, version: 99, dates: [] })));
@@ -76,7 +76,7 @@ test('UI06 list removal reads the selected date before one exact DELETE and refu
     if (path.endsWith('/operating-policy')) return Response.json({ ...policy, version });
     const date = new URL(path, 'http://synthetic.invalid').searchParams.get('from');
     return Response.json(path.includes('/closures?') ? { version, from: date, to: date, dates: closed ? [date] : [] }
-      : { timeZone: 'Asia/Seoul', buildingVersion: 3, policyVersion: version, days: [{ date, intervals: closed ? [] : [{ start: '00:00', end: '24:00' }], reason: closed ? 'CLOSED' : null }] });
+      : { timeZone: 'Asia/Seoul', buildingVersion: 3, floorVersion: 0, policyVersion: version, days: [{ date, intervals: closed ? [] : [{ start: '00:00', end: '24:00' }], reason: closed ? 'CLOSED' : null }] });
   });
   try {
     assert.equal(await controller.removeClosure(koreanToday()), true);
@@ -92,7 +92,7 @@ test('UI06 compact summary groups days and presents actual building/space inters
   try {
     const ui = await vite.ssrLoadModule('/src/features/buildings/OperatingHours.tsx') as typeof import('../src/features/buildings/OperatingHours.tsx');
     const html = renderToStaticMarkup(createElement(ui.OperatingSummary, { policy }));
-    assert.match(html, /건물 설정 따름/);
+    assert.match(html, /층 설정 따름/);
     assert.match(html, /매일 24시간 운영/);
     assert.match(html, /<details/);
     assert.doesNotMatch(html, /<details open|예약·점검/);
@@ -103,7 +103,7 @@ test('UI06 compact summary groups days and presents actual building/space inters
     assert.deepEqual(ui.groupedWeeklyHours(ui.effectiveWeeklyWindows(custom)), [{ label: '매일', hours: '09:00~18:00' }]);
     assert.equal(ui.groupedWeeklyHours(full.filter(row => row.weekday > 0 && row.weekday < 6)).length, 2);
     const result = renderToStaticMarkup(createElement(ui.OperatingDayResult, { availability: {
-      timeZone: 'Asia/Seoul', buildingVersion: 3, policyVersion: 2, days: [{ date: koreanToday(), intervals: [], reason: 'CLOSED' }],
+      timeZone: 'Asia/Seoul', buildingVersion: 3, floorVersion: 0, policyVersion: 2, days: [{ date: koreanToday(), intervals: [], reason: 'CLOSED' }],
     } }));
     assert.match(result, /휴무/);
   } finally { await vite.close(); }

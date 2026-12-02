@@ -151,3 +151,7 @@ backend/DB/API·frontend 검사와 승인된 브라우저4차를 완료했다. A
 사용자가 조회 시 요청 과다를 보고했다. 공개 필드만 읽어 현재 `.env.app.dev`에 DEV_DISABLE_RESOURCE_RATE_LIMIT이 없음을 확인했고 기본 read100/15분 제한이 적용되는 상태였다. 누가/언제 빠뜨렸는지는 확인하지 못했다. 이전 승인 PLAN027의 true 설정 복원 범위로 처리했으며 사용자가 “백엔드를 중지했습니다”라고 답한 뒤43121 LISTEN 없음을 회수하고 수정했다.
 
 실제 파일은 regular/no-symlink·0600·소유자와 inode/mtime/크기를 확인하고 해당 한 줄만 추가했다. 나머지 바이트·소유자·inode·권한 보존을 메모리 비교로 검증했다. 실제 loader+runtime guard에서 targetdev/port43121/resourceRateLimitDisabled=true를 확인했다. DB 카운터 삭제·로그인/MFA 제한 변경·앱 대리 종료/기동·전체 테스트 재실행은 없다. 사용자가 backend start:dev를 다시 실행해야 적용되며 실제 조회 회복은 사용자 확인 전이다. 비추적 환경파일은 전송하지 않는다.
+
+## 2026-12-02 일괄 GitHub 반영 승인
+
+사용자 “그 전에 이전 작업들을 모두 푸쉬, PR, 머지 해줘.”로 F22·UI05·UI06·UI07·층별 예외 완료 범위의 push/PR/dev 병합을 명시 승인했다. 대상 origin=cheolho37773/space-hub, feat/58-floor-operating-exceptions → dev. 기존 커밋54d5d96/ce6330f/d3ad3ac/aab76c9 및 층별 예외 완료 변경을 포함한다. 미승인 PLAN-037과 사용자 로컬 도구/비밀/캐시/스크린샷은 제외한다. 실제 원격 결과는 로컬 비추적 .cache/delivery/operating-hours-2026-12-02.json 완료 기록과 GitHub PR 상태로 확인한다.

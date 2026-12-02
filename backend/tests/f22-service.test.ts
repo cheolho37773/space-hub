@@ -35,7 +35,7 @@ function fixture() {
     building: { id: buildingId, status: 'ACTIVE', version: 1 },
     floor: { id: floorId, status: 'ACTIVE', version: 1 },
     space: { id: spaceId, status: 'ACTIVE', version: 1 },
-    policies: [{ id: buildingPolicyId, buildingId: buildingId as string | null, spaceId: null as string | null, mode: 'WEEKLY', version: 1 }],
+    policies: [{ id: buildingPolicyId, buildingId: buildingId as string | null, floorId: null as string | null, spaceId: null as string | null, mode: 'WEEKLY', version: 1 }],
     windows: fullWeek().map(row => ({ ...row, policyId: buildingPolicyId })),
     closures: [] as { policyId: string; date: string }[],
     events: [] as unknown[],
@@ -58,7 +58,7 @@ function fixture() {
       }
       if (q.sql.includes('FROM app.floors')) return q.values[0] === floorId && q.values[1] === buildingId ? [state.floor] : [];
       if (q.sql.includes('FROM app.spaces')) return q.values[0] === spaceId && q.values[1] === floorId ? [state.space] : [];
-      if (q.sql.includes('FROM app.operating_policies')) return structuredClone(state.policies.filter(row => row.buildingId === q.values[0] || row.spaceId !== null && row.spaceId === q.values[1]));
+      if (q.sql.includes('FROM app.operating_policies')) return structuredClone(state.policies.filter(row => row.buildingId === q.values[0] || (row.floorId !== null && row.floorId === q.values[1]) || (row.spaceId !== null && row.spaceId === q.values[2])));
       if (q.sql.includes('FROM app.operating_windows')) return structuredClone(state.windows.filter(row => (q.values[0] as string[]).includes(row.policyId)));
       if (q.sql.includes('FROM app.operating_closures')) return state.closures.filter(row => (q.values[0] as string[]).includes(row.policyId)
         && row.date >= String(q.values[1]) && row.date <= String(q.values[2])).map(row => ({ ...row, date: new Date(row.date + 'T00:00:00Z') }));
@@ -67,7 +67,7 @@ function fixture() {
     $executeRaw: async (input: unknown, ...values: unknown[]) => {
       const q = queryParts(input, values);
       calls.push(q.sql);
-      if (q.sql.startsWith('INSERT INTO app.operating_policies')) state.policies.push({ id: String(q.values[0]), buildingId: null, spaceId: String(q.values[1]), mode: String(q.values[2]), version: 1 });
+      if (q.sql.startsWith('INSERT INTO app.operating_policies')) state.policies.push({ id: String(q.values[0]), buildingId: null, floorId: q.sql.includes('"floorId"') ? String(q.values[1]) : null, spaceId: q.sql.includes('"spaceId"') ? String(q.values[1]) : null, mode: String(q.values[2]), version: 1 });
       else if (q.sql.startsWith('DELETE FROM app.operating_windows')) state.windows = state.windows.filter(row => row.policyId !== q.values[0]);
       else if (q.sql.startsWith('INSERT INTO app.operating_windows')) state.windows.push({ policyId: String(q.values[0]), weekday: Number(q.values[1]), startMinute: Number(q.values[2]), endMinute: Number(q.values[3]) });
       else if (q.sql.startsWith('UPDATE app.operating_policies')) {
@@ -78,6 +78,7 @@ function fixture() {
       else if (q.sql.startsWith('INSERT INTO app.operating_closures')) state.closures.push({ policyId: String(q.values[0]), date: String(q.values[1]) });
       else if (q.sql.startsWith('DELETE FROM app.operating_closures')) state.closures = state.closures.filter(row => row.policyId !== q.values[0] || row.date !== q.values[1]);
       else if (q.sql.startsWith('UPDATE app.buildings')) state.building.version++;
+      else if (q.sql.startsWith('UPDATE app.floors')) state.floor.version++;
       else if (q.sql.startsWith('UPDATE app.spaces')) state.space.version++;
       else if (q.sql.startsWith('INSERT INTO app.operating_policy_events')) {
         if (state.failEvent) throw new Error('SYNTHETIC_F22_EVENT_FAILURE');
@@ -174,4 +175,26 @@ test('F22 parent mismatches and non-operating public resources stay hidden; admi
   await assert.rejects(f.service.read(f.request, { buildingId }, {}, false, 'policy'), code('BUILDING_NOT_FOUND'));
   const availability = await f.service.read(f.request, { buildingId }, { from: '2026-12-02', to: '2026-12-02' }, true, 'availability');
   assert.equal('days' in availability && availability.days?.[0]?.reason, 'NOT_OPERATING');
+});
+
+
+test('F22 FLOOR lazy inheritance, resource version, downstream closures and parent guards', async () => {
+  const f = fixture();
+  const target = { buildingId, floorId };
+  const initial = await f.service.read(f.request, target, {}, true, 'policy');
+  assert.equal('scope' in initial && initial.scope, 'FLOOR');
+  assert.equal('version' in initial && initial.version, 0);
+  await f.service.write(f.request, target, { expectedVersion: 0, mode: 'WEEKLY', windows: [{ weekday: 3, start: '10:00', end: '16:00' }] }, 'POLICY_UPDATED');
+  assert.equal(f.state.floor.version, 2);
+  assert.equal(f.state.space.version, 1);
+  const result = await f.service.read(f.request, { ...target, spaceId }, { from: '2026-12-02', to: '2026-12-02' }, true, 'availability');
+  assert.deepEqual('days' in result && result.days?.[0]?.intervals, [{ start: '10:00', end: '16:00' }]);
+  const date = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+  await f.service.write(f.request, target, { expectedVersion: 1 }, 'CLOSURE_ADDED', date);
+  const closed = await f.service.read(f.request, { ...target, spaceId }, { from: date, to: date }, true, 'availability');
+  assert.equal('days' in closed && closed.days?.[0]?.reason, 'CLOSED');
+  await assert.rejects(f.service.write(f.request, target, { expectedVersion: 1 }, 'CLOSURE_REMOVED', date), code('OPERATING_POLICY_CONFLICT'));
+  await assert.rejects(f.service.read(f.request, { buildingId, floorId: spaceId }, {}, true, 'policy'), code('FLOOR_NOT_FOUND'));
+  f.state.floor.status = 'INACTIVE';
+  await assert.rejects(f.service.read(f.request, target, {}, false, 'policy'), code('FLOOR_NOT_FOUND'));
 });

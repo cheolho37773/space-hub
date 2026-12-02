@@ -333,10 +333,7 @@ export function ManagedBuildingDetail({ building, view, controller, writable }: 
               >기본 정보 수정</Button>
             </>}
         </section>
-        <Button className="button--secondary" onClick={() => {
-          setOperatingSpace(null);
-          selectTab('operating');
-        }}>운영 시간·휴무 관리</Button>
+
         <section className="resource-basic-card">
           <h3>운영 관리</h3>
           <p>현재 {statusLabels[building.status]} 상태입니다.</p>

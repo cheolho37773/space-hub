@@ -3862,6 +3862,7 @@ export type BuildingEventScalarFieldEnum = (typeof BuildingEventScalarFieldEnum)
 
 
 export const FloorScalarFieldEnum = {
+  operatingRevision: 'operatingRevision',
   id: 'id',
   buildingId: 'buildingId',
   name: 'name',
@@ -3916,6 +3917,7 @@ export type SpaceScalarFieldEnum = (typeof SpaceScalarFieldEnum)[keyof typeof Sp
 
 
 export const OperatingPolicyScalarFieldEnum = {
+  floorId: 'floorId',
   id: 'id',
   buildingId: 'buildingId',
   spaceId: 'spaceId',

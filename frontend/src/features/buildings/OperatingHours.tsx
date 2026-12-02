@@ -27,14 +27,20 @@ export function WeeklyHours({ windows, label }: { windows: OperatingWindow[]; la
 }
 
 export function effectiveWeeklyWindows(policy: OperatingPolicy): OperatingWindow[] {
-  if (policy.scope === 'BUILDING' || policy.mode === 'INHERIT') return policy.buildingPolicy.windows;
-  const result: OperatingWindow[] = [];
-  for (const outer of policy.buildingPolicy.windows) {
-    for (const inner of policy.windows.filter(row => row.weekday === outer.weekday)) {
-      const start = outer.start > inner.start ? outer.start : inner.start;
-      const end = outer.end < inner.end ? outer.end : inner.end;
-      if (start < end) result.push({ weekday: outer.weekday, start, end });
+  let result = policy.buildingPolicy.windows;
+  const restrictions = [policy.scope === 'SPACE' ? policy.floorPolicy : null,
+    policy.scope === 'BUILDING' ? null : policy];
+  for (const restriction of restrictions) {
+    if (!restriction || restriction.mode === 'INHERIT') continue;
+    const next: OperatingWindow[] = [];
+    for (const outer of result) {
+      for (const inner of restriction.windows.filter(row => row.weekday === outer.weekday)) {
+        const start = outer.start > inner.start ? outer.start : inner.start;
+        const end = outer.end < inner.end ? outer.end : inner.end;
+        if (start < end) next.push({ weekday: outer.weekday, start, end });
+      }
     }
+    result = next;
   }
   return result.sort((a, b) => a.weekday - b.weekday || a.start.localeCompare(b.start));
 }
@@ -56,7 +62,9 @@ export function OperatingSummary({ policy }: { policy: OperatingPolicy; availabi
   const groups = groupedWeeklyHours(windows);
   const allDay = groups.length === 1 && groups[0]!.hours === '00:00~24:00';
   return <div className="operating-summary">
-    {policy.scope === 'SPACE' && <p className="operating-source">{policy.mode === 'INHERIT' ? '건물 설정 따름' : '공간별 운영 시간'}</p>}
+    {policy.scope !== 'BUILDING' && <p className="operating-source">{policy.mode === 'INHERIT'
+      ? policy.scope === 'FLOOR' ? '건물 설정 따름' : '층 설정 따름'
+      : policy.scope === 'FLOOR' ? '층별 운영 시간' : '공간별 운영 시간'}</p>}
     {allDay ? <p className="operating-primary">매일 24시간 운영</p>
       : <dl className="operating-grouped">{groups.map(group => <div key={group.hours}>
         <dt>{group.label}</dt><dd>{group.hours}</dd>
@@ -64,9 +72,10 @@ export function OperatingSummary({ policy }: { policy: OperatingPolicy; availabi
     <details className="operating-details">
       <summary>요일별 시간 보기</summary>
       <WeeklyHours windows={windows} label="요일별 적용 운영 시간" />
-      {policy.scope === 'SPACE' && policy.mode === 'WEEKLY' && <>
-        <p className="auth-help">건물과 공간의 시간이 겹치는 구간입니다.</p>
+      {policy.scope !== 'BUILDING' && (policy.mode === 'WEEKLY' || policy.floorPolicy?.mode === 'WEEKLY') && <>
+        <p className="auth-help">상위 운영 시간과 겹치는 구간입니다.</p>
         <WeeklyHours windows={policy.buildingPolicy.windows} label="건물 운영 시간 제한" />
+        {policy.floorPolicy?.mode === 'WEEKLY' && <WeeklyHours windows={policy.floorPolicy.windows} label="층 운영 시간 제한" />}
       </>}
     </details>
   </div>;
@@ -102,13 +111,13 @@ export function OperatingEditor({ draft, scope, disabled, onChange }: {
     <p id={`${id}-help`} className="auth-help">
       요일마다 휴무·24시간 또는 최대 4개 시간 구간을 선택하세요. 종료에만 24:00을 사용할 수 있습니다. 자정을 넘으면 다음 요일로 나누어 입력하세요.
     </p>
-    {scope === 'SPACE' && <label className="field">
-      <span>공간 운영 시간 방식</span>
+    {scope !== 'BUILDING' && <label className="field">
+      <span>{scope === 'FLOOR' ? '층' : '공간'} 운영 시간 방식</span>
       <select value={draft.mode} onChange={(event) => onChange({
         mode: event.target.value as OperatingDraft['mode'], windows: [],
       })}>
-        <option value="INHERIT">건물 설정 상속</option>
-        <option value="WEEKLY">공간별 설정</option>
+        <option value="INHERIT">{scope === 'FLOOR' ? '건물' : '층'} 설정 상속</option>
+        <option value="WEEKLY">{scope === 'FLOOR' ? '층별' : '공간별'} 설정</option>
       </select>
     </label>}
     {draft.mode === 'WEEKLY' && weekdays.map((name, weekday) => {
@@ -173,6 +182,7 @@ export function OperatingHours({ target, admin = false, onChanged }: {
   const [upcoming, setUpcoming] = useState<{ rows: UpcomingClosure[] | null; busy: boolean; error: boolean }>({ rows: null, busy: false, error: false });
   const ownVersion = view.policy?.version;
   const buildingVersion = view.policy?.buildingPolicy.version;
+  const floorVersion = view.policy?.floorPolicy?.version;
   const fresh = isFresh(session.auth) && (!session.auth?.mfa.freshUntil || Date.parse(session.auth.mfa.freshUntil) > clock);
   const disabled = view.busy || !session.ready || session.busy || session.logoutUncertain;
   const writeDisabled = disabled || !fresh || view.blocked;
@@ -218,7 +228,7 @@ export function OperatingHours({ target, admin = false, onChanged }: {
       if (error instanceof AuthError && (error.status === 401 || error.status === 403)) void session.controller.refresh(true);
     });
     return () => abort.abort();
-  }, [controller, ownVersion, buildingVersion, month, listRefresh, session.ready, session.busy, session.logoutUncertain, admin]);
+  }, [controller, ownVersion, buildingVersion, floorVersion, month, listRefresh, session.ready, session.busy, session.logoutUncertain, admin]);
 
   const monthLabel = new Intl.DateTimeFormat('ko-KR', { year: 'numeric', month: 'long', timeZone: 'UTC' })
     .format(new Date(month + '-01T00:00:00Z'));
@@ -258,12 +268,12 @@ export function OperatingHours({ target, admin = false, onChanged }: {
         <OperatingDayResult availability={view.availability} />
         {admin && view.closures && <Button disabled={writeDisabled || !!view.draft || !view.availability || datePending}
           onClick={() => { void controller.closure(!registered); }}>
-          {registered ? '휴무 해제' : target.scope === 'SPACE' && view.availability?.days[0]?.reason === 'CLOSED' ? '공간 휴무 추가' : '휴무로 지정'}
+          {registered ? '휴무 해제' : target.scope !== 'BUILDING' && view.availability?.days[0]?.reason === 'CLOSED' ? target.scope === 'FLOOR' ? '층 휴무 추가' : '공간 휴무 추가' : '휴무로 지정'}
         </Button>}
       </div>
       {datePending && <p className="auth-help">변경한 날짜를 조회한 뒤 휴무를 지정해 주세요.</p>}
-      {target.scope === 'SPACE' && !registered && view.availability?.days[0]?.reason === 'CLOSED'
-        && <p className="auth-help">건물 휴무를 따릅니다. 건물의 휴무는 공간에서 해제할 수 없습니다.</p>}
+      {target.scope !== 'BUILDING' && !registered && view.availability?.days[0]?.reason === 'CLOSED'
+        && <p className="auth-help">상위 휴무를 따릅니다. 해당 건물 또는 층의 관리 대상에서만 해제할 수 있습니다.</p>}
     </section>
     <section className="operating-upcoming" aria-labelledby={`${id}-upcoming-title`}>
       <div className="operating-list-heading">
@@ -281,9 +291,9 @@ export function OperatingHours({ target, admin = false, onChanged }: {
         <Button className="button--secondary" onClick={() => setListRefresh(value => value + 1)}>휴무 목록 다시 확인</Button></div>}
       {upcoming.rows?.length === 0 && <p className="auth-help">예정된 휴무가 없습니다.</p>}
       {!!upcoming.rows?.length && <ul className="operating-closure-list">
-        {upcoming.rows.map(item => <li key={`${item.date}-${item.inherited}`}>
+        {upcoming.rows.map(item => <li key={`${item.date}-${item.source}`}>
           <span><time dateTime={item.date}>{item.date}</time><span className="operating-closure-source">
-            {item.inherited || target.scope === 'BUILDING' ? '건물 휴무' : '공간 휴무'} · 종일</span></span>
+            {item.source === 'BUILDING' ? '건물 휴무' : item.source === 'FLOOR' ? '층 휴무' : '공간 휴무'} · 종일</span></span>
           {admin && !item.inherited && <Button className="button--secondary" aria-label={`${item.date} 휴무 해제`}
             disabled={writeDisabled || !!view.draft || upcoming.busy} onClick={() => {
               setDate(item.date); void controller.removeClosure(item.date);
@@ -295,7 +305,7 @@ export function OperatingHours({ target, admin = false, onChanged }: {
       <summary>이용 안내</summary>
       <p className="auth-help">한국 표준시(Asia/Seoul) 기준입니다. 운영 시간·휴무만 안내하며 예약·점검 충돌은 별도로 확인해야 합니다. 공휴일은 자동 반영되지 않습니다.</p>
       {admin && <p className="auth-help">새 휴무는 오늘부터 366일 이내에 등록할 수 있습니다. 과거 휴무는 날짜를 조회해 해제할 수 있습니다.</p>}
-      {target.scope === 'SPACE' && <p className="auth-help">건물과 공간의 운영 시간이 겹치는 구간을 적용하며, 건물 휴무를 공간 설정으로 열 수 없습니다.</p>}
+      {target.scope === 'SPACE' && <p className="auth-help">건물·층·공간의 운영 시간이 겹치는 구간을 적용하며, 상위 휴무를 하위 설정으로 열 수 없습니다.</p>}
     </details>
   </section>;
 }

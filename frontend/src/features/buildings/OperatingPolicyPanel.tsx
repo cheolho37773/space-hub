@@ -13,7 +13,7 @@ export function OperatingPolicyPanel({ building, initialSpace, onParentRefresh, 
   onParentMissing: () => void;
 }) {
   const session = useAuth();
-  const [scope, setScope] = useState<'BUILDING' | 'SPACE'>(initialSpace ? 'SPACE' : 'BUILDING');
+  const [scope, setScope] = useState<'BUILDING' | 'FLOOR' | 'SPACE'>(initialSpace ? 'SPACE' : 'BUILDING');
   const [controller] = useState(() => new SpacesController(
     session.controller, building, null, true, undefined,
     onParentRefresh, onParentMissing
@@ -44,20 +44,21 @@ export function OperatingPolicyPanel({ building, initialSpace, onParentRefresh, 
 
   return <div className="operating-policy-panel">
     <h3>운영 시간·휴무 관리</h3>
-    <p className="auth-help">건물 기본 설정을 모든 공간에 적용합니다. 다른 설정이 필요한 공간만 예외를 지정하세요.</p>
+    <p className="auth-help">건물 기본 설정을 모든 공간에 적용합니다. 다른 설정이 필요한 층이나 공간만 예외를 지정하세요.</p>
     <div className="space-floor-selector">
       <label className="field">
         <span>관리 대상</span>
         <select name="operatingScope" value={scope} disabled={view.busy}
           onChange={event => {
             controller.deselect();
-            setScope(event.target.value as 'BUILDING' | 'SPACE');
+            setScope(event.target.value as 'BUILDING' | 'FLOOR' | 'SPACE');
           }}>
           <option value="BUILDING">건물 기본 설정</option>
+          <option value="FLOOR">층별 예외</option>
           <option value="SPACE">공간별 예외</option>
         </select>
       </label>
-      {scope === 'SPACE' && <>
+      {scope !== 'BUILDING' && <>
         <label className="field">
           <span>층</span>
           <select name="operatingFloor" value={view.floor?.id ?? ''} disabled={view.busy}
@@ -68,7 +69,7 @@ export function OperatingPolicyPanel({ building, initialSpace, onParentRefresh, 
         </label>
         {view.floors?.nextCursor && <Button className="button--secondary" disabled={view.busy}
           onClick={() => { void controller.moreFloors(); }}>층 더 보기</Button>}
-        {view.floor && <label className="field">
+        {scope === 'SPACE' && view.floor && <label className="field">
           <span>공간</span>
           <select name="operatingSpace" value={space?.id ?? ''} disabled={view.busy}
             onChange={event => {
@@ -79,7 +80,7 @@ export function OperatingPolicyPanel({ building, initialSpace, onParentRefresh, 
             {spaces.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
           </select>
         </label>}
-        {view.nextCursor && <Button className="button--secondary" disabled={view.busy}
+        {scope === 'SPACE' && view.nextCursor && <Button className="button--secondary" disabled={view.busy}
           onClick={() => { void controller.load(view.status, true); }}>공간 더 보기</Button>}
       </>}
       <Button className="button--secondary" disabled={view.busy}
@@ -87,15 +88,16 @@ export function OperatingPolicyPanel({ building, initialSpace, onParentRefresh, 
     </div>
     {view.busy && <p role="status">관리 대상을 확인하고 있습니다…</p>}
     {view.message && <p role="alert">{view.message}</p>}
-    {scope === 'SPACE' && !view.busy && !view.message && !space && <p className="auth-help">
+    {scope !== 'BUILDING' && !view.busy && !view.message && !(scope === 'FLOOR' ? view.floor : space) && <p className="auth-help">
       {view.floors?.items.length === 0 ? '등록된 층이 없습니다.'
         : view.floor && view.items?.length === 0 ? '이 층에 등록된 공간이 없습니다.' : '층과 공간을 선택해 주세요.'}
     </p>}
-    {!view.busy && view.building && (scope === 'BUILDING' || space) && <>
-      <h4 className="operating-target-name">{space ? `${view.floor?.name} · ${space.name}` : `${view.building.name} · 건물 기본 설정`}</h4>
+    {!view.busy && view.building && (scope === 'BUILDING' || scope === 'FLOOR' && view.floor || space) && <>
+      <h4 className="operating-target-name">{space ? `${view.floor?.name} · ${space.name}` : scope === 'FLOOR' ? `${view.floor?.name} · 층별 설정` : `${view.building.name} · 건물 기본 설정`}</h4>
       <OperatingHours
-        key={space?.id ?? building.id}
+        key={space?.id ?? (scope === 'FLOOR' ? view.floor!.id : building.id)}
         target={space ? { scope: 'SPACE', buildingId: building.id, floorId: space.floorId, targetId: space.id }
+          : scope === 'FLOOR' ? { scope: 'FLOOR', buildingId: building.id, targetId: view.floor!.id }
           : { scope: 'BUILDING', buildingId: building.id, targetId: building.id }}
         admin
         onChanged={() => { void refreshTarget(); }}

@@ -69,16 +69,18 @@ export function createClient(manifest) {
     floors.add(target.floorId);
     spaces.add(target.spaceId);
     if (target.secondSpaceId) spaces.add(target.secondSpaceId);
+    if (target.secondFloorId) floors.add(target.secondFloorId);
+    if (target.otherFloorSpaceId) spaces.add(target.otherFloorSpaceId);
   }
   const deletionPath = targetPath(manifest, 'deletion');
   function assertPath(path, method) {
     const url = new URL(path, manifest.baseUrl);
     ensure(url.origin === manifest.baseUrl && path.startsWith('/api/') && !url.hash, 'REQUEST_ORIGIN');
-    const match = /^\/api\/(admin\/)?buildings\/([^/]+)(?:\/floors\/([^/]+)\/spaces\/([^/]+))?(?:\/(operating-policy|closures|operating-availability|deletion-preview)(?:\/(\d{4}-\d{2}-\d{2}))?)?$/.exec(url.pathname);
+    const match = /^\/api\/(admin\/)?buildings\/([^/]+)(?:\/floors\/([^/]+)(?:\/spaces\/([^/]+))?)?(?:\/(operating-policy|closures|operating-availability|deletion-preview)(?:\/(\d{4}-\d{2}-\d{2}))?)?$/.exec(url.pathname);
     ensure(match && buildings.has(match[2]) && (!match[3] || floors.has(match[3]))
       && (!match[4] || spaces.has(match[4])), 'REQUEST_NOT_OWNED');
     const suffix = match[5];
-    if (!suffix) ensure(method === 'DELETE' && url.pathname === deletionPath && !url.search, 'DELETE_NOT_OWNED');
+    if (!suffix) ensure(method === 'GET' && match[3] && !match[4] && !url.search || method === 'DELETE' && [deletionPath, `/api/admin/buildings/${manifest.targets.deletion.buildingId}/floors/${manifest.targets.deletion.floorId}`].includes(url.pathname) && !url.search, 'DELETE_NOT_OWNED');
     else if (method === 'GET') ensure(!match[6], 'REQUEST_METHOD');
     else ensure(match[1] && (method === 'PUT' && suffix === 'operating-policy' && !match[6]
       || ['PUT', 'DELETE'].includes(method) && suffix === 'closures' && match[6]), 'REQUEST_METHOD');
@@ -151,10 +153,10 @@ export function expectResponse(response, status, code) {
 }
 
 export function policy(value, targetId) {
-  ensure(exact(value, ['scope', 'targetId', 'timeZone', 'version', 'mode', 'windows', 'buildingPolicy']), 'POLICY_DTO');
+  ensure(exact(value, ['scope', 'targetId', 'timeZone', 'version', 'mode', 'windows', 'buildingPolicy', ...(value?.scope === 'SPACE' ? ['floorPolicy'] : [])]), 'POLICY_DTO');
   ensure(value.targetId === targetId && value.timeZone === 'Asia/Seoul'
     && Number.isSafeInteger(value.version) && value.version >= 0
-    && ['BUILDING', 'SPACE'].includes(value.scope) && ['WEEKLY', 'INHERIT'].includes(value.mode), 'POLICY_DTO');
+    && ['BUILDING', 'FLOOR', 'SPACE'].includes(value.scope) && ['WEEKLY', 'INHERIT'].includes(value.mode), 'POLICY_DTO');
   ensure(exact(value.buildingPolicy, ['version', 'windows'])
     && Number.isSafeInteger(value.buildingPolicy.version) && value.buildingPolicy.version >= 1, 'POLICY_DTO');
   for (const windows of [value.windows, value.buildingPolicy.windows]) {
@@ -167,7 +169,7 @@ export function policy(value, targetId) {
 }
 
 export function availability(value, date, intervals, reason = null) {
-  ensure(exact(value, ['timeZone', 'buildingVersion', 'policyVersion', 'days'])
+  ensure(exact(value, ['timeZone', 'buildingVersion', 'policyVersion', 'days', ...(Object.hasOwn(value, 'floorVersion') ? ['floorVersion'] : [])])
     && value.timeZone === 'Asia/Seoul' && Array.isArray(value.days) && value.days.length === 1, 'AVAILABILITY_DTO');
   assert.deepEqual(value.days, [{ date, intervals, reason }]);
 }

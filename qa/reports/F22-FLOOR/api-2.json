@@ -1,0 +1,50 @@
+{
+  "feature": "F22-FLOOR",
+  "attempt": 2,
+  "startedAt": "2026-12-02T09:56:30.937Z",
+  "finishedAt": "2026-12-02T09:56:31.105Z",
+  "result": "PASS",
+  "stage": "concurrent-building-policy-and-floor-closure",
+  "retries": 0,
+  "realApi": true,
+  "requests": [
+    {
+      "kind": "operating-policy",
+      "method": "PUT",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "closures",
+      "method": "PUT",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "GET",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "operating-availability",
+      "method": "GET",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    }
+  ],
+  "observations": [
+    "concurrent-building-change/floor-closure/consistent-downstream-snapshot",
+    {
+      "prior43Requests": "REUSED api-1.json, not repeated"
+    }
+  ]
+}

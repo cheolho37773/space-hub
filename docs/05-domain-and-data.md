@@ -195,3 +195,7 @@ AND existing.endAt > requested.startAt
 변경 이력·표시명 스냅샷·Outbox·관측 도구·Slack·백업도 개인정보 사본으로 관리한다. 비공개 필드 원문을 변경 이력에 기본 저장하지 않는다. 삭제 시 소프트 삭제만으로 완료 처리하지 않으며, 필요한 공간 점유·비식별 통계와 불필요한 식별 정보를 분리한다. 백업 복원 후 재삭제 절차를 갖춘다.
 
 DB·백업·저장소 저장 암호화를 적용하고, 직접 입력 연락처·비공개 상세·외부 토큰은 추가 필드 암호화를 검토한다. 암호화 대상·키 버전·검색 제약·키 회전은 09 문서 기준으로 구현 설계에서 검증한다.
+
+## F22 층별 예외 확장 — PLAN-036 v1.1
+
+사용자 승인(2026-12-02)으로 OperatingPolicy의 대상에 Floor를 추가했다. 대상 FK(buildingId/floorId/spaceId)는 정확히 하나만 존재한다. 미저장 층은 INHERIT/version0이며 기존 운영 결과를 보존한다. 건물→층→공간 상속, 모든 자체 표의 교집합, 상위 휴무 우선을 적용한다. 층 정책 변경은 Floor 운영 revision/resource version과 최소 이력을 원자적으로 갱신하고 하위 정책을 복제하지 않는다. 층/건물 삭제의 경고 snapshot·cascade에는 층 정책/표/휴무/이력을 포함한다. [계약](contracts/F22-operating-hours-api.md), [검증](../qa/reports/F22-FLOOR/runs.md).

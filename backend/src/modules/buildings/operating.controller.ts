@@ -5,7 +5,7 @@ import { reviewObject } from '../membership-review/review-policy.js';
 import { OperatingService } from './operating.service.js';
 
 type Path = { buildingId: string; floorId?: string; spaceId?: string; date?: string };
-const TARGETS = ['buildings/:buildingId', 'buildings/:buildingId/floors/:floorId/spaces/:spaceId'];
+const TARGETS = ['buildings/:buildingId', 'buildings/:buildingId/floors/:floorId', 'buildings/:buildingId/floors/:floorId/spaces/:spaceId'];
 const routes = (suffix: string) => TARGETS.map(target => `${target}/${suffix}`);
 function noBody(request: Request): void {
   if (request.body !== undefined) throw new AuthError('VALIDATION_FAILED', 400);

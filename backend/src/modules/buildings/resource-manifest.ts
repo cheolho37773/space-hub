@@ -34,9 +34,9 @@ export async function resourceManifest(
   const photos = await tx.spacePhoto.findMany({
     where: { spaceId: { in: spaceIds } }, orderBy: [{ spaceId: 'asc' }, { position: 'asc' }, { id: 'asc' }]
   });
-  const operatingPolicies = await tx.$queryRaw<{ id: string; buildingId: string | null; spaceId: string | null; mode: string; version: number; updatedAt: Date }[]>(Prisma.sql`
-    SELECT id,"buildingId","spaceId",mode,version,"updatedAt" FROM app.operating_policies
-    WHERE "buildingId"=${floorId ? null : buildingId}::uuid OR "spaceId"=ANY(${spaceIds}::uuid[]) ORDER BY id ${lock}
+  const operatingPolicies = await tx.$queryRaw<{ id: string; floorId: string | null; buildingId: string | null; spaceId: string | null; mode: string; version: number; updatedAt: Date }[]>(Prisma.sql`
+    SELECT id,"buildingId","floorId","spaceId",mode,version,"updatedAt" FROM app.operating_policies
+    WHERE "buildingId"=${floorId ? null : buildingId}::uuid OR "floorId"=ANY(${spaceId ? [] : floorIds}::uuid[]) OR "spaceId"=ANY(${spaceIds}::uuid[]) ORDER BY id ${lock}
   `);
   const policyIds = operatingPolicies.map(row => row.id);
   const operatingWindows = await tx.$queryRaw<unknown[]>`SELECT "policyId",weekday,"startMinute","endMinute" FROM app.operating_windows WHERE "policyId"=ANY(${policyIds}::uuid[]) ORDER BY "policyId",weekday,"startMinute"`;

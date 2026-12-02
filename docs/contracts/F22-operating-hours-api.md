@@ -78,3 +78,11 @@ intervals는 주간표 교집합과 두 대상의 휴무를 적용한 당일 결
 ## 검증·사용자수용
 
 정상24h·요일/closure 우선순위·KST 자정/윤일·경계·동시 편집/최초 생성·부모관계/권한/MFA/Origin/CSRF·일관된 snapshot·삭제 경고/rollback을 검증한다. 공용 dev 한 개에 합성 fixture만 사용하며 별도 DB나 전역 초기화는 없다. 실행 원본은 qa/reports/F22/runs.md다. 실제 로그인·IntelliJ·UI 수용과 모의 검증은 구분한다.
+
+## v1.1 층별 예외 확장 — PLAN-036 v1.1 승인
+
+추가 대상 경로는 `buildings/:buildingId/floors/:floorId`이며 같은 조회/쓰기 endpoint와 권한·검증을 적용한다. scope=FLOOR, targetId=floorId. 미저장 층도 INHERIT/version0/windows=[]이다. 층 자체 표는 건물과 교집합, 공간 표는 건물·층의 실제 표와 교집합이다. 공간 INHERIT는 층의 실제 표를 따른다. 상위 휴무는 하위에서 해제할 수 없다.
+
+SPACE policy DTO에 필수 `floorPolicy:{version,mode,windows}`를 추가한다. FLOOR DTO는 기존 buildingPolicy와 자기 mode/windows/version을 반환한다. BUILDING DTO는 변경하지 않는다. FLOOR/SPACE availability에는 필수 floorVersion을 추가한다(미저장 층=0). policyVersion은 조회 대상 자신의 버전이다. closures는 여전히 해당 대상 직접 등록 날짜만 반환한다. 월별 목록의 출처를 보여주기 위해 하위 UI는 상위 closures를 각각 읽고 모든 버전을 대조한다.
+
+건물→층→공간 resource 잠금과 정책 잠금 아래 snapshot/쓰기/version 검증을 수행한다. 층 정책 변경은 Floor operatingRevision/resource version을 원자적으로 갱신하고 하위 정책을 복제하지 않는다. 층/건물 삭제 preview와 cascade에는 층 정책·표·휴무·이력도 포함한다.

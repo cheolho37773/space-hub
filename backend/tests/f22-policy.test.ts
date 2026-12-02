@@ -96,3 +96,15 @@ test('F22 deletion count contract includes policy/windows/closures/events in rel
   assert.equal(impact.hasRelatedData, true);
   assert.equal(impact.operatingWindows, 7);
 });
+
+
+test('F22 FLOOR three-way intersections, inherited restrictions and closure priority', () => {
+  const snapshot = { active: true,
+    building: { windows: [{ weekday: 3, startMinute: 540, endMinute: 1080 }], closures: [] as string[] },
+    floor: { mode: 'WEEKLY' as const, windows: [{ weekday: 3, startMinute: 600, endMinute: 960 }], closures: [] as string[] },
+    space: { mode: 'WEEKLY' as const, windows: [{ weekday: 3, startMinute: 660, endMinute: 1020 }], closures: [] as string[] } };
+  assert.deepEqual(effectiveDay(snapshot, '2026-12-02').intervals, [{ start: '11:00', end: '16:00' }]);
+  snapshot.floor.closures.push('2026-12-02');
+  assert.equal(effectiveDay(snapshot, '2026-12-02').reason, 'CLOSED');
+  assert.equal(operatingIntervalAllowed(snapshot, new Date('2026-12-02T02:00:00Z'), new Date('2026-12-02T03:00:00Z')), false);
+});

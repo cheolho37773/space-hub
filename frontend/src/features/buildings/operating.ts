@@ -6,7 +6,7 @@ import { canReadBuildings } from './buildings.ts';
 export type OperatingWindow = { weekday: number; start: string; end: string };
 export type OperatingMode = 'WEEKLY' | 'INHERIT';
 export type OperatingTarget = {
-  scope: 'BUILDING' | 'SPACE';
+  scope: 'BUILDING' | 'FLOOR' | 'SPACE';
   buildingId: string;
   targetId: string;
   floorId?: string;
@@ -18,10 +18,12 @@ export type OperatingPolicy = {
   version: number;
   mode: OperatingMode;
   windows: OperatingWindow[];
+  floorPolicy?: { version: number; mode: OperatingMode; windows: OperatingWindow[] };
   buildingPolicy: { version: number; windows: OperatingWindow[] };
 };
 export type Closures = { version: number; from: string; to: string; dates: string[] };
 export type Availability = {
+  floorVersion?: number;
   timeZone: 'Asia/Seoul';
   buildingVersion: number;
   policyVersion: number;
@@ -123,7 +125,7 @@ export function operatingDraftError(draft: OperatingDraft, scope: OperatingTarge
 
 export function parseOperatingPolicy(value: unknown, target: OperatingTarget): OperatingPolicy {
   const policy = row(value);
-  exact(policy, ['scope', 'targetId', 'timeZone', 'version', 'mode', 'windows', 'buildingPolicy']);
+  exact(policy, ['scope', 'targetId', 'timeZone', 'version', 'mode', 'windows', 'buildingPolicy', ...(target.scope === 'SPACE' ? ['floorPolicy'] : [])]);
   const building = row(policy.buildingPolicy);
   exact(building, ['version', 'windows']);
   const windows = parseOperatingWindows(policy.windows);
@@ -131,16 +133,25 @@ export function parseOperatingPolicy(value: unknown, target: OperatingTarget): O
   const policyVersion = version(policy.version);
   const buildingVersion = version(building.version);
   const mode = policy.mode as OperatingMode;
+  let floorPolicy: OperatingPolicy['floorPolicy'];
+  if (target.scope === 'SPACE') {
+    const floor = row(policy.floorPolicy);
+    exact(floor, ['version', 'mode', 'windows']);
+    floorPolicy = { version: version(floor.version), mode: floor.mode as OperatingMode, windows: parseOperatingWindows(floor.windows) };
+    if (operatingDraftError(floorPolicy, 'FLOOR') || floorPolicy.version === 0 && floorPolicy.mode !== 'INHERIT') {
+      throw new Error('Invalid floor policy');
+    }
+  }
   if (policy.scope !== target.scope || policy.targetId !== target.targetId || policy.timeZone !== 'Asia/Seoul'
     || buildingVersion < 1 || operatingDraftError({ mode, windows }, target.scope)
-    || target.scope === 'SPACE' && policyVersion === 0 && (mode !== 'INHERIT' || windows.length !== 0)
+    || target.scope !== 'BUILDING' && policyVersion === 0 && (mode !== 'INHERIT' || windows.length !== 0)
     || target.scope === 'BUILDING' && (policyVersion < 1 || policyVersion !== buildingVersion
       || JSON.stringify(windows) !== JSON.stringify(buildingWindows))) {
     throw new Error('Invalid operating policy');
   }
   return {
     scope: target.scope, targetId: target.targetId, timeZone: 'Asia/Seoul', version: policyVersion,
-    mode, windows, buildingPolicy: { version: buildingVersion, windows: buildingWindows },
+    mode, windows, ...(floorPolicy ? { floorPolicy } : {}), buildingPolicy: { version: buildingVersion, windows: buildingWindows },
   };
 }
 
@@ -181,29 +192,37 @@ export function operatingMonthRange(month: string, today = koreanToday()) {
   return { from: month === today.slice(0, 7) ? today : month + '-01', to: end.toISOString().slice(0, 10) };
 }
 
-export type UpcomingClosure = { date: string; inherited: boolean };
+export type UpcomingClosure = { date: string; inherited: boolean; source?: OperatingTarget['scope'] };
+export function operatingPath(target: OperatingTarget, admin: boolean): string {
+  const base = `/api${admin ? '/admin' : ''}/buildings/${target.buildingId}`;
+  if (target.scope === 'BUILDING') return base;
+  if (target.scope === 'FLOOR') return `${base}/floors/${target.targetId}`;
+  return `${base}/floors/${target.floorId}/spaces/${target.targetId}`;
+}
 export async function loadUpcomingClosures(target: OperatingTarget, admin: boolean, policy: OperatingPolicy,
   month: string, signal: AbortSignal, transport: AuthTransport = fetch): Promise<UpcomingClosure[]> {
   const { from, to } = operatingMonthRange(month);
   const base = `/api${admin ? '/admin' : ''}/buildings/${target.buildingId}`;
-  const path = target.scope === 'SPACE' ? `${base}/floors/${target.floorId}/spaces/${target.targetId}` : base;
-  const read = async (path: string) => {
-    const response = await authResponse((_path, init) => transport(`${path}/closures?from=${from}&to=${to}`, init), '', { method: 'GET', signal });
-    if (response.status !== 200) throw new Error('Invalid closure response');
-    return parseClosureRange(await response.json(), from, to);
-  };
-  const [own, building] = await Promise.all([read(path), target.scope === 'SPACE' ? read(base) : Promise.resolve(null)]);
-  if (own.version !== policy.version || building && building.version !== policy.buildingPolicy.version) {
-    throw new Error('Inconsistent closure versions');
+  const sources = [{ path: operatingPath(target, admin), version: policy.version, source: target.scope, inherited: false }];
+  if (target.scope !== 'BUILDING') sources.push({ path: base, version: policy.buildingPolicy.version, source: 'BUILDING', inherited: true });
+  if (target.scope === 'SPACE') {
+    if (!policy.floorPolicy) throw new Error('Missing floor policy');
+    sources.push({ path: `${base}/floors/${target.floorId}`, version: policy.floorPolicy.version, source: 'FLOOR', inherited: true });
   }
-  return [...own.dates.map(date => ({ date, inherited: false })),
-    ...(building?.dates ?? []).map(date => ({ date, inherited: true }))]
-    .sort((a, b) => a.date.localeCompare(b.date) || Number(a.inherited) - Number(b.inherited));
+  const rows = await Promise.all(sources.map(async source => {
+    const response = await authResponse((_path, init) => transport(`${source.path}/closures?from=${from}&to=${to}`, init), '', { method: 'GET', signal });
+    if (response.status !== 200) throw new Error('Invalid closure response');
+    const result = parseClosureRange(await response.json(), from, to);
+    if (result.version !== source.version) throw new Error('Inconsistent closure versions');
+    return result.dates.map(date => ({ date, inherited: source.inherited, source: source.source }));
+  }));
+  return rows.flat().sort((a, b) => a.date.localeCompare(b.date) || Number(a.inherited) - Number(b.inherited)
+    || a.source.localeCompare(b.source));
 }
 
 export function parseAvailability(value: unknown, date: string): Availability {
   const availability = row(value);
-  exact(availability, ['timeZone', 'buildingVersion', 'policyVersion', 'days']);
+  exact(availability, ['timeZone', 'buildingVersion', 'policyVersion', 'days', ...(Object.hasOwn(availability, 'floorVersion') ? ['floorVersion'] : [])]);
   if (availability.timeZone !== 'Asia/Seoul' || !Array.isArray(availability.days) || availability.days.length !== 1) {
     throw new Error('Invalid availability');
   }
@@ -226,6 +245,7 @@ export function parseAvailability(value: unknown, date: string): Availability {
   }
   return {
     timeZone: 'Asia/Seoul', buildingVersion: version(availability.buildingVersion),
+    ...(Object.hasOwn(availability, 'floorVersion') ? { floorVersion: version(availability.floorVersion) } : {}),
     policyVersion: version(availability.policyVersion),
     days: [{ date, intervals, reason: day.reason as Availability['days'][number]['reason'] }],
   };
@@ -276,8 +296,7 @@ export class OperatingController {
     this.admin = admin;
     this.changed = changed;
     this.transport = transport;
-    this.path = `/api${admin ? '/admin' : ''}/buildings/${target.buildingId}${target.scope === 'SPACE'
-      ? `/floors/${target.floorId}/spaces/${target.targetId}` : ''}`;
+    this.path = operatingPath(target, admin);
     this.view = this.empty(koreanToday());
     this.unsubscribe = session.subscribe(() => this.clear());
   }
@@ -371,7 +390,8 @@ export class OperatingController {
       const closures = parseClosures(closuresBody, date);
       const availability = parseAvailability(availabilityBody, date);
       if (policy.version !== closures.version || policy.version !== availability.policyVersion
-        || policy.buildingPolicy.version !== availability.buildingVersion) {
+        || policy.buildingPolicy.version !== availability.buildingVersion
+        || this.target.scope !== 'BUILDING' && availability.floorVersion !== (this.target.scope === 'FLOOR' ? policy.version : policy.floorPolicy?.version)) {
         throw new Error('Inconsistent operating snapshot');
       }
       if (run.generation === this.generation) {

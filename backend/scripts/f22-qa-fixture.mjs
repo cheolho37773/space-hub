@@ -18,7 +18,7 @@ import { openF22Database } from './f22-fixture-support.mjs';
 const UUID = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
 const ORIGIN = 'http://127.0.0.1:43122';
 
-export async function createOperatingFixture() {
+export async function createOperatingFixture({ floorExceptions = false } = {}) {
   const client = await openF22Database();
   const namespace = 'f22-' + randomUUID();
   const directory = join(BACKEND, '.cache/F22', namespace);
@@ -132,6 +132,7 @@ export async function createOperatingFixture() {
     if (['operating-policy', 'operating-availability', 'closures'].includes(suffix) || /^closures\/\d{4}-\d{2}-\d{2}$/.test(suffix)) return true;
     if (suffix === 'deletion-preview') return true;
     if (suffix === 'deactivate') return preparing && method === 'POST';
+    if (!suffix && method === 'GET' && floorExceptions) return parts[index - 2] === 'floors';
     if (!suffix && method === 'DELETE') return cleaning || parts[offset + 1] === targets.deletion?.buildingId;
     return false;
   }
@@ -159,6 +160,17 @@ export async function createOperatingFixture() {
     };
     const row = { buildingId: building.id, floorId: floor.body.floor.id, spaceId: await createSpace('F22 room') };
     if (second) row.secondSpaceId = await createSpace('F22 second room');
+    if (name === 'primary' && floorExceptions) {
+      const extraFloor = await request(roles.admin, `/api/admin/buildings/${building.id}/floors`, 'POST', { name: 'F22 other floor', sortOrder: 1 });
+      assert.equal(extraFloor.status, 201);
+      row.secondFloorId = extraFloor.body.floor.id;
+      owned.floorIds.push(row.secondFloorId);
+      const extraSpace = await request(roles.admin, `/api/admin/buildings/${building.id}/floors/${row.secondFloorId}/spaces`, 'POST',
+        { name: 'Other floor room', type: 'MEETING_ROOM', capacity: 4, guide: null, amenityIds: [] });
+      assert.equal(extraSpace.status, 201);
+      row.otherFloorSpaceId = extraSpace.body.space.id;
+      owned.spaceIds.push(row.otherFloorSpaceId);
+    }
     targets[name] = row;
     persist();
     if (name === 'inactiveBuilding') assert.equal((await request(roles.admin, `/api/admin/buildings/${row.buildingId}/deactivate`, 'POST', { expectedVersion: 1, reason: 'F22 synthetic state' })).status, 200);

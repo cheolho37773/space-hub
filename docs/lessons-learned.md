@@ -352,3 +352,7 @@ F22 API1은 검증 준비 뒤 도구 승인 대기 중5분 proof가 만료됐다
 ## UI07-CSS-01 — 같은 속성의 일괄 치환은 선택자까지 한정
 
 건물 탭을4열에서5열로 바꾸는 첫 문자열 치환이 앞선 회원 탭의 같은 속성을 변경했다. 최종 diff에서 발견해 회원 탭을 원복하고 `.building-detail-tabs` 선택자를 포함해 수정했다. 배치3차에서 데스크톱5탭 한 줄·모바일 넘침0을 확인했다. 생성자 층 인수도 기존 Floor/null 계약에 맞춰 null+refresh(ID)로 수정하고 타입2차부터 통과했다. [검증 근거](../qa/reports/UI07/runs.md).
+
+## F22-FLOOR-PREP-01 — 스크립트 작성 경로와 실행 cwd 재확인
+
+backend cwd에서 backend/scripts 경로로 쓰려다 파일 생성 실패 후 MODULE_NOT_FOUND가 발생했다. 원래 저장소의 절대 경로로 파일을 작성한 뒤 backend cwd의 scripts 경로로 실행해 보존 기준 기록2차를 통과했다. DB 연결/변경 전 준비 실패였으며 별도 DB를 만들지 않았다. 기존 implement-feature의 F06 cwd/편집 성공 확인 규칙을 재사용한다. 이번 증거는 [F22-FLOOR QA 기록](../qa/reports/F22-FLOOR/runs.md)이며 동일 오류에 새 재시도 예산을 만들지 않았다.

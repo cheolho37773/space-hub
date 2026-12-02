@@ -7,6 +7,7 @@ import pg from 'pg';
 import { BACKEND, toolEnvironment } from './settings.mjs';
 import { loadLocalMigrationSettings, validateLocalDockerSnapshot } from './bootstrap-local-settings.mjs';
 
+export const F22_FLOOR_MIGRATION = '20261202020000_f22_floor_operating';
 export const F22_MIGRATION = '20261202010000_f22_operating_hours';
 export function f22Command(args) {
   if (args.length !== 2 || !['status', 'generate', 'deploy'].includes(args[0]) || args[1] !== 'dev') {
@@ -42,7 +43,7 @@ export async function assertF22Database(client) {
       if (checksum !== migration.checksum) fail('F22_DB_HISTORY_INVALID');
     }
     const pending = directories.filter(name => !history.some(row => row.migration_name === name));
-    if (pending.some(name => name !== F22_MIGRATION)) fail('F22_DB_UNEXPECTED_PENDING_MIGRATION');
+    if (pending.some(name => name !== F22_MIGRATION && name !== F22_FLOOR_MIGRATION)) fail('F22_DB_UNEXPECTED_PENDING_MIGRATION');
     return { applied: history.length, pending, latest: history.at(-1)?.migration_name ?? null };
   } finally {
     await client.query('ROLLBACK');
@@ -50,7 +51,7 @@ export async function assertF22Database(client) {
 }
 
 function portsIdle() {
-  const result = spawnSync('lsof', ['-nP', '-iTCP:43121', '-iTCP:43122', '-sTCP:LISTEN'], { encoding: 'utf8', timeout: 5000 });
+  const result = spawnSync('lsof', ['-nP', '-iTCP:43121', '-sTCP:LISTEN'], { encoding: 'utf8', timeout: 5000 });
   if (result.error || result.status !== 1 || result.stdout.trim()) fail('F22_DB_APPLICATION_STOP_REQUIRED');
 }
 
@@ -89,7 +90,7 @@ export async function runF22Database(args) {
     const code = `${cli.stdout ?? ''}\n${cli.stderr ?? ''}`.match(/\bP\d{4}\b/)?.[0];
     fail(code ? `F22_DB_PRISMA_${code}` : 'F22_DB_PRISMA_FAILED');
   }
-  console.log(JSON.stringify({ event: 'F22_DB_SUCCESS', command, target: 'dev', previousApplied: before.applied, migration: F22_MIGRATION, shadowConnected: false, values: 'hidden' }));
+  console.log(JSON.stringify({ event: 'F22_DB_SUCCESS', command, target: 'dev', previousApplied: before.applied, pendingBefore: before.pending, shadowConnected: false, values: 'hidden' }));
   return 0;
 }
 

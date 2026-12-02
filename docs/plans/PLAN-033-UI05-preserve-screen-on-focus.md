@@ -55,3 +55,7 @@ IntelliJ에서는 frontend `dev`를 재실행하고 기존 backend `start:dev`�
 [QA 원본](../../qa/reports/UI05/runs.md) · [IntelliJ 확인](../ui05-intellij-check.md). 구현 완료와 실제 사용자 수용을 구분한다. GitHub push는 미승인/미실행이며 F22/UI05 전체 범위를 제시한 뒤 별도 승인받는다. 구현계획 승인 전 표현은 제안 당시 이력이다.
 
 [단일 담당 사용량·효율](../usage/UI05-token-usage.md). 계측 원문을 구독 사용률로 환산하지 않는다.
+
+## 2026-12-02 일괄 GitHub 반영 승인
+
+사용자 “그 전에 이전 작업들을 모두 푸쉬, PR, 머지 해줘.”로 F22·UI05·UI06·UI07·층별 예외 완료 범위의 push/PR/dev 병합을 명시 승인했다. 대상 origin=cheolho37773/space-hub, feat/58-floor-operating-exceptions → dev. 기존 커밋54d5d96/ce6330f/d3ad3ac/aab76c9 및 층별 예외 완료 변경을 포함한다. 미승인 PLAN-037과 사용자 로컬 도구/비밀/캐시/스크린샷은 제외한다. 실제 원격 결과는 로컬 비추적 .cache/delivery/operating-hours-2026-12-02.json 완료 기록과 GitHub PR 상태로 확인한다.

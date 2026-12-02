@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 export async function runResourceBrowser({ attempt, scope = 'F22' }) {
 
-  assert.ok(['F22', 'UI05', 'UI06', 'UI07'].includes(scope));
+  assert.ok(['F22', 'UI05', 'UI06', 'UI07', 'F22-FLOOR'].includes(scope));
   assert.ok((scope === 'F22' ? [1, 2, 3, 4] : [1, 2, 3]).includes(attempt));
   const root = resolve(new URL('../..', import.meta.url).pathname);
   const artifacts = join(root, 'qa/artifacts', scope);
@@ -23,15 +23,21 @@ export async function runResourceBrowser({ attempt, scope = 'F22' }) {
   fixture.floors[0].name = '합성 1층';
   fixture.spaces = fixture.spaces.slice(0, 2);
   fixture.spaces.forEach((space, index) => Object.assign(space, { name: `합성 공간 ${index + 1}`, status: 'ACTIVE', guide: '합성 이용 안내', version: 1 }));
+  if (scope === 'F22-FLOOR') fixture.floors.push({ ...fixture.floors[0], id: 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', name: '합성 2층', sortOrder: 1 });
   const full = () => Array.from({ length: 7 }, (_, weekday) => ({ weekday, start: '00:00', end: '24:00' }));
   const date = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
   const weekDay = new Date(date + 'T00:00Z').getUTCDay();
   const names = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
   const policies = new Map([[fixture.buildings[0].id, { version: 1, mode: 'WEEKLY', windows: full(), closures: [] }],
+    ...fixture.floors.map(floor => [floor.id, { version: 0, mode: 'INHERIT', windows: [], closures: [] }]),
     ...fixture.spaces.map(space => [space.id, { version: 0, mode: 'INHERIT', windows: [], closures: [] }])]);
   if (scope === 'UI06') {
     policies.get(fixture.buildings[0].id).closures = [date];
     Object.assign(policies.get(fixture.spaces[0].id), { version: 1, closures: [date] });
+  }
+  if (scope === 'F22-FLOOR') {
+    Object.assign(policies.get(fixture.floors[0].id), { version: 1, mode: 'WEEKLY', windows: full().map(row => ({ ...row, start: '09:00', end: '18:00' })), closures: [date] });
+    policies.get(fixture.buildings[0].id).closures = [new Date(Date.parse(date) + 86400000).toISOString().slice(0, 10)];
   }
   let browser, stage = 'prepare', flow = 'prepare', identity = 'admin', conflict = false, hold = false, held;
   let sessionFailure = false, listFailure = false;
@@ -78,8 +84,12 @@ export async function runResourceBrowser({ attempt, scope = 'F22' }) {
   }
   function policy(id) {
     const own = policies.get(id), building = policies.get(fixture.buildings[0].id);
-    return { scope: id === fixture.buildings[0].id ? 'BUILDING' : 'SPACE', targetId: id, timeZone: 'Asia/Seoul',
-      version: own.version, mode: own.mode, windows: own.windows, buildingPolicy: { version: building.version, windows: building.windows } };
+    const space = fixture.spaces.find(row => row.id === id);
+    const floor = space ? policies.get(space.floorId) : null;
+    return { scope: id === fixture.buildings[0].id ? 'BUILDING' : space ? 'SPACE' : 'FLOOR', targetId: id, timeZone: 'Asia/Seoul',
+      version: own.version, mode: own.mode, windows: own.windows,
+      ...(floor ? { floorPolicy: { version: floor.version, mode: floor.mode, windows: floor.windows } } : {}),
+      buildingPolicy: { version: building.version, windows: building.windows } };
   }
   async function respond(event) {
     const { pathname: path, searchParams } = new URL(event.request.url);
@@ -89,16 +99,16 @@ export async function runResourceBrowser({ attempt, scope = 'F22' }) {
     sessionGets++;
     if (scope === 'UI05' && sessionFailure) return fulfill(event, { error: { code: 'SERVICE_NOT_READY' } }, 503);
     const state = structuredClone(fixture.states[identity]);
-    if (['UI05', 'UI06', 'UI07'].includes(scope) && state.session) state.session.idleExpiresAt = new Date(Date.now() + 1800000).toISOString();
+    if (['UI05', 'UI06', 'UI07', 'F22-FLOOR'].includes(scope) && state.session) state.session.idleExpiresAt = new Date(Date.now() + 1800000).toISOString();
     return fulfill(event, state);
   }
     if (path === '/api/amenities') return fulfill(event, { items: fixture.amenities });
     const admin = path.startsWith('/api/admin/');
     const prefix = `/api/${admin ? 'admin/' : ''}buildings`;
-    const building = fixture.buildings[0], floor = fixture.floors[0];
+    const building = fixture.buildings[0], floor = fixture.floors.find(row => path.includes(`/floors/${row.id}`)) ?? fixture.floors[0];
     const parent = `${prefix}/${building.id}`, floorPath = `${parent}/floors/${floor.id}`;
     const space = fixture.spaces.find(row => path.startsWith(`${floorPath}/spaces/${row.id}`));
-    const id = space?.id ?? building.id, own = policies.get(id);
+    const id = space?.id ?? (path.startsWith(floorPath + '/') ? floor.id : building.id), own = policies.get(id);
     if (/\/(operating-policy|closures|operating-availability)(\/|$)/.test(path)) {
       if (hold && path.endsWith('/operating-policy') && method === 'GET') { hold = false; held = event; return; }
       if (method !== 'GET') {
@@ -128,27 +138,31 @@ export async function runResourceBrowser({ attempt, scope = 'F22' }) {
         return fulfill(event, { version: own.version, from: d, to, dates: own.closures.filter(value => value >= d && value <= to).sort() });
       }
       const buildingPolicy = policies.get(building.id);
-      const closed = buildingPolicy.closures.includes(d) || own.closures.includes(d);
+      const floorPolicy = id !== building.id ? policies.get(floor.id) : null;
+      const closed = buildingPolicy.closures.includes(d) || floorPolicy?.closures.includes(d) || own.closures.includes(d);
       const day = new Date(d + 'T00:00Z').getUTCDay();
       const minute = clock => Number(clock.slice(0, 2)) * 60 + Number(clock.slice(3));
       const windows = own.mode === 'INHERIT' ? full() : own.windows;
       const intervals = [];
       if (!closed) for (const outer of buildingPolicy.windows.filter(row => row.weekday === day)) {
         for (const inner of windows.filter(row => row.weekday === day)) {
-          const start = minute(outer.start) >= minute(inner.start) ? outer.start : inner.start;
-          const end = minute(outer.end) <= minute(inner.end) ? outer.end : inner.end;
-          if (minute(start) < minute(end)) intervals.push({ start, end });
+          for (const middle of (!floorPolicy || floorPolicy.mode === 'INHERIT' ? full() : floorPolicy.windows).filter(row => row.weekday === day)) {
+            const start = [outer.start, middle.start, inner.start].sort().at(-1);
+            const end = [outer.end, middle.end, inner.end].sort()[0];
+            if (minute(start) < minute(end)) intervals.push({ start, end });
+          }
         }
       }
       return fulfill(event, { timeZone: 'Asia/Seoul', buildingVersion: buildingPolicy.version, policyVersion: own.version,
+        ...(floorPolicy ? { floorVersion: floorPolicy.version } : {}),
         days: [{ date: d, intervals, reason: closed ? 'CLOSED' : intervals.length ? null : 'OUTSIDE_HOURS' }] });
     }
     check(method === 'GET');
     if (path === prefix) return fulfill(event, { items: [admin ? building : fixture.publicBuilding(building)], nextCursor: null });
     if (path === parent) return fulfill(event, { building: admin ? building : fixture.publicBuilding(building), ...(admin ? { reservationImpact: { state: 'NOT_IMPLEMENTED' } } : {}) });
-    if (path === parent + '/floors') return fulfill(event, { items: [admin ? floor : fixture.publicFloor(floor)], nextCursor: null });
+    if (path === parent + '/floors') return fulfill(event, { items: fixture.floors.map(row => admin ? row : fixture.publicFloor(row)), nextCursor: null });
     if (path === floorPath) return fulfill(event, { floor: admin ? floor : fixture.publicFloor(floor) });
-    if (path === floorPath + '/spaces') return fulfill(event, { items: fixture.spaces.map(row => admin ? row : fixture.publicSpace(row)), nextCursor: null });
+    if (path === floorPath + '/spaces') return fulfill(event, { items: fixture.spaces.filter(row => row.floorId === floor.id).map(row => admin ? row : fixture.publicSpace(row)), nextCursor: null });
     if (space && path.endsWith('/photos')) return fulfill(event, { photos: [], ...(admin ? { spaceVersion: space.version } : {}) });
     check(space && path === `${floorPath}/spaces/${space.id}`);
     return fulfill(event, { space: admin ? space : fixture.publicSpace(space) });
@@ -163,7 +177,7 @@ export async function runResourceBrowser({ attempt, scope = 'F22' }) {
     await wait(() => inspect(() => !!document.querySelector('.building-detail-heading')));
     if (space) {
       await pointer('[role=tab]', '공간');
-      await wait(() => inspect(() => document.querySelector('[name=spaceFloorId]')?.options.length === 2));
+      await wait(() => inspect(count => document.querySelector('[name=spaceFloorId]')?.options.length === count, fixture.floors.length + 1));
       await inspect(id => {
         const node = document.querySelector('[name=spaceFloorId]');
         Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(node, id);
@@ -184,6 +198,51 @@ export async function runResourceBrowser({ attempt, scope = 'F22' }) {
     const shot = await browser.send('Page.captureScreenshot', { format: 'png' });
     writeFileSync(join(artifacts, name + '.png'), Buffer.from(shot.data, 'base64'), { mode: 0o600 });
     captures.push({ path: `qa/artifacts/${scope}/${name}.png`, ...geometry });
+  }
+  async function floorOperatingUI() {
+    flow = 'floor-tab-entry';
+    identity = 'admin';
+    await browser.send('Page.navigate', { url: 'http://127.0.0.1:43122/admin/buildings' });
+    await browser.send('Page.bringToFront');
+    await pointer('.building-list-row');
+    await wait(() => inspect(() => !!document.querySelector('.building-detail-heading')));
+    check(await inspect(() => ![...document.querySelectorAll('button')].some(node => node.textContent === '운영 시간·휴무 관리')));
+    await pointer('[role=tab]', '운영 시간·휴무');
+    await ready();
+    await selectValue('operatingScope', 'FLOOR');
+    await selectValue('operatingFloor', fixture.floors[0].id);
+    await ready();
+    await wait(() => inspect(() => document.querySelectorAll('.operating-closure-list li').length === 2));
+    check(await inspect(() => document.querySelector('.operating-source').textContent === '층별 운영 시간'
+      && document.querySelector('.operating-upcoming').textContent.includes('층 휴무')
+      && document.querySelector('.operating-upcoming').textContent.includes('건물 휴무')
+      && document.querySelectorAll('.operating-closure-list button').length === 1));
+    await capture('floor-policy-light-1440', 1440, false);
+    flow = 'floor-own-closure-removal';
+    await pointer(`button[aria-label="${date} 휴무 해제"]`);
+    await ready();
+    await wait(() => inspect(() => document.querySelectorAll('.operating-closure-list li').length === 1));
+    check(policies.get(fixture.buildings[0].id).closures.length === 1);
+    flow = 'space-inherits-floor';
+    await selectValue('operatingScope', 'SPACE');
+    await selectValue('operatingSpace', fixture.spaces[0].id);
+    await ready();
+    check(await inspect(() => document.querySelector('.operating-source').textContent === '층 설정 따름'
+      && document.querySelector('.operating-grouped').textContent.includes('09:00~18:00')));
+    await capture('space-floor-inherit-dark-360', 360, true);
+    flow = 'other-floor-isolation';
+    await selectValue('operatingScope', 'FLOOR');
+    await selectValue('operatingFloor', fixture.floors[1].id);
+    await ready();
+    check(await inspect(() => document.querySelector('.operating-source').textContent === '건물 설정 따름'
+      && document.querySelector('.operating-primary').textContent === '매일 24시간 운영'));
+    flow = 'member-floor-readonly';
+    await enter('member', true);
+    check(await inspect(() => !document.querySelector('[name=operatingScope],.operating-heading button')
+      && document.querySelector('.operating-source').textContent === '층 설정 따름'));
+    check(apiForwarded === 0 && writes.length === 1 && !browser.interceptionError);
+    observations.push({ floorSelector: true, basicShortcutRemoved: true, inheritedSources: true, onlyOwnDelete: true,
+      otherFloorIsolated: true, spaceFollowsFloor: true, memberReadonly: true });
   }
   async function selectValue(name, value) {
     await inspect((name, value) => {
@@ -421,7 +480,9 @@ export async function runResourceBrowser({ attempt, scope = 'F22' }) {
       try { await respond(event); } catch { failures.push('MOCK_ROUTE'); await browser.send('Fetch.failRequest', { requestId: event.requestId, errorReason: 'BlockedByClient' }); }
     });
     await browser.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
-    if (scope === 'UI07') {
+    if (scope === 'F22-FLOOR') {
+      await floorOperatingUI();
+    } else if (scope === 'UI07') {
       await centralOperatingUI();
     } else if (scope === 'UI06') {
       await compactOperatingUI();

@@ -43,3 +43,7 @@ v1.0 · 2026-12-02 · orchestrator · **구현 완료 / push 승인 대기**
 건물 상세5탭 및 단일 관리 대상 선택기를 구현했다. 기본정보/공간상세는 바로가기로 통합했고 일반회원 읽기 전용 조회·API/DB/정책을 유지한다. 신규 OperatingPolicyPanel과 BuildingPages/SpacePages/CSS·선별 테스트·기존 QA helper만 변경했다. 실제 변경 파일은 문서/보고서 포함 계획 예상보다 늘었으나 모두 같은 승인 범위이며 단일 담당을 유지했다.
 
 [QA 누적 기록](../../qa/reports/UI07/runs.md): 선별5건 PASS, 타입 최초실패 후2·3차 PASS, 빌드3회 PASS, 기능 브라우저1차 PASS 후 CSS 배치만2·3차 PASS. 기능 전체 반복0. 실제 API/DB 전송0. [IntelliJ 확인](../ui07-intellij-check.md), [실제 사용량](../usage/UI07-token-usage.md). 사용자 실제 수용은 대기이며 push/PR/병합 미실행.
+
+## 2026-12-02 일괄 GitHub 반영 승인
+
+사용자 “그 전에 이전 작업들을 모두 푸쉬, PR, 머지 해줘.”로 F22·UI05·UI06·UI07·층별 예외 완료 범위의 push/PR/dev 병합을 명시 승인했다. 대상 origin=cheolho37773/space-hub, feat/58-floor-operating-exceptions → dev. 기존 커밋54d5d96/ce6330f/d3ad3ac/aab76c9 및 층별 예외 완료 변경을 포함한다. 미승인 PLAN-037과 사용자 로컬 도구/비밀/캐시/스크린샷은 제외한다. 실제 원격 결과는 로컬 비추적 .cache/delivery/operating-hours-2026-12-02.json 완료 기록과 GitHub PR 상태로 확인한다.

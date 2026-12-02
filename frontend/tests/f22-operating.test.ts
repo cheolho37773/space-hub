@@ -28,10 +28,11 @@ const identity: AuthState = {
 };
 const initialPolicy = (): OperatingPolicy => ({
   scope: 'SPACE', targetId: target.targetId, timeZone: 'Asia/Seoul', version: 0, mode: 'INHERIT', windows: [],
+  floorPolicy: { version: 0, mode: 'INHERIT', windows: [] },
   buildingPolicy: { version: 1, windows: fullWeek },
 });
 const available = (date: string, version = 0): Availability => ({
-  timeZone: 'Asia/Seoul', buildingVersion: 1, policyVersion: version,
+  timeZone: 'Asia/Seoul', buildingVersion: 1, floorVersion: 0, policyVersion: version,
   days: [{ date, intervals: [{ start: '00:00', end: '24:00' }], reason: null }],
 });
 
@@ -282,7 +283,7 @@ test('F22 주간입력·상속/교집합·휴무실제결과·한국표준시 �
     const summary = renderToStaticMarkup(createElement(ui.OperatingSummary, { policy: initialPolicy(), availability: {
       ...available(date), days: [{ date, intervals: [], reason: 'CLOSED' }],
     } }));
-    assert.match(summary, /건물 설정 따름/);
+    assert.match(summary, /층 설정 따름/);
     assert.match(summary, /매일 24시간 운영/);
     assert.match(summary, /24:00/);
     assert.match(summary, /요일별 시간 보기/);
@@ -292,7 +293,7 @@ test('F22 주간입력·상속/교집합·휴무실제결과·한국표준시 �
     const editor = renderToStaticMarkup(createElement(ui.OperatingEditor, { draft: { mode: 'WEEKLY', windows: fullWeek },
       scope: 'SPACE', disabled: false, onChange: () => {} }));
     assert.equal((editor.match(/시작<\/label>/g) || []).length, 7);
-    assert.match(editor, /건물 설정 상속/);
+    assert.match(editor, /층 설정 상속/);
     assert.match(editor, /최대 4개/);
     assert.match(editor, /종료에만 24:00/);
     assert.doesNotMatch(editor, /targetId|expectedVersion|33333333/);

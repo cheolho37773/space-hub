@@ -515,6 +515,8 @@ model BuildingEvent {
 }
 
 model Floor {
+  operatingRevision Int @default(0)
+  operatingPolicy OperatingPolicy?
   id String @id @default(uuid()) @db.Uuid
   buildingId String @db.Uuid
   name String @db.VarChar(100)
@@ -585,6 +587,8 @@ model Space {
 }
 
 model OperatingPolicy {
+  floorId String? @unique @db.Uuid
+  floor Floor? @relation(fields: [floorId], references: [id], onDelete: Cascade)
   id String @id @default(uuid()) @db.Uuid
   buildingId String? @unique @db.Uuid
   spaceId String? @unique @db.Uuid
