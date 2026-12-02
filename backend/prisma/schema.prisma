@@ -52,6 +52,7 @@ model User {
   authVersion Int @default(0)
   profileVersion Int @default(1)
   buildingEvents BuildingEvent[]
+  operatingPolicyEvents OperatingPolicyEvent[]
   floorEvents FloorEvent[]
   spaceEvents SpaceEvent[]
   statusVersion Int @default(1)
@@ -482,10 +483,12 @@ model Building {
   timeZone String @default("Asia/Seoul") @db.VarChar(32)
   status String @default("ACTIVE") @db.VarChar(8)
   version Int @default(1)
+  operatingRevision Int @default(0)
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
   events BuildingEvent[]
   floors Floor[]
+  operatingPolicy OperatingPolicy?
 
   @@index([createdAt, id], map: "buildings_page_idx")
   @@map("buildings")
@@ -570,12 +573,72 @@ model Space {
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
   floor Floor @relation(fields: [floorId], references: [id], onDelete: Cascade)
   photos SpacePhoto[]
+  operatingRevision Int @default(0)
+  operatingPolicy OperatingPolicy?
   amenities SpaceAmenity[]
   events SpaceEvent[]
 
   @@unique([floorId, nameKey], map: "spaces_floor_name_key")
   @@index([floorId, status, createdAt, id], map: "spaces_page_idx")
   @@map("spaces")
+  @@schema("app")
+}
+
+model OperatingPolicy {
+  id String @id @default(uuid()) @db.Uuid
+  buildingId String? @unique @db.Uuid
+  spaceId String? @unique @db.Uuid
+  mode String @db.VarChar(8)
+  version Int @default(1)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  building Building? @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+  space Space? @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  windows OperatingWindow[]
+  closures OperatingClosure[]
+  events OperatingPolicyEvent[]
+
+  @@map("operating_policies")
+  @@schema("app")
+}
+
+model OperatingWindow {
+  policyId String @db.Uuid
+  weekday Int
+  startMinute Int
+  endMinute Int
+  policy OperatingPolicy @relation(fields: [policyId], references: [id], onDelete: Cascade)
+
+  @@id([policyId, weekday, startMinute])
+  @@map("operating_windows")
+  @@schema("app")
+}
+
+model OperatingClosure {
+  policyId String @db.Uuid
+  date DateTime @db.Date
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  policy OperatingPolicy @relation(fields: [policyId], references: [id], onDelete: Cascade)
+
+  @@id([policyId, date])
+  @@map("operating_closures")
+  @@schema("app")
+}
+
+model OperatingPolicyEvent {
+  id String @id @default(uuid()) @db.Uuid
+  policyId String @db.Uuid
+  actorUserId String @db.Uuid
+  action String @db.VarChar(24)
+  previousVersion Int
+  nextVersion Int
+  changedFields String[]
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  policy OperatingPolicy @relation(fields: [policyId], references: [id], onDelete: Cascade)
+  actor User @relation(fields: [actorUserId], references: [id], onDelete: Restrict)
+
+  @@index([policyId, createdAt, id], map: "operating_policy_events_page_idx")
+  @@map("operating_policy_events")
   @@schema("app")
 }
 

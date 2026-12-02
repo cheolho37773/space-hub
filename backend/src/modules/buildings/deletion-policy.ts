@@ -3,11 +3,13 @@ import { AuthError, type AuthSecurity } from '../auth/auth-security.js';
 import { reviewObject } from '../membership-review/review-policy.js';
 
 export type DeleteKind = 'BUILDING' | 'FLOOR' | 'SPACE';
-export type DeleteImpact = { buildings: number; floors: number; spaces: number; spaceAmenityLinks: number; spacePhotos: number; buildingEvents: number; floorEvents: number; spaceEvents: number; hasRelatedData: boolean };
+type OperatingImpact = { operatingPolicies: number; operatingWindows: number; operatingClosures: number; operatingPolicyEvents: number };
+export type DeleteImpact = OperatingImpact & { buildings: number; floors: number; spaces: number; spaceAmenityLinks: number; spacePhotos: number; buildingEvents: number; floorEvents: number; spaceEvents: number; hasRelatedData: boolean };
 
-export function deletionImpact(counts: Omit<DeleteImpact, 'hasRelatedData'>): DeleteImpact {
-  if (Object.values(counts).some(value => !Number.isSafeInteger(value) || value < 0)) throw new AuthError('SERVICE_NOT_READY', 503);
-  return { ...counts, hasRelatedData: Object.values(counts).reduce((sum, value) => sum + value, 0) > 1 };
+export function deletionImpact(counts: Omit<DeleteImpact, 'hasRelatedData' | keyof OperatingImpact> & Partial<OperatingImpact>): DeleteImpact {
+  const all = { operatingPolicies: 0, operatingWindows: 0, operatingClosures: 0, operatingPolicyEvents: 0, ...counts };
+  if (Object.values(all).some(value => !Number.isSafeInteger(value) || value < 0)) throw new AuthError('SERVICE_NOT_READY', 503);
+  return { ...all, hasRelatedData: Object.values(all).reduce((sum, value) => sum + value, 0) > 1 };
 }
 
 export function confirmationInput(value: unknown): string {

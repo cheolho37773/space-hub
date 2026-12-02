@@ -1851,3 +1851,73 @@ input[type="checkbox"], input[type="radio"] {
   .space-photo-heading > .button { width: 100%; }
   .space-photo-management .review-actions > .button { flex: 1 1 auto; }
 }
+
+.operating-hours {
+  min-width: 0;
+  margin-block: 1rem;
+}
+
+.operating-week {
+  margin-block: 1rem;
+}
+
+.operating-week > div {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr);
+  gap: 0.75rem;
+  padding-block: 0.4rem;
+}
+
+.operating-week dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.operating-editor,
+.operating-day {
+  min-width: 0;
+  margin-block: 1rem;
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+}
+
+.operating-interval {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: end;
+  margin-block: 0.75rem;
+}
+
+.operating-interval > .field {
+  flex: 1 1 9rem;
+  min-width: 0;
+}
+
+.operating-hours input,
+.operating-hours select {
+  min-height: 44px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.operating-hours button,
+.operating-hours summary {
+  min-height: 44px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.operating-date {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem;
+  margin-block: 1rem;
+}
+
+.operating-result {
+  border-inline-start: 3px solid var(--line);
+  padding-inline-start: 0.75rem;
+}

@@ -16,7 +16,7 @@ export function DeletionSummary({ preview }: { preview: DeletionPreview }) {
         <dt>{deletionCounts[key]}</dt><dd>{preview.impact[key]}건</dd>
       </div>)}
     </dl>
-    <p className="auth-help">대상 자신을 포함한 현재 건수입니다. 회원과 공통 설비 정의는 유지됩니다. 사진은 삭제 즉시 접근이 차단되며 물리 파일 정리는 지연될 수 있습니다. 예약·외부 알림은 기능 도입 시 별도 범위 확인이 필요합니다.</p>
+    <p className="auth-help">대상 자신을 포함한 현재 건수입니다. 운영 정책·시간 구간·휴무일·정책 변경 이력도 함께 삭제됩니다. 회원과 공통 설비 정의는 유지됩니다. 사진은 삭제 즉시 접근이 차단되며 물리 파일 정리는 지연될 수 있습니다. 예약·외부 알림은 기능 도입 시 별도 범위 확인이 필요합니다.</p>
     <p className="auth-help">영향 확인 기한: {new Date(preview.expiresAt).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })}</p>
   </>;
 }

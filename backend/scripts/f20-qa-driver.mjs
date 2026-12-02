@@ -87,6 +87,10 @@ try {
     buildingEvents: 0,
     floorEvents: 1,
     spaceEvents: 6,
+    operatingPolicies: 0,
+    operatingWindows: 0,
+    operatingClosures: 0,
+    operatingPolicyEvents: 0,
     hasRelatedData: true
   });
   await call(staff, floorPath, 'DELETE', { confirmationToken: preview.confirmationToken }, 204);

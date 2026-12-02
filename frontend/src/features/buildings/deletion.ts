@@ -11,6 +11,10 @@ export type DeletionImpact = {
   spaces: number;
   spaceAmenityLinks: number;
   spacePhotos: number;
+  operatingPolicies: number;
+  operatingWindows: number;
+  operatingClosures: number;
+  operatingPolicyEvents: number;
   buildingEvents: number;
   floorEvents: number;
   spaceEvents: number;
@@ -30,6 +34,8 @@ export type DeletionView = {
 };
 export const deletionCounts = {
   buildings: '건물', floors: '층', spaces: '공간', spaceAmenityLinks: '공간·설비 연결', spacePhotos: '공간 사진',
+  operatingPolicies: '운영 정책', operatingWindows: '운영 시간 구간',
+  operatingClosures: '휴무일', operatingPolicyEvents: '운영 정책 변경 이력',
   buildingEvents: '건물 변경 이력', floorEvents: '층 변경 이력', spaceEvents: '공간 변경 이력',
 } as const;
 function exact(row: Record<string, unknown>, keys: string[]): boolean {

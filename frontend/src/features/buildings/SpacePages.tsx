@@ -6,6 +6,7 @@ import { isFresh } from '../membership/review.ts';
 import { Button } from '../../shared/ui/Button.tsx';
 import { Input } from '../../shared/ui/Input.tsx';
 import { SpacePhotos } from './SpacePhotos.tsx';
+import { OperatingHours } from './OperatingHours.tsx';
 import { DeletionDialog } from './DeletionDialog.tsx';
 import type { Floor } from './floors.ts';
 import type { Building, ManagedBuilding } from './buildings.ts';
@@ -287,6 +288,13 @@ function SpaceScope({ building, floor, admin, parentWritable, controller, view }
           <SpaceInformation
             space={view.selected}
             admin={admin}
+          />
+          <OperatingHours
+            key={view.selected.id}
+            target={{ scope: 'SPACE', buildingId: view.selected.buildingId,
+              floorId: view.selected.floorId, targetId: view.selected.id }}
+            admin={admin}
+            onChanged={() => { void controller.select(space.id); }}
           />
           <SpacePhotos
             space={view.selected}

@@ -1,0 +1,124 @@
+{
+  "feature": "F22",
+  "attempt": 1,
+  "scope": "independent-api-auth-boundary-concurrency-deletion",
+  "startedAt": "2026-12-02T01:47:37.746Z",
+  "finishedAt": "2026-12-02T01:47:37.863Z",
+  "result": "FAIL",
+  "retries": 0,
+  "observations": [
+    {
+      "scope": "default-week-and-lazy-space-inheritance",
+      "result": "PASS"
+    },
+    {
+      "failureStage": "real-auth-mfa-origin-csrf-and-owned-parent-boundaries",
+      "classification": "SAFE_ERROR_CODE"
+    }
+  ],
+  "requests": [
+    {
+      "kind": "operating-policy",
+      "method": "GET",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "GET",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "GET",
+      "role": "member",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "GET",
+      "role": "member",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "GET",
+      "role": "anonymous",
+      "status": 401,
+      "errorCode": "SESSION_REQUIRED",
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "GET",
+      "role": "suspended",
+      "status": 401,
+      "errorCode": "SESSION_INVALID",
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "GET",
+      "role": "pending",
+      "status": 403,
+      "errorCode": "FORBIDDEN",
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "GET",
+      "role": "expired",
+      "status": 401,
+      "errorCode": "SESSION_INVALID",
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "PUT",
+      "role": "member",
+      "status": 403,
+      "errorCode": "FORBIDDEN",
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "PUT",
+      "role": "noMfa",
+      "status": 403,
+      "errorCode": "MFA_REQUIRED",
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "PUT",
+      "role": "recovery",
+      "status": 403,
+      "errorCode": "MFA_RECOVERY_RESTRICTED",
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "PUT",
+      "role": "admin",
+      "status": 403,
+      "errorCode": "MFA_FRESH_REQUIRED",
+      "classification": null
+    }
+  ],
+  "fixtureLoaded": true,
+  "directDatabaseConnection": false,
+  "accountChangesByQa": false,
+  "fixtureCleanupOwner": "backend",
+  "realApi": true,
+  "realDatabaseFixture": true,
+  "browserUsed": false
+}

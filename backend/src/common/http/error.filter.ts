@@ -2,6 +2,7 @@ import { Catch, HttpException, type ArgumentsHost, type ExceptionFilter } from '
 import type { Response } from 'express';
 
 const AUTH_ERRORS: Record<string, [number, string]> = {
+  OPERATING_POLICY_CONFLICT: [409, 'Operating policy changed'],
   PHOTO_NOT_FOUND: [404, 'Photo not found'],
   PHOTO_LIMIT_REACHED: [409, 'Photo limit reached'],
   PHOTO_INPUT_INVALID: [400, 'Photo input invalid'],

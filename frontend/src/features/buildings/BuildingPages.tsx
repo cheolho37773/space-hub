@@ -1,4 +1,5 @@
 import { ActivationForm } from './ActivationForm.tsx';
+import { OperatingHours } from './OperatingHours.tsx';
 import { SpacesPanel } from './SpacePages.tsx';
 import { DeletionDialog } from './DeletionDialog.tsx';
 import { FloorsPanel } from './FloorPages.tsx';
@@ -328,6 +329,11 @@ export function ManagedBuildingDetail({ building, view, controller, writable }: 
               >기본 정보 수정</Button>
             </>}
         </section>
+        <OperatingHours
+          target={{ scope: 'BUILDING', buildingId: building.id, targetId: building.id }}
+          admin
+          onChanged={() => { void controller.select(building.id); }}
+        />
         <section className="resource-basic-card">
           <h3>운영 관리</h3>
           <p>현재 {statusLabels[building.status]} 상태입니다.</p>
@@ -474,12 +480,14 @@ export function PublicBuildingDetail({ building, onParentRefresh, onParentMissin
       className="building-tab-panel"
     >
       {tab === index && (index === 0
-        ? <BuildingInformation building={building}>
+        ? <><BuildingInformation building={building}>
           <div>
             <dt>위치 안내</dt>
             <dd className="building-plain-text">{building.locationGuide || '등록된 위치 안내가 없습니다.'}</dd>
           </div>
         </BuildingInformation>
+        <OperatingHours target={{ scope: 'BUILDING', buildingId: building.id, targetId: building.id }} />
+        </>
         : index === 1 ? <FloorsPanel building={building} /> : <SpacesPanel
           building={building}
           onParentRefresh={onParentRefresh}

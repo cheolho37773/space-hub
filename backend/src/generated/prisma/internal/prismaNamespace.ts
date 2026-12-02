@@ -428,6 +428,10 @@ export const ModelName = {
   Floor: 'Floor',
   FloorEvent: 'FloorEvent',
   Space: 'Space',
+  OperatingPolicy: 'OperatingPolicy',
+  OperatingWindow: 'OperatingWindow',
+  OperatingClosure: 'OperatingClosure',
+  OperatingPolicyEvent: 'OperatingPolicyEvent',
   Amenity: 'Amenity',
   SpaceAmenity: 'SpaceAmenity',
   SpaceEvent: 'SpaceEvent',
@@ -448,7 +452,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "foundationProbe" | "user" | "passwordCredential" | "memberSecurityEvent" | "bootstrapState" | "session" | "authThrottle" | "mfaFactor" | "mfaEnrollment" | "mfaRecoveryCode" | "offlineMfaRecoveryRequest" | "mfaSecurityEvent" | "membershipReview" | "membershipReviewEvent" | "memberStatusEvent" | "memberRoleEvent" | "passwordResetRequest" | "passwordResetEvent" | "providerIdentity" | "authBrowserContext" | "googleAuthFlow" | "googleSignupProof" | "loginMethodOperation" | "loginMethodFlow" | "loginMethodEvent" | "accountEvent" | "building" | "buildingEvent" | "floor" | "floorEvent" | "space" | "amenity" | "spaceAmenity" | "spaceEvent" | "spacePhoto" | "photoStorageObject"
+    modelProps: "foundationProbe" | "user" | "passwordCredential" | "memberSecurityEvent" | "bootstrapState" | "session" | "authThrottle" | "mfaFactor" | "mfaEnrollment" | "mfaRecoveryCode" | "offlineMfaRecoveryRequest" | "mfaSecurityEvent" | "membershipReview" | "membershipReviewEvent" | "memberStatusEvent" | "memberRoleEvent" | "passwordResetRequest" | "passwordResetEvent" | "providerIdentity" | "authBrowserContext" | "googleAuthFlow" | "googleSignupProof" | "loginMethodOperation" | "loginMethodFlow" | "loginMethodEvent" | "accountEvent" | "building" | "buildingEvent" | "floor" | "floorEvent" | "space" | "operatingPolicy" | "operatingWindow" | "operatingClosure" | "operatingPolicyEvent" | "amenity" | "spaceAmenity" | "spaceEvent" | "spacePhoto" | "photoStorageObject"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2746,6 +2750,302 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    OperatingPolicy: {
+      payload: Prisma.$OperatingPolicyPayload<ExtArgs>
+      fields: Prisma.OperatingPolicyFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.OperatingPolicyFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingPolicyPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.OperatingPolicyFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingPolicyPayload>
+        }
+        findFirst: {
+          args: Prisma.OperatingPolicyFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingPolicyPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.OperatingPolicyFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingPolicyPayload>
+        }
+        findMany: {
+          args: Prisma.OperatingPolicyFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingPolicyPayload>[]
+        }
+        create: {
+          args: Prisma.OperatingPolicyCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingPolicyPayload>
+        }
+        createMany: {
+          args: Prisma.OperatingPolicyCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.OperatingPolicyCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingPolicyPayload>[]
+        }
+        delete: {
+          args: Prisma.OperatingPolicyDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingPolicyPayload>
+        }
+        update: {
+          args: Prisma.OperatingPolicyUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingPolicyPayload>
+        }
+        deleteMany: {
+          args: Prisma.OperatingPolicyDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.OperatingPolicyUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.OperatingPolicyUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingPolicyPayload>[]
+        }
+        upsert: {
+          args: Prisma.OperatingPolicyUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingPolicyPayload>
+        }
+        aggregate: {
+          args: Prisma.OperatingPolicyAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateOperatingPolicy>
+        }
+        groupBy: {
+          args: Prisma.OperatingPolicyGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OperatingPolicyGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.OperatingPolicyCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OperatingPolicyCountAggregateOutputType> | number
+        }
+      }
+    }
+    OperatingWindow: {
+      payload: Prisma.$OperatingWindowPayload<ExtArgs>
+      fields: Prisma.OperatingWindowFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.OperatingWindowFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingWindowPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.OperatingWindowFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingWindowPayload>
+        }
+        findFirst: {
+          args: Prisma.OperatingWindowFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingWindowPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.OperatingWindowFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingWindowPayload>
+        }
+        findMany: {
+          args: Prisma.OperatingWindowFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingWindowPayload>[]
+        }
+        create: {
+          args: Prisma.OperatingWindowCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingWindowPayload>
+        }
+        createMany: {
+          args: Prisma.OperatingWindowCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.OperatingWindowCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingWindowPayload>[]
+        }
+        delete: {
+          args: Prisma.OperatingWindowDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingWindowPayload>
+        }
+        update: {
+          args: Prisma.OperatingWindowUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingWindowPayload>
+        }
+        deleteMany: {
+          args: Prisma.OperatingWindowDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.OperatingWindowUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.OperatingWindowUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingWindowPayload>[]
+        }
+        upsert: {
+          args: Prisma.OperatingWindowUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingWindowPayload>
+        }
+        aggregate: {
+          args: Prisma.OperatingWindowAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateOperatingWindow>
+        }
+        groupBy: {
+          args: Prisma.OperatingWindowGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OperatingWindowGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.OperatingWindowCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OperatingWindowCountAggregateOutputType> | number
+        }
+      }
+    }
+    OperatingClosure: {
+      payload: Prisma.$OperatingClosurePayload<ExtArgs>
+      fields: Prisma.OperatingClosureFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.OperatingClosureFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingClosurePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.OperatingClosureFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingClosurePayload>
+        }
+        findFirst: {
+          args: Prisma.OperatingClosureFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingClosurePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.OperatingClosureFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingClosurePayload>
+        }
+        findMany: {
+          args: Prisma.OperatingClosureFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingClosurePayload>[]
+        }
+        create: {
+          args: Prisma.OperatingClosureCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingClosurePayload>
+        }
+        createMany: {
+          args: Prisma.OperatingClosureCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.OperatingClosureCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingClosurePayload>[]
+        }
+        delete: {
+          args: Prisma.OperatingClosureDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingClosurePayload>
+        }
+        update: {
+          args: Prisma.OperatingClosureUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingClosurePayload>
+        }
+        deleteMany: {
+          args: Prisma.OperatingClosureDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.OperatingClosureUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.OperatingClosureUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingClosurePayload>[]
+        }
+        upsert: {
+          args: Prisma.OperatingClosureUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingClosurePayload>
+        }
+        aggregate: {
+          args: Prisma.OperatingClosureAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateOperatingClosure>
+        }
+        groupBy: {
+          args: Prisma.OperatingClosureGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OperatingClosureGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.OperatingClosureCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OperatingClosureCountAggregateOutputType> | number
+        }
+      }
+    }
+    OperatingPolicyEvent: {
+      payload: Prisma.$OperatingPolicyEventPayload<ExtArgs>
+      fields: Prisma.OperatingPolicyEventFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.OperatingPolicyEventFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingPolicyEventPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.OperatingPolicyEventFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingPolicyEventPayload>
+        }
+        findFirst: {
+          args: Prisma.OperatingPolicyEventFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingPolicyEventPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.OperatingPolicyEventFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingPolicyEventPayload>
+        }
+        findMany: {
+          args: Prisma.OperatingPolicyEventFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingPolicyEventPayload>[]
+        }
+        create: {
+          args: Prisma.OperatingPolicyEventCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingPolicyEventPayload>
+        }
+        createMany: {
+          args: Prisma.OperatingPolicyEventCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.OperatingPolicyEventCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingPolicyEventPayload>[]
+        }
+        delete: {
+          args: Prisma.OperatingPolicyEventDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingPolicyEventPayload>
+        }
+        update: {
+          args: Prisma.OperatingPolicyEventUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingPolicyEventPayload>
+        }
+        deleteMany: {
+          args: Prisma.OperatingPolicyEventDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.OperatingPolicyEventUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.OperatingPolicyEventUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingPolicyEventPayload>[]
+        }
+        upsert: {
+          args: Prisma.OperatingPolicyEventUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingPolicyEventPayload>
+        }
+        aggregate: {
+          args: Prisma.OperatingPolicyEventAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateOperatingPolicyEvent>
+        }
+        groupBy: {
+          args: Prisma.OperatingPolicyEventGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OperatingPolicyEventGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.OperatingPolicyEventCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OperatingPolicyEventCountAggregateOutputType> | number
+        }
+      }
+    }
     Amenity: {
       payload: Prisma.$AmenityPayload<ExtArgs>
       fields: Prisma.AmenityFieldRefs
@@ -3537,6 +3837,7 @@ export const BuildingScalarFieldEnum = {
   timeZone: 'timeZone',
   status: 'status',
   version: 'version',
+  operatingRevision: 'operatingRevision',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -3607,10 +3908,57 @@ export const SpaceScalarFieldEnum = {
   photoSet: 'photoSet',
   version: 'version',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  operatingRevision: 'operatingRevision'
 } as const
 
 export type SpaceScalarFieldEnum = (typeof SpaceScalarFieldEnum)[keyof typeof SpaceScalarFieldEnum]
+
+
+export const OperatingPolicyScalarFieldEnum = {
+  id: 'id',
+  buildingId: 'buildingId',
+  spaceId: 'spaceId',
+  mode: 'mode',
+  version: 'version',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type OperatingPolicyScalarFieldEnum = (typeof OperatingPolicyScalarFieldEnum)[keyof typeof OperatingPolicyScalarFieldEnum]
+
+
+export const OperatingWindowScalarFieldEnum = {
+  policyId: 'policyId',
+  weekday: 'weekday',
+  startMinute: 'startMinute',
+  endMinute: 'endMinute'
+} as const
+
+export type OperatingWindowScalarFieldEnum = (typeof OperatingWindowScalarFieldEnum)[keyof typeof OperatingWindowScalarFieldEnum]
+
+
+export const OperatingClosureScalarFieldEnum = {
+  policyId: 'policyId',
+  date: 'date',
+  createdAt: 'createdAt'
+} as const
+
+export type OperatingClosureScalarFieldEnum = (typeof OperatingClosureScalarFieldEnum)[keyof typeof OperatingClosureScalarFieldEnum]
+
+
+export const OperatingPolicyEventScalarFieldEnum = {
+  id: 'id',
+  policyId: 'policyId',
+  actorUserId: 'actorUserId',
+  action: 'action',
+  previousVersion: 'previousVersion',
+  nextVersion: 'nextVersion',
+  changedFields: 'changedFields',
+  createdAt: 'createdAt'
+} as const
+
+export type OperatingPolicyEventScalarFieldEnum = (typeof OperatingPolicyEventScalarFieldEnum)[keyof typeof OperatingPolicyEventScalarFieldEnum]
 
 
 export const AmenityScalarFieldEnum = {
@@ -3996,6 +4344,10 @@ export type GlobalOmitConfig = {
   floor?: Prisma.FloorOmit
   floorEvent?: Prisma.FloorEventOmit
   space?: Prisma.SpaceOmit
+  operatingPolicy?: Prisma.OperatingPolicyOmit
+  operatingWindow?: Prisma.OperatingWindowOmit
+  operatingClosure?: Prisma.OperatingClosureOmit
+  operatingPolicyEvent?: Prisma.OperatingPolicyEventOmit
   amenity?: Prisma.AmenityOmit
   spaceAmenity?: Prisma.SpaceAmenityOmit
   spaceEvent?: Prisma.SpaceEventOmit

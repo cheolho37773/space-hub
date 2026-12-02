@@ -69,9 +69,11 @@ F11 자격/접근 상태는 회원 상태와 별개다. `PASSWORD_CHANGE_ONLY`�
 | Space | ID, 층 ID, 공간명, 유형, 수용 인원, 안내, 공개 정책, 운영 상태 |
 | Amenity / SpaceAmenity | 설비 목록과 공간별 연결 |
 | SpacePhoto | 공간 ID, 저장소 키, 순서, 업로드 정보 |
-| OperatingHours | 적용 건물/공간, 요일, 시작·종료. 예외 적용 방식 명시 |
-| Holiday | 적용 범위, 현지 날짜, 사유 |
+| OperatingPolicy / OperatingWindow | F22 설계: 건물 또는 공간 정책·버전, 요일별 반열림 시간 구간. 공간은 상속 또는 건물과 교집합 |
+| OperatingClosure / OperatingPolicyEvent | F22 설계: 대상별 한국 날짜의 종일 휴무 및 최소 변경 이력. 자유문구/개인정보 미수집 |
 | SpaceBlock | 공간 ID, 시작·종료, 사유, 상태, 처리자 |
+
+F22는 [PLAN-032](plans/PLAN-032-F22-operating-hours-and-closures.md)와 [계약](contracts/F22-operating-hours-api.md)에 따라 구현한다. 기본 매일24시간·휴무 개별 등록, Asia/Seoul 기준이며 건물 휴무를 공간 예외로 열 수 없다. 신규 종속 데이터는 대상 삭제 경고·확인 snapshot과 cascade에 포함한다. 이 설계 기록은 실제 migration/QA 완료를 뜻하지 않는다.
 
 건물별 차단은 대상 공간별 차단 레코드로 전개하는 방식을 권장한다. 이를 통해 예약과 차단의 충돌을 공간 단위로 검사한다. 전개 중 일부만 저장되는 상태를 방지해야 한다.
 

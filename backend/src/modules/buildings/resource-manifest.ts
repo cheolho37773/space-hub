@@ -34,10 +34,24 @@ export async function resourceManifest(
   const photos = await tx.spacePhoto.findMany({
     where: { spaceId: { in: spaceIds } }, orderBy: [{ spaceId: 'asc' }, { position: 'asc' }, { id: 'asc' }]
   });
+  const operatingPolicies = await tx.$queryRaw<{ id: string; buildingId: string | null; spaceId: string | null; mode: string; version: number; updatedAt: Date }[]>(Prisma.sql`
+    SELECT id,"buildingId","spaceId",mode,version,"updatedAt" FROM app.operating_policies
+    WHERE "buildingId"=${floorId ? null : buildingId}::uuid OR "spaceId"=ANY(${spaceIds}::uuid[]) ORDER BY id ${lock}
+  `);
+  const policyIds = operatingPolicies.map(row => row.id);
+  const operatingWindows = await tx.$queryRaw<unknown[]>`SELECT "policyId",weekday,"startMinute","endMinute" FROM app.operating_windows WHERE "policyId"=ANY(${policyIds}::uuid[]) ORDER BY "policyId",weekday,"startMinute"`;
+  const operatingClosures = await tx.$queryRaw<unknown[]>`SELECT "policyId",date,"createdAt" FROM app.operating_closures WHERE "policyId"=ANY(${policyIds}::uuid[]) ORDER BY "policyId",date`;
+  const operatingPolicyEvents = await tx.$queryRaw<unknown[]>`SELECT id,"policyId","actorUserId",action,"previousVersion","nextVersion","changedFields","createdAt" FROM app.operating_policy_events WHERE "policyId"=ANY(${policyIds}::uuid[]) ORDER BY "policyId",id`;
   const target = space ? { id: space.id, name: '', version: space.version } : floor ?? parent;
   if (space) {
     const named = await tx.space.findUniqueOrThrow({ where: { id: space.id }, select: { name: true } });
     target.name = named.name;
   }
-  return { parent, floors: descendants.floors, spaces, target, buildingEvents, floorEvents, spaceEvents, links, photos };
+  return {
+    parent, floors: descendants.floors, spaces, target, buildingEvents, floorEvents, spaceEvents, links, photos,
+    operatingPolicies,
+    operatingWindows,
+    operatingClosures,
+    operatingPolicyEvents
+  };
 }

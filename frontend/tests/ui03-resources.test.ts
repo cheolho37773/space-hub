@@ -258,7 +258,7 @@ test('UI03 일괄 stale/유실은 preview폐기·자동재전송0, inactive/만�
 
 test('UI03 SPACE 삭제는부모건수0/공간1·경로관계·204본문없음·token원문폐기를 유지한다', async () => {
   const value = { target: { kind: 'SPACE' as const, id: space.id, name: space.name, version: 1 },
-    impact: { buildings: 0, floors: 0, spaces: 1, spaceAmenityLinks: 0, spacePhotos: 0, buildingEvents: 0, floorEvents: 0, spaceEvents: 1, hasRelatedData: true },
+    impact: { buildings: 0, floors: 0, spaces: 1, spaceAmenityLinks: 0, spacePhotos: 0, operatingPolicies: 0, operatingWindows: 0, operatingClosures: 0, operatingPolicyEvents: 0, buildingEvents: 0, floorEvents: 0, spaceEvents: 1, hasRelatedData: true },
     confirmationToken: 'synthetic-delete-token', expiresAt: '2030-01-01T00:05:00Z' };
   assert.equal(parseDeletionPreview(value, 'SPACE', space.id).impact.spaces, 1);
   assert.throws(() => parseDeletionPreview({ ...value, impact: { ...value.impact, floors: 1 } }, 'SPACE', space.id));
@@ -286,14 +286,16 @@ test('UI03 4탭/기본구획·층row아래accordion은header안작업버튼0·�
   try {
     const pages = await vite.ssrLoadModule('/src/features/buildings/BuildingPages.tsx') as typeof import('../src/features/buildings/BuildingPages.tsx');
     const floors = await vite.ssrLoadModule('/src/features/buildings/FloorPages.tsx') as typeof import('../src/features/buildings/FloorPages.tsx');
-    const markup = renderToStaticMarkup(createElement(pages.ManagedBuildingDetail, { building, controller: parent, writable: true, view: parent.getSnapshot() }));
+    const { AuthProvider } = await vite.ssrLoadModule('/src/features/auth/AuthProvider.tsx') as typeof import('../src/features/auth/AuthProvider.tsx');
+    const markup = renderToStaticMarkup(createElement(AuthProvider, null, createElement(pages.ManagedBuildingDetail, { building, controller: parent, writable: true, view: parent.getSnapshot() })));
     assert.equal((markup.match(/role="tab"/g) || []).length, 4);
     for (const title of ['건물 정보', '운영 관리', '전체 층 활성화', '건물 삭제']) assert.ok(markup.includes(title));
     assert.equal((markup.match(/class="resource-basic-card"/g) || []).length, 2);
     assert.equal((markup.match(/<dt>주소<\/dt>/g) || []).length, 1);
     assert.match(markup, /<dt>위치 안내<\/dt>/);
     assert.doesNotMatch(markup, /<h3>주소·위치 안내|resource-delete-card/);
-    assert.doesNotMatch(markup, /<form|activationReason|<dialog/);
+    assert.match(markup, /운영 시간·휴무/);
+    assert.doesNotMatch(markup, /aria-label="운영 시간 편집"|activationReason|<dialog/);
     assert.equal(pages.buildingTabIndex(0, 'ArrowLeft'), 3);
     const row = renderToStaticMarkup(createElement(floors.FloorItem, {
       floor: { ...floor, name: '<img src=x>' }, admin: true, busy: false, expanded: true, panelId: 'synthetic-detail', onToggle: () => {},
