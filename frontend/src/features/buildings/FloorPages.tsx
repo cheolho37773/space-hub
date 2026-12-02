@@ -108,9 +108,6 @@ export function FloorItem({ floor, admin, busy, expanded = false, onToggle, pane
   panelId?: string;
   children?: ReactNode;
 }) {
-  if (!admin) {
-    return <li className="floor-list-item"><strong>{floor.name}</strong></li>;
-  }
   return <li className="floor-accordion-item">
     <button
       type="button"
@@ -121,7 +118,7 @@ export function FloorItem({ floor, admin, busy, expanded = false, onToggle, pane
       onClick={onToggle}
     >
       <span><strong>{floor.name}</strong><small>표시 순서 {floor.sortOrder}</small></span>
-      {'status' in floor && <span className="floor-accordion-status">{floor.status === 'ACTIVE' ? '운영 중' : '운영 중지'}</span>}
+      {admin && 'status' in floor && <span className="floor-accordion-status">{floor.status === 'ACTIVE' ? '운영 중' : '운영 중지'}</span>}
       <span aria-hidden="true">{expanded ? '−' : '+'}</span>
     </button>
     {expanded && <div
@@ -182,6 +179,14 @@ function FloorStateForm({ floor, busy, blocked, controller, onCancel }: {
       >층 상태 변경 취소</Button>
     </div>
   </form>;
+}
+
+export function PublicFloorDetails({ floor, building }: { floor: Floor; building: Building }) {
+  return <dl className="building-fields">
+    <div><dt>층 이름</dt><dd>{floor.name}</dd></div>
+    <div><dt>소속 건물</dt><dd>{building.name}</dd></div>
+    <div><dt>표시 순서</dt><dd>{floor.sortOrder}</dd></div>
+  </dl>;
 }
 
 function FloorDetails({ floor, building, controller, busy, writable }: {
@@ -329,14 +334,14 @@ export function FloorsPanel({ building, admin = false, parentWritable = true }: 
           else void controller.select(floor.id);
         }}
       >
-        {view.selected?.id === floor.id && <FloorDetails
+        {view.selected?.id === floor.id && (admin && 'version' in view.selected ? <FloorDetails
           key={`${view.selected.id}/${view.selected.version}`}
           floor={view.selected}
           building={building}
           controller={controller}
           busy={view.busy}
           writable={writable}
-        />}
+        /> : <PublicFloorDetails floor={view.selected} building={building} />)}
       </FloorItem>)}
     </ul>}
     {view.page?.nextCursor && <Button

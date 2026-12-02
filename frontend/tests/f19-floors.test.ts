@@ -227,7 +227,7 @@ test('F19 건물/탭 해제와 계정 전환은 GET·POST를 취소하고 후기
   }
 });
 
-test('F19 폼/일반행·관리4탭/일반3탭은 평문·서버소유필드 미입력·초기층요청0을 보존한다', async () => {
+test('F19 폼/일반행·관리5탭/일반3탭은 평문·서버소유필드 미입력·초기층요청0을 보존한다', async () => {
   const vite = await createServer({
     configFile: false, appType: 'custom', cacheDir: '.cache/f19/ssr',
     server: { middlewareMode: true, ws: false, watch: null },
@@ -251,25 +251,81 @@ test('F19 폼/일반행·관리4탭/일반3탭은 평문·서버소유필드 미
       floor: { ...floor, name: '<img src=x>별관' }, admin: false, busy: false, writable: false, onEdit: () => {},
     }));
     assert.match(row, /&lt;img/);
-    assert.doesNotMatch(row, /<img|<button|표시 순서|version|22222222|예약|공간/);
+    assert.match(row, /<button/);
+    assert.match(row, /aria-expanded="false"/);
+    assert.doesNotMatch(row, /<img|version|22222222|예약|공간|운영 중/);
     const managed = renderToStaticMarkup(createElement(pages.ManagedBuildingDetail, {
       building, view: { ...parent.getSnapshot(), selected: building }, controller: parent, writable: true,
     }));
-    assert.equal((managed.match(/role="tab"/g) || []).length, 4);
-    assert.equal((managed.match(/role="tabpanel"/g) || []).length, 4);
+    assert.equal((managed.match(/role="tab"/g) || []).length, 5);
+    assert.equal((managed.match(/role="tabpanel"/g) || []).length, 5);
     assert.match(managed, />층<\/button>/);
     assert.doesNotMatch(managed, /name="floorName"|층 목록 새로고침/);
-    const general = renderToStaticMarkup(createElement(pages.PublicBuildingDetail, { building }));
+    const { AuthProvider } = await vite.ssrLoadModule('/src/features/auth/AuthProvider.tsx') as typeof import('../src/features/auth/AuthProvider.tsx');
+    const general = renderToStaticMarkup(createElement(AuthProvider, null, createElement(pages.PublicBuildingDetail, { building })));
     assert.equal((general.match(/role="tab"/g) || []).length, 3);
     assert.equal((general.match(/aria-selected="true"/g) || []).length, 1);
     assert.doesNotMatch(general, /name="floorName"|층 등록|표시 순서|층 목록 새로고침/);
-    assert.equal(pages.buildingTabIndex(0, 'ArrowLeft'), 3);
-    assert.equal(pages.buildingTabIndex(3, 'ArrowRight'), 0);
-    assert.equal(pages.buildingTabIndex(1, 'End'), 3);
+    assert.equal(pages.buildingTabIndex(0, 'ArrowLeft'), 4);
+    assert.equal(pages.buildingTabIndex(4, 'ArrowRight'), 0);
+    assert.equal(pages.buildingTabIndex(1, 'End'), 4);
     assert.equal(pages.buildingTabIndex(0, 'ArrowLeft', 2), 1);
     assert.equal(pages.buildingTabIndex(1, 'ArrowRight', 2), 0);
   } finally {
     parent.dispose();
     await vite.close();
   }
+});
+
+
+test('UI08 일반 층 상세 GET·접기·404·인증 전환 후기 응답 폐기는 쓰기 없이 동작한다', async () => {
+  const { status, version, createdAt, updatedAt, ...publicFloor } = floor;
+  const actor = session(member);
+  const calls: string[] = [];
+  let fail = false;
+  let resolveLate: ((response: Response) => void) | undefined;
+  let hold = false;
+  let signal: AbortSignal | undefined;
+  const controller = new FloorsController(actor, building, false, async (path, init) => {
+    calls.push(path);
+    assert.equal(init.method, 'GET');
+    assert.equal(init.body, undefined);
+    assert.equal(path.includes('/admin/'), false);
+    signal = init.signal!;
+    if (hold) return new Promise<Response>(resolve => { resolveLate = resolve; });
+    return fail ? Response.json({ error: { code: 'FLOOR_NOT_FOUND' } }, { status: 404 }) : Response.json({ floor: publicFloor });
+  });
+  await controller.select(floor.id);
+  assert.deepEqual(controller.getSnapshot().selected, publicFloor);
+  assert.equal(calls[0], `/api/buildings/${building.id}/floors/${floor.id}`);
+  controller.deselect();
+  assert.equal(controller.getSnapshot().selected, null);
+  assert.equal(signal?.aborted, true);
+  fail = true;
+  await controller.select(floor.id);
+  assert.equal(controller.getSnapshot().selected, null);
+  assert.ok(controller.getSnapshot().message);
+  hold = true;
+  const pending = controller.select(floor.id);
+  actor.acceptAuth({ ...member, user: { ...member.user!, id: 'different-member' } });
+  assert.equal(signal?.aborted, true);
+  resolveLate!(Response.json({ floor: publicFloor }));
+  await pending;
+  assert.equal(controller.getSnapshot().selected, null);
+  controller.dispose();
+});
+
+test('UI08 공개 층 상세는 이름/건물/순서만 표시하고 관리 정보·버튼을 노출하지 않는다', async () => {
+  const vite = await createServer({ configFile: false, appType: 'custom', cacheDir: '.cache/UI08/ssr', server: { middlewareMode: true, ws: false, watch: null } });
+  try {
+    const ui = await vite.ssrLoadModule('/src/features/buildings/FloorPages.tsx') as typeof import('../src/features/buildings/FloorPages.tsx');
+    const detail = renderToStaticMarkup(createElement(ui.PublicFloorDetails, { floor, building }));
+    assert.match(detail, /층 이름|소속 건물|표시 순서/);
+    assert.doesNotMatch(detail, /운영 상태|등록 시각|최근 수정|version|<button|2030/);
+    const expanded = renderToStaticMarkup(createElement(ui.FloorItem, { floor, admin: false, busy: false, expanded: true, panelId: 'public-detail' }, createElement(ui.PublicFloorDetails, { floor, building })));
+    assert.match(expanded, /aria-expanded="true"/);
+    assert.match(expanded, /aria-controls="public-detail"/);
+    assert.match(expanded, /role="region"/);
+    assert.doesNotMatch(expanded, /운영 중|층 정보 수정|층 삭제/);
+  } finally { await vite.close(); }
 });

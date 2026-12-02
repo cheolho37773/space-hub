@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 export async function runResourceBrowser({ attempt, scope = 'F22' }) {
 
-  assert.ok(['F22', 'UI05', 'UI06', 'UI07', 'F22-FLOOR'].includes(scope));
+  assert.ok(['F22', 'UI05', 'UI06', 'UI07', 'F22-FLOOR', 'UI08'].includes(scope));
   assert.ok((scope === 'F22' ? [1, 2, 3, 4] : [1, 2, 3]).includes(attempt));
   const root = resolve(new URL('../..', import.meta.url).pathname);
   const artifacts = join(root, 'qa/artifacts', scope);
@@ -99,7 +99,7 @@ export async function runResourceBrowser({ attempt, scope = 'F22' }) {
     sessionGets++;
     if (scope === 'UI05' && sessionFailure) return fulfill(event, { error: { code: 'SERVICE_NOT_READY' } }, 503);
     const state = structuredClone(fixture.states[identity]);
-    if (['UI05', 'UI06', 'UI07', 'F22-FLOOR'].includes(scope) && state.session) state.session.idleExpiresAt = new Date(Date.now() + 1800000).toISOString();
+    if (['UI05', 'UI06', 'UI07', 'F22-FLOOR', 'UI08'].includes(scope) && state.session) state.session.idleExpiresAt = new Date(Date.now() + 1800000).toISOString();
     return fulfill(event, state);
   }
     if (path === '/api/amenities') return fulfill(event, { items: fixture.amenities });
@@ -198,6 +198,50 @@ export async function runResourceBrowser({ attempt, scope = 'F22' }) {
     const shot = await browser.send('Page.captureScreenshot', { format: 'png' });
     writeFileSync(join(artifacts, name + '.png'), Buffer.from(shot.data, 'base64'), { mode: 0o600 });
     captures.push({ path: `qa/artifacts/${scope}/${name}.png`, ...geometry });
+  }
+  async function memberFloorDetailsUI() {
+    flow = 'member-floor-open';
+    identity = 'member';
+    await browser.send('Page.navigate', { url: 'http://127.0.0.1:43122/buildings' });
+    await browser.send('Page.bringToFront');
+    await pointer('.building-list-row');
+    await pointer('[role=tab]', '층');
+    await pointer('.floor-accordion-trigger');
+    await wait(() => inspect(() => !!document.querySelector('.floor-accordion-detail')));
+    check(await inspect(() => {
+      const panel = document.querySelector('.floor-accordion-detail');
+      return panel.textContent.includes('소속 건물') && panel.textContent.includes('표시 순서')
+        && !panel.textContent.match(/운영 상태|등록 시각|최근 수정/) && !panel.querySelector('button')
+        && document.querySelector('.floor-accordion-trigger').getAttribute('aria-expanded') === 'true';
+    }));
+    if (attempt !== 3) {
+    flow = 'member-floor-collapse';
+    await pointer('.floor-accordion-trigger');
+    check(await inspect(() => !document.querySelector('.floor-accordion-detail')));
+    flow = 'member-floor-keyboard';
+    await inspect(() => document.querySelector('.floor-accordion-trigger').focus());
+    await browser.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r', unmodifiedText: '\r' });
+    await browser.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+    await wait(() => inspect(() => !!document.querySelector('.floor-accordion-detail')));
+    const shot = await browser.send('Page.captureScreenshot', { format: 'png' });
+    writeFileSync(join(artifacts, 'member-floor-details.png'), Buffer.from(shot.data, 'base64'), { mode: 0o600 });
+    captures.push({ path: `qa/artifacts/${scope}/member-floor-details.png` });
+    } else {
+      const prior = JSON.parse(readFileSync(join(root, 'qa/reports/UI08/browser-2.json'), 'utf8'));
+      check(prior.captures.length === 1 && prior.failures.at(-1)?.classification === 'WAIT_TIMEOUT');
+      captures.push(...prior.captures);
+      observations.push({ pointerOpenCloseAndEnter: 'REUSED browser-2.json', capture: 'REUSED' });
+    }
+    flow = 'member-floor-space';
+    stage = 'focus-enabled-floor-button';
+    await wait(() => inspect(() => !document.querySelector('.floor-accordion-trigger')?.disabled));
+    await inspect(() => document.querySelector('.floor-accordion-trigger').focus());
+    check(await inspect(() => document.activeElement === document.querySelector('.floor-accordion-trigger')));
+    await browser.send('Input.dispatchKeyEvent', { type: 'keyDown', key: ' ', code: 'Space', windowsVirtualKeyCode: 32, text: ' ', unmodifiedText: ' ' });
+    await browser.send('Input.dispatchKeyEvent', { type: 'keyUp', key: ' ', code: 'Space', windowsVirtualKeyCode: 32 });
+    await wait(() => inspect(() => !document.querySelector('.floor-accordion-detail')));
+    check(apiForwarded === 0 && writes.length === 0 && !browser.interceptionError);
+    observations.push({ pointerOpenClose: true, nativeEnterSpace: true, publicFieldsOnly: true, adminActions: 0, apiForwarded, writes: 0 });
   }
   async function floorOperatingUI() {
     flow = 'floor-tab-entry';
@@ -480,7 +524,9 @@ export async function runResourceBrowser({ attempt, scope = 'F22' }) {
       try { await respond(event); } catch { failures.push('MOCK_ROUTE'); await browser.send('Fetch.failRequest', { requestId: event.requestId, errorReason: 'BlockedByClient' }); }
     });
     await browser.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
-    if (scope === 'F22-FLOOR') {
+    if (scope === 'UI08') {
+      await memberFloorDetailsUI();
+    } else if (scope === 'F22-FLOOR') {
       await floorOperatingUI();
     } else if (scope === 'UI07') {
       await centralOperatingUI();
