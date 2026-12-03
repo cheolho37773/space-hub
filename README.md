@@ -38,7 +38,7 @@ React · TypeScript · NestJS · PostgreSQL · Prisma
 | 공간 사진 | 업로드·미리보기·순서 변경·삭제, 이미지 내용 검증·메타데이터 제거·암호화 저장 |
 | 공간 탐색 | 건물·층·유형·인원·설비·날짜/시간 필터, 조건 유지·초기화, 운영 정책 기준 검색 |
 | 운영 정책 | 건물→층→공간 상속, 시간 교집합·상위 휴무 우선, 출처별 휴무 조회 |
-| 사용성 | 일반회원 읽기 전용 안내, 관리자 전용 관리 화면, 반응형·다크 모드, 창 복귀 시 같은 인증의 선택 상태 유지 |
+| 사용성 | 공간 찾기 상세 팝업·키보드 닫기·포커스 복귀, 일반회원 읽기 전용 안내, 관리자 전용 관리 화면, 반응형·다크 모드, 창 복귀 시 같은 인증의 선택 상태 유지 |
 
 <details>
 <summary>관리 화면: 층별 운영 시간과 휴무</summary>
@@ -179,7 +179,7 @@ pnpm dev
 | API 준비 상태 | http://127.0.0.1:43121/api/health/ready |
 | PostgreSQL | 127.0.0.1:15432 |
 
-IntelliJ에서도 backend/frontend의 `package.json`에 있는 같은 스크립트를 Run 구성으로 사용합니다. [공간 찾기 실행·수동 확인](https://github.com/cheolho37773/space-hub/blob/dev/docs/f23-intellij-check.md)과 [기능 통합 확인 절차](https://github.com/cheolho37773/space-hub/blob/dev/docs/manual-acceptance-F20-F22.md)를 참고하세요.
+IntelliJ에서도 backend/frontend의 `package.json`에 있는 같은 스크립트를 Run 구성으로 사용합니다. [공간 찾기 실행·수동 확인](https://github.com/cheolho37773/space-hub/blob/dev/docs/f23-intellij-check.md) · [상세 팝업 확인](https://github.com/cheolho37773/space-hub/blob/dev/docs/ui10-intellij-check.md)과 [기능 통합 확인 절차](https://github.com/cheolho37773/space-hub/blob/dev/docs/manual-acceptance-F20-F22.md)를 참고하세요.
 
 ## 로드맵
 
