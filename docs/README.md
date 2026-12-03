@@ -135,3 +135,5 @@ space-hub는 한 회사의 여러 건물에 있는 회의실·상담실을 예�
 - [F23 공간 탐색 API](contracts/F23-space-discovery-api.md) · [IntelliJ 확인](f23-intellij-check.md) · [구현 계획](plans/PLAN-040-F23-space-discovery.md)
 
 - [UI10 공간 찾기 상세 팝업 확인](ui10-intellij-check.md) · [계획](plans/PLAN-041-UI10-space-detail-dialog.md)
+
+- [UI11 공간 찾기 디자인 비교 확인](ui11-intellij-check.md) · [계획](plans/PLAN-042-UI11-discovery-design-consistency.md)

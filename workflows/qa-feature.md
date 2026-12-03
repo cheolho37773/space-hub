@@ -68,3 +68,5 @@
 - Markdown/다이어그램 렌더 검사는 실제 응답의 의미 구조를 대조한다. 특정 class 이름을 추정한 판정 오류라면 기존 응답을 먼저 분석·재사용하고 렌더 API나 앱 검사를 반복하지 않는다([DOC01 근거](../docs/lessons-learned.md#doc01-render-01--markdown-렌더-응답은-의미-구조로-확인)).
 
 - CDP 대기 predicate는 Boolean을 반환하고 상세의 병렬 요청을 모두 대역에 연결한다. 테마는 실제 전환 버튼으로 확인하며 dataset만 변경한 캡처와 구분한다. [F23 근거](../docs/lessons-learned.md#f23-qa-01--대역입력준비-조건의-실제-호출-계약-확인).
+
+- 새 페이지의 시각 검증은 같은 viewport의 기존 화면과 공통 컨테이너·제목/설명 묶음·폭/여백·필드 기준을 비교한다. [UI11 근거](../docs/lessons-learned.md#ui11-design-01--새-화면은-공통-페이지-구조까지-대조).

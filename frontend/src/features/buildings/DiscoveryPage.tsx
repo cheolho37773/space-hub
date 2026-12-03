@@ -8,6 +8,7 @@ import { parseAmenities, responseObject, spaceTypes, type Amenity } from './spac
 import { SpaceDetailDialog } from './SpaceDetailDialog.tsx';
 import { discoveryError, discoveryMessage, discoveryParams, discoveryRequest, filtersFrom, parseDiscovery, type DiscoveryPage as SearchPage, type DiscoverySpace } from './discovery.ts';
 import { Button } from '../../shared/ui/Button.tsx';
+import { Input } from '../../shared/ui/Input.tsx';
 
 export function DiscoveryPage() {
   const session = useAuth();
@@ -116,41 +117,49 @@ export function DiscoveryPage() {
     const next = new URLSearchParams(); if (buildingId) next.set('buildingId', buildingId);
     setParams(next); setFields(filtersFrom(next)); setError(''); setSelected(null);
   }
-  if (!allowed) return <section className="panel"><h1>공간 찾기</h1><p>승인된 회원만 공간을 탐색할 수 있습니다.</p></section>;
-  return <section className="discovery-page">
-    <header className="page-heading"><h1>공간 찾기</h1><p>원하는 조건으로 공간을 찾아보세요. 운영 시간·휴무만 확인하며 예약·점검 충돌은 아직 확인하지 않습니다.</p></header>
+  if (!allowed) return <section className="page discovery-page"><h1>공간 찾기</h1><p>승인된 회원만 공간을 탐색할 수 있습니다.</p></section>;
+  return <section className="page discovery-page">
+    <header className="page-heading">
+      <div>
+        <h1>공간 찾기</h1>
+        <p>건물과 이용 조건에 맞는 회의실·상담실을 찾아보세요.</p>
+      </div>
+    </header>
     <form className="panel auth-form discovery-form" onSubmit={submit} aria-label="공간 검색 조건">
-      <label htmlFor="discovery-building">건물</label>
-      <select id="discovery-building" required value={buildingId} onChange={event => { const next = new URLSearchParams(); if (event.target.value) next.set('buildingId', event.target.value); setParams(next); }}>
-        <option value="">건물 선택</option>
-        {buildingId && !buildings.some(row => row.id === buildingId) && <option value={buildingId}>선택한 건물 · 목록 확인 중</option>}
-        {buildings.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}
-      </select>
+      <div className="field">
+        <label htmlFor="discovery-building">건물</label>
+        <select id="discovery-building" required value={buildingId} onChange={event => { const next = new URLSearchParams(); if (event.target.value) next.set('buildingId', event.target.value); setParams(next); }}>
+          <option value="">건물 선택</option>
+          {buildingId && !buildings.some(row => row.id === buildingId) && <option value={buildingId}>선택한 건물 · 목록 확인 중</option>}
+          {buildings.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}
+        </select>
+      </div>
       {buildingCursor && <Button type="button" disabled={metadataBusy} onClick={() => void moreMetadata('buildings')}>건물 더 불러오기</Button>}
       <div className="discovery-grid">
-        <label>층<select value={fields.floorId} onChange={event => setFields({ ...fields, floorId: event.target.value })} disabled={!buildingId}>
+        <div className="field"><label htmlFor="discovery-floor">층</label><select id="discovery-floor" value={fields.floorId} onChange={event => setFields({ ...fields, floorId: event.target.value })} disabled={!buildingId}>
           <option value="">모든 층</option>
           {fields.floorId && !floors.some(row => row.id === fields.floorId) && <option value={fields.floorId}>선택한 층</option>}
           {floors.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}
-        </select></label>
-        <label>유형<select value={fields.type} onChange={event => setFields({ ...fields, type: event.target.value })}><option value="">전체 유형</option>{Object.entries(spaceTypes).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-        <label>필요 인원<input type="number" min="1" max="1000" placeholder="인원 제한 없음" value={fields.capacity} onChange={event => setFields({ ...fields, capacity: event.target.value })} /></label>
-        <label>이용 날짜<input required type="date" value={fields.date} onChange={event => setFields({ ...fields, date: event.target.value })} /></label>
-        <label>시작 시간<input type="time" value={fields.start} onChange={event => setFields({ ...fields, start: event.target.value })} /></label>
-        <label>종료 시간<input type="text" inputMode="numeric" placeholder="18:00 또는 24:00" maxLength={5} value={fields.end} onChange={event => setFields({ ...fields, end: event.target.value })} /></label>
+        </select></div>
+        <div className="field"><label htmlFor="discovery-type">유형</label><select id="discovery-type" value={fields.type} onChange={event => setFields({ ...fields, type: event.target.value })}><option value="">전체 유형</option>{Object.entries(spaceTypes).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></div>
+        <Input label="필요 인원" type="number" min="1" max="1000" placeholder="인원 제한 없음" value={fields.capacity} onChange={event => setFields({ ...fields, capacity: event.target.value })} />
+        <Input label="이용 날짜" required type="date" value={fields.date} onChange={event => setFields({ ...fields, date: event.target.value })} />
+        <Input label="시작 시간" type="time" value={fields.start} onChange={event => setFields({ ...fields, start: event.target.value })} />
+        <Input label="종료 시간" type="text" inputMode="numeric" placeholder="18:00 또는 24:00" maxLength={5} value={fields.end} onChange={event => setFields({ ...fields, end: event.target.value })} />
       </div>
       {floorCursor && <Button type="button" disabled={metadataBusy} onClick={() => void moreMetadata('floors')}>층 더 불러오기</Button>}
       <fieldset><legend>필요한 설비 · 선택한 항목 모두 포함</legend><div className="discovery-amenities">{amenities.map(row => <label key={row.id}><input type="checkbox" checked={fields.amenityIds.includes(row.id)} onChange={event => setFields({ ...fields, amenityIds: event.target.checked ? [...fields.amenityIds, row.id] : fields.amenityIds.filter(id => id !== row.id) })} />{row.name}</label>)}</div></fieldset>
-      <div className="discovery-actions"><Button type="submit" disabled={!buildingId || busy}>검색</Button><Button type="button" className="button-secondary" onClick={reset}>필터 초기화</Button></div>
+      <div className="discovery-actions"><Button type="submit" disabled={!buildingId || busy}>검색</Button><Button type="button" className="button--secondary" onClick={reset}>필터 초기화</Button></div>
+      <p className="auth-help">운영 시간·휴무만 적용한 검색입니다. 예약·점검 충돌은 확인하지 않습니다.</p>
     </form>
     {metadataError && <div role="alert" className="panel"><p>{metadataError}</p><Button type="button" onClick={() => setRevision(value => value + 1)}>목록 새로고침</Button></div>}
-    {page && <p className="muted">적용 조건: {Object.entries(spaceTypes).find(([key]) => key === params.get('type'))?.[1] ?? '전체 유형'} · {params.get('capacity') ? `${params.get('capacity')}명 이상` : '인원 제한 없음'} · {params.getAll('amenityIds').length}개 설비 · {params.get('start') ? `${params.get('start')}~${params.get('end')}` : '하루 중 운영하는 공간'}</p>}
-    <div role="status" aria-live="polite">{busy ? '공간 검색 중…' : page ? `현재 ${page.items.length}개 공간 · ${page.date} · 한국 시간` : !error ? '조건을 선택하고 검색해 주세요.' : ''}</div>
+    {page && <p className="discovery-summary">적용 조건: {Object.entries(spaceTypes).find(([key]) => key === params.get('type'))?.[1] ?? '전체 유형'} · {params.get('capacity') ? `${params.get('capacity')}명 이상` : '인원 제한 없음'} · {params.getAll('amenityIds').length}개 설비 · {params.get('start') ? `${params.get('start')}~${params.get('end')}` : '하루 중 운영하는 공간'}</p>}
+    <div className="discovery-status" role="status" aria-live="polite">{busy ? '공간 검색 중…' : page ? `현재 ${page.items.length}개 공간 · ${page.date} · 한국 시간` : !error ? '조건을 선택하고 검색해 주세요.' : ''}</div>
     {error && <div role="alert" className="panel"><p>{error}</p><Button type="button" onClick={() => void search()}>다시 검색</Button></div>}
     {page && !page.items.length && <div className="panel"><p>{page.nextCursor ? '확인한 공간 중 조건에 맞는 결과가 없습니다. 남은 공간을 더 확인할 수 있습니다.' : '조건에 맞는 공간이 없습니다. 필터를 줄이거나 다른 날짜를 선택해 주세요.'}</p></div>}
     <div className="discovery-results" aria-busy={busy}>{page?.items.map(row => <article className="panel" key={row.id}>
       <h2>{row.name}</h2><p>{row.buildingName} · {row.floorName} · {spaceTypes[row.type]} · 최대 {row.capacity}명</p><p>{row.amenities.map(item => item.name).join(' · ') || '등록된 설비 없음'}</p>
-      <Button type="button" className="button-secondary" onClick={(event) => { detailTrigger.current = event.currentTarget; setSelected(row); }} aria-haspopup="dialog" aria-expanded={selected?.id === row.id}>{row.name} 상세 보기</Button>
+      <Button type="button" className="button--secondary" onClick={(event) => { detailTrigger.current = event.currentTarget; setSelected(row); }} aria-haspopup="dialog" aria-expanded={selected?.id === row.id}>{row.name} 상세 보기</Button>
     </article>)}</div>
     {page?.nextCursor && <Button type="button" disabled={busy} onClick={() => void search(true)}>다음 공간 더 확인</Button>}
     {selected && <SpaceDetailDialog

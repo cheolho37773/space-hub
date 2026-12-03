@@ -1,0 +1,86 @@
+{
+  "attempt": 1,
+  "stage": "mobile-dark-and-results",
+  "status": "PASS",
+  "observations": [
+    "1440/1920 common page alignment, title/description, card radius and field typography match",
+    "one search, unchanged modal opens/closes with focus return, reset retains building",
+    "390 single column, real dark toggle, filter/results no overflow"
+  ],
+  "comparisons": [
+    {
+      "width": 1440,
+      "baseline": {
+        "pageLeft": 208,
+        "pageWidth": 1232,
+        "titleLeft": 240,
+        "titleTop": 112,
+        "titleBottom": 149.5,
+        "titleSize": "30px",
+        "descriptionLeft": 240,
+        "descriptionTop": 159.5,
+        "formLeft": 240,
+        "formWidth": 1168,
+        "radius": "12px",
+        "labelSize": "12px",
+        "labelWeight": "650",
+        "inputHeight": 44
+      },
+      "discovery": {
+        "pageLeft": 208,
+        "pageWidth": 1232,
+        "titleLeft": 240,
+        "titleTop": 112,
+        "titleBottom": 149.5,
+        "titleSize": "30px",
+        "descriptionLeft": 240,
+        "descriptionTop": 159.5,
+        "formLeft": 240,
+        "formWidth": 1168,
+        "radius": "12px",
+        "labelSize": "12px",
+        "labelWeight": "650",
+        "inputHeight": 44
+      }
+    },
+    {
+      "width": 1920,
+      "baseline": {
+        "pageLeft": 424,
+        "pageWidth": 1280,
+        "titleLeft": 456,
+        "titleTop": 112,
+        "titleBottom": 149.5,
+        "titleSize": "30px",
+        "descriptionLeft": 456,
+        "descriptionTop": 159.5,
+        "formLeft": 456,
+        "formWidth": 1216,
+        "radius": "12px",
+        "labelSize": "12px",
+        "labelWeight": "650",
+        "inputHeight": 44
+      },
+      "discovery": {
+        "pageLeft": 424,
+        "pageWidth": 1280,
+        "titleLeft": 456,
+        "titleTop": 112,
+        "titleBottom": 149.5,
+        "titleSize": "30px",
+        "descriptionLeft": 456,
+        "descriptionTop": 159.5,
+        "formLeft": 456,
+        "formWidth": 1216,
+        "radius": "12px",
+        "labelSize": "12px",
+        "labelWeight": "650",
+        "inputHeight": 44
+      }
+    }
+  ],
+  "errors": [],
+  "apiForwarded": 0,
+  "databaseWrites": 0,
+  "date": "2026-12-03T12:43:11.242Z"
+}

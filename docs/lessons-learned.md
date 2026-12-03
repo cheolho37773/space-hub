@@ -372,3 +372,7 @@ GitHub Markdown API가 반환한 Mermaid HTML을 language-mermaid class로만 �
 ## UI10-USAGE-01 — 계측 ID 형식은 제품·QA ID와 구분
 
 UI10 start는 CLI의 F/OPS 형식 검증에서 INVALID_FEATURE로 거부되어 기록이 생성되지 않았다. 도구를 변경하지 않고 OPS41에 매핑해 start가 성공했다. 제품 UI10·QA 누적 회차는 그대로 유지했다. 실행 전 기존 [CLI 지원 형식](../tools/usage/README.md)을 확인하고 매핑을 명시한다. [계획](plans/PLAN-041-UI10-space-detail-dialog.md).
+
+## UI11-DESIGN-01 — 새 화면은 공통 페이지 구조까지 대조
+
+공간 찾기에 공통 page가 빠지고 page-heading의 h1/p가 flex 직접 자식이어서 기존 화면과 폭·여백·설명 위치가 달랐다. 공통 컨테이너/제목 묶음/필드를 적용한 뒤 [UI11 QA](../qa/reports/UI11/runs.md)에서1440/1920의 좌표·폭·제목/라벨/카드 기준과 모바일·실제 다크를 확인했다. 새 화면은 색상뿐 아니라 컨테이너·DOM 묶음·컴포넌트를 기준 화면과 같은 viewport에서 대조한다.
