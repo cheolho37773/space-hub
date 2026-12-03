@@ -23,3 +23,9 @@ qa/artifacts/
 .idea/
 *.iml
 .DS_Store
+
+# Local agent reference skills and editor integrations
+/backend/.agents/
+/backend/.claude/
+/backend/.windsurf/
+/backend/skills-lock.json
