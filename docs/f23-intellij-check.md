@@ -29,3 +29,5 @@
 Run 창의 Stop으로 해당 backend/frontend 실행만 종료한다. Docker 볼륨·공용 DB 데이터를 삭제하지 않는다. 자동 검증 결과와 사용자의 이 수동 수용은 별도이며 사용자 확인 답변 전에는 수용 완료로 표시하지 않는다.
 
 작업 종료 시 QA가 직접 시작한 frontend 프로세스만 종료했다. IntelliJ에서 backend/frontend를 직접 시작하면 된다. 기존 사용자 프로세스는 종료하지 않았다.
+
+공간 찾기는 공통 페이지 디자인으로 정렬했다. [UI11 화면 비교 확인](ui11-intellij-check.md)을 함께 참고한다.

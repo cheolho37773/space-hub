@@ -128,6 +128,15 @@ PR #59 병합 SHA는 `4be1fc6b97ac6d6a0d2e00cffe14dcf8de2de4ad`, PR #62는 `a312
 
 [이슈 #76](https://github.com/cheolho37773/space-hub/issues/76)으로 반영을 추적한다. F23 전체 수용 대기는 별개로 유지한다.
 
+### UI11. 공간 찾기 디자인 정렬
+
+- [x] [PLAN-042 v1.0](plans/PLAN-042-UI11-discovery-design-consistency.md) 사용자 승인·root frontend/qa 단일 담당 예외를 기록했다.
+- [x] 공통 page/제목·설명 묶음, 공통 Input/field/보조 버튼, 카드·결과·안내 간격을 적용했다.
+- [x] 타입/빌드 각1회·[브라우저1회차](../qa/reports/UI11/runs.md)에서1440/1920 기준 화면 비교·390 실제 다크/넘침·검색/팝업 영향을 통과하고 캡처를 직접 검토했다. API 전달0·DB 쓰기0.
+- [ ] [IntelliJ 사용자 수용](ui11-intellij-check.md)을 기록한다.
+
+[이슈 #79](https://github.com/cheolho37773/space-hub/issues/79)로 GitHub 반영을 추적한다. 기존 F23/UI10 수용 대기를 자동 마감하지 않는다.
+
 ## 1. 사용 방법
 
 1. 사용자가 구현할 기능 ID를 하나 선택한다.

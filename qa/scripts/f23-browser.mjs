@@ -25,7 +25,8 @@ async function click(text) {
 }
 async function input(label, value) {
   await inspect((label, value) => {
-    const node = [...document.querySelectorAll('label')].find(node => node.textContent.startsWith(label)).querySelector('input,select');
+    const fieldLabel = [...document.querySelectorAll('label')].find(node => node.textContent.startsWith(label));
+    const node = fieldLabel.control ?? fieldLabel.querySelector('input,select');
     const proto = node.tagName === 'SELECT' ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
     Object.getOwnPropertyDescriptor(proto, 'value').set.call(node, value);
     node.dispatchEvent(new Event(node.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true }));
