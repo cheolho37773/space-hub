@@ -1,0 +1,24 @@
+{
+  "attempt": 5,
+  "stage": "keyboard-mobile-dark",
+  "passed": true,
+  "observations": [
+    "explicit search and URL filters",
+    {
+      "reused": "browser-2.json",
+      "scopes": [
+        "focus/history",
+        "communication/empty",
+        "scan continuation",
+        "cancel stale response"
+      ]
+    },
+    "detail resource + photos + operating fixture complete",
+    "keyboard submit, mobile no overflow, light/dark captures"
+  ],
+  "requestCount": 2,
+  "errors": [],
+  "apiForwarded": 0,
+  "databaseWrites": 0,
+  "status": "PASS"
+}

@@ -18,7 +18,7 @@ import { openF22Database } from './f22-fixture-support.mjs';
 const UUID = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
 const ORIGIN = 'http://127.0.0.1:43122';
 
-export async function createOperatingFixture({ floorExceptions = false } = {}) {
+export async function createOperatingFixture({ floorExceptions = false, discovery = false, port = 43121 } = {}) {
   const client = await openF22Database();
   const namespace = 'f22-' + randomUUID();
   const directory = join(BACKEND, '.cache/F22', namespace);
@@ -41,7 +41,7 @@ export async function createOperatingFixture({ floorExceptions = false } = {}) {
   let cleaning = false;
   let closed = false;
   let written = false;
-  const baseUrl = 'http://127.0.0.1:43121';
+  let baseUrl = 'http://127.0.0.1:43121';
   const manifest = {
     version: 1, namespace, baseUrl, origin: ORIGIN,
     syntheticOnly: true, realAuthGate: true, cleanupOwnedOnly: true, resourceRateOptIn: true,
@@ -117,6 +117,7 @@ export async function createOperatingFixture({ floorExceptions = false } = {}) {
     const parts = path.split('/').filter(Boolean);
     const offset = parts[1] === 'admin' ? 2 : 1;
     if (parts[0] !== 'api' || parts[offset] !== 'buildings' || !owned.buildingIds.includes(parts[offset + 1])) return false;
+    if (discovery && method === 'GET' && parts.slice(offset + 2).join('/') === 'spaces/search') return true;
     let index = offset + 2;
     if (parts[index] === 'floors') {
       if (parts.length === index + 1) return preparing && method === 'POST';
@@ -151,7 +152,9 @@ export async function createOperatingFixture({ floorExceptions = false } = {}) {
     persist();
     const path = `/api/admin/buildings/${building.id}/floors/${floor.body.floor.id}/spaces`;
     const createSpace = async label => {
-      const space = await request(roles.admin, path, 'POST', { name: label, type: 'MEETING_ROOM', capacity: 4, guide: null, amenityIds: [] });
+      const amenities = discovery ? (await client.query('SELECT id FROM app.amenities ORDER BY id LIMIT 2')).rows.map(row => row.id) : [];
+      const second = discovery && label.includes('second');
+      const space = await request(roles.admin, path, 'POST', { name: label, type: second ? 'CONSULTATION_ROOM' : 'MEETING_ROOM', capacity: second ? 8 : 4, guide: null, amenityIds: second ? amenities : amenities.slice(0, 1) });
       assert.equal(space.status, 201);
       assert.ok(UUID.test(space.body.space.id));
       owned.spaceIds.push(space.body.space.id);
@@ -255,7 +258,9 @@ export async function createOperatingFixture({ floorExceptions = false } = {}) {
       else response.status(404).end();
     });
     configureHttp(app, () => {});
-    await app.listen(43121, '127.0.0.1');
+    await app.listen(port, '127.0.0.1');
+    baseUrl = await app.getUrl();
+    manifest.baseUrl = baseUrl;
     listening = true;
     for (const name of ['primary', 'secondary', 'deletion', 'inactiveBuilding', 'inactiveFloor', 'inactiveSpace']) await target(name, name === 'primary');
     preparing = false;

@@ -1,0 +1,22 @@
+{
+  "attempt": 4,
+  "stage": "detail-resource-fixture",
+  "passed": false,
+  "observations": [
+    "explicit search and URL filters",
+    {
+      "reused": "browser-2.json",
+      "scopes": [
+        "focus/history",
+        "communication/empty",
+        "scan continuation",
+        "cancel stale response"
+      ]
+    }
+  ],
+  "requestCount": 1,
+  "errors": [],
+  "apiForwarded": 0,
+  "databaseWrites": 0,
+  "status": "FAIL"
+}

@@ -1,3 +1,4 @@
+import { DiscoveryController, DiscoveryService } from './modules/buildings/discovery.service.js';
 import { AdminPhotoController, MemberPhotoController, PhotoUploadGuard, PhotoMultipartInterceptor } from './modules/buildings/photo.controller.js';
 import { PhotoService } from './modules/buildings/photo.service.js';
 import { PhotoStorageService, PHOTO_CONFIG, DISABLED_PHOTOS, type PhotoConfig } from './modules/buildings/photo-storage.service.js';
@@ -54,6 +55,7 @@ export class AppModule {
     return {
       module: AppModule,
       controllers: [
+        DiscoveryController,
         MemberOperatingController,
         AdminOperatingController,
         AdminPhotoController,
@@ -79,6 +81,7 @@ export class AppModule {
         AdminPasswordResetController
       ],
       providers: [
+        DiscoveryService,
         OperatingService,
         PhotoService,
         PhotoStorageService,

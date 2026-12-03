@@ -1,0 +1,20 @@
+{
+  "attempt": 2,
+  "stage": "keyboard-mobile-dark",
+  "passed": false,
+  "observations": [
+    "explicit search and URL filters",
+    "focus preserves state and back restores filters",
+    "existing photo and operating detail integration",
+    "communication failure is distinct from final empty result",
+    "empty scan page can continue",
+    "cancelled response cannot overwrite latest query"
+  ],
+  "requestCount": 9,
+  "errors": [
+    "UNEXPECTED_API_ROUTE"
+  ],
+  "apiForwarded": 0,
+  "databaseWrites": 0,
+  "status": "FAIL"
+}
