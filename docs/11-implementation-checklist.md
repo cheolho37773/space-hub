@@ -119,6 +119,15 @@ PR #59 병합 SHA는 `4be1fc6b97ac6d6a0d2e00cffe14dcf8de2de4ad`, PR #62는 `a312
 
 문서 전용 작업이며 앱·DB 검사를 반복하지 않았다. 원격 반영은 [이슈 #69](https://github.com/cheolho37773/space-hub/issues/69)의 연결 PR과 완료 보고에서 확인한다. 다음 제품 기능은 F23으로 유지한다.
 
+### UI10. 공간 찾기 상세 팝업
+
+- [x] [PLAN-041 v1.0](plans/PLAN-041-UI10-space-detail-dialog.md) 사용자 승인과 root의 frontend/qa 단일 담당 예외를 기록했다.
+- [x] 검색 결과의 상세를 native 모달로 전환하고 사진·운영 안내·닫기/Escape/배경 클릭·포커스/스크롤 복원을 구현했다.
+- [x] 타입/빌드 각1회, [독립 브라우저1회차 5시나리오](../qa/reports/UI10/runs.md)와1440 라이트/390 실제 다크 전환 캡처를 확인했다. API 전달0·DB 쓰기0. 기존 F23 검색/API 검사는 재실행하지 않았다.
+- [ ] [IntelliJ 사용자 수용](ui10-intellij-check.md)을 기록한다.
+
+[이슈 #76](https://github.com/cheolho37773/space-hub/issues/76)으로 반영을 추적한다. F23 전체 수용 대기는 별개로 유지한다.
+
 ## 1. 사용 방법
 
 1. 사용자가 구현할 기능 ID를 하나 선택한다.

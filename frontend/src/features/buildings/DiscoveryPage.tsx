@@ -5,8 +5,7 @@ import { AuthError } from '../auth/session.ts';
 import { canReadBuildings, parseBuilding, type Building } from './buildings.ts';
 import { parseFloorPage, type Floor } from './floors.ts';
 import { parseAmenities, responseObject, spaceTypes, type Amenity } from './spaces.ts';
-import { SpacePhotos } from './SpacePhotos.tsx';
-import { OperatingHours } from './OperatingHours.tsx';
+import { SpaceDetailDialog } from './SpaceDetailDialog.tsx';
 import { discoveryError, discoveryMessage, discoveryParams, discoveryRequest, filtersFrom, parseDiscovery, type DiscoveryPage as SearchPage, type DiscoverySpace } from './discovery.ts';
 import { Button } from '../../shared/ui/Button.tsx';
 
@@ -24,6 +23,7 @@ export function DiscoveryPage() {
   const [metadataBusy, setMetadataBusy] = useState(false);
   const [page, setPage] = useState<SearchPage | null>(null);
   const [selected, setSelected] = useState<DiscoverySpace | null>(null);
+  const detailTrigger = useRef<HTMLButtonElement | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [revision, setRevision] = useState(0);
@@ -150,9 +150,15 @@ export function DiscoveryPage() {
     {page && !page.items.length && <div className="panel"><p>{page.nextCursor ? '확인한 공간 중 조건에 맞는 결과가 없습니다. 남은 공간을 더 확인할 수 있습니다.' : '조건에 맞는 공간이 없습니다. 필터를 줄이거나 다른 날짜를 선택해 주세요.'}</p></div>}
     <div className="discovery-results" aria-busy={busy}>{page?.items.map(row => <article className="panel" key={row.id}>
       <h2>{row.name}</h2><p>{row.buildingName} · {row.floorName} · {spaceTypes[row.type]} · 최대 {row.capacity}명</p><p>{row.amenities.map(item => item.name).join(' · ') || '등록된 설비 없음'}</p>
-      <Button type="button" className="button-secondary" onClick={() => setSelected(row)} aria-expanded={selected?.id === row.id}>{row.name} 상세 보기</Button>
+      <Button type="button" className="button-secondary" onClick={(event) => { detailTrigger.current = event.currentTarget; setSelected(row); }} aria-haspopup="dialog" aria-expanded={selected?.id === row.id}>{row.name} 상세 보기</Button>
     </article>)}</div>
     {page?.nextCursor && <Button type="button" disabled={busy} onClick={() => void search(true)}>다음 공간 더 확인</Button>}
-    {selected && <section className="panel" aria-label={`${selected.name} 상세`}><h2>{selected.name}</h2><p>{selected.guide || '등록된 이용 안내가 없습니다.'}</p><Button type="button" className="button-secondary" onClick={() => setSelected(null)}>상세 닫기</Button><SpacePhotos space={selected} admin={false} active onSpace={latest => setSelected(previous => previous?.id === latest.id ? { ...previous, ...latest } : previous)} /><OperatingHours target={{ buildingId: selected.buildingId, floorId: selected.floorId, scope: 'SPACE', targetId: selected.id }} /></section>}
+    {selected && <SpaceDetailDialog
+      key={selected.id}
+      space={selected}
+      returnFocus={detailTrigger.current}
+      onClose={() => setSelected(null)}
+      onSpace={(latest) => setSelected((previous) => previous?.id === latest.id ? { ...previous, ...latest } : previous)}
+    />}
   </section>;
 }

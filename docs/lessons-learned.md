@@ -368,3 +368,7 @@ GitHub Markdown API가 반환한 Mermaid HTML을 language-mermaid class로만 �
 ## F23-QA-01 — 대역·입력·준비 조건의 실제 호출 계약 확인
 
 [F23 검증 원본](../qa/reports/F23/runs.md): 기존 Enter helper는 CR text/unmodifiedText까지 사용한다. 사진 UI는 목록과 공간 상세를 함께 읽으므로 둘 다 대역에 연결한다. CDP returnByValue 대기 predicate는 DOM 대신 Boolean을 반환한다. 최초 Chrome 준비 지연과4회차의 정확한 원인은 원본 부족으로 미확정이다. 실제 applyTheme는 dataset과 inline 배경색을 함께 바꾸므로 dataset만 바꾼 캡처는 실제 테마 전환 성공과 구분한다. 웹 응답 준비·실제 테마 버튼·오류 본문을 사전에 대조한다.
+
+## UI10-USAGE-01 — 계측 ID 형식은 제품·QA ID와 구분
+
+UI10 start는 CLI의 F/OPS 형식 검증에서 INVALID_FEATURE로 거부되어 기록이 생성되지 않았다. 도구를 변경하지 않고 OPS41에 매핑해 start가 성공했다. 제품 UI10·QA 누적 회차는 그대로 유지했다. 실행 전 기존 [CLI 지원 형식](../tools/usage/README.md)을 확인하고 매핑을 명시한다. [계획](plans/PLAN-041-UI10-space-detail-dialog.md).
