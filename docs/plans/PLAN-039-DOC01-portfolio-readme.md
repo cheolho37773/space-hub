@@ -102,3 +102,9 @@ React · TypeScript · NestJS · PostgreSQL · Prisma
 문서 정적검사1차 PASS: 로컬 링크/목차 anchor/fence/실제 package engines·scripts/PNG signature·원본 일치. GitHub Markdown API 응답1회에서 제목·표·details·이미지2개와 Mermaid 지원 컨테이너를 확인했다. 렌더 판정1차는 검사 코드가 language-mermaid class를 가정해 실패했고, 실제 data-type=mermaid/pre lang=mermaid를 대조한2차는 같은 응답을 재사용해 PASS했다. 실제 Mermaid SVG 브라우저 렌더는 별도 실행하지 않았다. 설치 뒤 루트 복귀와 서버별 cd를 명시해 실행 위치를 분명히 했다. 문서 변경을 위해 앱/DB/기존 QA를 반복하지 않았다. 근거: .cache/readme-checks/result.json·preview.html.
 
 README 유지 규칙을 AGENTS/구현·GitHub Workflow/체크리스트에 반영했다. 관련 영향이 있으면 같은 작업에서 갱신하고, 없으면 그 이유를 완료 기록에 남긴다. [실제 사용량](../usage/DOC01-token-usage.md)은 OPS39 경계의 잠정 기록이며 종료 이후 마무리 작업은 미포함이다. 사용자 미적 선호의 최종 확인은 별도이고 앱 실행 설정은 그대로다.
+
+## GitHub 반영 추적
+
+- 저장소: `cheolho37773/space-hub`, 기준 `dev`, 작업 브랜치 `docs/69-portfolio-readme`.
+- [이슈 #69](https://github.com/cheolho37773/space-hub/issues/69) · [PR #70](https://github.com/cheolho37773/space-hub/pull/70).
+- README·갱신 규칙 커밋 `0a23cea` push 완료. 이 추적 기록 커밋까지 포함해 PR의 실제 head·검사·리뷰·충돌을 확인한 후 `dev` 병합한다. 최종 병합 여부·SHA는 PR 기록과 최종 전달에서 확인한다.
