@@ -133,3 +133,5 @@ space-hub는 한 회사의 여러 건물에 있는 회의실·상담실을 예�
 **역할 분리:** `frontend/`, `backend/`, `qa/`를 최상위에 분리했다. 각 역할은 자기 폴더 밖에 쓰지 않으며, 공통 문서·루트·CI는 오케스트레이터가 관리한다. F01의 DB 실행 도구·Compose는 backend, 독립 검증·실행 기록은 qa가 관리한다. 앱 구현은 해당 기능의 계획 승인 후 진행한다. QA 기록 위치는 `qa/reports/`다.
 
 - [F23 공간 탐색 API](contracts/F23-space-discovery-api.md) · [IntelliJ 확인](f23-intellij-check.md) · [구현 계획](plans/PLAN-040-F23-space-discovery.md)
+
+- [UI10 공간 찾기 상세 팝업 확인](ui10-intellij-check.md) · [계획](plans/PLAN-041-UI10-space-detail-dialog.md)

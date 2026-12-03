@@ -33,3 +33,5 @@ node --disable-warning=ExperimentalWarning --test tools/usage/tests/usage.test.m
 ```
 
 테스트는 오케스트레이터가 실행한다. 합성 DB/JSONL과 출력은 오케스트레이터 소유 `.cache/usage-tests/` 및 고유 테스트 기능 디렉터리에서만 만들고 해당 테스트가 만든 자료만 정리한다. 실제 원본·서비스를 변경하지 않는다. QA는 별도 QA 내부 fixture/출력으로 검증하며 이 테스트를 중복 실행하지 않는다. 동일 실패 범위는 최초 포함 최대3회, 자동 재시도 없음.
+
+CLI 기능 ID는 `F` 또는 `OPS` 뒤2~6자리 숫자 형식만 허용한다. UI 같은 다른 작업 ID는 미사용 OPS ID에 대응시키고 계획·사용량 요약에 매핑을 명시한다(예: UI10 → OPS41). 제품/QA ID나 누적 검증 회차는 바꾸지 않는다.
