@@ -364,3 +364,7 @@ backend cwd에서 backend/scripts 경로로 쓰려다 파일 생성 실패 후 M
 ## DOC01-RENDER-01 — Markdown 렌더 응답은 의미 구조로 확인
 
 GitHub Markdown API가 반환한 Mermaid HTML을 language-mermaid class로만 판정해1차 검사에서 실패했다. 실제 응답은 data-type=mermaid 컨테이너와 pre lang=mermaid를 제공했다. 같은 응답의 의미 구조를 확인해2차 PASS했으며 API/앱 검사는 반복하지 않았다. [근거](plans/PLAN-039-DOC01-portfolio-readme.md#작성검증-결과).
+
+## F23-QA-01 — 대역·입력·준비 조건의 실제 호출 계약 확인
+
+[F23 검증 원본](../qa/reports/F23/runs.md): 기존 Enter helper는 CR text/unmodifiedText까지 사용한다. 사진 UI는 목록과 공간 상세를 함께 읽으므로 둘 다 대역에 연결한다. CDP returnByValue 대기 predicate는 DOM 대신 Boolean을 반환한다. 최초 Chrome 준비 지연과4회차의 정확한 원인은 원본 부족으로 미확정이다. 실제 applyTheme는 dataset과 inline 배경색을 함께 바꾸므로 dataset만 바꾼 캡처는 실제 테마 전환 성공과 구분한다. 웹 응답 준비·실제 테마 버튼·오류 본문을 사전에 대조한다.

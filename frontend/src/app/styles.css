@@ -2047,3 +2047,18 @@ input[type="checkbox"], input[type="radio"] {
 @media (max-width: 600px) {
   .building-detail-tabs.building-public-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* F23 space discovery */
+.discovery-page { display: grid; gap: 1.25rem; min-width: 0; }
+.discovery-grid, .discovery-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.discovery-grid label { display: grid; gap: .4rem; min-width: 0; }
+.discovery-page select, .discovery-page input:not([type="checkbox"]) { width: 100%; min-width: 0; box-sizing: border-box; }
+.discovery-actions, .discovery-amenities { display: flex; gap: .8rem; flex-wrap: wrap; }
+.discovery-amenities label { display: flex; align-items: center; gap: .4rem; }
+.discovery-results h2 { overflow-wrap: anywhere; }
+@media (max-width: 640px) { .discovery-grid, .discovery-results { grid-template-columns: minmax(0, 1fr); } }
+
+.discovery-page .panel { padding: 1.25rem; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.discovery-page select, .discovery-page input:not([type="checkbox"]) { min-height: 44px; padding: .6rem .75rem; border: 1px solid var(--input-border); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; }
+.discovery-page fieldset { border: 1px solid var(--line); border-radius: 8px; padding: .75rem; }
+.discovery-page .button-secondary { background: var(--surface); color: var(--ink); border: 1px solid var(--input-border); }

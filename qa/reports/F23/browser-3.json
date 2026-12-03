@@ -1,0 +1,11 @@
+{
+  "attempt": 3,
+  "stage": "initial-and-explicit-search",
+  "passed": false,
+  "observations": [],
+  "requestCount": 0,
+  "errors": [],
+  "apiForwarded": 0,
+  "databaseWrites": 0,
+  "status": "FAIL"
+}

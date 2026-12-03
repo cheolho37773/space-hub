@@ -1,3 +1,4 @@
+import { DiscoveryPage } from '../features/buildings/DiscoveryPage.tsx';
 import { ThemeSwitch } from './ThemeSwitch.tsx';
 import { AccountControls } from '../features/navigation/AccountControls.tsx';
 import { BuildingsPage } from '../features/buildings/BuildingPages.tsx';
@@ -170,6 +171,7 @@ function Shell() {
               <Icon name="home" />
               <span>홈</span>
             </NavLink>
+            {canReadBuildings(auth) && <NavLink to="/spaces"><Icon name="spaces" /><span>공간 찾기</span></NavLink>}
             {canReadBuildings(auth) && <NavLink to="/buildings">
               <Icon name="spaces" />
               <span>건물 안내</span>
@@ -373,6 +375,7 @@ export function App() {
           <SignupFlowProvider>
             <Routes>
               <Route element={<Shell />}>
+                <Route path="spaces" element={<DiscoveryPage />} />
                 <Route path="buildings" element={<BuildingsPage key="public-buildings" />} />
                 <Route path="admin/buildings" element={<BuildingsPage key="admin-buildings" admin />} />
                 <Route path="account" element={<AccountPage />} />

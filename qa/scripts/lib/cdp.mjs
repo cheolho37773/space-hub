@@ -4,7 +4,7 @@ import { once } from 'node:events';
 import { rmSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
 
-export async function createBrowser(profile) {
+export async function createBrowser(profile, { timeoutMs = 7000, onDiagnostic = () => {} } = {}) {
   const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
     [
       '--headless=new',
@@ -17,7 +17,10 @@ export async function createBrowser(profile) {
       '--no-default-browser-check',
       'about:blank',
     ],
-    { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] });
+    { stdio: ['ignore', 'ignore', 'pipe', 'pipe', 'pipe'] });
+  chrome.stderr.setEncoding('utf8');
+  chrome.stderr.on('data', chunk => onDiagnostic({ kind: 'stderr', text: chunk.slice(0, 2000) }));
+  chrome.on('exit', (code, signal) => onDiagnostic({ kind: 'exit', code, signal }));
   const exited = once(chrome, 'exit');
   exited.catch(() => {});
   const pending = new Map();
@@ -52,13 +55,14 @@ export async function createBrowser(profile) {
       const timer = setTimeout(() => {
         pending.delete(id);
         reject(new Error(`CDP timeout: ${method}`));
-      }, 7000);
+      }, timeoutMs);
       pending.set(id,
         message => {
           clearTimeout(timer);
           pending.delete(id);
           if (message.error) {
             const error = new Error(`CDP command failed: ${method}`);
+            error.protocolMessage = String(message.error.message).slice(0, 300);
             error.navigationInProgress = method === 'Runtime.evaluate' && /execution context|navigat/i.test(message.error.message);
             reject(error);
           } else resolve(message.result);
