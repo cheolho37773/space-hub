@@ -56,3 +56,5 @@ PLAN-042 v1.0 전체 및 이번 UI11 root의 frontend/qa 단일 담당 예외. A
 README 영향 검토: 기존 기능 설명과 공개 건물 안내/운영 정책 화면2장은 이번 수정으로 달라지지 않아 루트 README 및 main 소개 내용은 수정할 필요가 없다. 기존 README가 연결하는 F23 IntelliJ 안내에 UI11 확인 링크를 추가해 최신 확인 경로를 제공했다. 사용자의 실제 데이터/첨부 화면을 공개 자산으로 복사하지 않았다.
 
 [사용량 기록·측정 한계](../usage/UI11-token-usage.md). root 내부 임의 배분 없이 단일 담당으로 기록했다.
+
+GitHub 추적: 구현 커밋3d3b10e push 완료, [PR #80](https://github.com/cheolho37773/space-hub/pull/80), base dev. 이 기록까지 포함한 최종 head의 검사/리뷰/충돌 확인 후 병합하며 실제 merge SHA는 PR·완료 보고로 확인한다. 사용자 수용은 별도 대기다.
