@@ -360,3 +360,7 @@ backend cwd에서 backend/scripts 경로로 쓰려다 파일 생성 실패 후 M
 ## UI08-READY-01 — 공개 페이지 SSR과 비동기 조회 후 키보드 준비
 
 공개 건물 상세 SSR도 하위 OperatingHours가 useAuth를 사용하므로 AuthProvider가 필요하다. 준비 누락을 보완한 해당 SSR만2차 통과했다. 브라우저2차는 층 조회 중 버튼 disabled 뒤 blur되어 Space가 BODY로 전달된 것을 이벤트로 확인했다. 활성 버튼/실제 포커스를 확인한 뒤 native Space 접기만3차 검증해 통과했다. 클릭·Enter·캡처는2차 증거를 재사용했다. [원본](../qa/reports/UI08/runs.md).
+
+## DOC01-RENDER-01 — Markdown 렌더 응답은 의미 구조로 확인
+
+GitHub Markdown API가 반환한 Mermaid HTML을 language-mermaid class로만 판정해1차 검사에서 실패했다. 실제 응답은 data-type=mermaid 컨테이너와 pre lang=mermaid를 제공했다. 같은 응답의 의미 구조를 확인해2차 PASS했으며 API/앱 검사는 반복하지 않았다. [근거](plans/PLAN-039-DOC01-portfolio-readme.md#작성검증-결과).
