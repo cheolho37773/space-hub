@@ -64,3 +64,5 @@
 - 합성 인증 proof가 짧게 유효하면 도구 승인 대기를 proof 생성 전에 마치고 준비·검증·정리를 한 명령으로 묶는다. 제품 기한을 늘려 검증을 통과시키지 않는다. 기존 브라우저 helper는 호출 인자와 focus/인증 준비도 함께 재사용한다([F22 근거](../docs/lessons-learned.md#f22-fixture-lifetime-01--합성-proof-준비와-실제-검증의-대기-분리)).
 
 - SSR은 하위 컴포넌트의 인증 Context까지 확인해 실제 Provider를 감싼다. 비동기 조회로 버튼이 disabled된 뒤 키보드 후속 조작을 하면 재활성·실제 포커스를 확인하고 입력한다([UI08 근거](../docs/lessons-learned.md#ui08-ready-01--공개-페이지-ssr과-비동기-조회-후-키보드-준비)).
+
+- Markdown/다이어그램 렌더 검사는 실제 응답의 의미 구조를 대조한다. 특정 class 이름을 추정한 판정 오류라면 기존 응답을 먼저 분석·재사용하고 렌더 API나 앱 검사를 반복하지 않는다([DOC01 근거](../docs/lessons-learned.md#doc01-render-01--markdown-렌더-응답은-의미-구조로-확인)).
