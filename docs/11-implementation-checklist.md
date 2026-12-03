@@ -1,6 +1,6 @@
 # 11. 기능별 순차 구현 체크리스트
 
-작성일: 2026-11-16 · 갱신: 2026-11-23 · 상태: F00~F12·F17·DEV01 완료, UI01 별도 최종 확인 대기
+작성일: 2026-11-16 · 갱신: 2026-12-03 · 상태: F22 구현·자동 QA 완료, UI05~UI09 dev 반영 완료. 기능별 수동 확인·미검증 상태는 아래 기록 참조
 
 기존 기획을 기능 단위로 나눈 작업 목록이다. **상세 구현계획서나 사용자 승인 기록을 대체하지 않는다.** 기능별 실제 구현·검증 근거를 기준으로 완료 표시한다.
 
@@ -79,6 +79,31 @@ DEV03 별도 로컬 개발 개선은 [PLAN-027 v1.0](plans/PLAN-027-DEV03-local-
 
 후속 v1.1 사용자 승인으로 층과 동일한 연결형 카드·정보 행·하단 작업 행을 적용했다. 타입누적3·build누적2·변경 시각누적2(새2PNG) PASS이며 사용자 수용 대기를 유지한다.
 
+### 최근 완료·원격 반영 현황 (2026-12-03 갱신)
+
+구현·자동 검증, 사용자 수동 확인, GitHub 반영을 구분한다. 체크된 구현 항목이 실제 외부 연동이나 사용자 수동 확인까지 완료됐다는 뜻은 아니다. F20·F21의 전체 완료 보류 사유는 해당 절에 유지한다. 공통 완료 조건/원격 전송 절의 빈 체크박스는 작업별로 재사용하는 양식이며 미구현 기능 목록이 아니다.
+
+| 작업 | 구현·자동 검증 근거 | 사용자 수동 확인 | GitHub 반영 |
+| --- | --- | --- | --- |
+| UI05 창 복귀 화면 유지 | [PLAN-033](plans/PLAN-033-UI05-preserve-screen-on-focus.md) · [QA](../qa/reports/UI05/runs.md) | 전체 범위의 별도 확인 발언 미기록 | [PR #59](https://github.com/cheolho37773/space-hub/pull/59), dev 4be1fc6 |
+| UI06 운영 시간·휴무 화면 간소화 | [PLAN-034](plans/PLAN-034-UI06-compact-operating-hours.md) · [QA](../qa/reports/UI06/runs.md) | 전체 범위의 별도 확인 발언 미기록 | PR #59, dev 4be1fc6 |
+| UI07 관리자 운영 시간·휴무 탭 통합 | [PLAN-035](plans/PLAN-035-UI07-central-operating-tab.md) · [QA](../qa/reports/UI07/runs.md) | 전체 범위의 별도 확인 발언 미기록 | PR #59, dev 4be1fc6 |
+| F22 층별 예외 | [PLAN-036](plans/PLAN-036-F22-floor-operating-exceptions.md) · [QA](../qa/reports/F22-FLOOR/runs.md) | 전체 범위의 별도 확인 발언 미기록 | PR #59, dev 4be1fc6 |
+| UI08 일반 층 상세 클릭 | [PLAN-037](plans/PLAN-037-UI08-member-floor-details.md) · [QA](../qa/reports/UI08/runs.md) | PR #62 반영 안내 후 사용자 “확인하였습니다.”(2026-12-03) | [PR #62](https://github.com/cheolho37773/space-hub/pull/62), dev a312025 |
+| UI09 건물 안내 운영 시간·휴무 조회 탭 | [PLAN-038](plans/PLAN-038-UI09-public-operating-tab.md) · [QA](../qa/reports/UI09/runs.md) | 같은 확인 발언의 반영 화면 범위. 모든 과거 기능의 수용으로 확대하지 않음 | PR #62, dev a312025 |
+
+- [x] UI05: 같은 인증의 창 복귀 시 화면·선택·초안을 유지하고 실제 인증 변경은 기존 무효화 경계를 적용한다.
+- [x] UI06: 운영 시간 요약·날짜 조회·휴무 작업·출처별 월별 목록을 정리하고 영향 검증을 완료한다.
+- [x] UI07: 관리자 운영 시간·휴무 편집을 전용 탭으로 모으고 공간 바로가기를 연결한다.
+- [x] F22 추가: 건물→층→공간 상속·교집합·상위 휴무 우선 및 DB/API/UI를 검증한다.
+- [x] UI08: 일반 층 클릭 상세·접기·키보드·읽기 전용 정보 경계를 구현하고 검증한다.
+- [x] UI09: 일반 건물 안내 전용 탭에서 건물·층·공간을 조회하고 관리자 편집 기능을 유지한다.
+- [x] UI08·UI09 반영 화면에 대한 사용자 확인을 수신했다.
+- [x] 위 완료 범위의 사용자 push 승인·PR·dev 병합과 이슈 #54~58·#60~61 종료를 확인했다.
+- [ ] UI05~UI07 및 F22 전체 수동 확인을 별도 확정한다. [F22 안내](f22-floor-intellij-check.md) 및 각 작업 안내의 미확인 범위를 유지한다.
+
+PR #59 병합 SHA는 `4be1fc6b97ac6d6a0d2e00cffe14dcf8de2de4ad`, PR #62는 `a312025b400fe5d29bc557d8d343fcae8e942daf`다. 당시 계획/QA의 push 대기 문구는 실행 시점 이력이며, 현재 원격 상태는 이 현황과 병합 커밋을 기준으로 한다. 다음 신규 구현 후보는 **F23 건물별 공간 탐색·필터**이며 상세 계획 승인을 대신하지 않는다.
+
 ## 1. 사용 방법
 
 1. 사용자가 구현할 기능 ID를 하나 선택한다.
@@ -152,9 +177,9 @@ DEV03 별도 로컬 개발 개선은 [PLAN-027 v1.0](plans/PLAN-027-DEV03-local-
 - [x] F16. 내 계정·개인정보·세션 관리
 - [x] F18. 건물 관리
 - [x] F19. 층 관리
-- [ ] F20. 회의실·상담실 기본 관리
-- [ ] F21. 공간 사진
-- [ ] F22. 운영 시간·휴무
+- [ ] F20. 회의실·상담실 기본 관리 — 구현·자동 QA 완료, 전체 사용자 수용 대기.
+- [ ] F21. 공간 사진 — 구현·합성/자동 QA 완료, 실제 dev 사진 연동·사용자 수용 미완료.
+- [x] F22. 운영 시간·휴무 — 구현·실제 DB/API·자동 UI QA 완료, 전체 수동 확인은 별도 대기.
 - [ ] F23. 건물별 공간 탐색·필터
 - [ ] F24. 일간 공간 시간표
 - [ ] F25. 단건 예약 생성·충돌 방지
@@ -437,15 +462,15 @@ DEV03 별도 로컬 개발 개선은 [PLAN-027 v1.0](plans/PLAN-027-DEV03-local-
 
 ### F21. 공간 사진
 
-2026-12-01 후속: PLAN-029 §13~14의 fetch 수신자 보완·테스트 MIME 정정, 타입3/build2·receiver5·독립 브라우저6은 PASS했다. 관리자/회원 1440/360 라이트/다크 대표4PNG도 직접 확인했다. [QA 회차](../qa/reports/F21/runs.md)·[§14 결과](plans/PLAN-029-F21-space-photos.md#14-재개-결과테스트-mime-수정-및-receiver-추가-1회-승인-요청)를 참조한다. 합성 UI 결과이며 IntelliJ/native picker 사용자 수용과 공용 dev 실사진/저장소 연동은 미완료이므로 기능 전체 완료 체크는 유지하지 않는다.
+2026-12-01 후속: PLAN-029 §13~14의 fetch 수신자 보완·테스트 MIME 정정, 타입3/build2·receiver5·독립 브라우저6은 PASS했다. 관리자/회원 1440/360 라이트/다크 대표4PNG도 직접 확인했다. [QA 회차](../qa/reports/F21/runs.md)·[§14 결과](plans/PLAN-029-F21-space-photos.md#14-재개-결과테스트-mime-수정-및-receiver-추가-1회-승인-요청)를 참조한다. 합성 UI 결과이며 IntelliJ/native picker 사용자 수용과 공용 dev 실사진/저장소 연동은 미완료이므로 기능 전체 완료 체크는 보류한다. 아래 구현 항목과 통합 검증 상태를 구분한다.
 
 선행: F20, 저장소 결정 · 담당: backend → frontend → qa · 관련: SPACE-03, SEC-04
 
 계획: [PLAN-029 v1.1](plans/PLAN-029-F21-space-photos.md)을 따른다. v1.0 전체 구현은 2026-11-27, §11 지연 I/O/시간 초과 보완 및 추가 build·journal 각 1회(누적 4회차)는 2026-11-30 사용자 “승인 합니다.”로 승인받았다. backend 보완 후 frontend→독립 QA로 직렬 진행한다. 로컬 비공개 폴더/개발계 Docker 영속 볼륨·최대5장/각5MB·JPEG/PNG/WebP(D-83~84)와 [사진 API 계약](contracts/F21-space-photos-api.md)을 따른다. 기존 F20 등의 미확인 수용 범위는 임의 마감하지 않는다.
 
-- [ ] 사진 업로드·순서·삭제·저장소 키·접근 경로를 구현한다.
-- [ ] 형식·실제 내용·크기·관리 권한 검증과 메타데이터 제거를 적용한다.
-- [ ] 공간 관리·상세의 사진 표시와 잘못된 파일·삭제 후 잔여 파일 처리를 검증한다.
+- [x] 사진 업로드·순서·삭제·저장소 키·접근 경로를 구현한다.
+- [x] 형식·실제 내용·크기·관리 권한 검증과 메타데이터 제거를 적용한다.
+- [ ] 공간 관리·상세의 사진 표시와 잘못된 파일·삭제 후 잔여 파일 처리를 실제 dev 사진 연동으로 최종 확인한다. 자동/합성 검사 통과 근거는 위 QA에 보존한다.
 
 완료 기준: 허용한 사진만 저장·표시되며 임의 경로/실행 파일을 허용하지 않는다.
 
@@ -453,7 +478,7 @@ DEV03 별도 로컬 개발 개선은 [PLAN-027 v1.0](plans/PLAN-027-DEV03-local-
 
 2026-12-02 기본 정책은 사용자 선택으로 **매일24시간·휴무일 개별 등록**(D-89), 공휴일 자동 연동 제외다. [PLAN-032 v1.0](plans/PLAN-032-F22-operating-hours-and-closures.md)은 사용자 “진행해줘.”로 승인받았고, 이후 단일 담당 예외 승인으로 root가 마무리해 구현·자동 검증을 완료했다. 실제 IntelliJ 사용자 수용은 대기다. 기존 F20/F21 수동 확인 대기는 별도로 유지한다.
 
-층별 예외 확장: [PLAN-036 v1.1](plans/PLAN-036-F22-floor-operating-exceptions.md) 승인으로 건물→층→공간 상속·교집합·상위 휴무 우선을 구현했다. [추가 QA](../qa/reports/F22-FLOOR/runs.md), [IntelliJ 확인](f22-floor-intellij-check.md), [추가 사용량](usage/F22-floor-token-usage.md). 실제 사용자 수용·push는 별도 대기다.
+층별 예외 확장: [PLAN-036 v1.1](plans/PLAN-036-F22-floor-operating-exceptions.md) 승인으로 건물→층→공간 상속·교집합·상위 휴무 우선을 구현했다. [추가 QA](../qa/reports/F22-FLOOR/runs.md), [IntelliJ 확인](f22-floor-intellij-check.md), [추가 사용량](usage/F22-floor-token-usage.md). 전체 범위 사용자 수용은 별도 대기다. push·PR·dev 병합은 PR #59(4be1fc6)로 완료했다.
 
 선행: F20, Q-03 결정 · 담당: backend → frontend → qa · 관련: SPACE-05
 
