@@ -6,7 +6,7 @@ React · TypeScript · NestJS · PostgreSQL · Prisma
 
 > 구현 코드와 실행 파일은 [`dev` 브랜치](https://github.com/cheolho37773/space-hub/tree/dev)에서 확인할 수 있습니다.
 
-> **개발 중** · 인증·회원 승인, 건물·층·공간 관리, 사진, 운영 시간·휴무를 구현했습니다. 공간 검색·예약 생성·Slack 알림은 다음 단계입니다.
+> **개발 중** · 인증·회원 승인, 건물·층·공간 관리, 사진, 운영 시간·휴무를 구현했습니다. 공간 탐색·필터까지 구현했으며, 예약 생성·Slack 알림은 다음 단계입니다.
 
 [주요 기능](#주요-기능) · [설계와 문제 해결](#설계와-문제-해결) · [로컬 실행](#로컬-실행) · [로드맵](#로드맵) · [상세 문서](https://github.com/cheolho37773/space-hub/blob/dev/docs/README.md)
 
@@ -36,6 +36,7 @@ React · TypeScript · NestJS · PostgreSQL · Prisma
 | 운영자 보호 | 회원/운영자 권한 구분, 운영자 MFA, 중요 변경 시 서버 권한·인증 재검증 |
 | 공간 관리 | 건물·층·회의실/상담실 등록·수정·운영 중지, 수용 인원·설비 관리, 삭제 영향 확인 |
 | 공간 사진 | 업로드·미리보기·순서 변경·삭제, 이미지 내용 검증·메타데이터 제거·암호화 저장 |
+| 공간 탐색 | 건물·층·유형·인원·설비·날짜/시간 필터, 조건 유지·초기화, 운영 정책 기준 검색 |
 | 운영 정책 | 건물→층→공간 상속, 시간 교집합·상위 휴무 우선, 출처별 휴무 조회 |
 | 사용성 | 일반회원 읽기 전용 안내, 관리자 전용 관리 화면, 반응형·다크 모드, 창 복귀 시 같은 인증의 선택 상태 유지 |
 
@@ -178,14 +179,14 @@ pnpm dev
 | API 준비 상태 | http://127.0.0.1:43121/api/health/ready |
 | PostgreSQL | 127.0.0.1:15432 |
 
-IntelliJ에서도 backend/frontend의 `package.json`에 있는 같은 스크립트를 Run 구성으로 사용합니다. [IntelliJ 실행·화면 확인](https://github.com/cheolho37773/space-hub/blob/dev/docs/ui09-intellij-check.md)과 [기능 통합 확인 절차](https://github.com/cheolho37773/space-hub/blob/dev/docs/manual-acceptance-F20-F22.md)를 참고하세요.
+IntelliJ에서도 backend/frontend의 `package.json`에 있는 같은 스크립트를 Run 구성으로 사용합니다. [공간 찾기 실행·수동 확인](https://github.com/cheolho37773/space-hub/blob/dev/docs/f23-intellij-check.md)과 [기능 통합 확인 절차](https://github.com/cheolho37773/space-hub/blob/dev/docs/manual-acceptance-F20-F22.md)를 참고하세요.
 
 ## 로드맵
 
 | 단계 | 상태 |
 | --- | --- |
 | 인증·회원 승인·공간 관리·사진·운영 시간/휴무 | 구현·검증, F20~F22 사용자 수용 완료 |
-| 건물별 공간 탐색·필터 | 다음 구현 대상: F23 |
+| 건물별 공간 탐색·필터 | F23 구현·자동 검증, 사용자 수동 확인 대기 |
 | 일간 시간표·예약 생성·충돌 방지·참석자·변경/취소 | 예정 |
 | 점검 차단·Slack 알림·리마인더 | 예정 |
 | 개발계 전체 Docker 배포·초기 출시 통합 검증 | 예정 |
