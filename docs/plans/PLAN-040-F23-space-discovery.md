@@ -117,3 +117,5 @@ API와 /spaces 화면을 구현했다. 설비 AND·수용 인원·운영 시간/
 root가 승인 예외로 직렬 수정, 서브 미호출. 예상18개에서 공통 진단·추가 승인 증거·교훈/사용량 문서가 늘었으나 제품 범위는 동일하다. README 기능·실행 링크·로드맵 갱신. GitHub는 #73 작업 브랜치로 반영하고 main 소개 동기화는 코드 배포와 분리한다.
 
 [사용량·측정 한계](../usage/F23-token-usage.md). 종료 후 기록/전송은 미포함이며 root 내부 역할별 임의 배분 없음.
+
+GitHub 반영: [PR #74](https://github.com/cheolho37773/space-hub/pull/74), base dev. 구현 커밋8f7b808 및 공백 정리9f6fa3b push 완료. 이 추적 기록까지 포함한 최종 head 조건을 다시 확인해 병합하며 최종 SHA는 PR과 완료 보고로 확인한다.
