@@ -1,5 +1,8 @@
 # F22 층별 운영 시간·휴무 확인
 
+> 2026-12-03 최신 판정: 사용자 **“F20·F21·F22 모두 확인 완료”**로 해당 기능의 수동 수용을 완료했다. 실제 확인 범위·현재 실행·전후 상태는 [통합 확인 기록](manual-acceptance-F20-F22.md)을 따른다. 아래의 이전 포트/작업 브랜치·QA 진행 중·push/수용 대기 문구는 당시 이력이며 현재 지시가 아니다.
+
+
 기존 프로젝트 `/Users/jason/IdeaProjects/toy_project/space-hub`, 브랜치 `feat/58-floor-operating-exceptions`. 선행 UI07은 aab76c9로 로컬 보존했고 이번 작업은 그 위 변경이다. GitHub push는 아직 하지 않았다.
 
 공용 Docker PostgreSQL은 기존15432 DB 하나다. 신규 migration `20261202020000_f22_floor_operating`을 적용했고 총19개/미적용0을 확인했다. 기존 운영정책·층 버전·데이터 건수를 보존했으며 새 계정·환경 변수·의존성 설정은 필요 없다. 검증용 합성 데이터는 정리했다.
