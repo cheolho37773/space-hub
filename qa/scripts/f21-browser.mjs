@@ -236,6 +236,8 @@ async function respond(event) {
   if (space && path.endsWith('/deletion-preview')) return fulfill(event, {
     target: { kind: 'SPACE', id: space.id, name: space.name, version: space.version },
     impact: { buildings: 0, floors: 0, spaces: 1, spaceAmenityLinks: 4, reservations: 0, spaceBlocks: 0, spacePhotos: photos.length,
+      reservationParticipants: 0, spaceOccupancies: 0, reservationChanges: 0, outboxEvents: 0,
+      operatingPolicies: 0, operatingWindows: 0, operatingClosures: 0, operatingPolicyEvents: 0,
       buildingEvents: 0, floorEvents: 0, spaceEvents: 1, hasRelatedData: true },
     confirmationToken: 'synthetic-only', expiresAt: new Date(Date.now() + 60000).toISOString()
   });

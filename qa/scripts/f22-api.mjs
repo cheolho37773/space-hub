@@ -182,7 +182,8 @@ try {
     let current = await save(target, { expectedVersion: original.version, mode: 'WEEKLY', windows: week('09:00', '10:00') });
     expectResponse(await request('admin', target, 'DELETE', { confirmationToken: old.confirmationToken }), 409, 'DELETE_PREVIEW_STALE');
     const preview = expectResponse(await request('admin', target + '/deletion-preview'), 200);
-    for (const key of ['operatingPolicies', 'operatingWindows', 'operatingClosures', 'operatingPolicyEvents']) {
+    for (const key of ['operatingPolicies', 'operatingWindows', 'operatingClosures', 'operatingPolicyEvents',
+      'reservationParticipants', 'spaceOccupancies', 'reservationChanges', 'outboxEvents']) {
       ensure(Number.isSafeInteger(preview.impact[key]) && preview.impact[key] >= 0, 'DELETION_IMPACT_DTO');
     }
     ensure(preview.impact.operatingPolicies === 1 && preview.impact.operatingWindows === 7

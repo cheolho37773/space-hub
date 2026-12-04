@@ -1,0 +1,31 @@
+{
+  "attempt": 5,
+  "status": "PASS",
+  "stage": "absolute-session-expiry-during-building-lock-wait",
+  "observations": [
+    {
+      "stage": "reservation-versus-uncommitted-block-concurrent-insert",
+      "status": "PASS",
+      "actualLockWait": true,
+      "confirmedReservations": 0,
+      "activeBlocks": 1,
+      "source": "owned privileged block INSERT; block API not implemented"
+    },
+    {
+      "stage": "absolute-session-expiry-during-building-lock-wait",
+      "status": "PASS",
+      "actualLockWait": true,
+      "partialWrites": 0,
+      "sessionTimesRestored": true
+    },
+    {
+      "pendingRequestsSettled": 2,
+      "pendingStatuses": [
+        409,
+        401
+      ]
+    }
+  ],
+  "retries": 0,
+  "date": "2026-12-04T06:08:49.480Z"
+}

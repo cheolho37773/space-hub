@@ -104,6 +104,9 @@ try {
   await save(doomed, 0, 'WEEKLY', week('10:00', '16:00'));
   expectResponse(await request('admin', doomed + '/closures/' + date, 'PUT', { expectedVersion: 1 }), 200);
   const preview = await get(doomed + '/deletion-preview');
+  for (const key of ['reservationParticipants', 'spaceOccupancies', 'reservationChanges', 'outboxEvents']) {
+    assert.ok(Number.isSafeInteger(preview.impact[key]) && preview.impact[key] >= 0);
+  }
   assert.equal(preview.impact.operatingPolicies, 1);
   assert.equal(preview.impact.operatingClosures, 1);
   assert.equal(preview.impact.operatingPolicyEvents, 2);

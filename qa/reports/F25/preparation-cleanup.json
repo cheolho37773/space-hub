@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "ownSyntheticMatch": true,
+  "firstRequestCreatedAt": "2026-12-04T05:49:05.823Z",
+  "deletedOwnReservations": 1,
+  "deletedOwnRequests": 1,
+  "counts": {
+    "reservations": 0,
+    "occupancies": 0,
+    "requests": 0
+  },
+  "primary": {
+    "buildings": 1,
+    "inactive_floors": 0,
+    "inactive_spaces": 0
+  }
+}

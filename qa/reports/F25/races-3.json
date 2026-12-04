@@ -1,0 +1,55 @@
+{
+  "attempt": 3,
+  "status": "FAIL",
+  "stage": "absolute-session-expiry-during-building-lock-wait",
+  "observations": [
+    {
+      "stage": "parent-buildings-changes-during-lock-wait",
+      "status": "PASS",
+      "actualLockWait": true,
+      "partialWrites": 0
+    },
+    {
+      "stage": "parent-floors-changes-during-lock-wait",
+      "status": "PASS",
+      "actualLockWait": true,
+      "partialWrites": 0
+    },
+    {
+      "stage": "parent-spaces-changes-during-lock-wait",
+      "status": "PASS",
+      "actualLockWait": true,
+      "partialWrites": 0
+    },
+    {
+      "stage": "closure-changes-during-building-lock-wait",
+      "status": "PASS",
+      "actualLockWait": true,
+      "partialWrites": 0
+    },
+    {
+      "stage": "suspension-changes-during-actor-lock-wait",
+      "status": "PASS",
+      "actualLockWait": true,
+      "partialWrites": 0
+    },
+    {
+      "stage": "absolute-session-expiry-during-building-lock-wait",
+      "status": "FAIL",
+      "errorCode": "23514",
+      "message": "new row for relation \"sessions\" violates check constraint \"session_time_bounds\""
+    },
+    {
+      "pendingRequestsSettled": 5,
+      "pendingStatuses": [
+        404,
+        404,
+        404,
+        400,
+        401
+      ]
+    }
+  ],
+  "retries": 0,
+  "date": "2026-12-04T05:52:57.570Z"
+}

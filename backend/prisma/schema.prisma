@@ -78,6 +78,8 @@ model User {
   loginMethodEvents LoginMethodEvent[]
   accountEvents AccountEvent[]
   reservations Reservation[]
+  reservationParticipants ReservationParticipant[]
+  reservationChanges ReservationChange[]
   spaceBlocks SpaceBlock[]
   identities ProviderIdentity[]
   credential PasswordCredential?
@@ -130,6 +132,7 @@ model BootstrapState {
 model Session {
   id String @id @default(uuid()) @db.Uuid
   userId String @db.Uuid
+  reservationRequests ReservationRequest[]
   familyId String @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   tokenHash String @unique @db.VarChar(64)
   authVersion Int
@@ -588,6 +591,7 @@ model Space {
   @@index([floorId, status, createdAt, id], map: "spaces_page_idx")
   @@map("spaces")
   @@schema("app")
+  occupancies SpaceOccupancy[]
 }
 
 model OperatingPolicy {
@@ -729,7 +733,7 @@ model PhotoStorageObject {
   @@schema("app")
 }
 
-// F24 read foundation. Creation/cancellation business APIs belong to F25/F32.
+// F25 creation foundation; legacy F24 rows have no title/description.
 model Reservation {
   id String @id @default(uuid()) @db.Uuid
   spaceId String @db.Uuid
@@ -746,6 +750,15 @@ model Reservation {
   @@index([spaceId, startAt, endAt], map: "reservations_day_idx")
   @@map("reservations")
   @@schema("app")
+  title String? @db.VarChar(100)
+  description String? @db.VarChar(1000)
+  visibility String @default("PRIVATE") @db.VarChar(16)
+  participants ReservationParticipant[]
+  changes ReservationChange[]
+  outboxEvents OutboxEvent[]
+  occupancy SpaceOccupancy?
+  requests ReservationRequest[]
+
 }
 
 model SpaceBlock {
@@ -763,5 +776,77 @@ model SpaceBlock {
 
   @@index([spaceId, startAt, endAt], map: "space_blocks_day_idx")
   @@map("space_blocks")
+  @@schema("app")
+  occupancy SpaceOccupancy?
+
+}
+
+model ReservationParticipant {
+  id String @id @default(uuid()) @db.Uuid
+  reservationId String @db.Uuid
+  memberId String @db.Uuid
+  kind String @default("MEMBER") @db.VarChar(16)
+  version Int @default(1)
+  reservation Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  member User @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  @@unique([reservationId, memberId])
+  @@map("reservation_participants")
+  @@schema("app")
+}
+
+model ReservationChange {
+  id String @id @default(uuid()) @db.Uuid
+  reservationId String @db.Uuid
+  actorId String @db.Uuid
+  action String @default("CREATED") @db.VarChar(16)
+  version Int @default(1)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  reservation Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  actor User @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  @@unique([reservationId, version])
+  @@map("reservation_changes")
+  @@schema("app")
+}
+
+model OutboxEvent {
+  id String @id @default(uuid()) @db.Uuid
+  reservationId String @db.Uuid
+  version Int @default(1)
+  kind String @default("RESERVATION_CREATED") @db.VarChar(32)
+  state String @default("PENDING") @db.VarChar(16)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  reservation Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  @@unique([reservationId, version, kind])
+  @@map("outbox_events")
+  @@schema("app")
+}
+
+model SpaceOccupancy {
+  id String @id @default(uuid()) @db.Uuid
+  spaceId String @db.Uuid
+  reservationId String? @unique @db.Uuid
+  blockId String? @unique @db.Uuid
+  startAt DateTime @db.Timestamptz(3)
+  endAt DateTime @db.Timestamptz(3)
+  version Int @default(1)
+  space Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  reservation Reservation? @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  block SpaceBlock? @relation(fields: [blockId], references: [id], onDelete: Cascade)
+  @@map("space_occupancies")
+  @@schema("app")
+}
+
+model ReservationRequest {
+  id String @id @default(uuid()) @db.Uuid
+  sessionId String @db.Uuid
+  key String @db.Uuid
+  fingerprint String @db.VarChar(64)
+  reservationId String? @db.Uuid
+  warnings String[]
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  reservation Reservation? @relation(fields: [reservationId], references: [id], onDelete: SetNull)
+  @@unique([sessionId, key])
+  @@map("reservation_requests")
   @@schema("app")
 }

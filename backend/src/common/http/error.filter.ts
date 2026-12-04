@@ -2,6 +2,21 @@ import { Catch, HttpException, type ArgumentsHost, type ExceptionFilter } from '
 import type { Response } from 'express';
 
 const AUTH_ERRORS: Record<string, [number, string]> = {
+  RESERVATION_INPUT_INVALID: [400, 'Reservation input invalid'],
+  RESERVATION_TITLE_INVALID: [400, 'Reservation input invalid'],
+  RESERVATION_DESCRIPTION_INVALID: [400, 'Reservation input invalid'],
+  RESERVATION_TIME_INVALID: [400, 'Reservation input invalid'],
+  RESERVATION_TIME_ALIGNMENT: [400, 'Reservation input invalid'],
+  RESERVATION_DURATION_INVALID: [400, 'Reservation input invalid'],
+  RESERVATION_START_PAST: [400, 'Reservation input invalid'],
+  RESERVATION_DATE_OUT_OF_RANGE: [400, 'Reservation input invalid'],
+  RESERVATION_OUTSIDE_OPERATING_HOURS: [400, 'Reservation input invalid'],
+  RESERVATION_CAPACITY_EXCEEDED: [400, 'Reservation input invalid'],
+  IDEMPOTENCY_KEY_INVALID: [400, 'Reservation input invalid'],
+  SPACE_TIME_CONFLICT: [409, 'Space is occupied'],
+  IDEMPOTENCY_MISMATCH: [409, 'Request key already used for different input'],
+  IDEMPOTENCY_RESULT_REMOVED: [410, 'Previous reservation removed'],
+  RESERVATION_TEMPORARILY_UNAVAILABLE: [503, 'Reservation temporarily unavailable'],
   TIMETABLE_LIMIT_EXCEEDED: [503, 'Timetable is too large to display completely'],
   OPERATING_POLICY_CONFLICT: [409, 'Operating policy changed'],
   PHOTO_NOT_FOUND: [404, 'Photo not found'],

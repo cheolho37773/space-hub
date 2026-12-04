@@ -250,6 +250,7 @@ export type SpaceBlockWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"SpaceBlock"> | Date | string
   space?: Prisma.XOR<Prisma.SpaceScalarRelationFilter, Prisma.SpaceWhereInput>
   createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  occupancy?: Prisma.XOR<Prisma.SpaceOccupancyNullableScalarRelationFilter, Prisma.SpaceOccupancyWhereInput> | null
 }
 
 export type SpaceBlockOrderByWithRelationInput = {
@@ -264,6 +265,7 @@ export type SpaceBlockOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   space?: Prisma.SpaceOrderByWithRelationInput
   createdBy?: Prisma.UserOrderByWithRelationInput
+  occupancy?: Prisma.SpaceOccupancyOrderByWithRelationInput
 }
 
 export type SpaceBlockWhereUniqueInput = Prisma.AtLeast<{
@@ -281,6 +283,7 @@ export type SpaceBlockWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"SpaceBlock"> | Date | string
   space?: Prisma.XOR<Prisma.SpaceScalarRelationFilter, Prisma.SpaceWhereInput>
   createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  occupancy?: Prisma.XOR<Prisma.SpaceOccupancyNullableScalarRelationFilter, Prisma.SpaceOccupancyWhereInput> | null
 }, "id">
 
 export type SpaceBlockOrderByWithAggregationInput = {
@@ -325,6 +328,7 @@ export type SpaceBlockCreateInput = {
   updatedAt?: Date | string
   space: Prisma.SpaceCreateNestedOneWithoutBlocksInput
   createdBy: Prisma.UserCreateNestedOneWithoutSpaceBlocksInput
+  occupancy?: Prisma.SpaceOccupancyCreateNestedOneWithoutBlockInput
 }
 
 export type SpaceBlockUncheckedCreateInput = {
@@ -337,6 +341,7 @@ export type SpaceBlockUncheckedCreateInput = {
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  occupancy?: Prisma.SpaceOccupancyUncheckedCreateNestedOneWithoutBlockInput
 }
 
 export type SpaceBlockUpdateInput = {
@@ -349,6 +354,7 @@ export type SpaceBlockUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   space?: Prisma.SpaceUpdateOneRequiredWithoutBlocksNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutSpaceBlocksNestedInput
+  occupancy?: Prisma.SpaceOccupancyUpdateOneWithoutBlockNestedInput
 }
 
 export type SpaceBlockUncheckedUpdateInput = {
@@ -361,6 +367,7 @@ export type SpaceBlockUncheckedUpdateInput = {
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  occupancy?: Prisma.SpaceOccupancyUncheckedUpdateOneWithoutBlockNestedInput
 }
 
 export type SpaceBlockCreateManyInput = {
@@ -451,6 +458,11 @@ export type SpaceBlockSumOrderByAggregateInput = {
   version?: Prisma.SortOrder
 }
 
+export type SpaceBlockNullableScalarRelationFilter = {
+  is?: Prisma.SpaceBlockWhereInput | null
+  isNot?: Prisma.SpaceBlockWhereInput | null
+}
+
 export type SpaceBlockCreateNestedManyWithoutCreatedByInput = {
   create?: Prisma.XOR<Prisma.SpaceBlockCreateWithoutCreatedByInput, Prisma.SpaceBlockUncheckedCreateWithoutCreatedByInput> | Prisma.SpaceBlockCreateWithoutCreatedByInput[] | Prisma.SpaceBlockUncheckedCreateWithoutCreatedByInput[]
   connectOrCreate?: Prisma.SpaceBlockCreateOrConnectWithoutCreatedByInput | Prisma.SpaceBlockCreateOrConnectWithoutCreatedByInput[]
@@ -535,6 +547,22 @@ export type SpaceBlockUncheckedUpdateManyWithoutSpaceNestedInput = {
   deleteMany?: Prisma.SpaceBlockScalarWhereInput | Prisma.SpaceBlockScalarWhereInput[]
 }
 
+export type SpaceBlockCreateNestedOneWithoutOccupancyInput = {
+  create?: Prisma.XOR<Prisma.SpaceBlockCreateWithoutOccupancyInput, Prisma.SpaceBlockUncheckedCreateWithoutOccupancyInput>
+  connectOrCreate?: Prisma.SpaceBlockCreateOrConnectWithoutOccupancyInput
+  connect?: Prisma.SpaceBlockWhereUniqueInput
+}
+
+export type SpaceBlockUpdateOneWithoutOccupancyNestedInput = {
+  create?: Prisma.XOR<Prisma.SpaceBlockCreateWithoutOccupancyInput, Prisma.SpaceBlockUncheckedCreateWithoutOccupancyInput>
+  connectOrCreate?: Prisma.SpaceBlockCreateOrConnectWithoutOccupancyInput
+  upsert?: Prisma.SpaceBlockUpsertWithoutOccupancyInput
+  disconnect?: Prisma.SpaceBlockWhereInput | boolean
+  delete?: Prisma.SpaceBlockWhereInput | boolean
+  connect?: Prisma.SpaceBlockWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SpaceBlockUpdateToOneWithWhereWithoutOccupancyInput, Prisma.SpaceBlockUpdateWithoutOccupancyInput>, Prisma.SpaceBlockUncheckedUpdateWithoutOccupancyInput>
+}
+
 export type SpaceBlockCreateWithoutCreatedByInput = {
   id?: string
   startAt: Date | string
@@ -544,6 +572,7 @@ export type SpaceBlockCreateWithoutCreatedByInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   space: Prisma.SpaceCreateNestedOneWithoutBlocksInput
+  occupancy?: Prisma.SpaceOccupancyCreateNestedOneWithoutBlockInput
 }
 
 export type SpaceBlockUncheckedCreateWithoutCreatedByInput = {
@@ -555,6 +584,7 @@ export type SpaceBlockUncheckedCreateWithoutCreatedByInput = {
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  occupancy?: Prisma.SpaceOccupancyUncheckedCreateNestedOneWithoutBlockInput
 }
 
 export type SpaceBlockCreateOrConnectWithoutCreatedByInput = {
@@ -607,6 +637,7 @@ export type SpaceBlockCreateWithoutSpaceInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   createdBy: Prisma.UserCreateNestedOneWithoutSpaceBlocksInput
+  occupancy?: Prisma.SpaceOccupancyCreateNestedOneWithoutBlockInput
 }
 
 export type SpaceBlockUncheckedCreateWithoutSpaceInput = {
@@ -618,6 +649,7 @@ export type SpaceBlockUncheckedCreateWithoutSpaceInput = {
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  occupancy?: Prisma.SpaceOccupancyUncheckedCreateNestedOneWithoutBlockInput
 }
 
 export type SpaceBlockCreateOrConnectWithoutSpaceInput = {
@@ -646,6 +678,70 @@ export type SpaceBlockUpdateManyWithWhereWithoutSpaceInput = {
   data: Prisma.XOR<Prisma.SpaceBlockUpdateManyMutationInput, Prisma.SpaceBlockUncheckedUpdateManyWithoutSpaceInput>
 }
 
+export type SpaceBlockCreateWithoutOccupancyInput = {
+  id?: string
+  startAt: Date | string
+  endAt: Date | string
+  status?: string
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  space: Prisma.SpaceCreateNestedOneWithoutBlocksInput
+  createdBy: Prisma.UserCreateNestedOneWithoutSpaceBlocksInput
+}
+
+export type SpaceBlockUncheckedCreateWithoutOccupancyInput = {
+  id?: string
+  spaceId: string
+  createdById: string
+  startAt: Date | string
+  endAt: Date | string
+  status?: string
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type SpaceBlockCreateOrConnectWithoutOccupancyInput = {
+  where: Prisma.SpaceBlockWhereUniqueInput
+  create: Prisma.XOR<Prisma.SpaceBlockCreateWithoutOccupancyInput, Prisma.SpaceBlockUncheckedCreateWithoutOccupancyInput>
+}
+
+export type SpaceBlockUpsertWithoutOccupancyInput = {
+  update: Prisma.XOR<Prisma.SpaceBlockUpdateWithoutOccupancyInput, Prisma.SpaceBlockUncheckedUpdateWithoutOccupancyInput>
+  create: Prisma.XOR<Prisma.SpaceBlockCreateWithoutOccupancyInput, Prisma.SpaceBlockUncheckedCreateWithoutOccupancyInput>
+  where?: Prisma.SpaceBlockWhereInput
+}
+
+export type SpaceBlockUpdateToOneWithWhereWithoutOccupancyInput = {
+  where?: Prisma.SpaceBlockWhereInput
+  data: Prisma.XOR<Prisma.SpaceBlockUpdateWithoutOccupancyInput, Prisma.SpaceBlockUncheckedUpdateWithoutOccupancyInput>
+}
+
+export type SpaceBlockUpdateWithoutOccupancyInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  space?: Prisma.SpaceUpdateOneRequiredWithoutBlocksNestedInput
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutSpaceBlocksNestedInput
+}
+
+export type SpaceBlockUncheckedUpdateWithoutOccupancyInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  spaceId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 export type SpaceBlockCreateManyCreatedByInput = {
   id?: string
   spaceId: string
@@ -666,6 +762,7 @@ export type SpaceBlockUpdateWithoutCreatedByInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   space?: Prisma.SpaceUpdateOneRequiredWithoutBlocksNestedInput
+  occupancy?: Prisma.SpaceOccupancyUpdateOneWithoutBlockNestedInput
 }
 
 export type SpaceBlockUncheckedUpdateWithoutCreatedByInput = {
@@ -677,6 +774,7 @@ export type SpaceBlockUncheckedUpdateWithoutCreatedByInput = {
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  occupancy?: Prisma.SpaceOccupancyUncheckedUpdateOneWithoutBlockNestedInput
 }
 
 export type SpaceBlockUncheckedUpdateManyWithoutCreatedByInput = {
@@ -710,6 +808,7 @@ export type SpaceBlockUpdateWithoutSpaceInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.UserUpdateOneRequiredWithoutSpaceBlocksNestedInput
+  occupancy?: Prisma.SpaceOccupancyUpdateOneWithoutBlockNestedInput
 }
 
 export type SpaceBlockUncheckedUpdateWithoutSpaceInput = {
@@ -721,6 +820,7 @@ export type SpaceBlockUncheckedUpdateWithoutSpaceInput = {
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  occupancy?: Prisma.SpaceOccupancyUncheckedUpdateOneWithoutBlockNestedInput
 }
 
 export type SpaceBlockUncheckedUpdateManyWithoutSpaceInput = {
@@ -748,6 +848,7 @@ export type SpaceBlockSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   updatedAt?: boolean
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  occupancy?: boolean | Prisma.SpaceBlock$occupancyArgs<ExtArgs>
 }, ExtArgs["result"]["spaceBlock"]>
 
 export type SpaceBlockSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -794,6 +895,7 @@ export type SpaceBlockOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs
 export type SpaceBlockInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  occupancy?: boolean | Prisma.SpaceBlock$occupancyArgs<ExtArgs>
 }
 export type SpaceBlockIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
@@ -809,6 +911,7 @@ export type $SpaceBlockPayload<ExtArgs extends runtime.Types.Extensions.Internal
   objects: {
     space: Prisma.$SpacePayload<ExtArgs>
     createdBy: Prisma.$UserPayload<ExtArgs>
+    occupancy: Prisma.$SpaceOccupancyPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1216,6 +1319,7 @@ export interface Prisma__SpaceBlockClient<T, Null = never, ExtArgs extends runti
   readonly [Symbol.toStringTag]: "PrismaPromise"
   space<T extends Prisma.SpaceDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SpaceDefaultArgs<ExtArgs>>): Prisma.Prisma__SpaceClient<runtime.Types.Result.GetResult<Prisma.$SpacePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   createdBy<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  occupancy<T extends Prisma.SpaceBlock$occupancyArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SpaceBlock$occupancyArgs<ExtArgs>>): Prisma.Prisma__SpaceOccupancyClient<runtime.Types.Result.GetResult<Prisma.$SpaceOccupancyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1652,6 +1756,25 @@ export type SpaceBlockDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.In
    * Limit how many SpaceBlocks to delete.
    */
   limit?: number
+}
+
+/**
+ * SpaceBlock.occupancy
+ */
+export type SpaceBlock$occupancyArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SpaceOccupancy
+   */
+  select?: Prisma.SpaceOccupancySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SpaceOccupancy
+   */
+  omit?: Prisma.SpaceOccupancyOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SpaceOccupancyInclude<ExtArgs> | null
+  where?: Prisma.SpaceOccupancyWhereInput
 }
 
 /**

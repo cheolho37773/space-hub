@@ -1,0 +1,27 @@
+{
+  "attempt": 3,
+  "stage": "dark-viewport-and-existing-booking-entry",
+  "status": "PASS",
+  "observations": [
+    {
+      "reused": "browser-2.json",
+      "scope": "status/date/edge/focus/scroll/past-click guards"
+    },
+    {
+      "scope": "global-escape",
+      "status": "PASS"
+    },
+    {
+      "stage": "dark-viewport-and-existing-booking-entry",
+      "status": "PASS",
+      "mobileBookingUnchanged": true,
+      "realPostRequests": 0
+    }
+  ],
+  "errors": [],
+  "apiForwarded": 0,
+  "databaseWrites": 0,
+  "postRequests": 0,
+  "automaticRetries": 0,
+  "date": "2026-12-04T13:18:23.930Z"
+}

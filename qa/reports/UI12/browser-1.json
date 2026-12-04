@@ -1,0 +1,18 @@
+{
+  "attempt": 1,
+  "stage": "hover-statuses-no-additional-api",
+  "status": "FAIL",
+  "observations": [
+    {
+      "stage": "hover-statuses-no-additional-api",
+      "status": "FAIL",
+      "failure": "HOVER_NOT_EMPTY_CELL"
+    }
+  ],
+  "errors": [],
+  "apiForwarded": 0,
+  "databaseWrites": 0,
+  "postRequests": 0,
+  "automaticRetries": 0,
+  "date": "2026-12-04T13:04:07.364Z"
+}

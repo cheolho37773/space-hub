@@ -1,0 +1,15 @@
+{
+  "attempt": 2,
+  "status": "FAIL",
+  "stage": "prepare",
+  "observations": [
+    {
+      "stage": "prepare",
+      "status": "FAIL",
+      "errorCode": "ERR_ASSERTION",
+      "message": "ASSERTION_FAILED"
+    }
+  ],
+  "retries": 0,
+  "date": "2026-12-04T05:50:33.697Z"
+}

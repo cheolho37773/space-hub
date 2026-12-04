@@ -8,6 +8,10 @@ export type DeletionTarget = { kind: 'BUILDING' | 'FLOOR' | 'SPACE'; id: string;
 export type DeletionImpact = {
   reservations: number;
   spaceBlocks: number;
+  reservationParticipants: number;
+  spaceOccupancies: number;
+  reservationChanges: number;
+  outboxEvents: number;
   buildings: number;
   floors: number;
   spaces: number;
@@ -36,6 +40,8 @@ export type DeletionView = {
 };
 export const deletionCounts = {
   reservations: '예약', spaceBlocks: '이용 제한',
+  reservationParticipants: '예약 참석자', spaceOccupancies: '공간 점유',
+  reservationChanges: '예약 생성 이력', outboxEvents: '예약 이벤트',
   buildings: '건물', floors: '층', spaces: '공간', spaceAmenityLinks: '공간·설비 연결', spacePhotos: '공간 사진',
   operatingPolicies: '운영 정책', operatingWindows: '운영 시간 구간',
   operatingClosures: '휴무일', operatingPolicyEvents: '운영 정책 변경 이력',
