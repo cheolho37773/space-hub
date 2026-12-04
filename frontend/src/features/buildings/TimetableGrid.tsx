@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react';
 import type { CSSProperties, MouseEvent } from 'react';
 import { todaySeoul, type DiscoverySpace } from './discovery.ts';
 import { dayStart, intervalLabel, layoutBusy, outsideRanges, type TimetablePage, type TimeRange } from './timetable.ts';
+import { freeSlots, minuteLabel } from './reservation.ts';
 import { spaceTypes } from './spaces.ts';
 const kindNames = { RESERVED: '예약됨', BLOCKED: '이용 제한' };
 const position = (row: TimeRange, date: string) => ({ top: (Date.parse(row.startAt) - dayStart(date)) / 60000, height: (Date.parse(row.endAt) - Date.parse(row.startAt)) / 60000 });
 export type TimetableScrollMemory = { key: string; top: number; left: number };
-type Props = { page: TimetablePage; queryKey: string; scrollNode: { current: HTMLDivElement | null }; scrollMemory: { current: TimetableScrollMemory | null }; onSpace: (space: DiscoverySpace, trigger: HTMLButtonElement) => void };
-export function TimetableGrid({ page, queryKey, scrollNode, scrollMemory, onSpace }: Props) {
+type Props = { page: TimetablePage; queryKey: string; scrollNode: { current: HTMLDivElement | null }; scrollMemory: { current: TimetableScrollMemory | null }; onSpace: (space: DiscoverySpace, trigger: HTMLButtonElement) => void; onReserve?: (space: DiscoverySpace, minute: number, trigger: HTMLButtonElement) => void };
+export function TimetableGrid({ page, queryKey, scrollNode, scrollMemory, onSpace, onReserve }: Props) {
   const scroll = scrollNode;
   const [clock, setClock] = useState(Date.now());
   const [mobileSpace, setMobileSpace] = useState('');
@@ -33,7 +34,7 @@ export function TimetableGrid({ page, queryKey, scrollNode, scrollMemory, onSpac
   function open(event: MouseEvent<HTMLButtonElement>, space: DiscoverySpace) { onSpace(space, event.currentTarget); }
   return <>
     <div className="timetable-legend" aria-label="시간표 범례"><span className="legend-open">미점유</span><span className="legend-reserved">예약됨</span><span className="legend-blocked">이용 제한</span><span className="legend-outside">운영 시간 외</span></div>
-    <p className="auth-help">한국 시간 · 조회 시점의 점유 안내입니다. 예약 생성 기능은 다음 단계에서 제공됩니다.</p>
+    <p className="auth-help">한국 시간 · 미래의 빈 30분 칸을 선택해 예약하세요. 조회 이후 점유는 달라질 수 있습니다.</p>
     <div className="timetable-desktop timetable-scroll" ref={scroll} onScroll={event => remember(event.currentTarget)} role="region" aria-label="공간별 일간 시간표" tabIndex={0}>
       <table className="timetable-table" style={{ minWidth: 64 + page.items.length * 220 }}>
         <caption className="sr-only">{page.date} 공간별 운영 및 점유 시간표</caption>
@@ -44,6 +45,9 @@ export function TimetableGrid({ page, queryKey, scrollNode, scrollMemory, onSpac
           {page.items.map((row, index) => <td key={row.space.id} style={{ '--room-color': `var(--timetable-room-${index % 3})` } as CSSProperties}><div className="timetable-day">
             {row.operatingIntervals.map((range, i) => <div key={i} className="timetable-open" style={position(range, page.date)} />)}
             <div className="timetable-lines" aria-hidden="true" />
+            {onReserve && freeSlots(row, page.date, clock).map(minute => <button key={minute} type="button" className="timetable-reserve-slot"
+              style={{ top: minute }} aria-haspopup="dialog" aria-label={`${row.space.name} ${page.date} ${minuteLabel(minute)} 예약`}
+              onClick={event => onReserve(row.space, minute, event.currentTarget)}><span className="sr-only">{minuteLabel(minute)} 예약</span></button>)}
             {layoutBusy(row.busyIntervals).map(range => <div key={range.index} role="note" tabIndex={0}
               className={`timetable-event timetable-event--${range.kind.toLowerCase()}${position(range, page.date).height <= 30 ? ' timetable-event--short' : ''}${position(range, page.date).height < 18 ? ' timetable-event--tiny' : ''}`}
               title={`${kindNames[range.kind]} ${intervalLabel(range, page.date)}`} aria-label={`${row.space.name} ${kindNames[range.kind]} ${intervalLabel(range, page.date)}`}
@@ -60,6 +64,7 @@ export function TimetableGrid({ page, queryKey, scrollNode, scrollMemory, onSpac
       {row && <article className="auth-card timetable-mobile-card"><button type="button" className="button button--secondary" aria-haspopup="dialog" onClick={event => open(event, row.space)}>{row.space.name} 상세 보기</button>
         <h3>예약·이용 제한</h3>{row.busyIntervals.length ? <ul>{row.busyIntervals.map((range, i) => <li key={i}>{kindNames[range.kind]} · {intervalLabel(range, page.date)}</li>)}</ul> : <p>등록된 점유가 없습니다.</p>}
         <h3>미점유 구간</h3>{row.unoccupiedIntervals.length ? <ul>{row.unoccupiedIntervals.map((range, i) => <li key={i}>{intervalLabel(range, page.date)}</li>)}</ul> : <p>운영 시간 내 미점유 구간이 없습니다.</p>}
+        {onReserve && <div className="timetable-mobile-reserve"><h3>이 시간 예약</h3>{freeSlots(row, page.date, clock).map(minute => <button key={minute} type="button" className="button button--secondary" aria-haspopup="dialog" onClick={event => onReserve(row.space, minute, event.currentTarget)}>{minuteLabel(minute)} 이 시간 예약</button>)}</div>}
         <h3>운영 시간 외</h3><ul>{outsideRanges(row.operatingIntervals, page.date).map((range, i) => <li key={i}>{intervalLabel(range, page.date)}</li>)}</ul>
       </article>}
     </div>

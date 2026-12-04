@@ -45,6 +45,11 @@ export async function resourceManifest(
   const timetableSelect = { id: true, spaceId: true, version: true, status: true, startAt: true, endAt: true, updatedAt: true } as const;
   const reservations = await tx.reservation.findMany({ where: { spaceId: { in: spaceIds } }, select: timetableSelect, orderBy: { id: 'asc' } });
   const spaceBlocks = await tx.spaceBlock.findMany({ where: { spaceId: { in: spaceIds } }, select: timetableSelect, orderBy: { id: 'asc' } });
+  const reservationIds = reservations.map(row => row.id);
+  const reservationParticipants = await tx.reservationParticipant.findMany({ where: { reservationId: { in: reservationIds } }, orderBy: { id: 'asc' } });
+  const spaceOccupancies = await tx.spaceOccupancy.findMany({ where: { spaceId: { in: spaceIds } }, orderBy: { id: 'asc' } });
+  const reservationChanges = await tx.reservationChange.findMany({ where: { reservationId: { in: reservationIds } }, orderBy: { id: 'asc' } });
+  const outboxEvents = await tx.outboxEvent.findMany({ where: { reservationId: { in: reservationIds } }, orderBy: { id: 'asc' } });
   const target = space ? { id: space.id, name: '', version: space.version } : floor ?? parent;
   if (space) {
     const named = await tx.space.findUniqueOrThrow({ where: { id: space.id }, select: { name: true } });
@@ -52,7 +57,7 @@ export async function resourceManifest(
   }
   return {
     parent, floors: descendants.floors, spaces, target, buildingEvents, floorEvents, spaceEvents, links, photos,
-    reservations, spaceBlocks, operatingPolicies,
+    reservations, spaceBlocks, reservationParticipants, spaceOccupancies, reservationChanges, outboxEvents, operatingPolicies,
     operatingWindows,
     operatingClosures,
     operatingPolicyEvents

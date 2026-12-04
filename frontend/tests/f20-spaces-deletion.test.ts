@@ -45,7 +45,7 @@ function preview(value = target) {
   return {
     target: value,
     impact: { buildings: value.kind === 'BUILDING' ? 1 : 0, floors: value.kind === 'FLOOR' ? 1 : 0,
-      spaces: 0, spaceAmenityLinks: 0, reservations: 0, spaceBlocks: 0, spacePhotos: 0, operatingPolicies: 0, operatingWindows: 0, operatingClosures: 0, operatingPolicyEvents: 0, buildingEvents: value.kind === 'BUILDING' ? 1 : 0,
+      spaces: 0, spaceAmenityLinks: 0, reservations: 0, spaceBlocks: 0, reservationParticipants: 0, spaceOccupancies: 0, reservationChanges: 0, outboxEvents: 0, spacePhotos: 0, operatingPolicies: 0, operatingWindows: 0, operatingClosures: 0, operatingPolicyEvents: 0, buildingEvents: value.kind === 'BUILDING' ? 1 : 0,
       floorEvents: value.kind === 'FLOOR' ? 1 : 0, spaceEvents: 0, hasRelatedData: true },
     confirmationToken: 'synthetic-memory-token', expiresAt: '2030-01-01T00:05:00Z',
   };
@@ -283,7 +283,7 @@ test('F20 폼/평문/삭제summary는 서버소유·token·예약PII를 노출�
     assert.match(info, /&lt;script/);
     assert.doesNotMatch(info, /<img|<script|version|운영 상태|참석자|예약 수/);
     const summary = renderToStaticMarkup(createElement(deletion.DeletionSummary, { preview: preview() }));
-    assert.equal((summary.match(/<dt>/g) || []).length, 14);
+    assert.equal((summary.match(/<dt>/g) || []).length, 18);
     assert.match(summary, /공간 사진/);
     assert.match(summary, /예약/);
     assert.match(summary, /이용 제한/);

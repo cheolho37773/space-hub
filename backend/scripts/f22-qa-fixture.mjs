@@ -5,6 +5,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Test } from '@nestjs/testing';
 import { AppModule } from '../dist/src/app.module.js';
+import { PrismaService } from '../dist/src/common/prisma/prisma.service.js';
 import { AuthSecurity, tokenHash } from '../dist/src/modules/auth/auth-security.js';
 import { MfaCrypto } from '../dist/src/modules/auth/mfa-crypto.js';
 import { hashPassword } from '../dist/src/modules/auth/password.service.js';
@@ -18,7 +19,7 @@ import { openF22Database } from './f22-fixture-support.mjs';
 const UUID = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
 const ORIGIN = 'http://127.0.0.1:43122';
 
-export async function createOperatingFixture({ floorExceptions = false, discovery = false, timetable = false, port = 43121 } = {}) {
+export async function createOperatingFixture({ floorExceptions = false, discovery = false, timetable = false, reservations = false, port = 43121 } = {}) {
   const client = await openF22Database();
   const namespace = 'f22-' + randomUUID();
   const directory = join(BACKEND, '.cache/F22', namespace);
@@ -115,6 +116,8 @@ export async function createOperatingFixture({ floorExceptions = false, discover
   function allowed(path, method) {
     if (preparing && method === 'POST' && path === '/api/admin/buildings') return true;
     const parts = path.split('/').filter(Boolean);
+    if (reservations && parts[0] === 'api' && parts[1] === 'spaces' && owned.spaceIds.includes(parts[2])
+      && parts[3] === 'reservations' && parts.length === 4 && method === 'POST') return true;
     const offset = parts[1] === 'admin' ? 2 : 1;
     if (parts[0] !== 'api' || parts[offset] !== 'buildings' || !owned.buildingIds.includes(parts[offset + 1])) return false;
     if (timetable && method === 'GET' && parts.slice(offset + 2).join('/') === 'timetable') return true;
@@ -267,7 +270,44 @@ export async function createOperatingFixture({ floorExceptions = false, discover
     preparing = false;
     manifest.ready = true;
     persist();
-    return { manifestPath, baseUrl, close, namespace };
+    let failNextReservationWrite;
+    if (reservations) {
+      const db = app.get(PrismaService);
+      const transact = db.$transaction.bind(db);
+      let armed = null;
+      failNextReservationWrite = (spaceId, stage) => {
+        if (!owned.spaceIds.includes(spaceId) || !['participant', 'outbox'].includes(stage) || armed) throw new Error('F25_FIXTURE_FAULT_SCOPE_INVALID');
+        armed = { spaceId, stage };
+      };
+      db.$transaction = (work, options) => {
+        if (typeof work !== 'function') return transact(work, options);
+        return transact(async tx => {
+          let ownedCreation = false;
+          const proxy = new Proxy(tx, {
+            get(target, property) {
+              const model = target[property];
+              if (!['reservation', 'reservationParticipant', 'outboxEvent'].includes(property)) return typeof model === 'function' ? model.bind(target) : model;
+              return new Proxy(model, {
+                get(delegate, method) {
+                  if (method !== 'create') return typeof delegate[method] === 'function' ? delegate[method].bind(delegate) : delegate[method];
+                  return async args => {
+                    if (property === 'reservation') ownedCreation = armed?.spaceId === args.data.spaceId;
+                    const stage = property === 'reservationParticipant' ? 'participant' : property === 'outboxEvent' ? 'outbox' : null;
+                    if (ownedCreation && armed && armed.stage === stage) {
+                      armed = null;
+                      throw new Error('F25_OWNED_TRANSACTION_FAULT');
+                    }
+                    return delegate.create(args);
+                  };
+                }
+              });
+            }
+          });
+          return work(proxy);
+        }, options);
+      };
+    }
+    return { manifestPath, baseUrl, close, namespace, ...(failNextReservationWrite ? { failNextReservationWrite } : {}) };
   } catch (error) {
     await close().catch(() => {});
     throw error;

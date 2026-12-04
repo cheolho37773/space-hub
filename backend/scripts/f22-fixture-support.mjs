@@ -5,7 +5,7 @@ import { BACKEND } from './settings.mjs';
 import { loadLocalMigrationSettings, validateLocalDockerSnapshot } from './bootstrap-local-settings.mjs';
 import { assertF22Database } from './f22-db.mjs';
 
-export async function openF22Database({ requireApplied = true, readOnly = false } = {}) {
+export async function openF22Database({ requireApplied = true, readOnly = false, pendingMigrations } = {}) {
   const env = Object.fromEntries(['PATH', 'HOME', 'USER', 'LANG', 'LC_ALL', 'DOCKER_CONFIG']
     .filter(key => process.env[key] !== undefined).map(key => [key, process.env[key]]));
   const owned = spawnSync(process.execPath, [join(BACKEND, 'scripts/local-db.mjs'), 'status', 'dev'], {
@@ -21,7 +21,7 @@ export async function openF22Database({ requireApplied = true, readOnly = false 
   });
   try {
     await client.connect();
-    const status = await assertF22Database(client);
+    const status = await assertF22Database(client, pendingMigrations);
     if (requireApplied && status.pending.length) throw new Error('F22_FIXTURE_MIGRATION_REQUIRED');
     return client;
   } catch (error) {

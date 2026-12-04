@@ -258,7 +258,7 @@ test('UI03 일괄 stale/유실은 preview폐기·자동재전송0, inactive/만�
 
 test('UI03 SPACE 삭제는부모건수0/공간1·경로관계·204본문없음·token원문폐기를 유지한다', async () => {
   const value = { target: { kind: 'SPACE' as const, id: space.id, name: space.name, version: 1 },
-    impact: { buildings: 0, floors: 0, spaces: 1, spaceAmenityLinks: 0, reservations: 0, spaceBlocks: 0, spacePhotos: 0, operatingPolicies: 0, operatingWindows: 0, operatingClosures: 0, operatingPolicyEvents: 0, buildingEvents: 0, floorEvents: 0, spaceEvents: 1, hasRelatedData: true },
+    impact: { buildings: 0, floors: 0, spaces: 1, spaceAmenityLinks: 0, reservations: 0, spaceBlocks: 0, reservationParticipants: 0, spaceOccupancies: 0, reservationChanges: 0, outboxEvents: 0, spacePhotos: 0, operatingPolicies: 0, operatingWindows: 0, operatingClosures: 0, operatingPolicyEvents: 0, buildingEvents: 0, floorEvents: 0, spaceEvents: 1, hasRelatedData: true },
     confirmationToken: 'synthetic-delete-token', expiresAt: '2030-01-01T00:05:00Z' };
   assert.equal(parseDeletionPreview(value, 'SPACE', space.id).impact.spaces, 1);
   assert.throws(() => parseDeletionPreview({ ...value, impact: { ...value.impact, floors: 1 } }, 'SPACE', space.id));

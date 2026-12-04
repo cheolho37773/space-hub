@@ -203,3 +203,13 @@ DB·백업·저장소 저장 암호화를 적용하고, 직접 입력 연락처�
 ## F24 조회 기반 구현 — 2026-12-04
 
 최소 Reservation/SpaceBlock 테이블을 도입했다. 공간 FK는 CASCADE, 예약자/처리자 User는 RESTRICT이며 시간 순서·상태·version CHECK와 시간 조회 인덱스를 둔다. 제목·설명·참석자는 아직 모델에 없고 runtime은 읽기만 허용한다. 상단 ERD/예약 전체 설계와 SpaceOccupancy·배제 제약은 이후 F25/F32 범위를 포함한 목표 구조다. F24에서 동시 확정·예약 생성·점유 쓰기 무결성이 완성됐다는 뜻이 아니다. [F24 계약](contracts/F24-daily-timetable-api.md), [계획](plans/PLAN-043-F24-daily-space-timetable.md).
+
+## F25 생성 기반 구현 — 2026-12-04
+
+F24의 최소 예약/차단에 제목·설명·공개범위와 ReservationParticipant(본인 MEMBER), ReservationChange(CREATED), OutboxEvent(발송 전 PENDING), SpaceOccupancy, ReservationRequest를 추가했다. 기존 데이터는 제목을 지어내 채우지 않아 legacy nullable로 보존하며 신규 API는 제목을 필수 검사한다.
+
+공유 SpaceOccupancy의 반열림 tstzrange 배제 제약과 원본 예약/차단 동기화 trigger가 두 종류 사이의 겹침도 차단한다. btree_gist는 사용자 승인 후 기존 DB 관리자로 app에 설치했으며 migrator/app에 CREATE·superuser 권한을 부여하지 않았다. runtime은 예약 생성에 필요한 INSERT만, 점유 직접 쓰기·원본 예약 변경/취소·차단 생성은 허용하지 않는다.
+
+예약·점유·본인 참석자·최소 이력·Outbox와 세션 범위 요청 결과는 같은 transaction에서 저장된다. 세션+요청키 유일성과 fingerprint로 중복을 막고, 부모 예약 삭제 후 요청결과 FK는 NULL로 남아 동일키 재시도410이 된다. 원문 제목/설명은 이력·Outbox에 복제하지 않는다. 예약 종속 자료는 cascade하되 세션/회원 원본을 부모 공간 삭제로 지우지 않는다. 삭제 preview/manifest/counts에 새 종속4종을 포함한다.
+
+실제 공용 DB/API 개발 검증2회차 PASS·owned 자료 정리 완료. 프론트/독립 DB 경쟁·브라우저 검증도 통과했으며 사용자 수용은 별도 대기다. [F25 계약](contracts/F25-single-reservation-api.md), [계획](plans/PLAN-044-F25-single-reservation.md), [개발 검증](../backend/docs/f25-verification.md).

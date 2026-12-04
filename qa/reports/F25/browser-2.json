@@ -1,0 +1,32 @@
+{
+  "attempt": 2,
+  "stage": "modal-open-23:30",
+  "status": "FAIL",
+  "observations": [
+    {
+      "stage": "escape-draft-confirmation",
+      "status": "PASS",
+      "postRequests": 0
+    },
+    {
+      "stage": "modal-open-23:30",
+      "status": "FAIL",
+      "failure": "CDP command failed: Runtime.evaluate",
+      "protocolMessage": "Object reference chain is too long"
+    },
+    {
+      "dialogOpen": true,
+      "activeTag": "INPUT",
+      "activeClass": "",
+      "titleLength": 0,
+      "sectionBusy": "false",
+      "date": "2026-12-05 · 3개 공간 · 한국 시간"
+    }
+  ],
+  "errors": [],
+  "apiForwarded": 0,
+  "databaseWrites": 0,
+  "postRequests": 0,
+  "automaticRetries": 0,
+  "date": "2026-12-04T06:00:41.765Z"
+}

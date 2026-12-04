@@ -2146,3 +2146,39 @@ input[type="checkbox"], input[type="radio"] {
   .timetable-mobile select { width: 100%; min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid var(--input-border); border-radius: 8px; background: var(--surface); color: var(--ink); }
   .timetable-mobile-card { overflow-wrap: anywhere; }
 }
+
+.reservation-dialog { width: min(480px, calc(100vw - 24px)); }
+.reservation-fields { display: grid; gap: 16px; min-width: 0; padding: 0; border: 0; }
+.reservation-time-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.reservation-dialog textarea { width: 100%; min-height: 100px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; resize: vertical; }
+.reservation-dialog summary { cursor: pointer; }
+.reservation-dialog section h4 { margin-top: 16px; }
+.timetable-reserve-slot { position: absolute; left: 0; width: 100%; height: 30px; padding: 0; border: 0; border-radius: 0; background: transparent; cursor: pointer; }
+.timetable-reserve-slot:hover { background: var(--subtle-surface); outline: 1px solid var(--line); }
+.timetable-reserve-slot:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; z-index: 3; }
+.timetable-mobile-reserve { display: flex; flex-wrap: wrap; gap: 8px; }
+.timetable-mobile-reserve h3 { width: 100%; }
+
+.timetable-table .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.reservation-time-fields select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--input-border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}

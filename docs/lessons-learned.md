@@ -380,3 +380,19 @@ UI10 start는 CLI의 F/OPS 형식 검증에서 INVALID_FEATURE로 거부되어 �
 ## F24-VIEW-01 — 의미가 같은 조회 키와 실제 스크롤 경계
 
 [F24 QA](../qa/reports/F24/runs.md): 날짜 전환 준비를 열 개수만으로 판단하면 이전 날짜 DOM을 통과시킨다. 응답 날짜/시각을 확인한다. 스크롤 목표는 scrollHeight-clientHeight 안에서 잡고 실제 값을 기록한다. raw URL 파라미터 순서는 같은 필터라도 달라질 수 있어 복원 키를 정규화한다. 요청으로 자식을 제거하기 전에 부모가 현재 DOM 위치를 직접 저장하고 표시 결과의 키를 응답 완료 시 갱신하는 보완 뒤 목표/실제726px과 Today가 통과했다. 이벤트 전달 순서 하나만을 이전 실패의 확정 원인으로 단정하지 않는다.
+
+## F25-QA-PREP-01 — 지연 제약과 대기 요청의 실패 경로 정리
+
+독립 DB 경쟁1회차에서 부모 상태 변경은 UPDATE 이후가 아니라 DEFERRABLE 제약의 COMMIT에서 실패했다. 이미 전송된 POST를 예외 경로에서 기다리지 않아 rollback으로 잠금이 풀린 뒤 예약이 생성됐고, 2회차 baseline0 검사 실패로 이어졌다. exact 합성 제목/시각·owned actor/session을 대조해 해당 예약1·요청1을 정리했다. pending 요청을 finally에서도 모두 정착시키고 원래 ACTIVE였던 소유 하위 자원을 순서에 맞게 변경/복구한 뒤3회차 실제 잠금 대기5항목이 PASS했다. [1회차](../qa/reports/F25/races-1.json), [2회차](../qa/reports/F25/races-2.json), [3회차](../qa/reports/F25/races-3.json).
+
+UPDATE 성공을 트랜잭션 성공으로 가정하지 않는다. 실패 지점·전송된 요청 수·정착 결과·소유 자료 정리를 함께 기록한다. 초기에 실API 미도달로 보고한 부분은 이후 증거로 정정했다. 세션 만료 준비에서는 idle<=absolute CHECK를 놓쳐3회차 남은 항목이 중단됐으므로 실제 시간 필드/제약을 먼저 대조한다. 추가 검증은 승인된 횟수 안에서만 수행하며 이 교훈으로 상한을 늘리지 않는다.
+
+이번 backend/frontend의 중복 cwd 편집 준비 실패와 기존 삭제 DTO/SSR 개수·정지회원 오류 기대값 누락은 각 [backend](../backend/docs/f25-verification.md)·[frontend](../frontend/docs/f25-verification.md) 기록을 보존한다. 절대 workdir와 실제 파일 확인 후 검사를 실행하고 현재 계약의 parser·fixture·SSR 기대값/인증 gate를 한 번에 대조한다.
+
+## F25-VIEW-01 — 실제 클릭 대상·시간 경계·공통 필드 스타일
+
+[F25 QA](../qa/reports/F25/runs.md): Enter의 CR text 누락, DOM을 반환한 대기 predicate, sticky 헤더에 가려진 slot 좌표 때문에 브라우저1~3회가 중단됐다. native 입력은 검증된 Enter helper를 재사용하고, 대기는 Boolean, 클릭은 center 스크롤 뒤 elementFromPoint의 실제 button을 확인한다. 모바일도 컨테이너가 아닌 실제 버튼을 지정한다. 승인된4회차 남은 흐름이 통과했다.
+
+화면에는 정의 없는 sr-only 문구와 기본21px 수준의 시간 select가 노출됐다. 역할 담당자가 시간표 범위의 보조문구 숨김과 예약 select의 기존 토큰/min-height44px만 보완했다. 최종 라이트/모바일 실측44px·색상/radius 일치와 PNG 직접 검토로 확인했다. 다른 화면의 클래스가 새 DOM에도 적용될 것이라고 가정하지 않는다.
+
+응답 유실 뒤 자정이 지나면 native date min도 재시도를 막을 수 있다. 동일 본문/키의 불명확 결과 확인에서만 noValidate와 로컬 정책 검사 예외를 적용하고 새 요청은 서버 정책을 그대로 검사한다. 브라우저4에서 실제 min/선택일/underflow=true/noValidate=true와 동일 key/body를 확인했다. Date.now뿐 아니라 화면이 쓰는 Date 생성자도 대조했으며 시스템 시각은 변경하지 않았다.

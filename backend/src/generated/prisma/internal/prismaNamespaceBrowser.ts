@@ -92,7 +92,12 @@ export const ModelName = {
   SpacePhoto: 'SpacePhoto',
   PhotoStorageObject: 'PhotoStorageObject',
   Reservation: 'Reservation',
-  SpaceBlock: 'SpaceBlock'
+  SpaceBlock: 'SpaceBlock',
+  ReservationParticipant: 'ReservationParticipant',
+  ReservationChange: 'ReservationChange',
+  OutboxEvent: 'OutboxEvent',
+  SpaceOccupancy: 'SpaceOccupancy',
+  ReservationRequest: 'ReservationRequest'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -695,7 +700,10 @@ export const ReservationScalarFieldEnum = {
   status: 'status',
   version: 'version',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  title: 'title',
+  description: 'description',
+  visibility: 'visibility'
 } as const
 
 export type ReservationScalarFieldEnum = (typeof ReservationScalarFieldEnum)[keyof typeof ReservationScalarFieldEnum]
@@ -714,6 +722,67 @@ export const SpaceBlockScalarFieldEnum = {
 } as const
 
 export type SpaceBlockScalarFieldEnum = (typeof SpaceBlockScalarFieldEnum)[keyof typeof SpaceBlockScalarFieldEnum]
+
+
+export const ReservationParticipantScalarFieldEnum = {
+  id: 'id',
+  reservationId: 'reservationId',
+  memberId: 'memberId',
+  kind: 'kind',
+  version: 'version'
+} as const
+
+export type ReservationParticipantScalarFieldEnum = (typeof ReservationParticipantScalarFieldEnum)[keyof typeof ReservationParticipantScalarFieldEnum]
+
+
+export const ReservationChangeScalarFieldEnum = {
+  id: 'id',
+  reservationId: 'reservationId',
+  actorId: 'actorId',
+  action: 'action',
+  version: 'version',
+  createdAt: 'createdAt'
+} as const
+
+export type ReservationChangeScalarFieldEnum = (typeof ReservationChangeScalarFieldEnum)[keyof typeof ReservationChangeScalarFieldEnum]
+
+
+export const OutboxEventScalarFieldEnum = {
+  id: 'id',
+  reservationId: 'reservationId',
+  version: 'version',
+  kind: 'kind',
+  state: 'state',
+  createdAt: 'createdAt'
+} as const
+
+export type OutboxEventScalarFieldEnum = (typeof OutboxEventScalarFieldEnum)[keyof typeof OutboxEventScalarFieldEnum]
+
+
+export const SpaceOccupancyScalarFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  reservationId: 'reservationId',
+  blockId: 'blockId',
+  startAt: 'startAt',
+  endAt: 'endAt',
+  version: 'version'
+} as const
+
+export type SpaceOccupancyScalarFieldEnum = (typeof SpaceOccupancyScalarFieldEnum)[keyof typeof SpaceOccupancyScalarFieldEnum]
+
+
+export const ReservationRequestScalarFieldEnum = {
+  id: 'id',
+  sessionId: 'sessionId',
+  key: 'key',
+  fingerprint: 'fingerprint',
+  reservationId: 'reservationId',
+  warnings: 'warnings',
+  createdAt: 'createdAt'
+} as const
+
+export type ReservationRequestScalarFieldEnum = (typeof ReservationRequestScalarFieldEnum)[keyof typeof ReservationRequestScalarFieldEnum]
 
 
 export const SortOrder = {

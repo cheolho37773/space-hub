@@ -76,6 +76,9 @@ try {
   await scenario('deletion-preview-stale-token-and-space-floor-building-cascade', async () => {
     const base=`/api/admin/buildings/${p.buildingId}/floors/${p.floorId}/spaces/${p.spaceId}`;
     const preview=await http(base+'/deletion-preview','admin');assert.equal(preview.status,200);assert.equal(preview.body.impact.reservations,2);assert.equal(preview.body.impact.spaceBlocks,2);
+    for (const key of ['reservationParticipants', 'spaceOccupancies', 'reservationChanges', 'outboxEvents']) {
+      assert.ok(Number.isSafeInteger(preview.body.impact[key]) && preview.body.impact[key] >= 0);
+    }
     await insert('block',p.spaceId,at('14:00'),at('15:00'),'ACTIVE');
     assert.equal((await http(base,'admin','DELETE',{confirmationToken:preview.body.confirmationToken})).status,409);
     const fresh=await http(base+'/deletion-preview','admin');assert.equal((await http(base,'admin','DELETE',{confirmationToken:fresh.body.confirmationToken})).status,204);

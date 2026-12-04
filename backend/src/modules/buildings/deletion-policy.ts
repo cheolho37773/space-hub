@@ -4,11 +4,11 @@ import { reviewObject } from '../membership-review/review-policy.js';
 
 export type DeleteKind = 'BUILDING' | 'FLOOR' | 'SPACE';
 type OperatingImpact = { operatingPolicies: number; operatingWindows: number; operatingClosures: number; operatingPolicyEvents: number };
-type TimetableImpact = { reservations: number; spaceBlocks: number };
+type TimetableImpact = { reservations: number; spaceBlocks: number; reservationParticipants: number; spaceOccupancies: number; reservationChanges: number; outboxEvents: number };
 export type DeleteImpact = OperatingImpact & TimetableImpact & { buildings: number; floors: number; spaces: number; spaceAmenityLinks: number; spacePhotos: number; buildingEvents: number; floorEvents: number; spaceEvents: number; hasRelatedData: boolean };
 
 export function deletionImpact(counts: Omit<DeleteImpact, 'hasRelatedData' | keyof OperatingImpact | keyof TimetableImpact> & Partial<OperatingImpact & TimetableImpact>): DeleteImpact {
-  const all = { reservations: 0, spaceBlocks: 0, operatingPolicies: 0, operatingWindows: 0, operatingClosures: 0, operatingPolicyEvents: 0, ...counts };
+  const all = { reservationParticipants: 0, spaceOccupancies: 0, reservationChanges: 0, outboxEvents: 0, reservations: 0, spaceBlocks: 0, operatingPolicies: 0, operatingWindows: 0, operatingClosures: 0, operatingPolicyEvents: 0, ...counts };
   if (Object.values(all).some(value => !Number.isSafeInteger(value) || value < 0)) throw new AuthError('SERVICE_NOT_READY', 503);
   return { ...all, hasRelatedData: Object.values(all).reduce((sum, value) => sum + value, 0) > 1 };
 }

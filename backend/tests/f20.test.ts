@@ -56,7 +56,10 @@ test('F20 deletion impact includes the target/history and four operating depende
   };
   assert.equal(deletionImpact(counts).hasRelatedData, false);
   assert.equal(deletionImpact({ ...counts, buildingEvents: 1 }).hasRelatedData, true);
-  assert.equal(Object.keys(deletionImpact(counts)).length, 15);
+  assert.equal(Object.keys(deletionImpact(counts)).length, 19);
+  for (const kind of ['reservationParticipants', 'spaceOccupancies', 'reservationChanges', 'outboxEvents']) {
+    assert.equal(deletionImpact({ ...counts, [kind]: 1 }).hasRelatedData, true);
+  }
   assert.equal(deletionImpact({ ...counts, buildings: 0, floors: 1 }).hasRelatedData, false);
 });
 

@@ -1,0 +1,100 @@
+{
+  "attempt": 4,
+  "stage": "mobile-dark-popup-no-overflow",
+  "substep": "mobile-specific-button",
+  "status": "PASS",
+  "observations": [
+    {
+      "reused": "browser-2.json",
+      "scope": "keyboard entry, whitespace aria validation, focus trap, Escape draft confirmation, discard and return focus"
+    },
+    {
+      "reused": "browser-3.json",
+      "scope": "date/time change, next-day status, visually hidden calendar labels"
+    },
+    {
+      "stage": "select-style-light-1440",
+      "status": "PASS",
+      "controls": [
+        {
+          "height": 44,
+          "dateHeight": 44,
+          "background": "rgb(255, 255, 255)",
+          "dateBackground": "rgb(255, 255, 255)",
+          "color": "rgb(17, 20, 26)",
+          "dateColor": "rgb(17, 20, 26)",
+          "borderRadius": "8px",
+          "dateBorderRadius": "8px"
+        },
+        {
+          "height": 44,
+          "dateHeight": 44,
+          "background": "rgb(255, 255, 255)",
+          "dateBackground": "rgb(255, 255, 255)",
+          "color": "rgb(17, 20, 26)",
+          "dateColor": "rgb(17, 20, 26)",
+          "borderRadius": "8px",
+          "dateBorderRadius": "8px"
+        }
+      ]
+    },
+    {
+      "stage": "conflict-preserves-input-refreshes-status-and-grid",
+      "status": "PASS",
+      "refreshRequests": 3
+    },
+    {
+      "stage": "pending-lock-and-success-preserves-filter-scroll",
+      "status": "PASS",
+      "scroll": {
+        "target": 798,
+        "actual": 798
+      }
+    },
+    {
+      "stage": "status-failure-distinct-and-recovery",
+      "status": "PASS"
+    },
+    {
+      "stage": "lost-response-same-key-after-midnight",
+      "status": "PASS",
+      "sameKey": true,
+      "sameBody": true,
+      "replayEvidence": {
+        "noValidate": true,
+        "min": "2026-12-06",
+        "value": "2026-12-05",
+        "rangeUnderflow": true
+      }
+    },
+    {
+      "stage": "actual-account-change-discards-draft",
+      "status": "PASS",
+      "differentUserId": true,
+      "newRequestKey": true
+    },
+    {
+      "stage": "mobile-dark-popup-no-overflow",
+      "status": "PASS",
+      "viewport": 390,
+      "controls": [
+        {
+          "height": 44,
+          "fontSize": "15px",
+          "background": "rgb(27, 32, 44)"
+        },
+        {
+          "height": 44,
+          "fontSize": "15px",
+          "background": "rgb(27, 32, 44)"
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "apiForwarded": 0,
+  "databaseWrites": 0,
+  "postRequests": 5,
+  "automaticRetries": 0,
+  "date": "2026-12-04T07:23:39.621Z"
+}
