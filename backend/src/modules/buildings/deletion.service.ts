@@ -34,6 +34,8 @@ export class DeletionService {
     await this.gate.actor(tx, request, initial, true, write);
     const digest = this.auth.security.hmac('deletion-snapshot', JSON.stringify(snapshot));
     const impact = deletionImpact({
+      reservations: snapshot.reservations.length,
+      spaceBlocks: snapshot.spaceBlocks.length,
       buildings: floorId ? 0 : 1,
       floors: spaceId ? 0 : snapshot.floors.length,
       spaces: snapshot.spaces.length,

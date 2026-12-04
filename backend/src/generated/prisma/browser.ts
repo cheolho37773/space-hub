@@ -4,9 +4,9 @@
 // biome-ignore-all lint: generated file
 // @ts-nocheck 
 /*
- * This file should be your main import to use Prisma-related types and utilities in a browser.
+ * This file should be your main import to use Prisma-related types and utilities in a browser. 
  * Use it to get access to models, enums, and input types.
- *
+ * 
  * This file does not contain a `PrismaClient` class, nor several other helpers that are intended as server-side only.
  * See `client.ts` for the standard, server-side entry point.
  *
@@ -174,22 +174,22 @@ export type FloorEvent = Prisma.FloorEventModel
 export type Space = Prisma.SpaceModel
 /**
  * Model OperatingPolicy
- *
+ * 
  */
 export type OperatingPolicy = Prisma.OperatingPolicyModel
 /**
  * Model OperatingWindow
- *
+ * 
  */
 export type OperatingWindow = Prisma.OperatingWindowModel
 /**
  * Model OperatingClosure
- *
+ * 
  */
 export type OperatingClosure = Prisma.OperatingClosureModel
 /**
  * Model OperatingPolicyEvent
- *
+ * 
  */
 export type OperatingPolicyEvent = Prisma.OperatingPolicyEventModel
 /**
@@ -217,3 +217,13 @@ export type SpacePhoto = Prisma.SpacePhotoModel
  * 
  */
 export type PhotoStorageObject = Prisma.PhotoStorageObjectModel
+/**
+ * Model Reservation
+ * 
+ */
+export type Reservation = Prisma.ReservationModel
+/**
+ * Model SpaceBlock
+ * 
+ */
+export type SpaceBlock = Prisma.SpaceBlockModel

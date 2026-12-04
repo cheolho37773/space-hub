@@ -90,7 +90,9 @@ export const ModelName = {
   SpaceAmenity: 'SpaceAmenity',
   SpaceEvent: 'SpaceEvent',
   SpacePhoto: 'SpacePhoto',
-  PhotoStorageObject: 'PhotoStorageObject'
+  PhotoStorageObject: 'PhotoStorageObject',
+  Reservation: 'Reservation',
+  SpaceBlock: 'SpaceBlock'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -682,6 +684,36 @@ export const PhotoStorageObjectScalarFieldEnum = {
 } as const
 
 export type PhotoStorageObjectScalarFieldEnum = (typeof PhotoStorageObjectScalarFieldEnum)[keyof typeof PhotoStorageObjectScalarFieldEnum]
+
+
+export const ReservationScalarFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  organizerId: 'organizerId',
+  startAt: 'startAt',
+  endAt: 'endAt',
+  status: 'status',
+  version: 'version',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ReservationScalarFieldEnum = (typeof ReservationScalarFieldEnum)[keyof typeof ReservationScalarFieldEnum]
+
+
+export const SpaceBlockScalarFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  createdById: 'createdById',
+  startAt: 'startAt',
+  endAt: 'endAt',
+  status: 'status',
+  version: 'version',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SpaceBlockScalarFieldEnum = (typeof SpaceBlockScalarFieldEnum)[keyof typeof SpaceBlockScalarFieldEnum]
 
 
 export const SortOrder = {

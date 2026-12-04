@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router';
 import { useAuth } from '../auth/AuthProvider.tsx';
@@ -124,6 +125,7 @@ export function DiscoveryPage() {
         <h1>공간 찾기</h1>
         <p>건물과 이용 조건에 맞는 회의실·상담실을 찾아보세요.</p>
       </div>
+      <Link className="button button--secondary" to={`/timetable?${(() => { const query = discoveryParams({ ...filtersFrom(params), start: '', end: '' }); if (buildingId) query.set('buildingId', buildingId); query.set('search', '1'); return query.toString(); })()}`}>시간표 보기</Link>
     </header>
     <form className="panel auth-form discovery-form" onSubmit={submit} aria-label="공간 검색 조건">
       <div className="field">

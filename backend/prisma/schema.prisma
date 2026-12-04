@@ -77,6 +77,8 @@ model User {
   loginMethodOperations LoginMethodOperation[]
   loginMethodEvents LoginMethodEvent[]
   accountEvents AccountEvent[]
+  reservations Reservation[]
+  spaceBlocks SpaceBlock[]
   identities ProviderIdentity[]
   credential PasswordCredential?
   events MemberSecurityEvent[] @relation("SubjectEvents")
@@ -574,6 +576,8 @@ model Space {
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
   floor Floor @relation(fields: [floorId], references: [id], onDelete: Cascade)
+  reservations Reservation[]
+  blocks SpaceBlock[]
   photos SpacePhoto[]
   operatingRevision Int @default(0)
   operatingPolicy OperatingPolicy?
@@ -722,5 +726,42 @@ model PhotoStorageObject {
 
   @@index([state, retryAt, leaseUntil], map: "photo_storage_cleanup_idx")
   @@map("photo_storage_objects")
+  @@schema("app")
+}
+
+// F24 read foundation. Creation/cancellation business APIs belong to F25/F32.
+model Reservation {
+  id String @id @default(uuid()) @db.Uuid
+  spaceId String @db.Uuid
+  organizerId String @db.Uuid
+  startAt DateTime @db.Timestamptz(3)
+  endAt DateTime @db.Timestamptz(3)
+  status String @default("CONFIRMED") @db.VarChar(16)
+  version Int @default(1)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  space Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  organizer User @relation(fields: [organizerId], references: [id], onDelete: Restrict)
+
+  @@index([spaceId, startAt, endAt], map: "reservations_day_idx")
+  @@map("reservations")
+  @@schema("app")
+}
+
+model SpaceBlock {
+  id String @id @default(uuid()) @db.Uuid
+  spaceId String @db.Uuid
+  createdById String @db.Uuid
+  startAt DateTime @db.Timestamptz(3)
+  endAt DateTime @db.Timestamptz(3)
+  status String @default("ACTIVE") @db.VarChar(16)
+  version Int @default(1)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  space Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  createdBy User @relation(fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([spaceId, startAt, endAt], map: "space_blocks_day_idx")
+  @@map("space_blocks")
   @@schema("app")
 }

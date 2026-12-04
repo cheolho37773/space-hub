@@ -18,7 +18,7 @@ import { openF22Database } from './f22-fixture-support.mjs';
 const UUID = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
 const ORIGIN = 'http://127.0.0.1:43122';
 
-export async function createOperatingFixture({ floorExceptions = false, discovery = false, port = 43121 } = {}) {
+export async function createOperatingFixture({ floorExceptions = false, discovery = false, timetable = false, port = 43121 } = {}) {
   const client = await openF22Database();
   const namespace = 'f22-' + randomUUID();
   const directory = join(BACKEND, '.cache/F22', namespace);
@@ -117,6 +117,7 @@ export async function createOperatingFixture({ floorExceptions = false, discover
     const parts = path.split('/').filter(Boolean);
     const offset = parts[1] === 'admin' ? 2 : 1;
     if (parts[0] !== 'api' || parts[offset] !== 'buildings' || !owned.buildingIds.includes(parts[offset + 1])) return false;
+    if (timetable && method === 'GET' && parts.slice(offset + 2).join('/') === 'timetable') return true;
     if (discovery && method === 'GET' && parts.slice(offset + 2).join('/') === 'spaces/search') return true;
     let index = offset + 2;
     if (parts[index] === 'floors') {
@@ -134,7 +135,7 @@ export async function createOperatingFixture({ floorExceptions = false, discover
     if (suffix === 'deletion-preview') return true;
     if (suffix === 'deactivate') return preparing && method === 'POST';
     if (!suffix && method === 'GET' && floorExceptions) return parts[index - 2] === 'floors';
-    if (!suffix && method === 'DELETE') return cleaning || parts[offset + 1] === targets.deletion?.buildingId;
+    if (!suffix && method === 'DELETE') return cleaning || timetable || parts[offset + 1] === targets.deletion?.buildingId;
     return false;
   }
 

@@ -45,7 +45,7 @@ function preview(value = target) {
   return {
     target: value,
     impact: { buildings: value.kind === 'BUILDING' ? 1 : 0, floors: value.kind === 'FLOOR' ? 1 : 0,
-      spaces: 0, spaceAmenityLinks: 0, spacePhotos: 0, operatingPolicies: 0, operatingWindows: 0, operatingClosures: 0, operatingPolicyEvents: 0, buildingEvents: value.kind === 'BUILDING' ? 1 : 0,
+      spaces: 0, spaceAmenityLinks: 0, reservations: 0, spaceBlocks: 0, spacePhotos: 0, operatingPolicies: 0, operatingWindows: 0, operatingClosures: 0, operatingPolicyEvents: 0, buildingEvents: value.kind === 'BUILDING' ? 1 : 0,
       floorEvents: value.kind === 'FLOOR' ? 1 : 0, spaceEvents: 0, hasRelatedData: true },
     confirmationToken: 'synthetic-memory-token', expiresAt: '2030-01-01T00:05:00Z',
   };
@@ -174,7 +174,7 @@ test('F20 preview 정확4/9필드·자신1건·생성이력 관련flag·타대�
     { impact: { ...value.impact, hasRelatedData: false } },
     { impact: { ...value.impact, buildings: 0 } },
     { impact: { ...value.impact, spaces: -1 } },
-    { impact: { ...value.impact, reservations: 0 } },
+    { impact: { ...value.impact, reservationSubjects: 0 } },
     { target: { ...value.target, kind: 'FLOOR' } },
     { target: { ...value.target, id: floor.id } },
     { confirmationToken: '' },
@@ -265,7 +265,7 @@ test('F20 계정/부모 해제는 공간·preview 후기응답을 버리고 toke
   assert.equal(spaces.getSnapshot().items, null);
 });
 
-test('F20 폼/평문/삭제summary는 서버소유·token·예약PII를 노출하지 않고 4/3탭을 연결한다', async () => {
+test('F20 폼/평문/삭제summary는 서버소유·token·예약PII를 노출하지 않고 현행5/4탭을 연결한다', async () => {
   const vite = await createServer({ configFile: false, appType: 'custom', cacheDir: '.cache/f20/ssr',
     server: { middlewareMode: true, ws: false, watch: null } });
   const parent = new BuildingsController(session(), true);
@@ -283,8 +283,10 @@ test('F20 폼/평문/삭제summary는 서버소유·token·예약PII를 노출�
     assert.match(info, /&lt;script/);
     assert.doesNotMatch(info, /<img|<script|version|운영 상태|참석자|예약 수/);
     const summary = renderToStaticMarkup(createElement(deletion.DeletionSummary, { preview: preview() }));
-    assert.equal((summary.match(/<dt>/g) || []).length, 12);
+    assert.equal((summary.match(/<dt>/g) || []).length, 14);
     assert.match(summary, /공간 사진/);
+    assert.match(summary, /예약/);
+    assert.match(summary, /이용 제한/);
     assert.match(summary, /물리 파일 정리는 지연될 수 있습니다/);
     assert.match(summary, /관련 데이터가 있습니다/);
     assert.doesNotMatch(summary, /synthetic-memory-token|confirmationToken|version/);
@@ -297,8 +299,10 @@ test('F20 폼/평문/삭제summary는 서버소유·token·예약PII를 노출�
     const { AuthProvider } = await vite.ssrLoadModule('/src/features/auth/AuthProvider.tsx') as typeof import('../src/features/auth/AuthProvider.tsx');
     const managed = renderToStaticMarkup(createElement(AuthProvider, null, createElement(pages.ManagedBuildingDetail, { building, controller: parent, writable: true, view: parent.getSnapshot() })));
     const general = renderToStaticMarkup(createElement(AuthProvider, null, createElement(pages.PublicBuildingDetail, { building })));
-    assert.equal((managed.match(/role="tab"/g) || []).length, 4);
-    assert.equal((general.match(/role="tab"/g) || []).length, 3);
+    assert.equal((managed.match(/role="tab"/g) || []).length, 5);
+    assert.equal((general.match(/role="tab"/g) || []).length, 4);
+    assert.match(managed, /운영 시간·휴무/);
+    assert.match(general, /운영 시간·휴무/);
     assert.doesNotMatch(managed, /<dialog|name="spaceName"/);
   } finally {
     parent.dispose();

@@ -261,7 +261,7 @@ test('F22 actor전환/dispose는 abort·초안폐기·지연응답무시, 불일
 });
 
 test('F22 삭제영향 count12·hasRelatedData exact13과 정책4count 누락을 거절한다', () => {
-  const impact = { buildings: 0, floors: 0, spaces: 1, spaceAmenityLinks: 0, spacePhotos: 0,
+  const impact = { buildings: 0, floors: 0, spaces: 1, spaceAmenityLinks: 0, reservations: 0, spaceBlocks: 0, spacePhotos: 0,
     operatingPolicies: 1, operatingWindows: 7, operatingClosures: 1, operatingPolicyEvents: 2,
     buildingEvents: 0, floorEvents: 0, spaceEvents: 0, hasRelatedData: true };
   const preview = { target: { kind: 'SPACE', id: target.targetId, name: '합성 공간', version: 2 }, impact,

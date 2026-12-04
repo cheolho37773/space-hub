@@ -1,0 +1,15 @@
+{
+  "attempt": 3,
+  "stage": "same-query-scroll-preservation",
+  "status": "FAIL",
+  "observations": [
+    {
+      "failure": "WAIT_TIMEOUT",
+      "protocolMessage": null
+    }
+  ],
+  "errors": [],
+  "apiForwarded": 0,
+  "databaseWrites": 0,
+  "date": "2026-12-04T02:34:07.693Z"
+}

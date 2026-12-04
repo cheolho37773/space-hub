@@ -1,0 +1,211 @@
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useSearchParams } from 'react-router';
+import { useAuth } from '../auth/AuthProvider.tsx';
+import { AuthError } from '../auth/session.ts';
+import { canReadBuildings, parseBuilding, type Building } from './buildings.ts';
+import { parseFloorPage, type Floor } from './floors.ts';
+import { parseAmenities, responseObject, spaceTypes, type Amenity } from './spaces.ts';
+import { SpaceDetailDialog } from './SpaceDetailDialog.tsx';
+import { discoveryError, discoveryMessage, discoveryRequest, filtersFrom, todaySeoul, type DiscoverySpace } from './discovery.ts';
+import { parseTimetable, timetableParams, type TimetablePage as SearchPage } from './timetable.ts';
+import { TimetableGrid, type TimetableScrollMemory } from './TimetableGrid.tsx';
+import { Button } from '../../shared/ui/Button.tsx';
+import { Input } from '../../shared/ui/Input.tsx';
+
+export function TimetablePage() {
+  const session = useAuth();
+  const [params, setParams] = useSearchParams();
+  const buildingId = params.get('buildingId') ?? '';
+  const [fields, setFields] = useState(() => filtersFrom(params));
+  const [buildings, setBuildings] = useState<Building[]>([]);
+  const [buildingCursor, setBuildingCursor] = useState<string | null>(null);
+  const [floors, setFloors] = useState<Floor[]>([]);
+  const [floorCursor, setFloorCursor] = useState<string | null>(null);
+  const [amenities, setAmenities] = useState<Amenity[]>([]);
+  const [metadataError, setMetadataError] = useState('');
+  const [metadataBusy, setMetadataBusy] = useState(false);
+  const [page, setPage] = useState<SearchPage | null>(null);
+  const [selected, setSelected] = useState<DiscoverySpace | null>(null);
+  const detailTrigger = useRef<HTMLButtonElement | null>(null);
+  const scrollMemory = useRef<TimetableScrollMemory | null>(null);
+  const scrollNode = useRef<HTMLDivElement | null>(null);
+  const resultKey = useRef('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [revision, setRevision] = useState(0);
+  const request = useRef<AbortController | null>(null);
+  const metadataRequest = useRef<AbortController | null>(null);
+  const allowed = canReadBuildings(session.auth) && !session.logoutUncertain;
+  const identity = `${session.auth?.user?.id}:${session.auth?.access}:${session.auth?.user?.role}:${allowed}`;
+  const queryKey = params.toString();
+  const applied = params.get('search') === '1';
+  useEffect(() => { scrollMemory.current = null; }, [identity]);
+  function cacheKey(source: URLSearchParams) {
+    return JSON.stringify([identity, source.get('buildingId'), timetableParams(filtersFrom(source)).toString()]);
+  }
+  function captureScroll() {
+    const node = scrollNode.current;
+    if (node && resultKey.current) scrollMemory.current = { key: resultKey.current, top: node.scrollTop, left: node.scrollLeft };
+  }
+
+
+  async function metadata(kind: 'buildings' | 'floors', more = false, signal?: AbortSignal) {
+    const cursor = more ? kind === 'buildings' ? buildingCursor : floorCursor : null;
+    const query = new URLSearchParams({ limit: '50' });
+    if (cursor) query.set('cursor', cursor);
+    const path = kind === 'buildings' ? '/api/buildings' : `/api/buildings/${buildingId}/floors`;
+    const body = responseObject(await discoveryRequest(`${path}?${query}`, signal!));
+    if (kind === 'buildings') {
+      if (!Array.isArray(body.items) || !(body.nextCursor === null || typeof body.nextCursor === 'string')) throw new Error('Invalid building list');
+      const rows = body.items.map(value => parseBuilding(value));
+      if (!signal?.aborted) { setBuildings(previous => more ? [...previous, ...rows] : rows); setBuildingCursor(body.nextCursor as string | null); }
+    } else {
+      const result = parseFloorPage(body, buildingId, false);
+      if (!signal?.aborted) { setFloors(previous => more ? [...previous, ...result.items] : result.items); setFloorCursor(result.nextCursor); }
+    }
+  }
+  async function handleFailure(failure: unknown, signal: AbortSignal, metadata = false) {
+    if (signal.aborted) return;
+    if (metadata) setMetadataError(discoveryMessage(failure));
+    else { setPage(null); setSelected(null); setError(discoveryMessage(failure)); }
+    if (failure instanceof AuthError && (failure.status === 401 || failure.status === 403)) {
+      setPage(null); setSelected(null);
+      await session.controller.refresh(true);
+    }
+  }
+  useEffect(() => {
+    if (!allowed) { setBuildings([]); setAmenities([]); return; }
+    const run = new AbortController();
+    setMetadataError('');
+    void Promise.all([
+      metadata('buildings', false, run.signal),
+      discoveryRequest('/api/amenities', run.signal).then(value => { const rows = parseAmenities(value); if (!run.signal.aborted) setAmenities(rows); }),
+    ]).catch(failure => handleFailure(failure, run.signal, true));
+    return () => run.abort();
+  }, [identity, revision]);
+  useEffect(() => {
+    metadataRequest.current?.abort(); setMetadataBusy(false); setMetadataError('');
+    setFloors([]); setFloorCursor(null);
+    if (!allowed || !buildingId) return;
+    const run = new AbortController();
+    void metadata('floors', false, run.signal).catch(failure => handleFailure(failure, run.signal, true));
+    return () => run.abort();
+  }, [buildingId, identity, revision]);
+  useEffect(() => {
+    setFields(filtersFrom(new URLSearchParams(queryKey)));
+    setSelected(null); setPage(null); setError('');
+    request.current?.abort();
+    if (!allowed || !buildingId || !applied) { setBusy(false); return; }
+    void search(false, new URLSearchParams(queryKey));
+    return () => request.current?.abort();
+  }, [queryKey, identity, revision]);
+  useEffect(() => () => metadataRequest.current?.abort(), []);
+
+  async function search(more = false, source = params, resetScroll = false) {
+    if (resetScroll) scrollMemory.current = null;
+    else captureScroll();
+    request.current?.abort();
+    const run = new AbortController(); request.current = run;
+    setBusy(true); setError(''); setSelected(null);
+    if (!more) setPage(null);
+    const query = timetableParams(filtersFrom(source));
+    if (more && page?.nextCursor) query.set('cursor', page.nextCursor);
+    try {
+      const result = parseTimetable(await discoveryRequest(`/api/buildings/${buildingId}/timetable?${query}`, run.signal), buildingId);
+      if (!run.signal.aborted) {
+        resultKey.current = cacheKey(source);
+        setPage(previous => ({ ...result, items: more ? [...(previous?.items ?? []), ...result.items] : result.items }));
+      }
+    } catch (failure) { await handleFailure(failure, run.signal); }
+    finally { if (!run.signal.aborted) setBusy(false); }
+  }
+  async function moreMetadata(kind: 'buildings' | 'floors') {
+    metadataRequest.current?.abort(); const run = new AbortController(); metadataRequest.current = run;
+    setMetadataBusy(true); setMetadataError('');
+    try { await metadata(kind, true, run.signal); }
+    catch (failure) { await handleFailure(failure, run.signal, true); }
+    finally { if (!run.signal.aborted) setMetadataBusy(false); }
+  }
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    const failure = discoveryError({ ...fields, start: '', end: '' });
+    if (!buildingId || failure) { setError(failure ?? '건물을 선택해 주세요.'); return; }
+    const next = timetableParams(fields); next.set('buildingId', buildingId); next.set('search', '1');
+    captureScroll();
+    if (next.toString() === params.toString()) void search(); else setParams(next);
+  }
+  function reset() {
+    const next = new URLSearchParams(); if (buildingId) next.set('buildingId', buildingId);
+    setParams(next); setFields(filtersFrom(next)); setError(''); setSelected(null);
+  }
+  function moveDate(amount: number | 'today') {
+    const current = filtersFrom(params);
+    if (amount !== 'today' && !Number.isFinite(Date.parse(current.date))) { setError('올바른 날짜를 선택해 주세요.'); return; }
+    const nextDate = amount === 'today' ? todaySeoul() : new Date(Date.parse(current.date + 'T00:00:00Z') + amount * 86400000).toISOString().slice(0, 10);
+    const next = timetableParams({ ...current, date: nextDate });
+    if (buildingId) next.set('buildingId', buildingId);
+    next.set('search', '1');
+    if (cacheKey(next) === cacheKey(params)) {
+      scrollMemory.current = null;
+      if (scrollNode.current) {
+        scrollNode.current.scrollTop = Math.max(0, (Date.now() - Date.parse(nextDate + 'T00:00:00+09:00')) / 60000 - 120);
+        scrollNode.current.scrollLeft = 0;
+      }
+      void search(false, next, true);
+    } else setParams(next);
+  }
+  if (!allowed) return <section className="page discovery-page timetable-page"><h1>시간표</h1><p>승인된 회원만 공간을 탐색할 수 있습니다.</p></section>;
+  return <section className="page discovery-page timetable-page">
+    <header className="page-heading">
+      <div>
+        <h1>시간표</h1>
+        <p>공간별 운영 시간과 예약·이용 제한을 확인하세요.</p>
+      </div>
+    </header>
+    <div className="timetable-date-actions">
+      <Button className="button--secondary" onClick={() => moveDate(-1)} disabled={!buildingId || busy}>이전 날짜</Button>
+      <Button className="button--secondary" onClick={() => moveDate('today')} disabled={!buildingId || busy}>오늘</Button>
+      <Button className="button--secondary" onClick={() => moveDate(1)} disabled={!buildingId || busy}>다음 날짜</Button>
+    </div>
+    <form className="panel auth-form discovery-form timetable-filters" onSubmit={submit} aria-label="시간표 조회 조건">
+      <div className="field">
+        <label htmlFor="discovery-building">건물</label>
+        <select id="discovery-building" required value={buildingId} onChange={event => { const next = new URLSearchParams(); if (event.target.value) next.set('buildingId', event.target.value); setParams(next); }}>
+          <option value="">건물 선택</option>
+          {buildingId && !buildings.some(row => row.id === buildingId) && <option value={buildingId}>선택한 건물 · 목록 확인 중</option>}
+          {buildings.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}
+        </select>
+      </div>
+      {buildingCursor && <Button type="button" disabled={metadataBusy} onClick={() => void moreMetadata('buildings')}>건물 더 불러오기</Button>}
+      <div className="discovery-grid">
+        <div className="field"><label htmlFor="discovery-floor">층</label><select id="discovery-floor" value={fields.floorId} onChange={event => setFields({ ...fields, floorId: event.target.value })} disabled={!buildingId}>
+          <option value="">모든 층</option>
+          {fields.floorId && !floors.some(row => row.id === fields.floorId) && <option value={fields.floorId}>선택한 층</option>}
+          {floors.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}
+        </select></div>
+        <div className="field"><label htmlFor="discovery-type">유형</label><select id="discovery-type" value={fields.type} onChange={event => setFields({ ...fields, type: event.target.value })}><option value="">전체 유형</option>{Object.entries(spaceTypes).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></div>
+        <Input label="필요 인원" type="number" min="1" max="1000" placeholder="인원 제한 없음" value={fields.capacity} onChange={event => setFields({ ...fields, capacity: event.target.value })} />
+        <Input label="이용 날짜" required type="date" value={fields.date} onChange={event => setFields({ ...fields, date: event.target.value })} />
+      </div>
+      {floorCursor && <Button type="button" disabled={metadataBusy} onClick={() => void moreMetadata('floors')}>층 더 불러오기</Button>}
+      <fieldset><legend>필요한 설비 · 선택한 항목 모두 포함</legend><div className="discovery-amenities">{amenities.map(row => <label key={row.id}><input type="checkbox" checked={fields.amenityIds.includes(row.id)} onChange={event => setFields({ ...fields, amenityIds: event.target.checked ? [...fields.amenityIds, row.id] : fields.amenityIds.filter(id => id !== row.id) })} />{row.name}</label>)}</div></fieldset>
+      <div className="discovery-actions"><Button type="submit" disabled={!buildingId || busy}>시간표 조회</Button><Button type="button" className="button--secondary" onClick={reset}>필터 초기화</Button></div>
+      <p className="auth-help">운영 시간·휴무·현재 등록된 점유를 조회합니다. 실제 예약 생성은 다음 단계입니다.</p>
+    </form>
+    {metadataError && <div role="alert" className="panel"><p>{metadataError}</p><Button type="button" onClick={() => setRevision(value => value + 1)}>목록 새로고침</Button></div>}
+    <div className="discovery-status" role="status" aria-live="polite">{busy ? '시간표 조회 중…' : page ? `${page.date} · ${page.items.length}개 공간 · 한국 시간` : !error ? '조건을 선택하고 시간표를 조회해 주세요.' : ''}</div>
+    {error && <div className="panel" role="alert"><p>{error}</p><Button onClick={() => void search()}>다시 조회</Button></div>}
+    {page && !busy && <>
+      <p className="auth-help">마지막 조회: <time dateTime={page.asOf}>{new Date(page.asOf).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })}</time> · 조회 이후 점유는 달라질 수 있습니다.</p>
+      {page.items.length ? <TimetableGrid page={page} queryKey={resultKey.current} scrollNode={scrollNode} scrollMemory={scrollMemory} onSpace={(space, trigger) => { detailTrigger.current = trigger; setSelected(space); }} /> : <div className="panel"><p>조건에 맞는 운영 중 공간이 없습니다. 필터를 줄이거나 다른 건물을 선택해 주세요.</p></div>}
+      {page.nextCursor && <Button disabled={busy} onClick={() => void search(true)}>다음 공간 더 보기</Button>}
+    </>}
+    {selected && <SpaceDetailDialog
+      key={selected.id}
+      space={selected}
+      returnFocus={detailTrigger.current}
+      onClose={() => setSelected(null)}
+      onSpace={(latest) => setSelected((previous) => previous?.id === latest.id ? { ...previous, ...latest } : previous)}
+    />}
+  </section>;
+}

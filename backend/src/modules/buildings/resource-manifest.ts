@@ -42,6 +42,9 @@ export async function resourceManifest(
   const operatingWindows = await tx.$queryRaw<unknown[]>`SELECT "policyId",weekday,"startMinute","endMinute" FROM app.operating_windows WHERE "policyId"=ANY(${policyIds}::uuid[]) ORDER BY "policyId",weekday,"startMinute"`;
   const operatingClosures = await tx.$queryRaw<unknown[]>`SELECT "policyId",date,"createdAt" FROM app.operating_closures WHERE "policyId"=ANY(${policyIds}::uuid[]) ORDER BY "policyId",date`;
   const operatingPolicyEvents = await tx.$queryRaw<unknown[]>`SELECT id,"policyId","actorUserId",action,"previousVersion","nextVersion","changedFields","createdAt" FROM app.operating_policy_events WHERE "policyId"=ANY(${policyIds}::uuid[]) ORDER BY "policyId",id`;
+  const timetableSelect = { id: true, spaceId: true, version: true, status: true, startAt: true, endAt: true, updatedAt: true } as const;
+  const reservations = await tx.reservation.findMany({ where: { spaceId: { in: spaceIds } }, select: timetableSelect, orderBy: { id: 'asc' } });
+  const spaceBlocks = await tx.spaceBlock.findMany({ where: { spaceId: { in: spaceIds } }, select: timetableSelect, orderBy: { id: 'asc' } });
   const target = space ? { id: space.id, name: '', version: space.version } : floor ?? parent;
   if (space) {
     const named = await tx.space.findUniqueOrThrow({ where: { id: space.id }, select: { name: true } });
@@ -49,7 +52,7 @@ export async function resourceManifest(
   }
   return {
     parent, floors: descendants.floors, spaces, target, buildingEvents, floorEvents, spaceEvents, links, photos,
-    operatingPolicies,
+    reservations, spaceBlocks, operatingPolicies,
     operatingWindows,
     operatingClosures,
     operatingPolicyEvents

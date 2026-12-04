@@ -20,7 +20,7 @@ function fail(code) {
   throw new Error(code);
 }
 
-export async function assertF22Database(client) {
+export async function assertF22Database(client, pendingMigrations = [F22_MIGRATION, F22_FLOOR_MIGRATION]) {
   await client.query('BEGIN READ ONLY');
   try {
     const row = (await client.query(`SELECT current_database() AS db,current_user AS role,session_user AS session_role,
@@ -43,7 +43,7 @@ export async function assertF22Database(client) {
       if (checksum !== migration.checksum) fail('F22_DB_HISTORY_INVALID');
     }
     const pending = directories.filter(name => !history.some(row => row.migration_name === name));
-    if (pending.some(name => name !== F22_MIGRATION && name !== F22_FLOOR_MIGRATION)) fail('F22_DB_UNEXPECTED_PENDING_MIGRATION');
+    if (pending.some(name => !pendingMigrations.includes(name))) fail('F22_DB_UNEXPECTED_PENDING_MIGRATION');
     return { applied: history.length, pending, latest: history.at(-1)?.migration_name ?? null };
   } finally {
     await client.query('ROLLBACK');
@@ -55,7 +55,7 @@ function portsIdle() {
   if (result.error || result.status !== 1 || result.stdout.trim()) fail('F22_DB_APPLICATION_STOP_REQUIRED');
 }
 
-export async function runF22Database(args) {
+export async function runF22Database(args, { pendingMigrations = [F22_MIGRATION, F22_FLOOR_MIGRATION], eventPrefix = 'F22' } = {}) {
   const command = f22Command(args);
   const settings = loadLocalMigrationSettings();
   // The optional historical shadow value is validated but never forwarded/connected.
@@ -76,7 +76,7 @@ export async function runF22Database(args) {
   let before;
   try {
     await client.connect();
-    before = await assertF22Database(client);
+    before = await assertF22Database(client, pendingMigrations);
   } finally { await client.end().catch(() => { }); }
   if (command === 'deploy') portsIdle();
   const cli = spawnSync(join(BACKEND, 'node_modules/.bin/prisma'), command === 'generate' ? ['generate'] : ['migrate', command], {
@@ -84,13 +84,13 @@ export async function runF22Database(args) {
   });
   if (cli.error || cli.status !== 0) {
     if (command === 'status' && !cli.error && cli.status === 1 && before.pending.length) {
-      console.log(JSON.stringify({ event: 'F22_DB_STATUS', state: 'PENDING', pending: before.pending, applied: before.applied, values: 'hidden' }));
+      console.log(JSON.stringify({ event: `${eventPrefix}_DB_STATUS`, state: 'PENDING', pending: before.pending, applied: before.applied, values: 'hidden' }));
       return 1;
     }
     const code = `${cli.stdout ?? ''}\n${cli.stderr ?? ''}`.match(/\bP\d{4}\b/)?.[0];
     fail(code ? `F22_DB_PRISMA_${code}` : 'F22_DB_PRISMA_FAILED');
   }
-  console.log(JSON.stringify({ event: 'F22_DB_SUCCESS', command, target: 'dev', previousApplied: before.applied, pendingBefore: before.pending, shadowConnected: false, values: 'hidden' }));
+  console.log(JSON.stringify({ event: `${eventPrefix}_DB_SUCCESS`, command, target: 'dev', previousApplied: before.applied, pendingBefore: before.pending, shadowConnected: false, values: 'hidden' }));
   return 0;
 }
 

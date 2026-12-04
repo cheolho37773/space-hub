@@ -1,0 +1,18 @@
+{
+  "attempt": 2,
+  "stage": "mobile-dark-alternative",
+  "status": "PASS",
+  "observations": [
+    {
+      "reused": "browser-1.json",
+      "scope": "calendar geometry and sticky header"
+    },
+    "next date/today, keyboard region, existing space popup",
+    "error never free, empty space list, closure retains busy, signed page presentation",
+    "actual dark theme, mobile room selection and textual intervals without horizontal scrolling"
+  ],
+  "errors": [],
+  "apiForwarded": 0,
+  "databaseWrites": 0,
+  "date": "2026-12-04T02:23:30.902Z"
+}

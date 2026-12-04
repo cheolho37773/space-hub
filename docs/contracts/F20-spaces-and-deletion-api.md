@@ -57,3 +57,7 @@ UI는삭제선택→영향조회→경고 dialog→취소/최종삭제다. 대�
 아직 없는 예약/참석자·사진/파일·운영시간/차단·Slack/백업은이번 구현의 실제 삭제 완료 범위가 아니다. 해당 기능 도입 시 관계 manifest/preview/부모잠금/cascade·외부 처리 검증을 함께 추가한다. 상담실 예약 상세 기본비공개 경계를 유지하고 F20에서는 예약 개인정보 자체를 만들거나 노출하지 않는다. 회의실 제목/명단 공개 Q-11은후속 결정 전미정이다.
 
 일반/관리 건물상세의 공간탭·층선택·목록/상세/단일폼, 삭제dialog를추가하되 기존UI02/층탭·인증은보존한다. 실제role별명령/fixture/서비스·DOM은소유인계문서로확정한다. 원본은QA단일작성자 `qa/reports/F20/runs.md`, 동일범위최초포함3회·자동retry0·4차전사용자승인이다. test합성데이터삭제만실행하고 dev는migration보존검사만수행한다. Git stage/commit/push·사용자프로세스조작은포함하지않는다.
+
+## F24 확장 — 2026-12-04
+
+현재 삭제 impact는 기존 건수(사진/운영 정책 포함)에 reservations·spaceBlocks를 추가한14개 count와 hasRelatedData다. 새 두 건수는 취소/해제 상태도 포함하며 frontend strict parser와 경고에 같이 반영했다. snapshot은 새 레코드 id/version/status/startAt/endAt/updatedAt을 포함해 같은 건수 변경도 stale로 처리한다. Space FK cascade를 통해 건물/층/공간 삭제 시 모두 제거하고 회원 원본은 유지한다. 앞선 미구현 문구는 F20 당시 범위이며 현재 신규 테이블/시각은 [F24 계약](F24-daily-timetable-api.md)을 따른다.
