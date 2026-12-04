@@ -137,6 +137,17 @@ PR #59 병합 SHA는 `4be1fc6b97ac6d6a0d2e00cffe14dcf8de2de4ad`, PR #62는 `a312
 
 [이슈 #79](https://github.com/cheolho37773/space-hub/issues/79)로 GitHub 반영을 추적한다. F23/UI10은 이후 2026-12-04의 별도 명시 답변으로 수용을 완료했다.
 
+### UI12. 시간표 칸 날짜·시간·예약 가능 안내
+
+[PLAN-045 v1.0](plans/PLAN-045-UI12-timetable-slot-hint.md) 및 root의 frontend/qa 직접 수정 예외를 사용자 “승인 합니다.”로 승인받았다. ‘한국 시간’은 말풍선에서 제외한다.
+
+- [x] 30분 칸 hover/focus 날짜·시간·조회 기준 가능/불가 이유, 경계 배치·강조를 구현한다.
+- [x] 이탈/scroll/날짜 변경/전역 Esc 닫기, 기존 예약 진입·모바일/다크와 추가 API0을 확인한다.
+- [x] 단위6개·최종 타입/추가승인 빌드·브라우저2/3회 합집합 검증과 [QA 회차](../qa/reports/UI12/runs.md)를 기록한다.
+- [ ] [IntelliJ 수동 확인](ui12-intellij-check.md)으로 사용자 수용을 마감한다.
+
+F25의 기존 기능 수용·push 승인 대기는 별도로 유지한다.
+
 ## 1. 사용 방법
 
 1. 사용자가 구현할 기능 ID를 하나 선택한다.

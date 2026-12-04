@@ -396,3 +396,9 @@ UPDATE 성공을 트랜잭션 성공으로 가정하지 않는다. 실패 지점
 화면에는 정의 없는 sr-only 문구와 기본21px 수준의 시간 select가 노출됐다. 역할 담당자가 시간표 범위의 보조문구 숨김과 예약 select의 기존 토큰/min-height44px만 보완했다. 최종 라이트/모바일 실측44px·색상/radius 일치와 PNG 직접 검토로 확인했다. 다른 화면의 클래스가 새 DOM에도 적용될 것이라고 가정하지 않는다.
 
 응답 유실 뒤 자정이 지나면 native date min도 재시도를 막을 수 있다. 동일 본문/키의 불명확 결과 확인에서만 noValidate와 로컬 정책 검사 예외를 적용하고 새 요청은 서버 정책을 그대로 검사한다. 브라우저4에서 실제 min/선택일/underflow=true/noValidate=true와 동일 key/body를 확인했다. Date.now뿐 아니라 화면이 쓰는 Date 생성자도 대조했으며 시스템 시각은 변경하지 않았다.
+
+## UI12-EVENT-01 — hover와 키보드 포커스 위치는 다를 수 있다
+
+마우스가 시간표에 있어도 키보드 포커스는 툴바/본문에 있을 수 있어 grid.onKeyDown만으로는 Esc를 받지 못했다. window keydown의등록/해제로말풍선만닫고preventDefault/stopPropagation을사용하지않아기존예약팝업동작을유지했다. [browser3](../qa/reports/UI12/browser-3.json)에서표밖focus·Esc와데스크톱/모바일예약진입을확인했다. 키보드 auto-scroll이끝난실제focus anchor를측정하고일반scroll은말풍선을닫도록구분했다.
+
+브라우저1회차는오른쪽셀좌표가scrollbar에겹쳤다. 셀경계뿐아니라viewport와실제scrollbar폭을제외한hit를확인한뒤2회차경계검증이통과했다. build2는루트Corepack이pnpm --dir보다먼저버전을결정해불일치로거절됐다. 실제frontend workdir로실행해설정/설치변경없이통과했다. [단일 기록](../qa/reports/UI12/runs.md).
