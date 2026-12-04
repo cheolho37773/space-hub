@@ -198,22 +198,22 @@ export type FloorEvent = Prisma.FloorEventModel
 export type Space = Prisma.SpaceModel
 /**
  * Model OperatingPolicy
- *
+ * 
  */
 export type OperatingPolicy = Prisma.OperatingPolicyModel
 /**
  * Model OperatingWindow
- *
+ * 
  */
 export type OperatingWindow = Prisma.OperatingWindowModel
 /**
  * Model OperatingClosure
- *
+ * 
  */
 export type OperatingClosure = Prisma.OperatingClosureModel
 /**
  * Model OperatingPolicyEvent
- *
+ * 
  */
 export type OperatingPolicyEvent = Prisma.OperatingPolicyEventModel
 /**
@@ -241,3 +241,13 @@ export type SpacePhoto = Prisma.SpacePhotoModel
  * 
  */
 export type PhotoStorageObject = Prisma.PhotoStorageObjectModel
+/**
+ * Model Reservation
+ * 
+ */
+export type Reservation = Prisma.ReservationModel
+/**
+ * Model SpaceBlock
+ * 
+ */
+export type SpaceBlock = Prisma.SpaceBlockModel

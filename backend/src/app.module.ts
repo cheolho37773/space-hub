@@ -1,3 +1,4 @@
+import { TimetableController, TimetableService } from './modules/reservations/timetable.service.js';
 import { DiscoveryController, DiscoveryService } from './modules/buildings/discovery.service.js';
 import { AdminPhotoController, MemberPhotoController, PhotoUploadGuard, PhotoMultipartInterceptor } from './modules/buildings/photo.controller.js';
 import { PhotoService } from './modules/buildings/photo.service.js';
@@ -55,6 +56,7 @@ export class AppModule {
     return {
       module: AppModule,
       controllers: [
+        TimetableController,
         DiscoveryController,
         MemberOperatingController,
         AdminOperatingController,
@@ -81,6 +83,7 @@ export class AppModule {
         AdminPasswordResetController
       ],
       providers: [
+        TimetableService,
         DiscoveryService,
         OperatingService,
         PhotoService,

@@ -199,3 +199,7 @@ DB·백업·저장소 저장 암호화를 적용하고, 직접 입력 연락처�
 ## F22 층별 예외 확장 — PLAN-036 v1.1
 
 사용자 승인(2026-12-02)으로 OperatingPolicy의 대상에 Floor를 추가했다. 대상 FK(buildingId/floorId/spaceId)는 정확히 하나만 존재한다. 미저장 층은 INHERIT/version0이며 기존 운영 결과를 보존한다. 건물→층→공간 상속, 모든 자체 표의 교집합, 상위 휴무 우선을 적용한다. 층 정책 변경은 Floor 운영 revision/resource version과 최소 이력을 원자적으로 갱신하고 하위 정책을 복제하지 않는다. 층/건물 삭제의 경고 snapshot·cascade에는 층 정책/표/휴무/이력을 포함한다. [계약](contracts/F22-operating-hours-api.md), [검증](../qa/reports/F22-FLOOR/runs.md).
+
+## F24 조회 기반 구현 — 2026-12-04
+
+최소 Reservation/SpaceBlock 테이블을 도입했다. 공간 FK는 CASCADE, 예약자/처리자 User는 RESTRICT이며 시간 순서·상태·version CHECK와 시간 조회 인덱스를 둔다. 제목·설명·참석자는 아직 모델에 없고 runtime은 읽기만 허용한다. 상단 ERD/예약 전체 설계와 SpaceOccupancy·배제 제약은 이후 F25/F32 범위를 포함한 목표 구조다. F24에서 동시 확정·예약 생성·점유 쓰기 무결성이 완성됐다는 뜻이 아니다. [F24 계약](contracts/F24-daily-timetable-api.md), [계획](plans/PLAN-043-F24-daily-space-timetable.md).

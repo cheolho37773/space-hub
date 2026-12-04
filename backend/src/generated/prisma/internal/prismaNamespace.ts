@@ -436,7 +436,9 @@ export const ModelName = {
   SpaceAmenity: 'SpaceAmenity',
   SpaceEvent: 'SpaceEvent',
   SpacePhoto: 'SpacePhoto',
-  PhotoStorageObject: 'PhotoStorageObject'
+  PhotoStorageObject: 'PhotoStorageObject',
+  Reservation: 'Reservation',
+  SpaceBlock: 'SpaceBlock'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -452,7 +454,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "foundationProbe" | "user" | "passwordCredential" | "memberSecurityEvent" | "bootstrapState" | "session" | "authThrottle" | "mfaFactor" | "mfaEnrollment" | "mfaRecoveryCode" | "offlineMfaRecoveryRequest" | "mfaSecurityEvent" | "membershipReview" | "membershipReviewEvent" | "memberStatusEvent" | "memberRoleEvent" | "passwordResetRequest" | "passwordResetEvent" | "providerIdentity" | "authBrowserContext" | "googleAuthFlow" | "googleSignupProof" | "loginMethodOperation" | "loginMethodFlow" | "loginMethodEvent" | "accountEvent" | "building" | "buildingEvent" | "floor" | "floorEvent" | "space" | "operatingPolicy" | "operatingWindow" | "operatingClosure" | "operatingPolicyEvent" | "amenity" | "spaceAmenity" | "spaceEvent" | "spacePhoto" | "photoStorageObject"
+    modelProps: "foundationProbe" | "user" | "passwordCredential" | "memberSecurityEvent" | "bootstrapState" | "session" | "authThrottle" | "mfaFactor" | "mfaEnrollment" | "mfaRecoveryCode" | "offlineMfaRecoveryRequest" | "mfaSecurityEvent" | "membershipReview" | "membershipReviewEvent" | "memberStatusEvent" | "memberRoleEvent" | "passwordResetRequest" | "passwordResetEvent" | "providerIdentity" | "authBrowserContext" | "googleAuthFlow" | "googleSignupProof" | "loginMethodOperation" | "loginMethodFlow" | "loginMethodEvent" | "accountEvent" | "building" | "buildingEvent" | "floor" | "floorEvent" | "space" | "operatingPolicy" | "operatingWindow" | "operatingClosure" | "operatingPolicyEvent" | "amenity" | "spaceAmenity" | "spaceEvent" | "spacePhoto" | "photoStorageObject" | "reservation" | "spaceBlock"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3416,6 +3418,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Reservation: {
+      payload: Prisma.$ReservationPayload<ExtArgs>
+      fields: Prisma.ReservationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ReservationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReservationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ReservationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReservationPayload>
+        }
+        findFirst: {
+          args: Prisma.ReservationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReservationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ReservationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReservationPayload>
+        }
+        findMany: {
+          args: Prisma.ReservationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReservationPayload>[]
+        }
+        create: {
+          args: Prisma.ReservationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReservationPayload>
+        }
+        createMany: {
+          args: Prisma.ReservationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ReservationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReservationPayload>[]
+        }
+        delete: {
+          args: Prisma.ReservationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReservationPayload>
+        }
+        update: {
+          args: Prisma.ReservationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReservationPayload>
+        }
+        deleteMany: {
+          args: Prisma.ReservationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ReservationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ReservationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReservationPayload>[]
+        }
+        upsert: {
+          args: Prisma.ReservationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReservationPayload>
+        }
+        aggregate: {
+          args: Prisma.ReservationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateReservation>
+        }
+        groupBy: {
+          args: Prisma.ReservationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ReservationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ReservationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ReservationCountAggregateOutputType> | number
+        }
+      }
+    }
+    SpaceBlock: {
+      payload: Prisma.$SpaceBlockPayload<ExtArgs>
+      fields: Prisma.SpaceBlockFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SpaceBlockFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpaceBlockPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SpaceBlockFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpaceBlockPayload>
+        }
+        findFirst: {
+          args: Prisma.SpaceBlockFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpaceBlockPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SpaceBlockFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpaceBlockPayload>
+        }
+        findMany: {
+          args: Prisma.SpaceBlockFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpaceBlockPayload>[]
+        }
+        create: {
+          args: Prisma.SpaceBlockCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpaceBlockPayload>
+        }
+        createMany: {
+          args: Prisma.SpaceBlockCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SpaceBlockCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpaceBlockPayload>[]
+        }
+        delete: {
+          args: Prisma.SpaceBlockDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpaceBlockPayload>
+        }
+        update: {
+          args: Prisma.SpaceBlockUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpaceBlockPayload>
+        }
+        deleteMany: {
+          args: Prisma.SpaceBlockDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SpaceBlockUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SpaceBlockUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpaceBlockPayload>[]
+        }
+        upsert: {
+          args: Prisma.SpaceBlockUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpaceBlockPayload>
+        }
+        aggregate: {
+          args: Prisma.SpaceBlockAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSpaceBlock>
+        }
+        groupBy: {
+          args: Prisma.SpaceBlockGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SpaceBlockGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SpaceBlockCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SpaceBlockCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -4030,6 +4180,36 @@ export const PhotoStorageObjectScalarFieldEnum = {
 export type PhotoStorageObjectScalarFieldEnum = (typeof PhotoStorageObjectScalarFieldEnum)[keyof typeof PhotoStorageObjectScalarFieldEnum]
 
 
+export const ReservationScalarFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  organizerId: 'organizerId',
+  startAt: 'startAt',
+  endAt: 'endAt',
+  status: 'status',
+  version: 'version',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ReservationScalarFieldEnum = (typeof ReservationScalarFieldEnum)[keyof typeof ReservationScalarFieldEnum]
+
+
+export const SpaceBlockScalarFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  createdById: 'createdById',
+  startAt: 'startAt',
+  endAt: 'endAt',
+  status: 'status',
+  version: 'version',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SpaceBlockScalarFieldEnum = (typeof SpaceBlockScalarFieldEnum)[keyof typeof SpaceBlockScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -4355,6 +4535,8 @@ export type GlobalOmitConfig = {
   spaceEvent?: Prisma.SpaceEventOmit
   spacePhoto?: Prisma.SpacePhotoOmit
   photoStorageObject?: Prisma.PhotoStorageObjectOmit
+  reservation?: Prisma.ReservationOmit
+  spaceBlock?: Prisma.SpaceBlockOmit
 }
 
 /* Types for Logging */

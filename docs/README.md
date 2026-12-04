@@ -137,3 +137,5 @@ space-hub는 한 회사의 여러 건물에 있는 회의실·상담실을 예�
 - [UI10 공간 찾기 상세 팝업 확인](ui10-intellij-check.md) · [계획](plans/PLAN-041-UI10-space-detail-dialog.md)
 
 - [UI11 공간 찾기 디자인 비교 확인](ui11-intellij-check.md) · [계획](plans/PLAN-042-UI11-discovery-design-consistency.md)
+
+- [F24 시간표 API](contracts/F24-daily-timetable-api.md) · [IntelliJ 수동 확인](f24-intellij-check.md) · [계획](plans/PLAN-043-F24-daily-space-timetable.md)

@@ -1,3 +1,4 @@
+import { TimetablePage } from '../features/buildings/TimetablePage.tsx';
 import { DiscoveryPage } from '../features/buildings/DiscoveryPage.tsx';
 import { ThemeSwitch } from './ThemeSwitch.tsx';
 import { AccountControls } from '../features/navigation/AccountControls.tsx';
@@ -171,6 +172,7 @@ function Shell() {
               <Icon name="home" />
               <span>홈</span>
             </NavLink>
+            {canReadBuildings(auth) && <NavLink to="/timetable"><Icon name="activity" /><span>시간표</span></NavLink>}
             {canReadBuildings(auth) && <NavLink to="/spaces"><Icon name="spaces" /><span>공간 찾기</span></NavLink>}
             {canReadBuildings(auth) && <NavLink to="/buildings">
               <Icon name="spaces" />
@@ -375,6 +377,7 @@ export function App() {
           <SignupFlowProvider>
             <Routes>
               <Route element={<Shell />}>
+                <Route path="timetable" element={<TimetablePage />} />
                 <Route path="spaces" element={<DiscoveryPage />} />
                 <Route path="buildings" element={<BuildingsPage key="public-buildings" />} />
                 <Route path="admin/buildings" element={<BuildingsPage key="admin-buildings" admin />} />

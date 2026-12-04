@@ -2,6 +2,7 @@ import { Catch, HttpException, type ArgumentsHost, type ExceptionFilter } from '
 import type { Response } from 'express';
 
 const AUTH_ERRORS: Record<string, [number, string]> = {
+  TIMETABLE_LIMIT_EXCEEDED: [503, 'Timetable is too large to display completely'],
   OPERATING_POLICY_CONFLICT: [409, 'Operating policy changed'],
   PHOTO_NOT_FOUND: [404, 'Photo not found'],
   PHOTO_LIMIT_REACHED: [409, 'Photo limit reached'],

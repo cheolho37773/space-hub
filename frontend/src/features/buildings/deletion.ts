@@ -6,6 +6,8 @@ import { responseObject } from './spaces.ts';
 
 export type DeletionTarget = { kind: 'BUILDING' | 'FLOOR' | 'SPACE'; id: string; name: string; version: number };
 export type DeletionImpact = {
+  reservations: number;
+  spaceBlocks: number;
   buildings: number;
   floors: number;
   spaces: number;
@@ -33,6 +35,7 @@ export type DeletionView = {
   message: string;
 };
 export const deletionCounts = {
+  reservations: '예약', spaceBlocks: '이용 제한',
   buildings: '건물', floors: '층', spaces: '공간', spaceAmenityLinks: '공간·설비 연결', spacePhotos: '공간 사진',
   operatingPolicies: '운영 정책', operatingWindows: '운영 시간 구간',
   operatingClosures: '휴무일', operatingPolicyEvents: '운영 정책 변경 이력',
