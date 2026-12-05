@@ -38,7 +38,7 @@ frontend_f08_resume(GPT-6.1 Sol medium)가 `AccountControls.tsx`·`ThemeSwitch.t
 
 후속 실행 결과: frontend5파일 보완 후 타입·계정 메뉴 선택1건·build가 각각 누적2차 PASS했다. 독립 QA header 누적3차는 1440/360×Light/Dark 네 조건, 전체 요약·닫힘/초점·44px/곡률·overflow를 PASS했고 새 revision PNG4장을 직접 검토했다. 기존 auth/40route/테마 동기화/초기 paint 검사는 반복하지 않았다. 원본은 [UI02 QA 기록](../../qa/reports/UI02/runs.md), 구현 상세는 [frontend 인계](../../frontend/docs/ui02-account-navigation.md)다. 소유 Vite5174 PID95732는 정상 종료했으며 사용자 프로세스는 변경하지 않았다. 상단 디자인의 AC12 사용자 수용은 대기다. 아래 최초 구현 결과는 후속 보완 전의 이력이다.
 
-구현·독립 QA 완료, **AC12 IntelliJ 사용자 수용 대기**다. [frontend 인계](../../frontend/docs/ui02-account-navigation.md)의 type1/선택6건1/build1이 최초 PASS했다. [QA 원본](../../qa/reports/UI02/runs.md)에서 메뉴 기능1·열린 팝업 촬영2·인증 실패/미도달 부분2·테마1·색상/화면1이 PASS했다. 20경로×두 모드·대표6장과 보존 이미지2장, 키보드/모바일·실제 탭 동기화·초기 paint를 확인했다. Google 버튼은 원본 재확인으로 판독 오류를 정정했으며 추가 촬영은 하지 않았다. 제품 결함·후속 제품 수정·backend/DB/실계정 변경은 없다. [사용자 확인 안내](../ui02-intellij-check.md)를 제공한다. 구현 완료와 전체 수용·push 상태를 구분하며 Git stage/commit/push는 하지 않았다.
+구현·독립 QA 완료, **AC12 IntelliJ 사용자 수용 대기**다. [frontend 인계](../../frontend/docs/ui02-account-navigation.md)의 type1/선택6건1/build1이 최초 PASS했다. [QA 원본](../../qa/reports/UI02/runs.md)에서 메뉴 기능1·열린 팝업 촬영2·인증 실패/미도달 부분2·테마1·색상/화면1이 PASS했다. 20경로×두 모드·대표6장과 보존 이미지2장, 키보드/모바일·실제 탭 동기화·초기 paint를 확인했다. Google 버튼은 원본 재확인으로 판독 오류를 정정했으며 추가 촬영은 하지 않았다. 제품 결함·후속 제품 수정·backend/DB/실계정 변경은 없다. 사용자 확인 안내를 제공한다. 구현 완료와 전체 수용·push 상태를 구분하며 Git stage/commit/push는 하지 않았다.
 
 사용자가 F19 전에 요청한 세 UI 변경을 진행한다.
 

@@ -41,7 +41,7 @@
 | frontend `/root/frontend`, Sol medium 지정 | `config/proxy.ts`, `tests/proxy.test.ts`, `.env.example`, `docs/local-development.md` | dev/로컬 preview 웹43122→API43121, QA는 그대로. 선택 프록시검사·현재 실행 안내 |
 | frontend | 실제 존재하는 비추적 Vite env 파일 | API_PROXY_TARGET이 명시된 경우 그 공개값만 수정. 다른 설정 보존·DB/서버 비밀 주입 금지 |
 | QA `/root/qa`, Sol high 지정 | `qa/reports/DEV04/runs.md`·안전 smoke 결과 필요분 | 회차/판정·선별검사 재사용·실제 health/proxy 소유 실행 결과·미검증 |
-| orchestrator `/root` | 이 계획, `docs/10-local-development-and-deployment.md`, `docs/f21-intellij-check.md`, `docs/08-decisions-and-open-questions.md`, 검증된 개선 기록 필요한 절 | 현재 URL·승인/범위·수동 확인 인계. 과거 실행 증거는 보존 |
+| orchestrator `/root` | 이 계획, `docs/10-local-development-and-deployment.md`, 완료 답변에서 직접 제공하는 IntelliJ 수동 확인, `docs/08-decisions-and-open-questions.md`, 검증된 개선 기록 필요한 절 | 현재 URL·승인/범위·수동 확인 인계. 과거 실행 증거는 보존 |
 
 ### 기존 BOOT01 변경 보존과 Git 순서
 

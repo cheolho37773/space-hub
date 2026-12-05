@@ -56,7 +56,7 @@ React · TypeScript · NestJS · PostgreSQL · Prisma
 
 브라우저 검증용 합성 API 화면입니다. 실제 PostgreSQL/API의 저장·동시성·롤백은 별도로 검증했으며 사용자 수동 수용은 대기 중입니다. 예약 제목·날짜·시작/종료와 선택 날짜 현황을 한 팝업에서 확인하고, 충돌 시 입력을 유지합니다. 예약 상세·변경/취소·추가 참석자는 후속 기능입니다.
 
-[생성 계약](docs/contracts/F25-single-reservation-api.md) · [검증 기록](qa/reports/F25/runs.md) · [IntelliJ 확인](docs/f25-intellij-check.md)
+[생성 계약](docs/contracts/F25-single-reservation-api.md) · [검증 기록](qa/reports/F25/runs.md)
 
 </details>
 
@@ -129,7 +129,7 @@ space-hub/
 
 **검증:** 파일 처리 실패·삭제·부모 삭제·복구 경계를 자동 검사했고, 현재 dev 환경의 업로드·조회·순서·삭제는 사용자 수동 확인으로 마감했습니다.
 
-[스토리지 구현](backend/src/modules/buildings/photo-storage.service.ts) · [사진 계약](docs/contracts/F21-space-photos-api.md) · [자동 검증](qa/reports/F21/runs.md) · [실제 dev 수용 기록](docs/manual-acceptance-F20-F22.md)
+[스토리지 구현](backend/src/modules/buildings/photo-storage.service.ts) · [사진 계약](docs/contracts/F21-space-photos-api.md) · [자동 검증](qa/reports/F21/runs.md) · [실제 dev 수용 기록](docs/11-implementation-checklist.md)
 
 <details>
 <summary>사용성 개선: 다른 창에서 돌아와도 현재 화면 유지</summary>
@@ -149,7 +149,7 @@ space-hub/
 | 단위·서비스 검사 | 입력·정책 계산·상태 전이·실패 처리 | [운영 정책 검사](backend/tests/f22-policy.test.ts) |
 | 실제 DB·API | 제약·권한·트랜잭션·동시성·cascade | [층별 예외 QA](qa/reports/F22-FLOOR/runs.md) |
 | 브라우저 대역 | 실제 UI 조작·탐색·상태 보존·반응형 | [건물 안내 탭 QA](qa/reports/UI09/runs.md) |
-| 사용자 수동 확인 | IntelliJ dev 환경에서 실제 기능·사진 연동 | [F20~F22 수용 기록](docs/manual-acceptance-F20-F22.md) |
+| 사용자 수동 확인 | IntelliJ dev 환경에서 실제 기능·사진 연동 | [F20~F22 수용 기록](docs/11-implementation-checklist.md) |
 
 개발은 **기능 계획 → 구현·검증 → 이슈별 커밋·PR → `dev` 병합** 순서로 진행합니다. 설계 변경과 실패 원인·수정·재검증은 [계획](docs/plans/)과 [개선 기록](docs/lessons-learned.md)에 남깁니다.
 
@@ -197,7 +197,7 @@ pnpm dev
 | API 준비 상태 | http://127.0.0.1:43121/api/health/ready |
 | PostgreSQL | 127.0.0.1:15432 |
 
-IntelliJ에서도 backend/frontend의 `package.json`에 있는 같은 스크립트를 Run 구성으로 사용합니다. [예약 생성 실행·수동 확인](docs/f25-intellij-check.md) · [공간 찾기 실행·수동 확인](docs/f23-intellij-check.md) · [상세 팝업 확인](docs/ui10-intellij-check.md) · [시간표 확인](docs/f24-intellij-check.md)과 [기능 통합 확인 절차](docs/manual-acceptance-F20-F22.md)를 참고하세요.
+IntelliJ에서도 backend/frontend의 `package.json`에 있는 같은 스크립트를 Run 구성으로 사용합니다. 기능별 실행·수동 확인 방법은 태스크 완료 답변에서 직접 안내합니다.
 
 ## 로드맵
 

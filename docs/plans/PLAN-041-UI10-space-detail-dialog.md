@@ -62,7 +62,7 @@ v1.0 / 2026-12-03 / 사용자 승인·구현 중. 사용자의 “공간 찾기�
 
 ## 구현·검증 결과
 
-SpaceDetailDialog와 DiscoveryPage 연결·전용 CSS를 구현했다. API·DB·기존 사용자 프로세스 변경 없음. frontend typecheck/build 각1 PASS, 신규 UI10 모달 브라우저1회차5시나리오 PASS. 캡처 직접 확인, 실제 theme 버튼 전환 검증. [QA 원본](../../qa/reports/UI10/runs.md), [수동 확인](../ui10-intellij-check.md). 기존 F23 검색/API는 반복하지 않았다. 사용자 수용은 대기다. README 사용성·확인 링크와 체크리스트를 갱신하며 main 소개도 문서만 동기화한다.
+SpaceDetailDialog와 DiscoveryPage 연결·전용 CSS를 구현했다. API·DB·기존 사용자 프로세스 변경 없음. frontend typecheck/build 각1 PASS, 신규 UI10 모달 브라우저1회차5시나리오 PASS. 캡처 직접 확인, 실제 theme 버튼 전환 검증. [QA 원본](../../qa/reports/UI10/runs.md), 수동 확인. 기존 F23 검색/API는 반복하지 않았다. 사용자 수용은 대기다. README 사용성·확인 링크와 체크리스트를 갱신하며 main 소개도 문서만 동기화한다.
 
 [사용량 요약·한계](../usage/UI10-token-usage.md). 단일 root 내부 역할별 임의 배분 없이 기록했다.
 

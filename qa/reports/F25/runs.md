@@ -78,7 +78,7 @@ API2 PASS의 세부 생성5종·PRIVATE/본인참석자·멱등/replay/mismatch�
 
 ## IntelliJ·수동 확인·README
 
-구동 변경은 QA가 수행하지 않았다. 기존 경로/현재 기능 브랜치에서 공용 Docker DB 준비 및 migration21개 적용 상태는 backend 기록을 따른다. backend/package.json `start:dev`(workdir backend,43121) → frontend/package.json `dev`(workdir frontend,43122) 순서. 현재 사용자 frontend 유지, backend 사용자 Stop 상태이며 owner 합성 서비스와 구분한다. 승인 회원 로그인→`/timetable`→미래 빈30분→제목입력→예약하기→확정/점유·동시충돌 확인. 본인 IntelliJ Run Stop으로 종료하고 공용 DB를 임의 종료하지 않는다. [통합 실제 실행·수동 안내](../../../docs/f25-intellij-check.md). 환경/계정/MFA 준비와 사용자 수용 완료를 QA 대역 PASS로 대신하지 않는다. 취소/변경은 후속 기능이다.
+구동 변경은 QA가 수행하지 않았다. 기존 경로/현재 기능 브랜치에서 공용 Docker DB 준비 및 migration21개 적용 상태는 backend 기록을 따른다. backend/package.json `start:dev`(workdir backend,43121) → frontend/package.json `dev`(workdir frontend,43122) 순서. 현재 사용자 frontend 유지, backend 사용자 Stop 상태이며 owner 합성 서비스와 구분한다. 승인 회원 로그인→`/timetable`→미래 빈30분→제목입력→예약하기→확정/점유·동시충돌 확인. 본인 IntelliJ Run Stop으로 종료하고 공용 DB를 임의 종료하지 않는다. 통합 실제 실행·수동 안내. 환경/계정/MFA 준비와 사용자 수용 완료를 QA 대역 PASS로 대신하지 않는다. 취소/변경은 후속 기능이다.
 
 README는 새 기능/화면 반영 필요를 root에 전달했고 root가 소유한다. QA는 수정하지 않았다. 사용자 수용은 대기다.
 

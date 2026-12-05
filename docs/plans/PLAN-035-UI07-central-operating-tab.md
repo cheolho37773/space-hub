@@ -42,7 +42,7 @@ v1.0 · 2026-12-02 · orchestrator · **구현 완료 / push 승인 대기**
 
 건물 상세5탭 및 단일 관리 대상 선택기를 구현했다. 기본정보/공간상세는 바로가기로 통합했고 일반회원 읽기 전용 조회·API/DB/정책을 유지한다. 신규 OperatingPolicyPanel과 BuildingPages/SpacePages/CSS·선별 테스트·기존 QA helper만 변경했다. 실제 변경 파일은 문서/보고서 포함 계획 예상보다 늘었으나 모두 같은 승인 범위이며 단일 담당을 유지했다.
 
-[QA 누적 기록](../../qa/reports/UI07/runs.md): 선별5건 PASS, 타입 최초실패 후2·3차 PASS, 빌드3회 PASS, 기능 브라우저1차 PASS 후 CSS 배치만2·3차 PASS. 기능 전체 반복0. 실제 API/DB 전송0. [IntelliJ 확인](../ui07-intellij-check.md), [실제 사용량](../usage/UI07-token-usage.md). 사용자 실제 수용은 대기이며 push/PR/병합 미실행.
+[QA 누적 기록](../../qa/reports/UI07/runs.md): 선별5건 PASS, 타입 최초실패 후2·3차 PASS, 빌드3회 PASS, 기능 브라우저1차 PASS 후 CSS 배치만2·3차 PASS. 기능 전체 반복0. 실제 API/DB 전송0. IntelliJ 확인, [실제 사용량](../usage/UI07-token-usage.md). 사용자 실제 수용은 대기이며 push/PR/병합 미실행.
 
 ## 2026-12-02 일괄 GitHub 반영 승인
 

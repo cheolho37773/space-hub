@@ -81,6 +81,6 @@ browser1은끝칸좌표가scrollbar에겹친준비오류, browser2는날짜·시
 
 단위6개1회·타입3회차·승인build4회차PASS. browser2의날짜·30분범위·가능/불가사유·위치/키보드·이탈/scroll·날짜변경·fresh클릭PASS와browser3의전역Esc/Enter팝업/모바일PASS를통합했다. root가라이트·다크캡처를직접검토했고tooltip에‘한국 시간’표시없음,실API전송/DB쓰기/예약POST0,기존프로세스변경0을확인했다.
 
-[QA 원본](../../qa/reports/UI12/runs.md), [IntelliJ 수동 확인](../ui12-intellij-check.md). 이전승인대기/부분결과는당시이력이고현재자동판정은이절을따른다. 사용자가실제확인한것으로표시하지않으며F25수용도자동완료하지않는다.
+[QA 원본](../../qa/reports/UI12/runs.md), IntelliJ 수동 확인. 이전승인대기/부분결과는당시이력이고현재자동판정은이절을따른다. 사용자가실제확인한것으로표시하지않으며F25수용도자동완료하지않는다.
 
 [역할별 실제 사용량·한계](../usage/UI12-token-usage.md)를 기록했다. root 단일 담당, 서브에이전트 미호출0이며 내부 역할별 임의 배분은 하지 않았다. 최종 전송·사용자 수용은 대기다.

@@ -68,7 +68,7 @@ v1.1: 사용자 “추가로 기본정보탭에 운영 시간 휴무 관리 버�
 
 생성물/실제 DB 전용 검증 스크립트/보고서/기획 갱신을 포함해 파일 수는 예상보다 늘었으나 동일 승인 범위이며 DB·API 전반 변경을 단일 담당으로 직렬 처리했다. 기존 UI07 aab76c9와 앞선 미전송 커밋을 보존했고 이번 변경은 로컬 작업 트리에 있다. 사용자 도구 파일 제외. push/PR/병합은 실행하지 않았다.
 
-검증용으로 직접 띄운 frontend와 API fixture는 종료했다. 사용자는 기존 IntelliJ backend/start:dev와 frontend/dev를 실행하면 된다. [수동 확인](../f22-floor-intellij-check.md), [실제 사용량](../usage/F22-floor-token-usage.md). 자동검증과 실제 사용자 수용은 구분하며 수용은 대기다.
+검증용으로 직접 띄운 frontend와 API fixture는 종료했다. 사용자는 기존 IntelliJ backend/start:dev와 frontend/dev를 실행하면 된다. 수동 확인, [실제 사용량](../usage/F22-floor-token-usage.md). 자동검증과 실제 사용자 수용은 구분하며 수용은 대기다.
 
 ## 2026-12-02 일괄 GitHub 반영 승인
 

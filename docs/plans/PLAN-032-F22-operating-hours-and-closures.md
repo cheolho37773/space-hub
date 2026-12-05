@@ -144,7 +144,7 @@ root 단일 담당 전환 뒤 frontend typecheck/build 최초1회 PASS. 선택�
 
 ## 최종 결과
 
-backend/DB/API·frontend 검사와 승인된 브라우저4차를 완료했다. API2는80요청 PASS·fixture정리/잔여0, browser4는키보드·상속/휴무·충돌·회원조회·대상취소·대표4PNG PASS다. 제품 인증/정책은 완화하지 않았다. 초기 실패/추가승인/한계·정확 실행 근거는 [QA 원본](../../qa/reports/F22/runs.md)을 따른다. [IntelliJ 확인](../f22-intellij-check.md)과 [역할별 실제 사용량](../usage/F22-token-usage.md)을 제공한다. 사용량 수치는 구독 소모율과 같지 않으며 운영상 반복 호출/러너 재작업이 많았던 문제와 후속 개선을 기록했다. 최종 push 미승인/미실행·원격PR 없음. 자동구현 범위는 F22까지이며 다음기능을 시작하지 않는다.
+backend/DB/API·frontend 검사와 승인된 브라우저4차를 완료했다. API2는80요청 PASS·fixture정리/잔여0, browser4는키보드·상속/휴무·충돌·회원조회·대상취소·대표4PNG PASS다. 제품 인증/정책은 완화하지 않았다. 초기 실패/추가승인/한계·정확 실행 근거는 [QA 원본](../../qa/reports/F22/runs.md)을 따른다. IntelliJ 확인과 [역할별 실제 사용량](../usage/F22-token-usage.md)을 제공한다. 사용량 수치는 구독 소모율과 같지 않으며 운영상 반복 호출/러너 재작업이 많았던 문제와 후속 개선을 기록했다. 최종 push 미승인/미실행·원격PR 없음. 자동구현 범위는 F22까지이며 다음기능을 시작하지 않는다.
 
 ## 사용자 실행 후 DEV03 설정 복원 (2026-12-02)
 

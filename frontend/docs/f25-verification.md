@@ -23,7 +23,7 @@
 
 ## IntelliJ 수동 확인
 
-기존 경로/feat/86-f25-single-reservation. 사용자43122 프론트 프로세스는 건드리지 않았다. backend/package.json start:dev(43121) → frontend/package.json dev(43122), 각 폴더 Run 작업 디렉터리를 유지한다. 공용 DB migration/계정·환경 준비 결과는 backend 인계를 따른다. 승인 회원으로 http://127.0.0.1:43122/timetable 에서 조회 후 미래 빈칸→제목→예약하기→확정·점유 확인. 실제 예약 변경/취소는 후속 기능이며 사용자 생성 자료는 자동 삭제하지 않는다. 종료는 본인 IntelliJ Run의 Stop. 자세한 통합 안내는 ../../docs/f25-intellij-check.md.
+기존 경로/feat/86-f25-single-reservation. 사용자43122 프론트 프로세스는 건드리지 않았다. backend/package.json start:dev(43121) → frontend/package.json dev(43122), 각 폴더 Run 작업 디렉터리를 유지한다. 공용 DB migration/계정·환경 준비 결과는 backend 인계를 따른다. 승인 회원으로 http://127.0.0.1:43122/timetable 에서 조회 후 미래 빈칸→제목→예약하기→확정·점유 확인. 실제 예약 변경/취소는 후속 기능이며 사용자 생성 자료는 자동 삭제하지 않는다. 종료는 본인 IntelliJ Run의 Stop. 자세한 통합 안내는 완료 답변에서 직접 안내하는 IntelliJ 수동 확인.
 
 루트 README는 root 소유이며 새 예약 생성 기능/화면·실행상태 반영 필요를 전달한다.
 

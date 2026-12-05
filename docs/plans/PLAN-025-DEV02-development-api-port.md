@@ -51,6 +51,6 @@ OPS04 경계 충돌로 독립 정량 사용량은 집계하지 않고 `.cache/us
 
 정상 AppModule startup의 기존 Google lifecycle은 DB cleanup/timer를 실행하므로 **검증 harness에서만** 이 provider를 override하고 합성 인증 설정을 주입했다. 실제 dev runtimeConfig/Prisma·AppModule의3100 listen과readiness GET1회200은 확인했으나, 일반 startdev 전체 인증/Google 기동 성공으로 표시하지 않는다. 비health 요청 차단·dev쓰기0, 소유PID57889/exec31471은 SIGTERM/exit0으로 종료했고3100 listener없음을 확인했다. 기존 F20 QA3001은 재시작하지 않았다. 실제 IntelliJ·frontend proxy/독립 확인은 아직 대기다.
 
-[frontend 인계](../../frontend/docs/dev02-api-port.md): development/production 로컬 preview의 target3100, QA3001을 고정하고 proxy 선택2건이 포함된 F20 공동 선택12건·타입·build를 각각 최초1회 통과했다. 별도 build/전체 suite는 추가하지 않았다. 비추적 override 수정 대상은0이었다. [사용자 확인 안내](../f20-dev02-intellij-check.md)에 따라 실제 IntelliJ와5173→3100 연결 수용을 요청했으며 독립 QA/사용자 수용은 아직 대기다.
+[frontend 인계](../../frontend/docs/dev02-api-port.md): development/production 로컬 preview의 target3100, QA3001을 고정하고 proxy 선택2건이 포함된 F20 공동 선택12건·타입·build를 각각 최초1회 통과했다. 별도 build/전체 suite는 추가하지 않았다. 비추적 override 수정 대상은0이었다. 사용자 확인 안내에 따라 실제 IntelliJ와5173→3100 연결 수용을 요청했으며 독립 QA/사용자 수용은 아직 대기다.
 
 독립 확인: [DEV02 QA 원본](../../qa/reports/DEV02/runs.md)에 frontend loadEnv→strict proxy의 development/preview3100·QA3001, backend wrapper→loadTargetEnv→TARGETS/runtime 연결을 정적 검토한 결과를 기록했다. owner config/bind/health의 실제 PASS는 재사용하고3100/다른 프로젝트3000에 추가 요청하지 않았다. F20 UI 초점/촬영의 추가 회차는 DEV02 재검증으로 중복 집계하지 않는다. 소유 서버는 모두 정리됐으며 **구현/한정 QA 완료·실제 IntelliJ 사용자 수용 대기**다.

@@ -41,7 +41,7 @@ frontend의 OperatingHours.tsx·operating.ts·해당 CSS와 선별 테스트를 
 
 ## 실행 결과
 
-frontend의기존3파일과선별테스트·공통브라우저helper의새UI06시나리오를구현했다. backend/DB/env변경0. 선택최초7/8과기존표시기대값1건영향수정후2/2PASS,빌드1PASS,브라우저1은목록복구최종대기오류로실패했고그부분만2차PASS했다. 앞선흐름/대표2PNG는재사용하고직접시각확인했다. 월별휴무는기존31일API범위·source/version정합·상속해제금지로처리하며날짜미조회쓰기도막는다. [QA 원본](../../qa/reports/UI06/runs.md)·[IntelliJ 확인](../ui06-intellij-check.md). 사용자서비스는그대로유지했고최종push미승인/미실행이다. 과거승인대기/미실행문구는제안당시이력이다.
+frontend의기존3파일과선별테스트·공통브라우저helper의새UI06시나리오를구현했다. backend/DB/env변경0. 선택최초7/8과기존표시기대값1건영향수정후2/2PASS,빌드1PASS,브라우저1은목록복구최종대기오류로실패했고그부분만2차PASS했다. 앞선흐름/대표2PNG는재사용하고직접시각확인했다. 월별휴무는기존31일API범위·source/version정합·상속해제금지로처리하며날짜미조회쓰기도막는다. [QA 원본](../../qa/reports/UI06/runs.md)·IntelliJ 확인. 사용자서비스는그대로유지했고최종push미승인/미실행이다. 과거승인대기/미실행문구는제안당시이력이다.
 
 최종 타입2차PASS(일자미조회쓰기안전가드 추가 후 확인). [단일 담당 사용량](../usage/UI06-token-usage.md).
 

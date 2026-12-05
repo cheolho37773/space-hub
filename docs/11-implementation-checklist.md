@@ -47,7 +47,7 @@ GitHub push는 별도 승인 대상이다. 예약 화면의 실제 구현·Googl
 - [x] 상위 활성화는 상위만 적용하고 개별/별도 하위 일괄 활성화를 제공한다.
 - [ ] 독립 검증·실제 IntelliJ 사용자 확인·개선 기록을 완료한다.
 
-판정: 구현·개발 검사/API 독립3회차·상태bulk UI1 PASS. 화면 scope는 기본3회 준비 문제로 중단한 이력을 보존하고, [v1.1 사용자 승인](plans/PLAN-026-UI03-resource-details-and-state-policy.md#10-v11-추가-검증-제안--승인-대기) 후 미도달 refresh/late4차 PASS다. SPACE dialog1/시각1(4장)도 PASS했다. [QA 원본](../qa/reports/UI03/runs.md)·[IntelliJ 안내](ui03-intellij-check.md)를 참고하며 전체 UI03는 사용자 수용 대기다.
+판정: 구현·개발 검사/API 독립3회차·상태bulk UI1 PASS. 화면 scope는 기본3회 준비 문제로 중단한 이력을 보존하고, [v1.1 사용자 승인](plans/PLAN-026-UI03-resource-details-and-state-policy.md#10-v11-추가-검증-제안--승인-대기) 후 미도달 refresh/late4차 PASS다. SPACE dialog1/시각1(4장)도 PASS했다. [QA 원본](../qa/reports/UI03/runs.md)·IntelliJ 안내를 참고하며 전체 UI03는 사용자 수용 대기다.
 
 후속 v1.2 사용자 승인에 따라 주소·위치 안내를 건물 정보 내부로, 삭제를 운영 관리 작업 행으로 통합하고 대상별 ‘전체 층 활성화/전체 공간 활성화’로 변경했다. type/build누적3·기본구획SSR2·대표시각2(3장) PASS다. 임시 QA5175는 소유자가 종료했으며 사용자 수용 대기를 유지한다.
 
@@ -75,13 +75,15 @@ DEV03 별도 로컬 개발 개선은 [PLAN-027 v1.0](plans/PLAN-027-DEV03-local-
 - [x] 수정/상태/삭제·수정 폼을 상세 내부에 유지하고 키보드/시각 검증을 완료한다.
 - [ ] IntelliJ 사용자 수용과 결과/개선 기록을 마감한다.
 
-판정: 타입2·선택 취소1·build1 PASS, 독립 브라우저1 및 대표2PNG PASS. [QA 원본](../qa/reports/UI04/runs.md)·[수동 안내](ui04-intellij-check.md)를 참고하며 전체 UI04는 사용자 수용 대기다.
+판정: 타입2·선택 취소1·build1 PASS, 독립 브라우저1 및 대표2PNG PASS. [QA 원본](../qa/reports/UI04/runs.md)·수동 안내를 참고하며 전체 UI04는 사용자 수용 대기다.
 
 후속 v1.1 사용자 승인으로 층과 동일한 연결형 카드·정보 행·하단 작업 행을 적용했다. 타입누적3·build누적2·변경 시각누적2(새2PNG) PASS이며 사용자 수용 대기를 유지한다.
 
 ### F20·F21·F22 수동 수용 완료 (2026-12-03)
 
-사용자가 [통합 확인 절차](manual-acceptance-F20-F22.md)에 대해 **“F20·F21·F22 모두 확인 완료”**라고 답해 세 기능의 사용자 수용을 마감했다. F21의 현재 dev 사진 업로드·새로고침·순서·삭제·회원 조회는 사용자 실제 UI 보고를 근거로 한다. 에이전트의 전후 읽기 검사에서는 API readiness/웹 HTTP200 및 dev 사진 ATTACHED2/정리 대기·실패0을 확인했다. 기존 사진과 사용자 프로세스를 보존했고 test 전용 자동검사는 실행하지 않았다. 배포/백업·복구나 다른 기능 수용까지 완료한 것으로 확대하지 않는다.
+사용자가 통합 확인 절차에 대해 **“F20·F21·F22 모두 확인 완료”**라고 답해 세 기능의 사용자 수용을 마감했다. F21의 현재 dev 사진 업로드·새로고침·순서·삭제·회원 조회는 사용자 실제 UI 보고를 근거로 한다. 에이전트의 전후 읽기 검사에서는 API readiness/웹 HTTP200 및 dev 사진 ATTACHED2/정리 대기·실패0을 확인했다. 기존 사진과 사용자 프로세스를 보존했고 test 전용 자동검사는 실행하지 않았다. 배포/백업·복구나 다른 기능 수용까지 완료한 것으로 확대하지 않는다.
+
+통합 확인의 기준은 당시 dev `f2049e7`이다. 사진 ATTACHED2·정리 대기/실패0은 전후 상태 집계이며 특정 파일의 물리 삭제를 직접 추적한 증거는 아니다. 에이전트는 당시 migration19개·환경/계정/의존성/키를 변경하지 않았다. 2026-12-05 문서 정리로 완료된 수동 절차 파일을 삭제하고 고유 수용 근거는 이 절에 통합했다. 앞으로 실제 확인 절차는 답변에서 직접 안내한다.
 
 ### 최근 완료·원격 반영 현황 (2026-12-03 갱신)
 
@@ -124,7 +126,7 @@ PR #59 병합 SHA는 `4be1fc6b97ac6d6a0d2e00cffe14dcf8de2de4ad`, PR #62는 `a312
 - [x] [PLAN-041 v1.0](plans/PLAN-041-UI10-space-detail-dialog.md) 사용자 승인과 root의 frontend/qa 단일 담당 예외를 기록했다.
 - [x] 검색 결과의 상세를 native 모달로 전환하고 사진·운영 안내·닫기/Escape/배경 클릭·포커스/스크롤 복원을 구현했다.
 - [x] 타입/빌드 각1회, [독립 브라우저1회차 5시나리오](../qa/reports/UI10/runs.md)와1440 라이트/390 실제 다크 전환 캡처를 확인했다. API 전달0·DB 쓰기0. 기존 F23 검색/API 검사는 재실행하지 않았다.
-- [x] [IntelliJ 사용자 수용](ui10-intellij-check.md): 2026-12-04 사용자 명시 답변으로 완료했다.
+- [x] IntelliJ 사용자 수용: 2026-12-04 사용자 명시 답변으로 완료했다.
 
 [이슈 #76](https://github.com/cheolho37773/space-hub/issues/76)으로 반영을 추적한다. F23 전체 수용도 2026-12-04 별도 명시 답변으로 완료했다.
 
@@ -133,7 +135,7 @@ PR #59 병합 SHA는 `4be1fc6b97ac6d6a0d2e00cffe14dcf8de2de4ad`, PR #62는 `a312
 - [x] [PLAN-042 v1.0](plans/PLAN-042-UI11-discovery-design-consistency.md) 사용자 승인·root frontend/qa 단일 담당 예외를 기록했다.
 - [x] 공통 page/제목·설명 묶음, 공통 Input/field/보조 버튼, 카드·결과·안내 간격을 적용했다.
 - [x] 타입/빌드 각1회·[브라우저1회차](../qa/reports/UI11/runs.md)에서1440/1920 기준 화면 비교·390 실제 다크/넘침·검색/팝업 영향을 통과하고 캡처를 직접 검토했다. API 전달0·DB 쓰기0.
-- [x] [IntelliJ 사용자 수용](ui11-intellij-check.md): 2026-12-03 사용자 “확인하였습니다.”로 UI11 디자인 정렬 확인을 완료했다.
+- [x] IntelliJ 사용자 수용: 2026-12-03 사용자 “확인하였습니다.”로 UI11 디자인 정렬 확인을 완료했다.
 
 [이슈 #79](https://github.com/cheolho37773/space-hub/issues/79)로 GitHub 반영을 추적한다. F23/UI10은 이후 2026-12-04의 별도 명시 답변으로 수용을 완료했다.
 
@@ -144,7 +146,7 @@ PR #59 병합 SHA는 `4be1fc6b97ac6d6a0d2e00cffe14dcf8de2de4ad`, PR #62는 `a312
 - [x] 30분 칸 hover/focus 날짜·시간·조회 기준 가능/불가 이유, 경계 배치·강조를 구현한다.
 - [x] 이탈/scroll/날짜 변경/전역 Esc 닫기, 기존 예약 진입·모바일/다크와 추가 API0을 확인한다.
 - [x] 단위6개·최종 타입/추가승인 빌드·브라우저2/3회 합집합 검증과 [QA 회차](../qa/reports/UI12/runs.md)를 기록한다.
-- [ ] [IntelliJ 수동 확인](ui12-intellij-check.md)으로 사용자 수용을 마감한다.
+- [ ] IntelliJ 수동 확인으로 사용자 수용을 마감한다.
 
 F25의 기존 기능 수용·push 승인 대기는 별도로 유지한다.
 
@@ -455,7 +457,7 @@ F25의 기존 기능 수용·push 승인 대기는 별도로 유지한다.
 
 선행: F11·F15 · 담당: backend → frontend → qa · 관련: 03·09
 
-완료: [PLAN-019 v1.2](plans/PLAN-019-F16-account-and-sessions.md) 구현·독립 API/UI QA·test/dev 보존 적용 및 IntelliJ 사용자 수용 완료. 2026-11-24 사용자 “확인 하였습니다.”로 AC10 PASS·전체 완료를 기록했다. 이메일 변경 금지·문의 창구 보류 유지. [QA 원본](../qa/reports/F16/runs.md)·[수동 확인 안내](f16-intellij-check.md) 참조. 에이전트 Git push 미실행.
+완료: [PLAN-019 v1.2](plans/PLAN-019-F16-account-and-sessions.md) 구현·독립 API/UI QA·test/dev 보존 적용 및 IntelliJ 사용자 수용 완료. 2026-11-24 사용자 “확인 하였습니다.”로 AC10 PASS·전체 완료를 기록했다. 이메일 변경 금지·문의 창구 보류 유지. [QA 원본](../qa/reports/F16/runs.md)·수동 확인 안내 참조. 에이전트 Git push 미실행.
 
 - [x] 본인 정보 조회·허용된 항목 변경·비밀번호 변경 경로를 제공한다.
 - [x] 세션 종료·중요 정보 변경 재인증을 적용하고, 회원·운영자 모두 서비스 이메일 변경을 차단한다(고도화에도 변경 기능 제외).
@@ -469,7 +471,7 @@ F25의 기존 기능 수용·push 승인 대기는 별도로 유지한다.
 
 선행: F08·F10 · 담당: backend → frontend → qa · 관련: SPACE-01·06~07
 
-완료: [PLAN-020 v1.0](plans/PLAN-020-F18-buildings.md) 구현·독립 API/UI QA·test/dev 보존 적용·IntelliJ 사용자 수용 완료. 2026-11-24 사용자 “확인하였습니다.”로 AC10 PASS·전체 완료를 기록했다. 최초 UI 입력 관측 원인 미확정 한계와 보완/2차 PASS는 보존한다. [QA 원본](../qa/reports/F18/runs.md)·[수동 확인 안내](f18-intellij-check.md) 참조. 실제 층/공간/예약 영향은 후속 분리하며 에이전트 Git push 미실행.
+완료: [PLAN-020 v1.0](plans/PLAN-020-F18-buildings.md) 구현·독립 API/UI QA·test/dev 보존 적용·IntelliJ 사용자 수용 완료. 2026-11-24 사용자 “확인하였습니다.”로 AC10 PASS·전체 완료를 기록했다. 최초 UI 입력 관측 원인 미확정 한계와 보완/2차 PASS는 보존한다. [QA 원본](../qa/reports/F18/runs.md)·수동 확인 안내 참조. 실제 층/공간/예약 영향은 후속 분리하며 에이전트 Git push 미실행.
 
 - [x] 건물 등록·수정·목록·비활성화와 필요한 위치 안내를 구현한다.
 - [x] 일반 회원에게 모든 건물 이용 원칙을 적용하고 관리자 범위를 연결한다.
@@ -481,7 +483,7 @@ F25의 기존 기능 수용·push 승인 대기는 별도로 유지한다.
 
 선행: F18 · 담당: backend → frontend → qa · 관련: SPACE-02
 
-진행: [PLAN-023 v1.0](plans/PLAN-023-F19-floor-management.md) 구현·test/dev 보존 적용·독립 API/UI QA·[IntelliJ 사용자 수용 완료](f19-intellij-check.md)다. 2026-11-25 사용자 “F19 수동 확인 완료”를 기록했다. [QA 원본](../qa/reports/F19/runs.md)에 실제 회차/한계를 보존한다. 층 이름 중복은 같은 건물 안에 한정되며 회의실/상담실 이름 정책은 F20에서 별도 결정한다.
+진행: [PLAN-023 v1.0](plans/PLAN-023-F19-floor-management.md) 구현·test/dev 보존 적용·독립 API/UI QA·IntelliJ 사용자 수용 완료다. 2026-11-25 사용자 “F19 수동 확인 완료”를 기록했다. [QA 원본](../qa/reports/F19/runs.md)에 실제 회차/한계를 보존한다. 층 이름 중복은 같은 건물 안에 한정되며 회의실/상담실 이름 정책은 F20에서 별도 결정한다.
 
 - [x] 건물별 층 표시명·정렬·등록·수정을 구현한다.
 - [x] 건물 상세에서 층을 관리하고 B1·별관 등 표시명을 지원한다.
@@ -493,7 +495,7 @@ F25의 기존 기능 수용·push 승인 대기는 별도로 유지한다.
 
 선행: F19 · 담당: backend → frontend → qa · 관련: SPACE-03·06~07
 
-진행: [PLAN-024 v1.2](plans/PLAN-024-F20-space-management-and-cascade-delete.md)의 구현·dev 보존·독립 API/공간/삭제 기능·최종 사진5차가 PASS했다. [QA 원본](../qa/reports/F20/runs.md)에 최초 실패/허용 추가 회차·한계를 보존했다. [F20·DEV02 IntelliJ 사용자 수용](f20-dev02-intellij-check.md)은 당시 대기였다. 2026-12-03 통합 확인에 대한 사용자 답변으로 F20 수용을 완료했다. DEV02의 과거 포트 정책은 현재 DEV04로 대체됐으며 현재 실행은 통합 안내를 따른다. 미래 사진/예약/알림 등 새 종속 데이터 도입 때는 부모 cascade/preview manifest·경고 DTO와 외부 처리 범위를 해당 기능 계획에 함께 반영한다.
+진행: [PLAN-024 v1.2](plans/PLAN-024-F20-space-management-and-cascade-delete.md)의 구현·dev 보존·독립 API/공간/삭제 기능·최종 사진5차가 PASS했다. [QA 원본](../qa/reports/F20/runs.md)에 최초 실패/허용 추가 회차·한계를 보존했다. F20·DEV02 IntelliJ 사용자 수용은 당시 대기였다. 2026-12-03 통합 확인에 대한 사용자 답변으로 F20 수용을 완료했다. DEV02의 과거 포트 정책은 현재 DEV04로 대체됐으며 현재 실행은 통합 안내를 따른다. 미래 사진/예약/알림 등 새 종속 데이터 도입 때는 부모 cascade/preview manifest·경고 DTO와 외부 처리 범위를 해당 기능 계획에 함께 반영한다.
 
 후속 확정 정책 D-76~78: 건물·층 삭제를 허용하고 대상의 관련 모든 데이터를 cascade 삭제한다. 건물은 소속 층/공간 전체, 층은 소속 공간 전체와 각 하위 데이터를 포함한다. 공간/사용 이력이 있으면 삭제를 막는 제한안은 적용하지 않는다. 관련 데이터가 있으면 삭제 전 경고와 최종 확인을 거친다. F18/F19 현 구현은 즉시 변경하지 않으며 F20 상세 계획에서 아래 범위/관계·확인 동작·검증을 함께 승인받는다.
 
@@ -523,7 +525,7 @@ F25의 기존 기능 수용·push 승인 대기는 별도로 유지한다.
 
 2026-12-02 기본 정책은 사용자 선택으로 **매일24시간·휴무일 개별 등록**(D-89), 공휴일 자동 연동 제외다. [PLAN-032 v1.0](plans/PLAN-032-F22-operating-hours-and-closures.md)은 사용자 “진행해줘.”로 승인받았고, 이후 단일 담당 예외 승인으로 root가 마무리해 구현·자동 검증을 완료했다. 2026-12-03 사용자가 통합 안내에 대해 F20·F21·F22 모두 확인 완료라고 답해 전체 수동 수용을 완료했다.
 
-층별 예외 확장: [PLAN-036 v1.1](plans/PLAN-036-F22-floor-operating-exceptions.md) 승인으로 건물→층→공간 상속·교집합·상위 휴무 우선을 구현했다. [추가 QA](../qa/reports/F22-FLOOR/runs.md), [IntelliJ 확인](f22-floor-intellij-check.md), [추가 사용량](usage/F22-floor-token-usage.md). 전체 범위 사용자 수용은 2026-12-03 통합 확인 답변으로 완료했다. 구현의 push·PR·dev 병합은 PR #59(4be1fc6)로 완료했다.
+층별 예외 확장: [PLAN-036 v1.1](plans/PLAN-036-F22-floor-operating-exceptions.md) 승인으로 건물→층→공간 상속·교집합·상위 휴무 우선을 구현했다. [추가 QA](../qa/reports/F22-FLOOR/runs.md), IntelliJ 확인, [추가 사용량](usage/F22-floor-token-usage.md). 전체 범위 사용자 수용은 2026-12-03 통합 확인 답변으로 완료했다. 구현의 push·PR·dev 병합은 PR #59(4be1fc6)로 완료했다.
 
 선행: F20, Q-03 결정 · 담당: backend → frontend → qa · 관련: SPACE-05
 
@@ -535,14 +537,14 @@ F25의 기존 기능 수용·push 승인 대기는 별도로 유지한다.
 
 ### F23. 건물별 공간 탐색·필터
 
-진행: [PLAN-040 v1.0](plans/PLAN-040-F23-space-discovery.md) 사용자 “진행해주세요” 승인, 이번 F23 root 단일 담당 예외로 구현했다. [API 계약](contracts/F23-space-discovery-api.md), [IntelliJ 수동 확인](f23-intellij-check.md), [QA 누적 기록](../qa/reports/F23/runs.md). 실제 공용 DB/API 5시나리오·정리와 단위7개는 통과했다. 브라우저는 승인된 누적5회차에서 남은 범위를 통과했고 주요 흐름은2회차 증거를 재사용했다. 2026-12-04 사용자가 F23 공간 검색·필터와 UI10 상세 팝업 수동 확인 완료를 명시해 F23 수용을 완료했다. 운영 정책만 검사하며 예약 점유 판정은 F24~F25 후속이다.
+진행: [PLAN-040 v1.0](plans/PLAN-040-F23-space-discovery.md) 사용자 “진행해주세요” 승인, 이번 F23 root 단일 담당 예외로 구현했다. [API 계약](contracts/F23-space-discovery-api.md), IntelliJ 수동 확인, [QA 누적 기록](../qa/reports/F23/runs.md). 실제 공용 DB/API 5시나리오·정리와 단위7개는 통과했다. 브라우저는 승인된 누적5회차에서 남은 범위를 통과했고 주요 흐름은2회차 증거를 재사용했다. 2026-12-04 사용자가 F23 공간 검색·필터와 UI10 상세 팝업 수동 확인 완료를 명시해 F23 수용을 완료했다. 운영 정책만 검사하며 예약 점유 판정은 F24~F25 후속이다.
 
 선행: F20~F22 · 담당: backend → frontend → qa · 관련: SPACE-04
 
 - [x] 건물·층·유형·인원·설비·날짜/이용 시간 필터를 구현한다.
 - [x] 검색 중·결과 없음·통신 실패·필터 초기화를 구분한다.
 - [x] 승인 상태·운영 상태·검색 범위/페이지 제한·모바일 표시를 확인한다.
-- [x] [IntelliJ 수동 확인](f23-intellij-check.md): 2026-12-04 사용자 명시 답변으로 수용을 완료했다.
+- [x] IntelliJ 수동 확인: 2026-12-04 사용자 명시 답변으로 수용을 완료했다.
 
 완료 기준: 회원이 원하는 건물의 공간을 찾는다. 실제 예약 가용성은 F24~F25의 저장 데이터와 연결해 검증한다.
 
@@ -558,9 +560,9 @@ F25의 기존 기능 수용·push 승인 대기는 별도로 유지한다.
 
 완료 기준: 실제 DB 조회로 시간표가 표시된다. 합성 예약으로 확인한 것과 실제 예약 생성 완료는 구분한다.
 
-완료: [PLAN-043 v1.1](plans/PLAN-043-F24-daily-space-timetable.md) 승인으로 구현·DB migration·자동 검증을 완료했다. 공간 가로 열/시간 세로축과 실제 DB 읽기, 운영 구간·점유·모바일 목록을 제공한다. [QA](../qa/reports/F24/runs.md), [실행 안내](f24-intellij-check.md). 실제 예약 생성/충돌 방지는 F25 후속이다.
+완료: [PLAN-043 v1.1](plans/PLAN-043-F24-daily-space-timetable.md) 승인으로 구현·DB migration·자동 검증을 완료했다. 공간 가로 열/시간 세로축과 실제 DB 읽기, 운영 구간·점유·모바일 목록을 제공한다. [QA](../qa/reports/F24/runs.md), 실행 안내. 실제 예약 생성/충돌 방지는 F25 후속이다.
 
-- [x] [IntelliJ 사용자 수용](f24-intellij-check.md): 2026-12-04 사용자 “수동 확인하였습니다.”로 F24 수용 완료. 자동 검증과 사용자 보고를 구분하며 실제 예약 생성은 F25 범위다.
+- [x] IntelliJ 사용자 수용: 2026-12-04 사용자 “수동 확인하였습니다.”로 F24 수용 완료. 자동 검증과 사용자 보고를 구분하며 실제 예약 생성은 F25 범위다.
 
 ### F25. 단건 예약 생성·충돌 방지
 
@@ -575,7 +577,7 @@ F25의 기존 기능 수용·push 승인 대기는 별도로 유지한다.
 
 완료 기준: 실제 단건 예약이 저장·표시되고 이중 예약이 발생하지 않는다. 추가 참석자 UI는 F27~F28에서 완성한다. 상담실 비공개·접근 제어는 이 단계부터 적용한다.
 
-- [ ] [IntelliJ 수동 확인](f25-intellij-check.md) 후 사용자 수용을 기록한다. 예약 상세·추가 참석자·변경/취소는 후속 범위다.
+- [ ] IntelliJ 수동 확인 후 사용자 수용을 기록한다. 예약 상세·추가 참석자·변경/취소는 후속 범위다.
 
 ### F26. 예약 상세·비공개 열람
 

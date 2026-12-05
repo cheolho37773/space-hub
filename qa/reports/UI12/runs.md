@@ -27,4 +27,4 @@ UI12 단위0/3·typecheck0/3·build0/3·브라우저0/3. 성공 즉시 종료, �
 
 원본: [browser1](browser-1.json), [browser2](browser-2.json), [browser3](browser-3.json). 전체 PASS는2/3회차합집합이며1회차준비오류와2회차Esc제품결함을숨기지않는다. 기본/추가승인회차를초기화하지않고종료했다.
 
-[수동 확인 안내](../../../docs/ui12-intellij-check.md). 사용자 수용·원격 전송은 별도 대기다.
+수동 확인 안내. 사용자 수용·원격 전송은 별도 대기다.
