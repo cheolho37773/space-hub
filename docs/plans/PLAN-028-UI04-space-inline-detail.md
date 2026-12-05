@@ -66,7 +66,7 @@ OPS04 경계 미완료로 독립 정량 사용량은 집계하지 않고 Git 제
 
 frontend 국소 변경 후 타입1은 등록 폼 분리 뒤 남은 edit key 삼항의 never.id/version 참조로 실패했다. 등록 key/submit을 최소 분리한 타입2 PASS, 선택 해제/취소·late/계정 전환의 의미 있는1건 검사1 PASS, build1 PASS다. source를 동결하고 [frontend 인계](../../frontend/docs/ui04-space-inline-detail.md)를 독립 QA에 전달했다. 기존 전체 suite는 반복하지 않았다.
 
-임시5175는 빈 listener 조회/판정 후 별도 호출에서 owner가 준비했고 PID30633/exec13416·SPA 준비200을 회수했다. 다른 프로젝트5174/사용자5173·3100은 조작하지 않았고 일반API/DB를 시작하지 않았다. [IntelliJ 안내](../ui04-intellij-check.md)를 실제 DOM/동작과 대조해 작성했으며 QA·사용자 수용은 별도 대기다.
+임시5175는 빈 listener 조회/판정 후 별도 호출에서 owner가 준비했고 PID30633/exec13416·SPA 준비200을 회수했다. 다른 프로젝트5174/사용자5173·3100은 조작하지 않았고 일반API/DB를 시작하지 않았다. IntelliJ 안내를 실제 DOM/동작과 대조해 작성했으며 QA·사용자 수용은 별도 대기다.
 
 ### 독립 QA 결과
 

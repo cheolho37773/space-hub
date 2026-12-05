@@ -13,4 +13,4 @@ pnpm typecheck
 pnpm build
 ```
 
-실행 순서는 typecheck→선택묶음→실패항목 최소수정/선택재검증→build다. Node patch engine 경고·기존500kB bundle 경고와 오류를 구분했다. typecheck 뒤의 변경은 테스트 대역뿐이며 제품소스는 동일하다. 브라우저는 UI1~3 실패를 보존하고 추가승인4차 PASS·4PNG 직접 확인. 합성 API 화면 검증이며 실제저장/인증은 API 기록과 구분한다. [IntelliJ 수동 확인](../../docs/f22-intellij-check.md)은 사용자 수용 전이다.
+실행 순서는 typecheck→선택묶음→실패항목 최소수정/선택재검증→build다. Node patch engine 경고·기존500kB bundle 경고와 오류를 구분했다. typecheck 뒤의 변경은 테스트 대역뿐이며 제품소스는 동일하다. 브라우저는 UI1~3 실패를 보존하고 추가승인4차 PASS·4PNG 직접 확인. 합성 API 화면 검증이며 실제저장/인증은 API 기록과 구분한다. IntelliJ 수동 확인은 사용자 수용 전이다.

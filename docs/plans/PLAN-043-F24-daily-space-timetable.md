@@ -113,7 +113,7 @@ DB·공유 조회/삭제 계약을 바꾸는 작업이므로 병렬 분할하지
 
 DB 변경 전 사용자 backend Stop 확인·기존 DB healthy/포트·pending SQL·준비 권한을 확인한다. 읽기 전용 검토가 실패하면 임의로 DB 생성/권한 완화하지 않는다. 필요한 새 권한/전역 설정이 생기면 영향 작업을 멈추고 계획을 갱신한다. 기존 DB reset·TRUNCATE·사용자 데이터 삭제 금지.
 
-적용 후 기존 backend start:dev(API43121), frontend dev(웹43122)를 IntelliJ에서 실행·재시작할 수 있도록 docs/f24-intellij-check.md에 준비 상태·기동 순서·화면→조작→기대 결과를 적는다. frontend가 이미 실행 중이면 불필요한 종료를 요구하지 않는다.
+적용 후 기존 backend start:dev(API43121), frontend dev(웹43122)를 IntelliJ에서 실행·재시작할 수 있도록 완료 답변에서 직접 제공하는 IntelliJ 수동 확인에 준비 상태·기동 순서·화면→조작→기대 결과를 적는다. frontend가 이미 실행 중이면 불필요한 종료를 요구하지 않는다.
 
 위험: 예약 쓰기 전 단계의 DB 기반을 완성 기능으로 오해, 부분 조회로 잘못된 빈 시간 표시, 개인정보 노출, 부모 삭제 경고 누락. 명시 범위 문구·전체 조회 실패 판정·최소 DTO·삭제 계약 확장으로 대응한다. 공용 DB 검증은 실행 ID를 가진 소유 합성 데이터만 생성·정리하고 기존 데이터를 보존한다.
 
@@ -153,7 +153,7 @@ migration 실패 시 상태/실행 증거를 확인하고 원인 없는 재실�
 
 ## 최종 구현·검증 완료
 
-추가 승인에 따른 typecheck4/build3·브라우저5가 PASS했다. 스크롤 목표/실제726px 일치, Today 이동을 확인했다. API/삭제·순수 계산·기하·모바일의 기존 PASS는 재사용했다. 진행/승인 대기 문구는 당시 이력이며 [QA 원본](../../qa/reports/F24/runs.md)의 최종 판정을 따른다. [IntelliJ 안내](../f24-intellij-check.md), [API 계약](../contracts/F24-daily-timetable-api.md). 사용자 수용 대기, 실제 예약 생성은 F25 후속으로 유지한다.
+추가 승인에 따른 typecheck4/build3·브라우저5가 PASS했다. 스크롤 목표/실제726px 일치, Today 이동을 확인했다. API/삭제·순수 계산·기하·모바일의 기존 PASS는 재사용했다. 진행/승인 대기 문구는 당시 이력이며 [QA 원본](../../qa/reports/F24/runs.md)의 최종 판정을 따른다. IntelliJ 안내, [API 계약](../contracts/F24-daily-timetable-api.md). 사용자 수용 대기, 실제 예약 생성은 F25 후속으로 유지한다.
 
 [실제 사용량·측정 한계](../usage/F24-token-usage.md). 단일 root 내부 역할별 추정 배분은 하지 않았다. 최종 기록/전송은 계측 종료 이후다.
 

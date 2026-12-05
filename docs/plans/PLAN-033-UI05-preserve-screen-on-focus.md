@@ -52,7 +52,7 @@ IntelliJ에서는 frontend `dev`를 재실행하고 기존 backend `start:dev`�
 
 인증 controller/AuthProvider2파일에서 처리했다. 창 복귀 확인에는 별도 abort/generation과 동일 인증 비교를 사용하고, idle 만료 메타데이터 전용 알림으로 타이머만 갱신한다. 기존 명시 refresh/login/logout·권한/MFA/CSRF·실패 차단은 유지한다. 단위/기존 인증13건·타입·빌드·격리 브라우저가 모두 최초1회 PASS했다. 기존 F22 러너를 함수로 재사용해 새 시나리오만 실행했으며 F22 전체/대표4PNG 재실행0이다. 사용자 서비스는 그대로 유지했다.
 
-[QA 원본](../../qa/reports/UI05/runs.md) · [IntelliJ 확인](../ui05-intellij-check.md). 구현 완료와 실제 사용자 수용을 구분한다. GitHub push는 미승인/미실행이며 F22/UI05 전체 범위를 제시한 뒤 별도 승인받는다. 구현계획 승인 전 표현은 제안 당시 이력이다.
+[QA 원본](../../qa/reports/UI05/runs.md) · IntelliJ 확인. 구현 완료와 실제 사용자 수용을 구분한다. GitHub push는 미승인/미실행이며 F22/UI05 전체 범위를 제시한 뒤 별도 승인받는다. 구현계획 승인 전 표현은 제안 당시 이력이다.
 
 [단일 담당 사용량·효율](../usage/UI05-token-usage.md). 계측 원문을 구독 사용률로 환산하지 않는다.
 

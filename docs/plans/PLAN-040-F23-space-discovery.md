@@ -90,7 +90,7 @@ package.json의 실제 typecheck/build 명령을 확인 후 각1회 실행한다
 
 ## 7. IntelliJ 인계·위험·복구
 
-기존 경로와 공용 DB15432 유지. backend package.json의 start:dev, frontend의 dev Run 구성 유지. 웹 http://127.0.0.1:43122, API43121. migration·새 환경 변수 없음. 완료 시 화면 이동→필터 조작→기대 결과를 `docs/f23-intellij-check.md`에 제공한다. 필요 재시작 대상만 안내한다.
+기존 경로와 공용 DB15432 유지. backend package.json의 start:dev, frontend의 dev Run 구성 유지. 웹 http://127.0.0.1:43122, API43121. migration·새 환경 변수 없음. 완료 시 화면 이동→필터 조작→기대 결과를 완료 답변에서 직접 제공하는 IntelliJ 수동 확인에 제공한다. 필요 재시작 대상만 안내한다.
 
 위험은 대량 후보의 정책 계산 비용, 오래된 응답·커서에 의한 결과 혼동이다. DB 선필터·묶음 로딩·검사 상한·필터 결합 커서·응답 경합 방지로 제한한다. 실제 실행계획/데이터 검증 결과가 필요한 구조 변경을 요구하면 재설계 후 승인받는다. 복구는 F23 커밋 되돌리기 PR이며 DB 복구는 필요 없다. 기존 운영 정책·인증·예약 정책은 변경하지 않는다.
 
@@ -112,7 +112,7 @@ README는 F23 완료 상태·탐색 진입점·로드맵을 갱신한다. main �
 
 ## 구현·검증 결과
 
-API와 /spaces 화면을 구현했다. 설비 AND·수용 인원·운영 시간/휴무·상위 활성 정책, 후보200개 후 이어보기를 적용했다. schema/migration/환경/의존성 변경 없음. backend typecheck/build1, frontend 각2, 단위7, 실제 DB/API5시나리오·소유 정리 PASS. 브라우저는 승인된 누적5회에서 남은 범위를 통과했고 기존 통과는2회차 증거를 재사용한다. 실제 다크 버튼 전환·사용자 수용은 대기다. [QA 원본](../../qa/reports/F23/runs.md), [실행 안내](../f23-intellij-check.md).
+API와 /spaces 화면을 구현했다. 설비 AND·수용 인원·운영 시간/휴무·상위 활성 정책, 후보200개 후 이어보기를 적용했다. schema/migration/환경/의존성 변경 없음. backend typecheck/build1, frontend 각2, 단위7, 실제 DB/API5시나리오·소유 정리 PASS. 브라우저는 승인된 누적5회에서 남은 범위를 통과했고 기존 통과는2회차 증거를 재사용한다. 실제 다크 버튼 전환·사용자 수용은 대기다. [QA 원본](../../qa/reports/F23/runs.md), 실행 안내.
 
 root가 승인 예외로 직렬 수정, 서브 미호출. 예상18개에서 공통 진단·추가 승인 증거·교훈/사용량 문서가 늘었으나 제품 범위는 동일하다. README 기능·실행 링크·로드맵 갱신. GitHub는 #73 작업 브랜치로 반영하고 main 소개 동기화는 코드 배포와 분리한다.
 

@@ -143,7 +143,7 @@ F20/F24 삭제 preview·manifest·digest에 새 참석자/점유/생성 이력/O
 
 기존 `/Users/jason/IdeaProjects/toy_project/space-hub`에서 작업, 임시 worktree 없음. backend Run은 backend/package.json `start:dev`(43121), frontend Run은 frontend/package.json `dev`(43122). 기존 역할별 비추적 .env를 쓰며 새로운 외부 키/의존성 설치/포트 변경은 계획하지 않는다. migration은 준비 후 사용자 backend Stop 확인을 받아 적용, 완료 후 같은 Run 재시작을 안내한다.
 
-수동 안내 `docs/f25-intellij-check.md`: 승인 회원 로그인 → /timetable → 미래 빈30분 선택 → 제목/날짜/시간 입력 → 예약하기 → 확정/카드 확인 → 두 브라우저 같은 공간 겹침 요청에서 한건만 확정 확인. 자동 소유 fixture와 실제 사용자 예약을 구분하며 후자는 자동 정리하지 않는다.
+수동 안내 완료 답변에서 직접 제공하는 IntelliJ 수동 확인: 승인 회원 로그인 → /timetable → 미래 빈30분 선택 → 제목/날짜/시간 입력 → 예약하기 → 확정/카드 확인 → 두 브라우저 같은 공간 겹침 요청에서 한건만 확정 확인. 자동 소유 fixture와 실제 사용자 예약을 구분하며 후자는 자동 정리하지 않는다.
 
 주 위험은 공유 DB 신규 제약/backfill 충돌·확장 권한·쓰기 권한 확대·잠금 순서·민감 입력 사본이다. migration 전 사전 검사/적용SQL 검토 및 기존 백업 절차를 따르고 실패 시 중단한다. 이미 생성된 사용자 예약을 삭제하는 down/reset은 하지 않는다. 문제 발생 시 생성 API를 차단하고 데이터 보존 하에 전진 수정안을 제시한다. 새 Docker/배포 구성·공개 서비스·Slack 외부 발송은 없다. 전체 소요는 DB 제약/계약/역할 직렬 검증을 포함하므로 구현 전5분 완료를 약속하지 않는다.
 
@@ -250,7 +250,7 @@ browser1은 Enter CR 누락으로 modal 미개방, browser2는 실제 키보드/
 
 backend/frontend 구현, 공용 DB migration21개, 실제 API 개발 검증2회차와 독립 경쟁3/5회차 합집합 PASS. frontend type3/build4(추가 승인 포함), 신규·영향 단위는 실패 범위 재검증을 합쳐 PASS. browser2/3의 키보드·초안·날짜 PASS와 승인된browser4의 남은7범위 PASS를 재사용/통합했다. 최종4회차는 errors0/실API전송0/DB쓰기0, select 라이트/모바일44px·공통 토큰·넘침0, 성공 scroll798px 보존, 자정 native date underflow 조건의 동일키/본문 replay 및 실제 계정변경 폐기를 확인했다.
 
-최종 라이트1440/다크390 PNG를 root도 직접 검토했고, README에는 합성 화면임을 명시해 라이트1장을 동일 바이트로 복사했다. 원본/회차/정정은 [QA](../../qa/reports/F25/runs.md), 사용자는 [실행·수동 안내](../f25-intellij-check.md)를 따른다. backend owner는 QA 자료·서비스를 정리하고 기존8종 건수 보존을 확인했다. 사용자 IntelliJ frontend는 유지, backend는 사용자의 Stop 이후 재시작 인계 상태다.
+최종 라이트1440/다크390 PNG를 root도 직접 검토했고, README에는 합성 화면임을 명시해 라이트1장을 동일 바이트로 복사했다. 원본/회차/정정은 [QA](../../qa/reports/F25/runs.md), 사용자는 실행·수동 안내를 따른다. backend owner는 QA 자료·서비스를 정리하고 기존8종 건수 보존을 확인했다. 사용자 IntelliJ frontend는 유지, backend는 사용자의 Stop 이후 재시작 인계 상태다.
 
 기능 전체 체크/사용자 수용은 아직 완료하지 않는다. 예약 상세/수정/취소·추가 참석자·외부 발송은 후속이다. 직전 승인 대기/부분 PASS 표현은 당시 이력이며 현재 자동 판정은 이 절을 따른다.
 

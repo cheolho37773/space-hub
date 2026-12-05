@@ -153,7 +153,7 @@ backend 결과: [최종 인계](../../backend/docs/f20-spaces-and-deletion.md)�
 
 frontend 완료: [F20 인계](../../frontend/docs/f20-spaces-and-deletion.md)·[DEV02 인계](../../frontend/docs/dev02-api-port.md)에 따라 타입1·새 선택12건1(F20 10/proxy2)·공동 build1이 모두 최초 PASS했다. 관리6/일반3탭·단일 공간 폼/공통 설비/상태, 정확한 preview·native dialog·취소/204·부모/계정 세대 보호, dev/preview3100·QA3001 고정을 구현했다. 환경 override 수정 대상은0이며 실제 비밀/사용자 프로세스를 조작하지 않았다. JS532.67kB chunk 권고 경고는 기록하되 범위 외 분할·재빌드를 추가하지 않았다. QA웹5174/PID62994/exec82135 ready72ms와 기존API3001을 source 동결 후 독립 QA로 인계했다.
 
-[F20·DEV02 수동 확인 안내](../f20-dev02-intellij-check.md)를 작성해 사용자에게 실제3100 재기동/연결·테스트용 건물/층의 공간/삭제 확인을 요청했다. 독립 API/브라우저·사용자 수용은 아직 대기이며 같은 검사로 두 계획을 중복 집계하지 않는다.
+F20·DEV02 수동 확인 안내를 작성해 사용자에게 실제3100 재기동/연결·테스트용 건물/층의 공간/삭제 확인을 요청했다. 독립 API/브라우저·사용자 수용은 아직 대기이며 같은 검사로 두 계획을 중복 집계하지 않는다.
 
 ## 11. v1.1 추가 승인안 — 삭제창 Tab 경계 보완(F20-UI-FOCUS-01)
 

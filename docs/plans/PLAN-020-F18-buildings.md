@@ -12,7 +12,7 @@
 
 dev `node scripts/f18-migration-check.mjs dev` 최초1회 PASS/exit0(2026-11-24T07:58:07.804Z). 기존 회원/현재 프로필·로그인 버전/family·credential/identity/MFA/세션/이력·table/column 권한/CHECK/trigger/F01F02/bootstrap을 보존하고 신규 Building/Event0을 확인했다. dev probe/실건물 seed·사용자 값 변경은 없다. 사용자3000/9229 listener 없음·임의 종료0, 소유 API3001/PID69033(부모69031)와 웹5174/PID74767은 정상 종료됐다.
 
-AC01~10 PASS로 구현·독립 QA·test/dev 보존 적용·사용자 수용을 마쳤다. [수동 확인 안내](../f18-intellij-check.md)의 사용자 보고와 자동 검사를 구분하며, 실제 예약 기능/영향이 구현됐다고 확대하지 않는다. 에이전트 Git stage/commit/push 미실행·사용자 staged 변경 보존, UI01/OPS04 별도 대기 유지다. 정량 사용량 집계 불가와 실제 반복 원인/예방은 Git 제외 로컬 분석 및 [검증된 교훈](../lessons-learned.md#f18-lock-deadline-01-리소스-잠금-대기-뒤-인증-기한-재확인)으로 분리했다.
+AC01~10 PASS로 구현·독립 QA·test/dev 보존 적용·사용자 수용을 마쳤다. 수동 확인 안내의 사용자 보고와 자동 검사를 구분하며, 실제 예약 기능/영향이 구현됐다고 확대하지 않는다. 에이전트 Git stage/commit/push 미실행·사용자 staged 변경 보존, UI01/OPS04 별도 대기 유지다. 정량 사용량 집계 불가와 실제 반복 원인/예방은 Git 제외 로컬 분석 및 [검증된 교훈](../lessons-learned.md#f18-lock-deadline-01-리소스-잠금-대기-뒤-인증-기한-재확인)으로 분리했다.
 
 승인 기록: 2026-11-24 사용자 **“PLAN-020 v1.0 승인합니다.”**를 수신했다. v1.0 전체 구현·기본 한도 내 검증·test/dev 보존 적용을 시작하며, 아래 미승인 표현은 초안 당시 이력이다. Git stage/commit/push·공개 배포·QA 초과 승인은 포함하지 않는다. [F18 API 계약](../contracts/F18-buildings-api.md)을 고정해 직렬 인계한다. OPS04 start만 있고 finish가 없는 기존 경계 충돌로 독립 정량 집계는 하지 않는다.
 

@@ -63,7 +63,7 @@ React · TypeScript · NestJS · PostgreSQL · Prisma
 
 ### C. DB와 사진 파일 수명주기의 일관성
 
-문제: 업로드/삭제 중 실패하면 DB와 파일 저장 상태가 어긋날 수 있다. 설명: 이미지 형식/내용 검증·메타데이터 제거·암호화 저장과 정리 상태 추적으로 실패 복구를 관리한다. 근거: [사진 계약](../contracts/F21-space-photos-api.md), [스토리지 서비스](../../backend/src/modules/buildings/photo-storage.service.ts), [F21 검증](../../qa/reports/F21/runs.md), [실제 dev 사용자 확인](../manual-acceptance-F20-F22.md). 암호화 적용을 곧바로 보안 인증/무결점 보장으로 표현하지 않는다.
+문제: 업로드/삭제 중 실패하면 DB와 파일 저장 상태가 어긋날 수 있다. 설명: 이미지 형식/내용 검증·메타데이터 제거·암호화 저장과 정리 상태 추적으로 실패 복구를 관리한다. 근거: [사진 계약](../contracts/F21-space-photos-api.md), [스토리지 서비스](../../backend/src/modules/buildings/photo-storage.service.ts), [F21 검증](../../qa/reports/F21/runs.md), [실제 dev 사용자 확인](../11-implementation-checklist.md). 암호화 적용을 곧바로 보안 인증/무결점 보장으로 표현하지 않는다.
 
 선택적 짧은 트러블슈팅 사례: 창 복귀 시 세션 재검증 때문에 화면/초안이 초기화되던 문제와 동일 인증의 상태 보존. [UI05](../plans/PLAN-033-UI05-preserve-screen-on-focus.md)의 원인·해결·검증 링크로 연결하며 본문 분량이 커지면 접기 영역에 둔다.
 
@@ -83,7 +83,7 @@ React · TypeScript · NestJS · PostgreSQL · Prisma
 
 검증은 링크/이미지 존재·상대경로·목차 anchor·GitHub 지원 Markdown/Mermaid·모바일 가독성·현재 구현 상태/명령 대조다. 문서 작성 때문에 앱 테스트·DB/API·기존 QA를 재실행하지 않는다. 새 화면 캡처가 필요하면 기존 합성 화면/브라우저 도구의 사용 범위를 먼저 확인하고 사용자 데이터 없이 필요한 장면만 확보한다. 실패 시 동일 범위 최초 포함 최대3회 규칙을 유지한다.
 
-이번 요청은 “먼저 기획해서 보여주기”이므로 **현재 README 작성/이미지 생성·GitHub 전송은 진행하지 않는다.** 계획안이 확인된 뒤 README를 작성하고, 그때는 현재 GitHub 자율 진행 규칙에 따라 이슈/커밋/push/PR/dev 반영 결과를 보고한다. 문서 작업으로 앱 실행은 변하지 않으며 [기존 IntelliJ 안내](../ui09-intellij-check.md)를 유지한다.
+이번 요청은 “먼저 기획해서 보여주기”이므로 **현재 README 작성/이미지 생성·GitHub 전송은 진행하지 않는다.** 계획안이 확인된 뒤 README를 작성하고, 그때는 현재 GitHub 자율 진행 규칙에 따라 이슈/커밋/push/PR/dev 반영 결과를 보고한다. 문서 작업으로 앱 실행은 변하지 않으며 기존 IntelliJ 안내를 유지한다.
 
 ## 검토 요청
 

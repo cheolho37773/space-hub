@@ -10,7 +10,7 @@
 
 dev는 `node scripts/f16-migration-check.mjs dev` 최초1회 PASS/exit0(2026-11-24T05:58:32.285Z). 기존 계정/두 버전·credential/Google identity/MFA/세션·심사/이력·권한/CHECK/F01F02/bootstrap을 보존하고 profileVersion=1·familyId=기존 row.id·AccountEvent0을 확인했다. dev probe는 실행하지 않았다. 사용자3000/9229 listener 없음·임의 종료0, 소유 API3001/PID11971(부모11969)·웹5174/PID18982는 담당자가 종료했다. 기존 비밀/Google 설정을 변경하지 않았다.
 
-AC01~10 PASS로 구현·독립 QA·test/dev 적용·사용자 수용을 모두 마쳤다. [상세 수동 절차](../f16-intellij-check.md)의 사용자 확인은 보고 근거로 구분한다. 에이전트는 Git stage/commit/push를 실행하지 않았고 사용자 staged 변경도 보존했다. UI01/OPS04 별도 대기는 유지한다. 정량 사용량은 기존 계측 경계 충돌로 집계 불가이며 실행 근거에 따른 정성 분석과 [grid 예방 교훈](../lessons-learned.md#f16-dl-grid-01-공통-스타일을-재사용할-때-직접-자식-구조-확인)을 남겼다.
+AC01~10 PASS로 구현·독립 QA·test/dev 적용·사용자 수용을 모두 마쳤다. 상세 수동 절차의 사용자 확인은 보고 근거로 구분한다. 에이전트는 Git stage/commit/push를 실행하지 않았고 사용자 staged 변경도 보존했다. UI01/OPS04 별도 대기는 유지한다. 정량 사용량은 기존 계측 경계 충돌로 집계 불가이며 실행 근거에 따른 정성 분석과 [grid 예방 교훈](../lessons-learned.md#f16-dl-grid-01-공통-스타일을-재사용할-때-직접-자식-구조-확인)을 남겼다.
 
 승인 기록: 2026-11-24 사용자 **“PLAN-019 v1.2 승인 합니다.”**를 수신해 v1.2 전체 구현·기본 한도 내 검증·test/dev 보존 적용을 시작한다. 아래 미승인 표현은 초안 작성 당시 이력이다. Git commit/push·공개 배포·QA 초과 승인은 포함하지 않는다. 공통 계약은 [F16 API](../contracts/F16-account-api.md)로 고정한다. OPS04/start는 있고 finish는 없는 기존 충돌을 확인했으므로 독립 정량 계측은 하지 않고 로컬 정성 분석으로 구분한다.
 
@@ -20,7 +20,7 @@ backend 인계: [실제 DTO·검증·fixture](../../backend/docs/f16-account.md)
 
 frontend는 type/선택11건/build가 각각 최초1회 PASS한 상태에서 코드를 동결했다. backend 정적 QA 사전 검토에서도 확정 결함은 발견되지 않았다. 독립 QA에 API 경계·동시성 검증을 인계했고 실제 화면 인계·브라우저 검증·dev 적용·사용자 수용은 남아 있다. 위 결과의 재실행은 요청하지 않았다.
 
-독립 API profile/actors/families 세 그룹은 각각 최초1회 PASS·소유 fixture cleanup/baseline PASS다. 동시 PATCH1승자·최종 상태/권한/만료/철회/제한 검사·MFA 회전/종료·새 로그인/전체 종료의 경합을 추가 검증했다. 특정 PG 잠금 순서를 직접 관측한 범위와 요청 게이트/동시 실행의 결과 불변식은 QA 원본에서 구분한다. 수동 절차는 [IntelliJ 확인 안내](../f16-intellij-check.md)를 따른다.
+독립 API profile/actors/families 세 그룹은 각각 최초1회 PASS·소유 fixture cleanup/baseline PASS다. 동시 PATCH1승자·최종 상태/권한/만료/철회/제한 검사·MFA 회전/종료·새 로그인/전체 종료의 경합을 추가 검증했다. 특정 PG 잠금 순서를 직접 관측한 범위와 요청 게이트/동시 실행의 결과 불변식은 QA 원본에서 구분한다. 수동 절차는 IntelliJ 확인 안내를 따른다.
 
 독립 UI 최초 실행의 workflow/errors/late는 PASS였으나 PNG 검토에서 기본정보의 label/value가 좁은 열로 배치되는 AC09 시각 결함을 발견했다. 공통 dl grid와 직접 자식 div 구조의 불일치가 원인이며 frontend 전용 CSS 최소 보완 후 레이아웃 영향만 누적2회차로 확인한다. 기존 자동 동작/API·type/build는 반복하지 않고 최초 시각 실패를 원본에 유지한다.
 

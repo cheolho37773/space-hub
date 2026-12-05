@@ -51,7 +51,7 @@ PLAN-042 v1.0 전체 및 이번 UI11 root의 frontend/qa 단일 담당 예외. A
 
 ## 구현·검증 결과
 
-공통 page·Input/field·보조 버튼을 재사용하고 discovery 전용 중복 스타일을 정리했다. 제목/설명 묶음·짧은 보조 안내·결과 간격을 맞췄다. frontend typecheck/build 각1 PASS, 신규 UI11 브라우저1회차3범위 PASS. [검증 원본](../../qa/reports/UI11/runs.md), [수동 확인](../ui11-intellij-check.md). QA의 F23 input helper는 공통 label.control 구조와 호환하도록 보완했고 구문 확인만 했으며 이전 시나리오는 반복하지 않았다. 사용자 프로세스·DB·환경 변경 없음.
+공통 page·Input/field·보조 버튼을 재사용하고 discovery 전용 중복 스타일을 정리했다. 제목/설명 묶음·짧은 보조 안내·결과 간격을 맞췄다. frontend typecheck/build 각1 PASS, 신규 UI11 브라우저1회차3범위 PASS. [검증 원본](../../qa/reports/UI11/runs.md), 수동 확인. QA의 F23 input helper는 공통 label.control 구조와 호환하도록 보완했고 구문 확인만 했으며 이전 시나리오는 반복하지 않았다. 사용자 프로세스·DB·환경 변경 없음.
 
 README 영향 검토: 기존 기능 설명과 공개 건물 안내/운영 정책 화면2장은 이번 수정으로 달라지지 않아 루트 README 및 main 소개 내용은 수정할 필요가 없다. 기존 README가 연결하는 F23 IntelliJ 안내에 UI11 확인 링크를 추가해 최신 확인 경로를 제공했다. 사용자의 실제 데이터/첨부 화면을 공개 자산으로 복사하지 않았다.
 

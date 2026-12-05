@@ -31,7 +31,7 @@ space-hub는 한 회사의 여러 건물에 있는 회의실·상담실을 예�
 | [자기 개선 Workflow](../workflows/self-improvement.md) · [개선 기록](lessons-learned.md) | 에러·분석·수정·재테스트·문서화, QA와 공유하는 최대 3회 및 초과 승인 |
 | [Frontend](../frontend/AGENTS.md) · [Backend](../backend/AGENTS.md) · [QA](../qa/AGENTS.md) 지침 | 각 역할의 최상위 전용 폴더와 폴더 밖 변경 금지 |
 | [에이전트 팀 운영 가이드](agent-teams-guide.md) | 오케스트레이션·백엔드·프론트엔드·QA, 계약·연동·인계·실행 요청 예시 |
-| [기능 구현 운영 효율 분석](agent-efficiency-review.md) | F03의 중복·인계·검증 도구 비용 원인과 F04 이전 개선안 |
+| [기능 구현 운영 효율 분석](lessons-learned.md) | F03의 중복·인계·검증 도구 비용 원인과 F04 이전 개선안 |
 | [상세 구현계획서 템플릿](implementation-plan-template.md) | 구현 전 계획·사용자 승인, 상세 설계·역할 배정·검증·복구·변경 기록 |
 | [PLAN-001 · F01 로컬 PostgreSQL](plans/PLAN-001-F01-local-postgresql.md) | F00 조사·실행 기준·사용자 승인·F01 구현/QA 완료 기록 |
 | [PLAN-002 · F02 백엔드 기반](plans/PLAN-002-F02-backend-foundation.md) | 자동 검증·독립 QA·IntelliJ 사용자 확인 완료 |
@@ -60,27 +60,21 @@ space-hub는 한 회사의 여러 건물에 있는 회의실·상담실을 예�
 | [F15 로그인 수단 API 계약](contracts/F15-login-methods-api.md) | 연결/해제·일회 재인증·운영자 Google+MFA의 구현/자동 검증 계약 |
 | [PLAN-019 · F16 내 계정·세션 관리](plans/PLAN-019-F16-account-and-sessions.md) | 구현·독립 QA·test/dev 적용·IntelliJ 사용자 수용 완료. 이메일 변경 금지·문의 창구 보류 |
 | [F16 내 계정 API 계약](contracts/F16-account-api.md) | 이름/부서 버전·안정적인 로그인 묶음·본인 세션 종료 계약 |
-| [F16 IntelliJ 수동 확인](f16-intellij-check.md) | 기본정보 수정·일반/시크릿 창의 개별/다른전체/전체 로그인 종료 절차 |
 | [PLAN-020 · F18 건물 관리](plans/PLAN-020-F18-buildings.md) | 구현·독립 QA·test/dev 적용·IntelliJ 사용자 수용 완료. 층/공간/실제 예약 영향은 후속 |
 | [F18 건물 API 계약](contracts/F18-buildings-api.md) | 일반/관리 DTO·상태·버전/중복·이력·미래 예약 상태 경계 계약 |
-| [F18 IntelliJ 수동 확인](f18-intellij-check.md) | 운영자 등록/수정·사유가 필요한 상태 전이·일반 회원 조회·이력 확인 |
-| [PLAN-021 · UI02 상단 계정 메뉴·테마](plans/PLAN-021-UI02-account-navigation.md) | v1.3 로그아웃 메뉴 통합·QA·[IntelliJ 사용자 수용 완료](ui02-intellij-check.md) |
+| [PLAN-021 · UI02 상단 계정 메뉴·테마](plans/PLAN-021-UI02-account-navigation.md) | v1.3 로그아웃 메뉴 통합·QA·IntelliJ 사용자 수용 완료 |
 | [PLAN-023 · F19 층 관리](plans/PLAN-023-F19-floor-management.md) | 구현·test/dev 적용·독립 QA·IntelliJ 사용자 수용 완료 |
 | [F19 층 API 계약](contracts/F19-floors-api.md) | 건물별 층 목록/등록/수정·중복/정렬·권한·관계 경계 |
-| [F19 IntelliJ 수동 확인](f19-intellij-check.md) | 운영자 층 등록·정렬 수정·일반 회원 목록·비활성 읽기 전용 확인 |
 | [PLAN-024 · F20 공간 관리·건물/층 삭제](plans/PLAN-024-F20-space-management-and-cascade-delete.md) | v1.2 구현·독립 API/기능/시각 QA 완료, IntelliJ 사용자 수용 대기 |
 | [F20 공간·삭제 API 계약](contracts/F20-spaces-and-deletion-api.md) | 공간/설비·운영 상태·건물/층 삭제 영향과 최종 확인 계약 |
 | [PLAN-025 · DEV02 개발 API 포트 변경](plans/PLAN-025-DEV02-development-api-port.md) | 3100 설정/한정 bind·proxy 검증 완료, 실제 IntelliJ 사용자 수용 대기 |
-| [F20·DEV02 IntelliJ 확인](f20-dev02-intellij-check.md) | 3100 연결·공간 관리·테스트 건물/층의 경고·취소·최종 삭제 |
 | [PLAN-026 · UI03 상세 화면·상태 전파](plans/PLAN-026-UI03-resource-details-and-state-policy.md) | v1.4 일반 건물 안내 위치 행 통합·QA·사용자 확인 완료, 기존 전체 UI03 수용과 구분 |
 | [PLAN-027 · DEV03 로컬 자원 요청 제한](plans/PLAN-027-DEV03-local-resource-rate-limit.md) | v1.0 구현·개발/독립 QA·IntelliJ 사용자 수용 완료 |
 | [PLAN-028 · UI04 공간 행 내부 상세](plans/PLAN-028-UI04-space-inline-detail.md) | v1.1 층과 동일한 연결형 카드 구현·시각 QA 완료, IntelliJ 사용자 수용 대기 |
 | [PLAN-029 · F21 공간 사진](plans/PLAN-029-F21-space-photos.md) | v1.1 승인·backend 지연 I/O/시간 초과 보완 중, 이후 사진 UI·독립 QA |
 | [F21 사진 API 계약](contracts/F21-space-photos-api.md) | 사진 DTO/업로드·순서·내용·삭제·부모 삭제 영향9필드 |
-| [F21 IntelliJ 확인](f21-intellij-check.md) | 사진 업로드·선택/순서·삭제·일반 회원·테마·정리 상태 수동 확인 |
-| [UI03 IntelliJ 확인](ui03-intellij-check.md) |4탭·층 상세·통합 새로고침·중지/개별·전체 활성화·공간 삭제 |
 | [UI03 상태·조회·삭제 계약](contracts/UI03-resources-api.md) | 층 상태/단건·중지 전파·별도 하위 전체 활성화·SPACE 삭제 확장 |
-| [PLAN-022 · CSRF01 로그아웃 후 재로그인](plans/PLAN-022-CSRF01-post-logout-login.md) | 유효 토큰 재사용 수정·한정 검증 완료, 동시 최초/invalid 발급 경계 미해결·[사용자 확인 대기](csrf01-intellij-check.md) |
+| [PLAN-022 · CSRF01 로그아웃 후 재로그인](plans/PLAN-022-CSRF01-post-logout-login.md) | 유효 토큰 재사용 수정·한정 검증 완료, 동시 최초/invalid 발급 경계 미해결·사용자 확인 대기 |
 | [Google 로그인 로컬 설정 안내](google-oauth-setup.md) | 웹 클라이언트/동의·정확한 콜백 URI·비추적 서버 설정·실제 연동 확인 |
 | [F11 초기화·변경 API 계약](contracts/F11-password-reset-api.md) | PASSWORD_CHANGE_ONLY·공개 접수/승인/일회 표시/재발급·본인 변경 계약 |
 | [DEV01 MFA freshness 계약](contracts/DEV01-mfa-freshness.md) | 개발/기본 정책 enum·freshUntil·구버전 호환·설정 거절 경계 |
@@ -132,13 +126,13 @@ space-hub는 한 회사의 여러 건물에 있는 회의실·상담실을 예�
 
 **역할 분리:** `frontend/`, `backend/`, `qa/`를 최상위에 분리했다. 각 역할은 자기 폴더 밖에 쓰지 않으며, 공통 문서·루트·CI는 오케스트레이터가 관리한다. F01의 DB 실행 도구·Compose는 backend, 독립 검증·실행 기록은 qa가 관리한다. 앱 구현은 해당 기능의 계획 승인 후 진행한다. QA 기록 위치는 `qa/reports/`다.
 
-- [F23 공간 탐색 API](contracts/F23-space-discovery-api.md) · [IntelliJ 확인](f23-intellij-check.md) · [구현 계획](plans/PLAN-040-F23-space-discovery.md)
+- [F23 공간 탐색 API](contracts/F23-space-discovery-api.md) · [구현 계획](plans/PLAN-040-F23-space-discovery.md)
 
-- [UI10 공간 찾기 상세 팝업 확인](ui10-intellij-check.md) · [계획](plans/PLAN-041-UI10-space-detail-dialog.md)
+- UI10 공간 찾기 상세 팝업 확인 · [계획](plans/PLAN-041-UI10-space-detail-dialog.md)
 
-- [UI11 공간 찾기 디자인 비교 확인](ui11-intellij-check.md) · [계획](plans/PLAN-042-UI11-discovery-design-consistency.md)
+- UI11 공간 찾기 디자인 비교 확인 · [계획](plans/PLAN-042-UI11-discovery-design-consistency.md)
 
-- [F24 시간표 API](contracts/F24-daily-timetable-api.md) · [IntelliJ 수동 확인](f24-intellij-check.md) · [계획](plans/PLAN-043-F24-daily-space-timetable.md)
+- [F24 시간표 API](contracts/F24-daily-timetable-api.md) · [계획](plans/PLAN-043-F24-daily-space-timetable.md)
 
 - [PLAN-044 · F25 단건 예약 생성](plans/PLAN-044-F25-single-reservation.md): 첨부 이미지 참고 팝업·충돌 방지 상세 계획 v1.0, 구현·자동 검증 완료, 사용자 수용 대기.
 
