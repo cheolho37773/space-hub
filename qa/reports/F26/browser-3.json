@@ -1,0 +1,77 @@
+{
+  "attempt": 3,
+  "stage": "timetable-response-ready",
+  "passed": true,
+  "observations": [
+    {
+      "name": "FULL keyboard/focus/Escape and SUMMARY Space/limited fields",
+      "result": "REUSED_PASS",
+      "evidence": "browser-2.json and existing screenshots"
+    },
+    {
+      "name": "SUMMARY-direct-link-navigation",
+      "result": "PASS"
+    },
+    {
+      "name": "navigation:/reservations/55555555-5555-4555-8555-555555555553",
+      "result": "PASS",
+      "crossMidnight": [
+        "2026-12-07T14:30:00.000Z",
+        "2026-12-07T15:30:00.000Z"
+      ]
+    },
+    {
+      "name": "navigation:/reservations/55555555-5555-4555-8555-555555555551",
+      "result": "PASS"
+    },
+    {
+      "name": "timetable-response-ready",
+      "result": "PASS"
+    },
+    {
+      "name": "timetable-response-ready",
+      "result": "PASS",
+      "lateDisposition": "cancelled-CDP:CDP command failed: Fetch.fulfillRequest",
+      "browserCancelled": true
+    },
+    {
+      "name": "timetable-response-ready",
+      "result": "PASS",
+      "geometry": {
+        "overflow": false,
+        "buttons": [
+          44
+        ]
+      }
+    },
+    {
+      "name": "timetable-response-ready",
+      "result": "PASS"
+    }
+  ],
+  "errors": [],
+  "diagnostics": [
+    {
+      "kind": "stderr"
+    },
+    {
+      "kind": "stderr"
+    },
+    {
+      "kind": "stderr"
+    },
+    {
+      "kind": "stderr"
+    },
+    {
+      "kind": "stderr"
+    }
+  ],
+  "syntheticInterceptedApi": true,
+  "realAppArtifact": true,
+  "detailRequests": 11,
+  "sessionRequests": 10,
+  "cancelledRequests": 1,
+  "cleanup": "owned Chrome closed/profile removed",
+  "timestamp": "2026-12-06T00:34:35.002Z"
+}

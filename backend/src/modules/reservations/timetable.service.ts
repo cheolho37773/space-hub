@@ -7,7 +7,8 @@ import { AuthError } from '../auth/auth-security.js';
 import { resetCursor, resetPage } from '../auth/password-reset-policy.js';
 import { reviewUuid } from '../membership-review/review-policy.js';
 import { BuildingService } from '../buildings/building.service.js';
-import { timetableQuery, dayBounds, timetableIntervals } from './timetable-policy.js';
+import { reservationAccess } from './reservation-detail-policy.js';
+import { timetableQuery, dayBounds, timetableIntervals, type BusyRecord } from './timetable-policy.js';
 import type { OperatingMode, OperatingWindow, OperatingSnapshot } from '../buildings/operating-policy.js';
 
 type Policy = { id: string; buildingId: string | null; floorId: string | null; spaceId: string | null; mode: OperatingMode };
@@ -22,7 +23,7 @@ export class TimetableService {
   async read(request: Request, buildingValue: unknown, query: unknown) {
     const initial = await this.gate.initial(request, false, false);
     const buildingId = reviewUuid(buildingValue), input = timetableQuery(query);
-    const page = resetPage(input.page, JSON.stringify(['F24', initial.id, buildingId, input.floorId, input.type, input.capacity, input.amenityIds, input.date, input.start, input.end, input.page.limit ?? '20']), this.auth.security);
+    const page = resetPage(input.page, JSON.stringify(['F24', initial.id, buildingId, input.floorId, input.type, input.capacity, input.amenityIds, input.date, input.start, input.end, input.page.limit ?? '20', ...(input.detailLinks ? ['F26-detailLinks'] : [])]), this.auth.security);
     return this.gate.safe(() => this.db.$transaction(async tx => {
       await this.gate.actor(tx, request, initial, false, false);
       const buildings = await tx.$queryRaw<{ id: string; name: string; status: string }[]>`SELECT id,name,status FROM app.buildings WHERE id=${buildingId}::uuid FOR SHARE`;
@@ -47,6 +48,8 @@ export class TimetableService {
         orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], take: page.limit + 1
       });
       const scanned = candidates.slice(0, page.limit), ids = scanned.map(row => row.id);
+      // Hold active space rows after ancestors; references are an ACL snapshot only.
+      await tx.$queryRaw`SELECT id FROM app.spaces WHERE id=ANY(${ids}::uuid[]) ORDER BY id FOR SHARE`;
       const policies = await tx.$queryRaw<Policy[]>`SELECT id,"buildingId","floorId","spaceId",mode FROM app.operating_policies
         WHERE "buildingId"=${buildingId}::uuid OR "floorId"=ANY(${floorIds}::uuid[]) OR "spaceId"=ANY(${ids}::uuid[]) ORDER BY id FOR SHARE`;
       const parent = policies.find(row => row.buildingId === buildingId);
@@ -64,12 +67,22 @@ export class TimetableService {
       const day = dayBounds(input.date);
       const where = { spaceId: { in: ids }, startAt: { lt: new Date(day.end) }, endAt: { gt: new Date(day.start) } };
       const select = { spaceId: true, startAt: true, endAt: true } as const;
-      const reservations = await tx.reservation.findMany({ where: { ...where, status: 'CONFIRMED' }, select, take: 5001 });
+      const reservations = await tx.reservation.findMany({ where: { ...where, status: 'CONFIRMED' }, select: { ...select, ...(input.detailLinks ? { id: true, organizerId: true, visibility: true,
+        participants: { where: { memberId: initial.id, kind: 'MEMBER' }, select: { memberId: true, kind: true } } } : {}) }, take: 5001 });
       const blocks = await tx.spaceBlock.findMany({ where: { ...where, status: 'ACTIVE' }, select, take: 5001 });
       if (reservations.length > 5000 || blocks.length > 5000) throw new AuthError('TIMETABLE_LIMIT_EXCEEDED', 503);
-      const bySpace = new Map<string, { startAt: Date; endAt: Date; kind: 'RESERVED' | 'BLOCKED' }[]>();
-      for (const [rows, kind] of [[reservations, 'RESERVED'], [blocks, 'BLOCKED']] as const) {
-        for (const row of rows) bySpace.set(row.spaceId, [...(bySpace.get(row.spaceId) ?? []), { startAt: row.startAt, endAt: row.endAt, kind }]);
+      const bySpace = new Map<string, BusyRecord[]>();
+      const spaceTypes = new Map(scanned.map(row => [row.id, row.type]));
+      for (const row of reservations) {
+        const detailAccess = input.detailLinks ? reservationAccess(initial.id, {
+          organizerId: row.organizerId!, visibility: row.visibility!, spaceType: spaceTypes.get(row.spaceId)!, participants: row.participants ?? []
+        }) : undefined;
+        const busy: BusyRecord = { startAt: row.startAt, endAt: row.endAt, kind: 'RESERVED',
+          ...(detailAccess ? { detailAccess, ...(detailAccess !== 'NONE' ? { reservationId: row.id } : {}) } : {}) };
+        bySpace.set(row.spaceId, [...(bySpace.get(row.spaceId) ?? []), busy]);
+      }
+      for (const row of blocks) {
+        bySpace.set(row.spaceId, [...(bySpace.get(row.spaceId) ?? []), { startAt: row.startAt, endAt: row.endAt, kind: 'BLOCKED' }]);
       }
       const items = scanned.map(row => {
         const snapshot: OperatingSnapshot = { active: true, building: layer(parent), floor: layer(floorPolicy.get(row.floorId)), space: layer(spacePolicy.get(row.id)) };

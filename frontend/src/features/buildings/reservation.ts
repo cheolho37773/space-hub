@@ -1,7 +1,7 @@
 import { AuthError, authResponse, type AuthTransport } from '../auth/session.ts';
 import { dayStart, type TimetableRow, type TimeRange } from './timetable.ts';
 
-export type ReservationInput = { title: string; description?: string; startAt: string; endAt: string };
+export type ReservationInput = { title: string; description?: string; startAt: string; endAt: string; publicSummary?: boolean };
 export type ReservationResult = TimeRange & { reservationId: string; spaceId: string; status: 'CONFIRMED'; version: number; warnings: 'ORGANIZER_TIME_OVERLAP'[]; replayed: boolean };
 export const addDays = (date: string, count: number) => new Date(Date.parse(date + 'T00:00:00Z') + count * 86400000).toISOString().slice(0, 10);
 export const atMinute = (date: string, minute: number) => new Date(dayStart(date) + minute * 60000).toISOString();

@@ -36,3 +36,7 @@ PLAN-043 v1.1 승인. F24는 실제 PostgreSQL 조회와 합성 점유 검증까
 최소 Reservation/SpaceBlock 모델은 시간·상태·공간/회원 FK·version/timestamp만 보유한다. 예약/차단의 실제 생성·충돌 무결성·참석자/Outbox는 이번 범위가 아니다. runtime은 새 두 테이블 SELECT만 가능하다.
 
 Space 삭제는 두 테이블을 CASCADE 삭제하며 건물/층 삭제는 기존 연결을 통해 전파된다. 회원 원본은 보존한다. F20 deletion-preview의 reservations/spaceBlocks에 취소/해제를 포함한 전체 건수를 넣고 id/version/status/시간/updatedAt을 snapshot digest에 넣는다. 같은 건수라도 내용 변경 시 기존 확인 토큰을 거부한다. 자세한 내용은 F20 계약의 F24 확장 절을 따른다.
+
+## F26 opt-in 확장
+
+2026-12-06 PLAN-046 승인으로 `detailLinks=1`일 때만 권한별 예약 참조를 제공한다. 생략 시 위 DTO를 유지한다. 상세 접근·식별자 생략·커서 범위는 [F26 계약](F26-reservation-details-api.md)을 따른다. 실제 상세는 별도 API에서 현재 권한을 재검사하며 시간표에는 제목·이름·명단·설명이 없다.

@@ -1,3 +1,4 @@
+import { ReservationDetailDialog } from './ReservationDetail.tsx';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router';
 import { useAuth } from '../auth/AuthProvider.tsx';
@@ -29,6 +30,7 @@ export function TimetablePage() {
   const [page, setPage] = useState<SearchPage | null>(null);
   const [selected, setSelected] = useState<DiscoverySpace | null>(null);
   const [reservation, setReservation] = useState<{ space: DiscoverySpace; date: string; minute: number; trigger: HTMLButtonElement } | null>(null);
+  const [reservationDetail, setReservationDetail] = useState<{ id: string; trigger: HTMLButtonElement; scope: string } | null>(null);
   const [success, setSuccess] = useState('');
   const reservationFallback = useRef<HTMLHeadingElement | null>(null);
   const detailTrigger = useRef<HTMLButtonElement | null>(null);
@@ -41,10 +43,11 @@ export function TimetablePage() {
   const request = useRef<AbortController | null>(null);
   const metadataRequest = useRef<AbortController | null>(null);
   const allowed = canReadBuildings(session.auth) && !session.logoutUncertain;
-  const identity = `${session.auth?.user?.id}:${session.auth?.access}:${session.auth?.user?.role}:${allowed}`;
+  const identity = `${session.auth?.user?.id}:${session.auth?.access}:${session.auth?.user?.role}:${session.auth?.csrfToken}:${allowed}`;
   const reservationIdentity = `${identity}:${session.auth?.csrfToken}`;
-  useEffect(() => { setReservation(null); setSuccess(''); }, [reservationIdentity]);
+  useEffect(() => { setReservation(null); setReservationDetail(null); setSuccess(''); }, [reservationIdentity]);
   const queryKey = params.toString();
+  const reservationDetailScope = `${reservationIdentity}:${queryKey}`;
   const applied = params.get('search') === '1';
   useEffect(() => { scrollMemory.current = null; }, [identity]);
   function cacheKey(source: URLSearchParams) {
@@ -100,7 +103,7 @@ export function TimetablePage() {
   }, [buildingId, identity, revision]);
   useEffect(() => {
     setFields(filtersFrom(new URLSearchParams(queryKey)));
-    setSelected(null); setPage(null); setError('');
+    setSelected(null); setReservationDetail(null); setPage(null); setError('');
     request.current?.abort();
     if (!allowed || !buildingId || !applied) { setBusy(false); return; }
     void search(false, new URLSearchParams(queryKey));
@@ -116,9 +119,10 @@ export function TimetablePage() {
     setBusy(true); setError(''); setSelected(null);
     if (!more) setPage(null);
     const query = timetableParams(filtersFrom(source));
+    query.set('detailLinks', '1');
     if (more && page?.nextCursor) query.set('cursor', page.nextCursor);
     try {
-      const result = parseTimetable(await discoveryRequest(`/api/buildings/${buildingId}/timetable?${query}`, run.signal), buildingId);
+      const result = parseTimetable(await discoveryRequest(`/api/buildings/${buildingId}/timetable?${query}`, run.signal), buildingId, true);
       if (!run.signal.aborted) {
         resultKey.current = cacheKey(source);
         setPage(previous => ({ ...result, items: more ? [...(previous?.items ?? []), ...result.items] : result.items }));
@@ -203,11 +207,20 @@ export function TimetablePage() {
     <div className="discovery-status" role="status" aria-live="polite">{busy ? '시간표 조회 중…' : page ? `${page.date} · ${page.items.length}개 공간 · 한국 시간` : !error ? '조건을 선택하고 시간표를 조회해 주세요.' : ''}</div>
     {success && <p className="panel" role="status">{success}</p>}
     {error && <div className="panel" role="alert"><p>{error}</p><Button onClick={() => void search()}>다시 조회</Button></div>}
-    {page && !busy && <>
+    {page && resultKey.current === cacheKey(params) && !busy && <>
       <p className="auth-help">마지막 조회: <time dateTime={page.asOf}>{new Date(page.asOf).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })}</time> · 조회 이후 점유는 달라질 수 있습니다.</p>
-      {page.items.length ? <TimetableGrid page={page} queryKey={resultKey.current} scrollNode={scrollNode} scrollMemory={scrollMemory} onReserve={(space, minute, trigger) => setReservation({ space, date: page.date, minute, trigger })} onSpace={(space, trigger) => { detailTrigger.current = trigger; setSelected(space); }} /> : <div className="panel"><p>조건에 맞는 운영 중 공간이 없습니다. 필터를 줄이거나 다른 건물을 선택해 주세요.</p></div>}
+      {page.items.length ? <TimetableGrid page={page} queryKey={resultKey.current} scrollNode={scrollNode} scrollMemory={scrollMemory} onReservation={(id, trigger) => { setSelected(null); setReservationDetail({ id, trigger, scope: reservationDetailScope }); }} onReserve={(space, minute, trigger) => setReservation({ space, date: page.date, minute, trigger })} onSpace={(space, trigger) => { detailTrigger.current = trigger; setSelected(space); }} /> : <div className="panel"><p>조건에 맞는 운영 중 공간이 없습니다. 필터를 줄이거나 다른 건물을 선택해 주세요.</p></div>}
       {page.nextCursor && <Button disabled={busy} onClick={() => void search(true)}>다음 공간 더 보기</Button>}
     </>}
+    {reservationDetail?.scope === reservationDetailScope && <ReservationDetailDialog
+      key={reservationIdentity + reservationDetail.id}
+      reservationId={reservationDetail.id} returnFocus={reservationDetail.trigger} fallbackFocus={reservationFallback.current}
+      onClose={() => setReservationDetail(null)}
+      onUnavailable={() => setPage(previous => previous && ({ ...previous, items: previous.items.map(row => ({
+        ...row, busyIntervals: row.busyIntervals.map(range => range.reservationId === reservationDetail.id
+          ? { startAt: range.startAt, endAt: range.endAt, kind: 'RESERVED', detailAccess: 'NONE' } : range),
+      })) }))}
+    />}
     {reservation && <ReservationDialog key={reservationIdentity + reservation.space.id}
       space={reservation.space} initialDate={reservation.date} initialMinute={reservation.minute} returnFocus={reservation.trigger} fallbackFocus={reservationFallback.current}
       onClose={() => setReservation(null)} onRefresh={() => { void search(); }}

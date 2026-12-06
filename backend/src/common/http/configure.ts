@@ -35,6 +35,7 @@ export function configureHttp(app: NestExpressApplication, sink: LogSink = jsonL
     response.setHeader('X-Request-ID', requestId);
     const privatePrefixes = [
       '/api/spaces',
+      '/api/reservations',
       '/api/amenities',
       '/api/buildings',
       '/api/admin/buildings',
