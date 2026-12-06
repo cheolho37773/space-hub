@@ -1,0 +1,135 @@
+import { useEffect, useId, useRef, useState } from 'react';
+import { Link, useParams } from 'react-router';
+import { useAuth } from '../auth/AuthProvider.tsx';
+import { AuthError } from '../auth/session.ts';
+import { Button } from '../../shared/ui/Button.tsx';
+import { canReadBuildings } from './buildings.ts';
+import { spaceTypes } from './spaces.ts';
+import { detailDateTime, detailMessage, ReservationDetailRequest, type ReservationDetail } from './reservation-detail.ts';
+
+export function ReservationDetailContent({ detail }: { detail: ReservationDetail }) {
+  return <div className="reservation-detail-content">
+    <h3>{detail.title || '제목 없음'}</h3>
+    <p className="reservation-detail-status">{detail.status === 'CONFIRMED' ? '확정된 예약' : '취소된 예약'}</p>
+    <dl>
+      <div><dt>공간</dt><dd>{detail.space.name} · {spaceTypes[detail.space.type]}</dd></div>
+      <div><dt>위치</dt><dd>{detail.space.buildingName} · {detail.space.floorName}</dd></div>
+      <div><dt>시작</dt><dd><time dateTime={detail.startAt}>{detailDateTime(detail.startAt)}</time></dd></div>
+      <div><dt>종료</dt><dd><time dateTime={detail.endAt}>{detailDateTime(detail.endAt)}</time></dd></div>
+      <div><dt>예약자</dt><dd>{detail.organizer.name}</dd></div>
+    </dl>
+    <p className="auth-help">한국 시간 · Asia/Seoul</p>
+    {detail.access === 'SUMMARY' ? <p className="panel" role="note">제목과 예약자 이름만 공개됩니다. 설명과 참석자 명단은 예약자와 회원 참석자만 볼 수 있습니다.</p> : <>
+      <section><h4>설명</h4><p className="reservation-detail-description">{detail.description || '등록된 설명이 없습니다.'}</p></section>
+      <section><h4>참석자</h4>{detail.participants.length ? <ul>{detail.participants.map((person, index) => <li key={index}>{person.name}</li>)}</ul> : <p>등록된 회원 참석자가 없습니다.</p>}</section>
+    </>}
+  </div>;
+}
+
+type State = { scope: string; detail: ReservationDetail | null; error: string; busy: boolean };
+export function ReservationDetailReader({ reservationId, onUnavailable }: { reservationId: string; onUnavailable?: () => void }) {
+  const session = useAuth();
+  const allowed = session.ready && !session.busy && !session.logoutUncertain && canReadBuildings(session.auth);
+  const scope = `${session.auth?.user?.id}:${session.auth?.access}:${session.auth?.user?.role}:${session.auth?.csrfToken}:${allowed}:${reservationId}`;
+  const [state, setState] = useState<State>({ scope: '', detail: null, error: '', busy: true });
+  const [revision, setRevision] = useState(0);
+  const unavailable = useRef(onUnavailable);
+  unavailable.current = onUnavailable;
+
+  useEffect(() => {
+    if (!allowed) return;
+    const request = new ReservationDetailRequest();
+    let alive = true;
+    async function load() {
+      setState(previous => ({ scope, detail: previous.scope === scope ? previous.detail : null, error: '', busy: true }));
+      try {
+        const detail = await request.load(reservationId);
+        if (alive && detail) setState({ scope, detail, error: '', busy: false });
+      } catch (error) {
+        if (!alive) return;
+        setState({ scope, detail: null, error: detailMessage(error), busy: false });
+        if (error instanceof AuthError && [401, 403, 404].includes(error.status)) unavailable.current?.();
+        if (error instanceof AuthError && [401, 403].includes(error.status)) await session.controller.refresh(true);
+      }
+    }
+    const focus = () => { if (document.visibilityState === 'visible') void load(); };
+    void load();
+    window.addEventListener('focus', focus);
+    document.addEventListener('visibilitychange', focus);
+    return () => {
+      alive = false;
+      request.cancel();
+      window.removeEventListener('focus', focus);
+      document.removeEventListener('visibilitychange', focus);
+    };
+  }, [scope, revision, session.controller]);
+
+  if (!allowed) return <p role="status">승인된 회원으로 로그인한 뒤 예약 상세를 확인해 주세요.</p>;
+  const current = state.scope === scope ? state : { detail: null, error: '', busy: true };
+  return <div className="reservation-detail-reader" aria-busy={current.busy}>
+    <p className="reservation-detail-loading" role="status">{current.busy ? '예약 상세 확인 중…' : ''}</p>
+    {current.error && <div role="alert"><p>{current.error}</p><Button onClick={() => setRevision(value => value + 1)}>상세 다시 조회</Button></div>}
+    {current.detail && <ReservationDetailContent detail={current.detail} />}
+  </div>;
+}
+
+type DialogProps = {
+  reservationId: string;
+  returnFocus: HTMLElement | null;
+  fallbackFocus: HTMLElement | null;
+  onClose: () => void;
+  onUnavailable: () => void;
+};
+export function ReservationDetailDialog({ reservationId, returnFocus, fallbackFocus, onClose, onUnavailable }: DialogProps) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
+  const id = useId();
+  useEffect(() => {
+    const node = dialog.current!;
+    const rootOverflow = document.documentElement.style.overflow;
+    const bodyOverflow = document.body.style.overflow;
+    node.showModal();
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+    closeButton.current?.focus({ preventScroll: true });
+    return () => {
+      node.close();
+      document.documentElement.style.overflow = rootOverflow;
+      document.body.style.overflow = bodyOverflow;
+      (returnFocus?.isConnected ? returnFocus : fallbackFocus)?.focus({ preventScroll: true });
+    };
+  }, [returnFocus, fallbackFocus]);
+
+  return <dialog ref={dialog} className="space-detail-dialog reservation-detail-dialog" aria-labelledby={`${id}-title`}
+    onCancel={event => { event.preventDefault(); onClose(); }}
+    onKeyDown={event => {
+      if (event.key !== 'Tab' || event.ctrlKey || event.altKey || event.metaKey) return;
+      const nodes = [...event.currentTarget.querySelectorAll<HTMLElement>('button, [href], [tabindex]')]
+        .filter(node => node.tabIndex >= 0 && !node.matches(':disabled') && node.getClientRects().length > 0);
+      const index = nodes.indexOf(document.activeElement as HTMLElement);
+      if (index < 0 || event.shiftKey && index === 0 || !event.shiftKey && index === nodes.length - 1) {
+        event.preventDefault();
+        (event.shiftKey ? nodes.at(-1) : nodes[0])?.focus();
+      }
+    }}>
+    <div className="space-detail-dialog__layout">
+      <header className="space-detail-dialog__header">
+        <h2 id={`${id}-title`}>예약 상세</h2>
+        <button ref={closeButton} className="button button--secondary" type="button" onClick={onClose}>상세 닫기</button>
+      </header>
+      <div className="space-detail-dialog__body">
+        <ReservationDetailReader reservationId={reservationId} onUnavailable={onUnavailable} />
+        <Link to={`/reservations/${reservationId}`}>예약 상세 페이지 열기</Link>
+      </div>
+    </div>
+  </dialog>;
+}
+
+export function ReservationDetailPage() {
+  const { reservationId = '' } = useParams();
+  return <section className="page reservation-detail-page">
+    <h1>예약 상세</h1>
+    <div className="panel"><ReservationDetailReader reservationId={reservationId} /></div>
+    <Link to="/timetable">시간표로 이동</Link>
+  </section>;
+}

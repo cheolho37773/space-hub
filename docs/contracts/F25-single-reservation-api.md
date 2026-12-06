@@ -27,3 +27,7 @@
 ## 삭제 계약 확장
 
 기존 삭제 impact counts에 reservationParticipants, spaceOccupancies, reservationChanges, outboxEvents를 추가한다(비음수 정수). 기존 reservations·spaceBlocks 포함 모든 값은 실제 행 수. 예약 생성 이후 stale preview를 거절하고 cascade로 같은 대상 종속 자료만 지운다. 세션 종속 멱등 결과는 삭제된 예약 FK를 NULL로 바꾸며 다음 재시도410. 세션/회원 원본을 부모 공간 삭제로 제거하지 않는다. 프론트의 strict parser와 QA fixture를 함께 갱신한다.
+
+## F26 공개 의도 확장
+
+2026-12-06 PLAN-046 승인으로 optional boolean `publicSummary`만 생성 요청에 추가한다. 안내 후 true를 보낸 새 일반 회의실 요청만 PUBLIC이며 상담실·생략/false·기존 데이터는 PRIVATE다. 생략/false는 저장된 기존 F25 fingerprint를 유지하고 true만 구분한다. 상세/시간표의 새 opt-in 참조와 권한별 필드는 [F26 계약](F26-reservation-details-api.md)을 따른다. 기존 생성 응답·기본 현황 DTO는 그대로다.

@@ -45,7 +45,7 @@ export function ReservationDialog({ space, initialDate, initialMinute, returnFoc
   const nextDay = minute + duration >= 1440;
   const start = dayStart(date) + minute * 60000;
   const durations = [30, 60, 90, 120].filter(value => operatingCovers(rows, start, start + value * 60000));
-  const input = { title, ...(description ? { description } : {}), startAt: atMinute(date, minute), endAt: atMinute(date, minute + duration) };
+  const input = { ...(space.type === 'MEETING_ROOM' ? { publicSummary: true } : {}), title, ...(description ? { description } : {}), startAt: atMinute(date, minute), endAt: atMinute(date, minute + duration) };
   const replay = uncertain && request.current.matches(space.id, input);
   const starts = Array.from({ length: 48 }, (_, i) => i * 30).filter(value => {
     const time = dayStart(date) + value * 60000;
@@ -164,6 +164,7 @@ export function ReservationDialog({ space, initialDate, initialMinute, returnFoc
         </div>}
         <form className="auth-form" noValidate={replay} onSubmit={submit} aria-label="단건 예약 생성">
           <fieldset disabled={busy} className="reservation-fields">
+            {space.type === 'MEETING_ROOM' && <p className="auth-help" role="note">일반 회의실 예약의 제목과 예약자 이름은 승인된 모든 회원에게 공개됩니다. 설명과 참석자 명단은 예약자와 회원 참석자만 볼 수 있습니다.</p>}
             <div className="field"><label htmlFor={`${id}-name`}>예약 제목</label><input ref={titleInput} id={`${id}-name`} required maxLength={100} value={title} onChange={event => setTitle(event.target.value)} aria-invalid={failure?.field === 'title'} aria-describedby={failure?.field === 'title' ? `${id}-error` : undefined} /></div>
             <Input label="예약 날짜" type="date" required min={todaySeoul()} max={addDays(todaySeoul(), 30)} value={date} onChange={event => { if (/^\d{4}-\d{2}-\d{2}$/.test(event.target.value)) setDate(event.target.value); }} />
             <div className="reservation-time-fields" aria-describedby={`${id}-time-help${failure?.field === 'time' ? ` ${id}-error` : ''}`}>

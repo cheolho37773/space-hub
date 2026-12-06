@@ -8,8 +8,8 @@ import { useTimetableSlotHint } from './TimetableSlotHint.tsx';
 const kindNames = { RESERVED: '예약됨', BLOCKED: '이용 제한' };
 const position = (row: TimeRange, date: string) => ({ top: (Date.parse(row.startAt) - dayStart(date)) / 60000, height: (Date.parse(row.endAt) - Date.parse(row.startAt)) / 60000 });
 export type TimetableScrollMemory = { key: string; top: number; left: number };
-type Props = { page: TimetablePage; queryKey: string; scrollNode: { current: HTMLDivElement | null }; scrollMemory: { current: TimetableScrollMemory | null }; onSpace: (space: DiscoverySpace, trigger: HTMLButtonElement) => void; onReserve?: (space: DiscoverySpace, minute: number, trigger: HTMLButtonElement) => void };
-export function TimetableGrid({ page, queryKey, scrollNode, scrollMemory, onSpace, onReserve }: Props) {
+type Props = { page: TimetablePage; queryKey: string; scrollNode: { current: HTMLDivElement | null }; scrollMemory: { current: TimetableScrollMemory | null }; onSpace: (space: DiscoverySpace, trigger: HTMLButtonElement) => void; onReservation?: (id: string, trigger: HTMLButtonElement) => void; onReserve?: (space: DiscoverySpace, minute: number, trigger: HTMLButtonElement) => void };
+export function TimetableGrid({ page, queryKey, scrollNode, scrollMemory, onSpace, onReserve, onReservation }: Props) {
   const scroll = scrollNode;
   const [clock, setClock] = useState(Date.now());
   const [mobileSpace, setMobileSpace] = useState('');
@@ -56,12 +56,20 @@ export function TimetableGrid({ page, queryKey, scrollNode, scrollMemory, onSpac
             {onReserve && freeSlots(row, page.date, clock).map(minute => <button key={minute} type="button" className="timetable-reserve-slot"
               style={{ top: minute }} aria-describedby={slotHint.describedBy(row.space.id, minute)} onFocus={event => { const rect = event.currentTarget.getBoundingClientRect(); slotHint.show(row, minute, rect.left + rect.width / 2, rect.bottom, true, event.currentTarget); }} onBlur={slotHint.dismiss} aria-haspopup="dialog" aria-label={`${row.space.name} ${page.date} ${minuteLabel(minute)} 예약`}
               onClick={event => { slotHint.dismiss(); if (freeSlots(row, page.date, Date.now()).includes(minute)) onReserve(row.space, minute, event.currentTarget); }}><span className="sr-only">{minuteLabel(minute)} 예약</span></button>)}
-            {layoutBusy(row.busyIntervals).map(range => <div key={range.index} role="note" tabIndex={0}
-              className={`timetable-event timetable-event--${range.kind.toLowerCase()}${position(range, page.date).height <= 30 ? ' timetable-event--short' : ''}${position(range, page.date).height < 18 ? ' timetable-event--tiny' : ''}`}
-              title={`${kindNames[range.kind]} ${intervalLabel(range, page.date)}`} aria-label={`${row.space.name} ${kindNames[range.kind]} ${intervalLabel(range, page.date)}`}
-              style={{ ...position(range, page.date), left: `calc(${range.lane / range.lanes * 100}% + 4px)`, width: `calc(${100 / range.lanes}% - 8px)` }}>
-              <strong>{kindNames[range.kind]}</strong><span>{intervalLabel(range, page.date)}</span>
-            </div>)}
+            {layoutBusy(row.busyIntervals).map(range => {
+              const readable = range.kind === 'RESERVED' && range.reservationId && onReservation
+                && (range.detailAccess === 'FULL' || range.detailAccess === 'SUMMARY');
+              const props = {
+                className: `timetable-event timetable-event--${range.kind.toLowerCase()}${position(range, page.date).height <= 30 ? ' timetable-event--short' : ''}${position(range, page.date).height < 18 ? ' timetable-event--tiny' : ''}`,
+                title: `${kindNames[range.kind]} ${intervalLabel(range, page.date)}`,
+                'aria-label': `${row.space.name} ${kindNames[range.kind]} ${intervalLabel(range, page.date)}${readable ? ' 예약 상세 보기' : ''}`,
+                style: { ...position(range, page.date), left: `calc(${range.lane / range.lanes * 100}% + 4px)`, width: `calc(${100 / range.lanes}% - 8px)` },
+              };
+              const content = <><strong>{kindNames[range.kind]}</strong><span>{intervalLabel(range, page.date)}</span></>;
+              return readable ? <button key={range.index} {...props} type="button" aria-haspopup="dialog"
+                onClick={event => { slotHint.dismiss(); onReservation!(range.reservationId!, event.currentTarget); }}>{content}</button>
+                : <div key={range.index} {...props} role="note" tabIndex={0}>{content}</div>;
+            })}
             {today && minute >= 0 && minute < 1440 && <div className="timetable-now" style={{ top: minute }} aria-label="현재 시각" />}
           </div></td>)}
         </tr></tbody>
@@ -71,7 +79,9 @@ export function TimetableGrid({ page, queryKey, scrollNode, scrollMemory, onSpac
     <div className="timetable-mobile">
       <div className="field"><label htmlFor="timetable-mobile-space">공간 선택</label><select id="timetable-mobile-space" value={row?.space.id ?? ''} onChange={event => setMobileSpace(event.target.value)}>{page.items.map(row => <option key={row.space.id} value={row.space.id}>{row.space.floorName} · {row.space.name}</option>)}</select></div>
       {row && <article className="auth-card timetable-mobile-card"><button type="button" className="button button--secondary" aria-haspopup="dialog" onClick={event => open(event, row.space)}>{row.space.name} 상세 보기</button>
-        <h3>예약·이용 제한</h3>{row.busyIntervals.length ? <ul>{row.busyIntervals.map((range, i) => <li key={i}>{kindNames[range.kind]} · {intervalLabel(range, page.date)}</li>)}</ul> : <p>등록된 점유가 없습니다.</p>}
+        <h3>예약·이용 제한</h3>{row.busyIntervals.length ? <ul>{row.busyIntervals.map((range, i) => <li key={i}>{range.reservationId && onReservation && (range.detailAccess === 'FULL' || range.detailAccess === 'SUMMARY')
+          ? <button type="button" className="button button--secondary timetable-mobile-detail" aria-haspopup="dialog" onClick={event => { slotHint.dismiss(); onReservation(range.reservationId!, event.currentTarget); }}>{kindNames[range.kind]} · {intervalLabel(range, page.date)} · 상세 보기</button>
+          : <>{kindNames[range.kind]} · {intervalLabel(range, page.date)}</>}</li>)}</ul> : <p>등록된 점유가 없습니다.</p>}
         <h3>미점유 구간</h3>{row.unoccupiedIntervals.length ? <ul>{row.unoccupiedIntervals.map((range, i) => <li key={i}>{intervalLabel(range, page.date)}</li>)}</ul> : <p>운영 시간 내 미점유 구간이 없습니다.</p>}
         {onReserve && <div className="timetable-mobile-reserve"><h3>이 시간 예약</h3>{freeSlots(row, page.date, clock).map(minute => <button key={minute} type="button" className="button button--secondary" aria-haspopup="dialog" onClick={event => { if (freeSlots(row, page.date, Date.now()).includes(minute)) onReserve(row.space, minute, event.currentTarget); }}>{minuteLabel(minute)} 이 시간 예약</button>)}</div>}
         <h3>운영 시간 외</h3><ul>{outsideRanges(row.operatingIntervals, page.date).map((range, i) => <li key={i}>{intervalLabel(range, page.date)}</li>)}</ul>

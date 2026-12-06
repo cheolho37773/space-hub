@@ -1,7 +1,7 @@
 import { parseSpace, responseObject } from './spaces.ts';
 import { discoveryParams, type DiscoveryFilters, type DiscoverySpace } from './discovery.ts';
 export type TimeRange = { startAt: string; endAt: string };
-export type BusyRange = TimeRange & { kind: 'RESERVED' | 'BLOCKED' };
+export type BusyRange = TimeRange & { kind: 'RESERVED' | 'BLOCKED'; detailAccess?: 'FULL' | 'SUMMARY' | 'NONE'; reservationId?: string };
 export type TimetableRow = { space: DiscoverySpace; operatingIntervals: TimeRange[]; busyIntervals: BusyRange[]; unoccupiedIntervals: TimeRange[] };
 export type TimetablePage = { date: string; timeZone: 'Asia/Seoul'; asOf: string; items: TimetableRow[]; nextCursor: string | null };
 const exact = (row: Record<string, unknown>, keys: string[]) => Object.keys(row).length === keys.length && Object.keys(row).every(key => keys.includes(key));
@@ -13,7 +13,7 @@ export function timeLabel(value: string, date: string) {
   return d.toLocaleTimeString('ko-KR', { timeZone: 'Asia/Seoul', hour12: false, hour: '2-digit', minute: '2-digit', ...(d.getUTCSeconds() ? { second: '2-digit' } : {}) });
 }
 export const intervalLabel = (row: TimeRange, date: string) => `${timeLabel(row.startAt, date)}~${timeLabel(row.endAt, date)}`;
-export function parseTimetable(value: unknown, buildingId: string): TimetablePage {
+export function parseTimetable(value: unknown, buildingId: string, detailLinks = false): TimetablePage {
   const body = responseObject(value);
   if (!exact(body, ['date', 'timeZone', 'asOf', 'items', 'nextCursor']) || typeof body.date !== 'string'
     || !/^\d{4}-\d{2}-\d{2}$/.test(body.date) || body.date.startsWith('0000-') || !Number.isFinite(Date.parse(body.date)) || new Date(body.date).toISOString().slice(0, 10) !== body.date
@@ -25,11 +25,17 @@ export function parseTimetable(value: unknown, buildingId: string): TimetablePag
     if (!Array.isArray(value) || value.length > 10001) throw new Error('Invalid intervals');
     return value.map(value => {
       const row = responseObject(value);
-      if (!exact(row, ['startAt', 'endAt', ...(busy ? ['kind'] : [])]) || typeof row.startAt !== 'string' || typeof row.endAt !== 'string'
+      const linked = busy && detailLinks && row.kind === 'RESERVED';
+      const readable = linked && ['FULL', 'SUMMARY'].includes(String(row.detailAccess));
+      if (linked && (!['FULL', 'SUMMARY', 'NONE'].includes(String(row.detailAccess))
+        || readable && (typeof row.reservationId !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(row.reservationId)))) throw new Error('Invalid detail reference');
+      if (!exact(row, ['startAt', 'endAt', ...(busy ? ['kind'] : []), ...(linked ? ['detailAccess'] : []), ...(readable ? ['reservationId'] : [])]) || typeof row.startAt !== 'string' || typeof row.endAt !== 'string'
         || !Number.isFinite(Date.parse(row.startAt)) || !Number.isFinite(Date.parse(row.endAt))
         || Date.parse(row.startAt) < dayStart(date) || Date.parse(row.endAt) > dayStart(date) + 86400000
         || Date.parse(row.startAt) >= Date.parse(row.endAt) || busy && !['RESERVED', 'BLOCKED'].includes(String(row.kind))) throw new Error('Invalid interval');
-      return { startAt: row.startAt, endAt: row.endAt, ...(busy ? { kind: row.kind as BusyRange['kind'] } : {}) };
+      return { startAt: row.startAt, endAt: row.endAt, ...(busy ? { kind: row.kind as BusyRange['kind'] } : {}),
+        ...(linked ? { detailAccess: row.detailAccess as BusyRange['detailAccess'] } : {}),
+        ...(readable ? { reservationId: row.reservationId as string } : {}) };
     });
   }
   const items = body.items.map(value => {

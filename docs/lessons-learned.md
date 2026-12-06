@@ -412,3 +412,15 @@ UPDATE 성공을 트랜잭션 성공으로 가정하지 않는다. 실패 지점
 현행 실행 기준은 [팀 가이드 8.1](agent-teams-guide.md#81-효율-운영-규칙), 사용량은 [로컬 메타데이터 정책](13-local-usage-metadata-policy.md)을 따른다. 과거 분석의 모델 하향·역할 경계 예외·검증 러너 교체·자동 새 채팅 등 미승인 구조 제안은 실행 권한으로 사용하지 않는다. 원본 근거는 [F03 QA](../qa/reports/F03/runs.md)·[F03 계획](plans/PLAN-003-F03-frontend-foundation.md) 및 F05/F06/F07/F15 기록에 남겼다.
 
 2026-12-05 문서 정리로 중복 효율 분석 문서를 삭제하고 이 요약으로 통합했다. 승인·소유권·QA 한도·보안 기준은 완화하지 않는다.
+
+## F26-TYPE-01 — 권한별 Prisma select는 반환 타입을 분리한다
+
+backend build1은 never-return 화살표의 nullable narrowing과 조건부 select의 payload 추론에서 실패했다. 명시적인 never-return 함수 선언과 FULL 전용 별도 select로 수정한 build2가 통과했다. [backend 근거](../backend/docs/f26-verification.md). 권한 분기를 타입 단언으로 덮지 않고 SUMMARY가 민감 필드를 조회하지 않는 경계도 검사한다.
+
+frontend 최종 편집은 frontend cwd에 frontend/ 접두를 다시 붙여 첫 명령이 변경 전에 실패했다. 절대 root를 정한 두 번째 편집과 최종 build가 통과했다. [frontend 근거](../frontend/docs/f26-verification.md). F06의 기존 cwd·의존 명령 분리 규칙을 재사용하며 새 실행 예산으로 초기화하지 않는다.
+
+## F26-QA-READY-01 — 준비 상태는 실제 인증·URL·탐색 경계로 판정한다
+
+실제 API1의 정지 계정 기대403은 기존 인증401 SESSION_INVALID와 달랐다. 상태 변경의 authVersion trigger와 authenticate 경로를 대조한 뒤 실패/미도달 항목만 API2로 통과했다. 브라우저1은 시간표 URL의 search=1 누락, 브라우저2는 직접 링크 클릭 직후 기존 dialog의 공통 content를 준비 완료로 오인했다. 실제 applied guard 및 목적지 pathname/정적 title을 대기한 브라우저3에서 남은 항목만 통과했다. [원본 회차](../qa/reports/F26/runs.md). 기존 인증/탐색 교훈을 재사용하고 성공 범위·회차를 초기화하지 않는다.
+
+QA 소스 포맷 준비의 내부 API 가정은2회 실패 후 지원되는 printer로3회차에 끝났다. 새 실행 도구를 만들지 말고 검증된 공개 도구·기존 스타일로 작성한다. 통과한 실행을 관측 라벨 수정만을 위해 반복하지 않는다.

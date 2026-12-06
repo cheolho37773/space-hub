@@ -19,7 +19,7 @@ import { openF22Database } from './f22-fixture-support.mjs';
 const UUID = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
 const ORIGIN = 'http://127.0.0.1:43122';
 
-export async function createOperatingFixture({ floorExceptions = false, discovery = false, timetable = false, reservations = false, port = 43121 } = {}) {
+export async function createOperatingFixture({ floorExceptions = false, discovery = false, timetable = false, reservations = false, reservationDetails = false, port = 43121 } = {}) {
   const client = await openF22Database();
   const namespace = 'f22-' + randomUUID();
   const directory = join(BACKEND, '.cache/F22', namespace);
@@ -246,6 +246,10 @@ export async function createOperatingFixture({ floorExceptions = false, discover
     roles.noMfa = await createSession(admin, 'noMfa');
     roles.recovery = await createSession(admin, 'recovery');
     roles.expired = await createSession(admin, 'expired');
+    if (reservationDetails) {
+      roles.attendee = await createSession(await createUser('attendee', 'ACTIVE', 'MEMBER'));
+      roles.outsider = await createSession(await createUser('outsider', 'ACTIVE', 'MEMBER'));
+    }
     roles.member = await createSession(await createUser('member', 'ACTIVE', 'MEMBER'));
     roles.pending = await createSession(await createUser('pending', 'PENDING', 'MEMBER'));
     roles.suspended = await createSession(await createUser('suspended', 'SUSPENDED', 'MEMBER'));
@@ -256,8 +260,17 @@ export async function createOperatingFixture({ floorExceptions = false, discover
       .overrideProvider(GoogleAuthService).useValue({})
       .overrideProvider(PhotoStorageService).useValue({ cleanupBatch: async () => {} }).compile();
     app = module.createNestApplication({ bodyParser: false, logger: false, forceCloseConnections: true });
-    app.use((request, response, next) => {
+    app.use(async (request, response, next) => {
       const path = new URL(request.url, baseUrl).pathname;
+      if (reservationDetails && request.method === 'GET' && /^\/api\/reservations\/[^/]+$/.test(path)) {
+        const id = path.split('/').at(-1).toLowerCase();
+        // UUID misses/invalid values exercise the real controller without exposing existing rows.
+        try {
+          const found = UUID.test(id) ? (await client.query('SELECT "spaceId" FROM app.reservations WHERE id=$1', [id])).rows[0] : null;
+          if (found && !owned.spaceIds.includes(found.spaceId)) return response.status(404).end();
+          return next();
+        } catch { return response.status(503).end(); }
+      }
       if (allowed(path, request.method)) next();
       else response.status(404).end();
     });

@@ -1,4 +1,4 @@
-import { createHash, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { Body, Controller, Inject, Injectable, Param, Post, Req, Res } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { Prisma } from '../../generated/prisma/client.js';
@@ -8,7 +8,7 @@ import { AuthError } from '../auth/auth-security.js';
 import { reviewUuid } from '../membership-review/review-policy.js';
 import { BuildingService } from '../buildings/building.service.js';
 import { loadOperatingSnapshot } from '../buildings/operating.service.js';
-import { reservationDates, reservationInput, reservationKey, validateReservation } from './reservation-policy.js';
+import { reservationDates, reservationFingerprint, reservationInput, reservationKey, reservationVisibility, validateReservation } from './reservation-policy.js';
 
 type ResultRow = { id: string; spaceId: string; startAt: Date; endAt: Date; version: number };
 function result(row: ResultRow, warnings: string[], replayed: boolean) {
@@ -41,7 +41,7 @@ export class ReservationService {
     const spaceId = reviewUuid(spaceValue);
     const key = reservationKey(request.headers['idempotency-key']);
     const input = reservationInput(value);
-    const fingerprint = createHash('sha256').update(JSON.stringify([spaceId, input.title, input.description, input.startAt.toISOString(), input.endAt.toISOString()])).digest('hex');
+    const fingerprint = reservationFingerprint(spaceId, input);
     try {
       return await this.db.$transaction(async tx => {
         await tx.$executeRaw`SET LOCAL lock_timeout='1500ms'`;
@@ -75,7 +75,9 @@ export class ReservationService {
         }, select: { id: true } });
         const warnings = overlap ? ['ORGANIZER_TIME_OVERLAP'] : [];
         const row = await tx.reservation.create({ data: {
-          id: randomUUID(), spaceId, organizerId: initial.id, ...input, visibility: 'PRIVATE', status: 'CONFIRMED'
+          id: randomUUID(), spaceId, organizerId: initial.id,
+          title: input.title, description: input.description, startAt: input.startAt, endAt: input.endAt,
+          visibility: reservationVisibility(input.publicSummary, space.type), status: 'CONFIRMED'
         } });
         await tx.reservationParticipant.create({ data: { id: randomUUID(), reservationId: row.id, memberId: initial.id } });
         await tx.reservationChange.create({ data: { id: randomUUID(), reservationId: row.id, actorId: initial.id } });

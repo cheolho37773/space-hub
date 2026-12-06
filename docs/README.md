@@ -134,6 +134,8 @@ space-hub는 한 회사의 여러 건물에 있는 회의실·상담실을 예�
 
 - [F24 시간표 API](contracts/F24-daily-timetable-api.md) · [계획](plans/PLAN-043-F24-daily-space-timetable.md)
 
-- [PLAN-044 · F25 단건 예약 생성](plans/PLAN-044-F25-single-reservation.md): 첨부 이미지 참고 팝업·충돌 방지 상세 계획 v1.0, 구현·자동 검증 완료, 사용자 수용 대기.
+- [PLAN-044 · F25 단건 예약 생성](plans/PLAN-044-F25-single-reservation.md): 첨부 이미지 참고 팝업·충돌 방지 상세 계획 v1.0, 구현·자동 검증·사용자 수용 완료(2026-12-06).
 
-- [PLAN-045 · UI12 시간표 칸 안내](plans/PLAN-045-UI12-timetable-slot-hint.md): 날짜·30분 시간·조회 기준 예약 가능 여부, 구현·자동 검증 완료·사용자 수용 대기.
+- [PLAN-045 · UI12 시간표 칸 안내](plans/PLAN-045-UI12-timetable-slot-hint.md): 날짜·30분 시간·조회 기준 예약 가능 여부, 구현·자동 검증·사용자 수용 완료(2026-12-06).
+
+- [PLAN-046 · F26 예약 상세·비공개 열람](plans/PLAN-046-F26-reservation-details.md): A 공개 정책 포함 v1.0 구현·자동 검증 완료, 사용자 수용·push 승인 대기.

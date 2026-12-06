@@ -1,3 +1,4 @@
+import { ReservationDetailPage } from '../features/buildings/ReservationDetail.tsx';
 import { TimetablePage } from '../features/buildings/TimetablePage.tsx';
 import { DiscoveryPage } from '../features/buildings/DiscoveryPage.tsx';
 import { ThemeSwitch } from './ThemeSwitch.tsx';
@@ -35,7 +36,8 @@ function Shell() {
 
   useEffect(
     () => {
-      const name = pathname === '/buildings' ? '건물 안내'
+      const name = matchPath('/reservations/:reservationId', pathname) ? '예약 상세'
+        : pathname === '/buildings' ? '건물 안내'
         : pathname === '/admin/buildings' ? '건물 관리'
         : pathname === '/account' ? '내 계정'
         : pathname === '/privacy' ? '개인정보 안내'
@@ -377,6 +379,7 @@ export function App() {
           <SignupFlowProvider>
             <Routes>
               <Route element={<Shell />}>
+                <Route path="reservations/:reservationId" element={<ReservationDetailPage />} />
                 <Route path="timetable" element={<TimetablePage />} />
                 <Route path="spaces" element={<DiscoveryPage />} />
                 <Route path="buildings" element={<BuildingsPage key="public-buildings" />} />

@@ -1,0 +1,28 @@
+{
+  "attempt": 1,
+  "stage": "current-participation-parent-state-and-account-revocation",
+  "passed": false,
+  "cleanup": true,
+  "observations": [
+    {
+      "name": "FULL-organizer-attendee-and-exact-allowlist",
+      "result": "PASS"
+    },
+    {
+      "name": "PUBLIC-SUMMARY-and-admin-has-no-private-bypass",
+      "result": "PASS"
+    },
+    {
+      "name": "auth-invalid-unknown-parent-and-legacy-status",
+      "result": "PASS"
+    },
+    {
+      "name": "timetable-default-optin-privacy-clipping-cursor-scope",
+      "result": "PASS"
+    }
+  ],
+  "actualApi": true,
+  "sharedDatabase": true,
+  "fixtureLifecycle": "backend owner",
+  "timestamp": "2026-12-06T00:26:03.776Z"
+}
