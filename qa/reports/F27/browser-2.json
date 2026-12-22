@@ -1,0 +1,47 @@
+{
+  "attempt": 2,
+  "passed": false,
+  "stage": "desktop-light-and-mobile-dark-layout",
+  "autoRetries": 0,
+  "syntheticOnly": true,
+  "observations": [
+    {
+      "stage": "keyboard-open-fixed-organizer-permission-notice-debounce",
+      "status": "PASS"
+    },
+    {
+      "stage": "keyboard-select-page-dedupe-cap-remove-focus",
+      "status": "PASS"
+    }
+  ],
+  "realObservations": [],
+  "errors": [],
+  "diagnostics": [
+    {
+      "kind": "stderr"
+    },
+    {
+      "kind": "stderr"
+    },
+    {
+      "kind": "stderr"
+    },
+    {
+      "kind": "stderr"
+    },
+    {
+      "kind": "stderr"
+    },
+    {
+      "kind": "owned-page-state",
+      "path": "/timetable",
+      "rooms": 3,
+      "dialogOpen": true,
+      "pickerPresent": true,
+      "discoveryStatus": "2026-12-23 · 3개 공간 · 한국 시간",
+      "alerts": []
+    }
+  ],
+  "searchRequests": 2,
+  "cleanup": "owned Chrome closed/profile removed by CDP helper"
+}

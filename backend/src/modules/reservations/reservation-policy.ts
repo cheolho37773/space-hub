@@ -1,9 +1,10 @@
+import { memberParticipantIds } from './participant-policy.js';
 import { createHash } from 'node:crypto';
 import { AuthError } from '../auth/auth-security.js';
 import { koreaDate, operatingIntervalAllowed, type OperatingSnapshot } from '../buildings/operating-policy.js';
 
 const DAY = 86400000;
-export type ReservationInput = { title: string; description: string | null; startAt: Date; endAt: Date; publicSummary?: boolean };
+export type ReservationInput = { title: string; description: string | null; startAt: Date; endAt: Date; publicSummary?: boolean; memberParticipantIds?: string[] };
 function invalid(code: string): never {
   throw new AuthError(code, 400);
 }
@@ -23,12 +24,13 @@ function instant(value: unknown): Date {
 export function reservationInput(value: unknown): ReservationInput {
   if (!value || typeof value !== 'object' || Array.isArray(value)) invalid('RESERVATION_INPUT_INVALID');
   const data = value as Record<string, unknown>;
-  if (Object.keys(data).some(key => !['title', 'description', 'startAt', 'endAt', 'publicSummary'].includes(key))) invalid('RESERVATION_INPUT_INVALID');
+  if (Object.keys(data).some(key => !['title', 'description', 'startAt', 'endAt', 'publicSummary', 'memberParticipantIds'].includes(key))) invalid('RESERVATION_INPUT_INVALID');
   if (typeof data.title !== 'string' || !data.title.trim() || data.title.trim().length > 100) invalid('RESERVATION_TITLE_INVALID');
   if (data.description !== undefined && (typeof data.description !== 'string' || data.description.length > 1000)) invalid('RESERVATION_DESCRIPTION_INVALID');
   if (data.publicSummary !== undefined && typeof data.publicSummary !== 'boolean') invalid('RESERVATION_INPUT_INVALID');
   return {
     publicSummary: data.publicSummary === true,
+    memberParticipantIds: memberParticipantIds(data.memberParticipantIds),
     title: data.title.trim(),
     description: typeof data.description === 'string' ? data.description.trim() || null : null,
     startAt: instant(data.startAt),
@@ -46,7 +48,7 @@ export function validateReservation(input: ReservationInput, snapshot: Operating
   const today = Date.parse(koreaDate(now) + 'T00:00:00Z');
   const delta = Date.parse(koreaDate(start) + 'T00:00:00Z') - today;
   if (delta < 0 || delta > 30 * DAY) invalid('RESERVATION_DATE_OUT_OF_RANGE');
-  if (capacity < 1) invalid('RESERVATION_CAPACITY_EXCEEDED');
+  if (capacity < 1 + (input.memberParticipantIds?.length ?? 0)) invalid('RESERVATION_CAPACITY_EXCEEDED');
   if (!operatingIntervalAllowed(snapshot, input.startAt, input.endAt)) invalid('RESERVATION_OUTSIDE_OPERATING_HOURS');
 }
 
@@ -54,6 +56,7 @@ export function reservationFingerprint(spaceId: string, input: ReservationInput)
   const fields: unknown[] = [spaceId, input.title, input.description, input.startAt.toISOString(), input.endAt.toISOString()];
   // Preserve stored F25 fingerprints for legacy/private retries; false and omitted normalize identically.
   if (input.publicSummary === true) fields.push(true);
+  if (input.memberParticipantIds?.length) fields.push({ memberParticipantIds: input.memberParticipantIds });
   return createHash('sha256').update(JSON.stringify(fields)).digest('hex');
 }
 

@@ -6,6 +6,8 @@ import { Input } from '../../shared/ui/Input.tsx';
 import { discoveryRequest, todaySeoul, type DiscoverySpace } from './discovery.ts';
 import { dayStart, intervalLabel, parseTimetable, type TimetableRow } from './timetable.ts';
 import { addDays, atMinute, minuteLabel, operatingCovers, ReservationRequest, reservationMessage, type ReservationResult } from './reservation.ts';
+import { MemberParticipantPicker } from './MemberParticipantPicker.tsx';
+import type { MemberParticipant } from './member-participants.ts';
 import { spaceTypes } from './spaces.ts';
 
 type Props = {
@@ -30,6 +32,7 @@ export function ReservationDialog({ space, initialDate, initialMinute, returnFoc
   const [date, setDate] = useState(initialDate);
   const [minute, setMinute] = useState(initialMinute);
   const [duration, setDuration] = useState(30);
+  const [participants, setParticipants] = useState<MemberParticipant[]>([]);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [rows, setRows] = useState<(TimetableRow | null)[]>([]);
@@ -37,15 +40,15 @@ export function ReservationDialog({ space, initialDate, initialMinute, returnFoc
   const [loadError, setLoadError] = useState('');
   const [revision, setRevision] = useState(0);
   const [busy, setBusy] = useState(false);
-  const [failure, setFailure] = useState<{ field?: 'title' | 'description' | 'time'; message: string } | null>(null);
+  const [failure, setFailure] = useState<{ field?: 'title' | 'description' | 'time' | 'participants'; message: string } | null>(null);
   const [uncertain, setUncertain] = useState(false);
   const [discard, setDiscard] = useState(false);
-  const dirty = Boolean(title || description || date !== initialDate || minute !== initialMinute || duration !== 30);
+  const dirty = Boolean(participants.length || title || description || date !== initialDate || minute !== initialMinute || duration !== 30);
   const nextDate = addDays(date, 1);
   const nextDay = minute + duration >= 1440;
   const start = dayStart(date) + minute * 60000;
   const durations = [30, 60, 90, 120].filter(value => operatingCovers(rows, start, start + value * 60000));
-  const input = { ...(space.type === 'MEETING_ROOM' ? { publicSummary: true } : {}), title, ...(description ? { description } : {}), startAt: atMinute(date, minute), endAt: atMinute(date, minute + duration) };
+  const input = { memberParticipantIds: participants.map(member => member.id), ...(space.type === 'MEETING_ROOM' ? { publicSummary: true } : {}), title, ...(description ? { description } : {}), startAt: atMinute(date, minute), endAt: atMinute(date, minute + duration) };
   const replay = uncertain && request.current.matches(space.id, input);
   const starts = Array.from({ length: 48 }, (_, i) => i * 30).filter(value => {
     const time = dayStart(date) + value * 60000;
@@ -99,6 +102,10 @@ export function ReservationDialog({ space, initialDate, initialMinute, returnFoc
     return () => run.abort();
   }, [date, nextDate, revision, space.id, space.buildingId, space.floorId]);
 
+  useEffect(() => {
+    setParticipants([]);
+  }, [session.auth?.user?.id, session.auth?.csrfToken]);
+
   function close() {
     if (busyRef.current) return;
     if (dirty || uncertain) setDiscard(true);
@@ -108,6 +115,10 @@ export function ReservationDialog({ space, initialDate, initialMinute, returnFoc
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (busyRef.current || !session.auth || !replay && (loading || loadError)) return;
+    if (!replay && participants.length + 1 > space.capacity) {
+      setFailure({ field: 'participants', message: '참석 인원이 공간 정원을 초과했습니다.' });
+      return;
+    }
     if (!title.trim() || title.trim().length > 100) {
       setFailure({ field: 'title', message: '예약 제목을 1~100자로 입력해 주세요.' });
       titleInput.current?.focus();
@@ -179,7 +190,7 @@ export function ReservationDialog({ space, initialDate, initialMinute, returnFoc
             </div>
             <p id={`${id}-time-help`} className="auth-help">한국 시간 · {duration}분 · 30분 단위·최대 2시간{nextDay ? ` · 다음날 ${nextDate} ${minuteLabel(minute + duration)} 종료` : ''}</p>
             <details><summary>설명 추가 · 선택</summary><div className="field"><label htmlFor={`${id}-description`}>예약 설명</label><textarea id={`${id}-description`} maxLength={1000} value={description} onChange={event => setDescription(event.target.value)} aria-describedby={`${id}-privacy${failure?.field === 'description' ? ` ${id}-error` : ''}`} aria-invalid={failure?.field === 'description'} /><p id={`${id}-privacy`} className="auth-help">민감한 상담 내용이나 불필요한 개인정보는 입력하지 마세요.</p></div></details>
-            <p>참석자 · 본인 1명</p>
+            <MemberParticipantPicker selected={participants} onChange={setParticipants} capacity={space.capacity} disabled={busy} />
           </fieldset>
           {failure && <p id={`${id}-error`} role="alert" className="field-error">{failure.message}</p>}
           <Button type="submit" disabled={busy || !replay && (loading || Boolean(loadError))}>{busy ? '예약 중…' : '예약하기'}</Button>

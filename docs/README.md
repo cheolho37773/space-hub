@@ -138,4 +138,5 @@ space-hub는 한 회사의 여러 건물에 있는 회의실·상담실을 예�
 
 - [PLAN-045 · UI12 시간표 칸 안내](plans/PLAN-045-UI12-timetable-slot-hint.md): 날짜·30분 시간·조회 기준 예약 가능 여부, 구현·자동 검증·사용자 수용 완료(2026-12-06).
 
-- [PLAN-046 · F26 예약 상세·비공개 열람](plans/PLAN-046-F26-reservation-details.md): A 공개 정책 포함 v1.0 구현·자동 검증 완료, 사용자 수용·push 승인 대기.
+- [PLAN-046 · F26 예약 상세·비공개 열람](plans/PLAN-046-F26-reservation-details.md): 구현·자동 검증·PR #91 병합, 사용자 수용 완료(2026-12-22).
+- [PLAN-047 · F27 회원 참석자 검색·선택](plans/PLAN-047-F27-member-participants.md): v1.0 구현·자동 검증 완료, 사용자 수용·push 승인 대기.

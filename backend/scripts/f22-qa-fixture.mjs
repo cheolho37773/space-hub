@@ -15,11 +15,12 @@ import { configureHttp } from '../dist/src/common/http/configure.js';
 import { readRuntimeConfig } from '../dist/src/common/config/runtime.js';
 import { BACKEND, loadTargetEnv } from './settings.mjs';
 import { openF22Database } from './f22-fixture-support.mjs';
+import { trackFixtureThrottleKeys } from './f27-raw-query-tracker.mjs';
 
 const UUID = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
 const ORIGIN = 'http://127.0.0.1:43122';
 
-export async function createOperatingFixture({ floorExceptions = false, discovery = false, timetable = false, reservations = false, reservationDetails = false, port = 43121 } = {}) {
+export async function createOperatingFixture({ floorExceptions = false, discovery = false, timetable = false, reservations = false, reservationDetails = false, participantSearch = false, port = 43121 } = {}) {
   const client = await openF22Database();
   const namespace = 'f22-' + randomUUID();
   const directory = join(BACKEND, '.cache/F22', namespace);
@@ -34,6 +35,7 @@ export async function createOperatingFixture({ floorExceptions = false, discover
   const crypto = new MfaCrypto(mfaConfig);
   const owned = { userIds: [], sessionIds: [], buildingIds: [], floorIds: [], spaceIds: [] };
   const users = new Map();
+  const ownedThrottleKeys = new Set();
   const roles = {};
   const targets = {};
   let app;
@@ -67,7 +69,7 @@ export async function createOperatingFixture({ floorExceptions = false, discover
     const credential = await hashPassword(randomBytes(32).toString('base64url'));
     await client.query('BEGIN');
     try {
-      await client.query('INSERT INTO app.users(id,email,name,status,role,"updatedAt") VALUES($1,$2,$3,$4,$5,now())', [id, namespace + '.' + name + '@space-hub.invalid', 'F22 synthetic ' + name, status, role]);
+      await client.query('INSERT INTO app.users(id,email,name,status,role,"updatedAt") VALUES($1,$2,$3,$4,$5,now())', [id, namespace + '.' + name + '@space-hub.invalid', (participantSearch ? namespace + ' ' : 'F22 synthetic ') + name, status, role]);
       await client.query('INSERT INTO app.password_credentials("userId","passwordHash") VALUES($1,$2)', [id, credential]);
       const authVersion = (await client.query('SELECT "authVersion" FROM app.users WHERE id=$1', [id])).rows[0].authVersion;
       const user = { id, authVersion, factorVersion: null };
@@ -115,6 +117,7 @@ export async function createOperatingFixture({ floorExceptions = false, discover
 
   function allowed(path, method) {
     if (preparing && method === 'POST' && path === '/api/admin/buildings') return true;
+    if (participantSearch && method === 'POST' && path === '/api/reservation-participants/search') return true;
     const parts = path.split('/').filter(Boolean);
     if (reservations && parts[0] === 'api' && parts[1] === 'spaces' && owned.spaceIds.includes(parts[2])
       && parts[3] === 'reservations' && parts.length === 4 && method === 'POST') return true;
@@ -208,6 +211,7 @@ export async function createOperatingFixture({ floorExceptions = false, discover
       }
       await client.query('BEGIN');
       try {
+        if (ownedThrottleKeys.size) await client.query('DELETE FROM app.auth_throttles WHERE key=ANY($1::text[])', [[...ownedThrottleKeys]]);
         await client.query('DELETE FROM app.sessions WHERE "userId"=ANY($1::uuid[])', [owned.userIds]);
         await client.query('DELETE FROM app.mfa_factors WHERE "userId"=ANY($1::uuid[])', [owned.userIds]);
         await client.query('DELETE FROM app.password_credentials WHERE "userId"=ANY($1::uuid[])', [owned.userIds]);
@@ -253,12 +257,41 @@ export async function createOperatingFixture({ floorExceptions = false, discover
     roles.member = await createSession(await createUser('member', 'ACTIVE', 'MEMBER'));
     roles.pending = await createSession(await createUser('pending', 'PENDING', 'MEMBER'));
     roles.suspended = await createSession(await createUser('suspended', 'SUSPENDED', 'MEMBER'));
+    if (participantSearch) {
+      for (let index = 0; index < 23; index++) await createUser('search-' + String(index).padStart(2, '0'), 'ACTIVE', 'MEMBER');
+      await client.query('UPDATE app.users SET department=$1 WHERE id=ANY($2::uuid[])', [namespace + ' department %_\\', owned.userIds]);
+    }
     const runtime = readRuntimeConfig({ ...loadTargetEnv('app', 'dev'), DEV_DISABLE_RESOURCE_RATE_LIMIT: 'true' });
     const module = await Test.createTestingModule({ imports: [AppModule.register(runtime, authConfig, mfaConfig, {
       target: 'dev', enabled: false, clientId: '', clientSecret: '', redirectUri: ORIGIN + '/api/auth/google/callback', encryptionKey: ''
     })] })
       .overrideProvider(GoogleAuthService).useValue({})
       .overrideProvider(PhotoStorageService).useValue({ cleanupBatch: async () => {} }).compile();
+    if (participantSearch) {
+      const db = module.get(PrismaService);
+      // Capture actual inserted keys without rebinding interactive transaction queries.
+      trackFixtureThrottleKeys(db, ownedThrottleKeys);
+      const transaction = db.$transaction;
+      db.$transaction = function (...args) {
+        return Reflect.apply(transaction, this, args).catch(error => {
+          const prismaCode = /^P[0-9]{4}$/.test(error?.code ?? '') ? error.code : undefined;
+          const codes = new Set();
+          const inspect = (value, depth = 0) => {
+            if (!value || typeof value !== 'object' || depth > 5) return;
+            for (const [key, item] of Object.entries(value)) {
+              if (['code', 'sqlState', 'sqlstate'].includes(key) && typeof item === 'string' && /^[0-9A-Z]{5}$/.test(item)) codes.add(item);
+              if (['meta', 'cause', 'driverAdapterError', 'originalError'].includes(key)) inspect(item, depth + 1);
+            }
+          };
+          inspect(error);
+          console.error(JSON.stringify({ event: 'F27_FIXTURE_TRANSACTION_DIAGNOSTIC',
+            errorClass: ['PrismaClientKnownRequestError', 'PrismaClientUnknownRequestError', 'AuthError', 'Error'].includes(error?.name) ? error.name : 'OtherError',
+            prismaCode, sqlStates: [...codes], values: 'hidden'
+          }));
+          throw error;
+        });
+      };
+    }
     app = module.createNestApplication({ bodyParser: false, logger: false, forceCloseConnections: true });
     app.use(async (request, response, next) => {
       const path = new URL(request.url, baseUrl).pathname;
@@ -302,7 +335,7 @@ export async function createOperatingFixture({ floorExceptions = false, discover
               if (!['reservation', 'reservationParticipant', 'outboxEvent'].includes(property)) return typeof model === 'function' ? model.bind(target) : model;
               return new Proxy(model, {
                 get(delegate, method) {
-                  if (method !== 'create') return typeof delegate[method] === 'function' ? delegate[method].bind(delegate) : delegate[method];
+                  if (!['create', 'createMany'].includes(method)) return typeof delegate[method] === 'function' ? delegate[method].bind(delegate) : delegate[method];
                   return async args => {
                     if (property === 'reservation') ownedCreation = armed?.spaceId === args.data.spaceId;
                     const stage = property === 'reservationParticipant' ? 'participant' : property === 'outboxEvent' ? 'outbox' : null;
@@ -310,7 +343,7 @@ export async function createOperatingFixture({ floorExceptions = false, discover
                       armed = null;
                       throw new Error('F25_OWNED_TRANSACTION_FAULT');
                     }
-                    return delegate.create(args);
+                    return delegate[method](args);
                   };
                 }
               });
