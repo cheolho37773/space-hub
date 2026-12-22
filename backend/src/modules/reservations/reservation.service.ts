@@ -41,11 +41,13 @@ export class ReservationService {
     const spaceId = reviewUuid(spaceValue);
     const key = reservationKey(request.headers['idempotency-key']);
     const input = reservationInput(value);
+    if (input.memberParticipantIds?.includes(initial.id)) throw new AuthError('RESERVATION_PARTICIPANTS_INVALID', 400);
     const fingerprint = reservationFingerprint(spaceId, input);
     try {
       return await this.db.$transaction(async tx => {
         await tx.$executeRaw`SET LOCAL lock_timeout='1500ms'`;
-        // Actor and session locks serialize keys within the authenticated session.
+        // Match member administration before locking any user, including mutual selections.
+        await tx.$queryRaw`SELECT 1 AS locked FROM pg_advisory_xact_lock(193674,9)`;
         await this.gate.actor(tx, request, initial, false, false);
         const session = await tx.session.findUniqueOrThrow({ where: { tokenHash: initial.tokenHash }, select: { id: true } });
         const previous = await tx.reservationRequest.findUnique({ where: { sessionId_key: { sessionId: session.id, key } }, include: { reservation: true } });
@@ -55,6 +57,12 @@ export class ReservationService {
           await this.gate.actor(tx, request, initial, false, false);
           authorizeBrowser();
           return result(previous.reservation, previous.warnings, true);
+        }
+        for (const id of input.memberParticipantIds ?? []) {
+          const member = (await tx.$queryRaw<{ status: string }[]>`
+            SELECT status FROM app.users WHERE id=${id}::uuid FOR UPDATE
+          `)[0];
+          if (member?.status !== 'ACTIVE') throw new AuthError('RESERVATION_PARTICIPANTS_UNAVAILABLE', 409);
         }
         const scope = await tx.space.findUnique({ where: { id: spaceId }, select: { floorId: true, floor: { select: { buildingId: true } } } });
         if (!scope) throw new AuthError('SPACE_NOT_FOUND', 404);
@@ -79,7 +87,9 @@ export class ReservationService {
           title: input.title, description: input.description, startAt: input.startAt, endAt: input.endAt,
           visibility: reservationVisibility(input.publicSummary, space.type), status: 'CONFIRMED'
         } });
-        await tx.reservationParticipant.create({ data: { id: randomUUID(), reservationId: row.id, memberId: initial.id } });
+        await tx.reservationParticipant.createMany({ data: [initial.id, ...(input.memberParticipantIds ?? [])].map(memberId => ({
+          id: randomUUID(), reservationId: row.id, memberId
+        })) });
         await tx.reservationChange.create({ data: { id: randomUUID(), reservationId: row.id, actorId: initial.id } });
         await tx.outboxEvent.create({ data: { id: randomUUID(), reservationId: row.id } });
         await tx.reservationRequest.create({ data: { id: randomUUID(), sessionId: session.id, key, fingerprint, reservationId: row.id, warnings } });

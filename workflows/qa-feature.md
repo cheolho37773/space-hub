@@ -47,6 +47,10 @@
 
 ## 문제 발생 시
 
+- Prisma 테스트 계측은 interactive transaction의 동적 receiver를 보존한다. root client에 bind하지 말고 설치 구현/연결 없는 receiver 검사로 확인한다([F27 fixture 교훈](../docs/lessons-learned.md#f27-qa-fixture-01-prisma-계측-receiver와-대화형-fixture-수명을-보존)).
+- stdin end를 정리 신호로 쓰는 QA 서버는 시작 전에 PTY 유지·세션 소유자·종료 명령을 확인한다. 종료된 fixture를 임의 재시작해 실행 회차를 우회하지 않는다(같은 교훈 참조).
+- 재사용 브라우저 대역은 현재 DTO의 opt-in 필드, 모바일 진입 버튼, 실제 스크롤 컨테이너와 명시적 테마 전환을 제품 코드와 대조한다([F27 브라우저 교훈](../docs/lessons-learned.md#f27-qa-browser-01-현재-계약반응형-진입실제-스크롤테마를-먼저-대조)).
+
 - 테스트 러너/CI 내부 실패 재시도도 횟수에 포함한다. 기본 자동 재시도는 끈다.
 - 계획된 부하/동시성 시험 내부 반복과 실패 후 재시도는 구분한다.
 - 환경 오류로 프로세스가 시작된 실행도 회차로 센다. 시작되지 않은 권한 거절 등은 제외 사유를 남긴다.

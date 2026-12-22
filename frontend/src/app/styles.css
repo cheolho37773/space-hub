@@ -2210,3 +2210,9 @@ button.timetable-event:hover, button.timetable-event:focus-visible { z-index: 3;
   .reservation-detail-content h3 { font-size: 19px; }
   .reservation-detail-page > .panel { padding: 16px; }
 }
+
+.participant-picker { min-width: 0; }
+.participant-picker__list { list-style: none; padding: 0; display: grid; gap: .5rem; }
+.participant-picker__list li { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .5rem 0; }
+.participant-picker__list span { min-width: 0; overflow-wrap: anywhere; }
+.participant-picker__list button { flex-shrink: 0; }

@@ -36,6 +36,7 @@ export function configureHttp(app: NestExpressApplication, sink: LogSink = jsonL
     const privatePrefixes = [
       '/api/spaces',
       '/api/reservations',
+      '/api/reservation-participants',
       '/api/amenities',
       '/api/buildings',
       '/api/admin/buildings',
@@ -73,6 +74,12 @@ export function configureHttp(app: NestExpressApplication, sink: LogSink = jsonL
     next();
   });
   app.use(helmet());
+  app.useBodyParser('json', {
+    limit: '64kb',
+    type: request => request.method === 'POST'
+      && /^\/api\/spaces\/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\/reservations\/?$/i.test(request.url?.split('?')[0] ?? '')
+      && request.headers['content-type']?.split(';')[0].trim().toLowerCase() === 'application/json'
+  });
   app.useBodyParser('json', { limit: '32kb' });
   app.setGlobalPrefix('api');
   app.useGlobalPipes(new ValidationPipe({

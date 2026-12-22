@@ -1,0 +1,29 @@
+{
+  "attempt": 1,
+  "passed": false,
+  "stage": "prepare",
+  "autoRetries": 0,
+  "syntheticOnly": true,
+  "observations": [],
+  "realObservations": [],
+  "errors": [],
+  "diagnostics": [
+    {
+      "kind": "stderr"
+    },
+    {
+      "kind": "stderr"
+    },
+    {
+      "kind": "stderr"
+    },
+    {
+      "kind": "stderr"
+    },
+    {
+      "kind": "stderr"
+    }
+  ],
+  "searchRequests": 0,
+  "cleanup": "owned Chrome closed/profile removed by CDP helper"
+}

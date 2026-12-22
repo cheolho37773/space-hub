@@ -2,6 +2,9 @@ import { Catch, HttpException, type ArgumentsHost, type ExceptionFilter } from '
 import type { Response } from 'express';
 
 const AUTH_ERRORS: Record<string, [number, string]> = {
+  PARTICIPANT_SEARCH_INPUT_INVALID: [400, 'Participant search input invalid'],
+  RESERVATION_PARTICIPANTS_INVALID: [400, 'Reservation participants invalid'],
+  RESERVATION_PARTICIPANTS_UNAVAILABLE: [409, 'Reservation participants unavailable'],
   RESERVATION_NOT_FOUND: [404, 'Reservation not found'],
   RESERVATION_INPUT_INVALID: [400, 'Reservation input invalid'],
   RESERVATION_TITLE_INVALID: [400, 'Reservation input invalid'],

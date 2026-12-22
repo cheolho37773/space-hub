@@ -1,3 +1,4 @@
+import { ParticipantSearchController, ParticipantSearchService } from './modules/reservations/participant-search.service.js';
 import { ReservationDetailController, ReservationDetailService } from './modules/reservations/reservation-detail.service.js';
 import { ReservationController, ReservationService } from './modules/reservations/reservation.service.js';
 import { TimetableController, TimetableService } from './modules/reservations/timetable.service.js';
@@ -59,6 +60,7 @@ export class AppModule {
       module: AppModule,
       controllers: [
         ReservationController,
+        ParticipantSearchController,
         ReservationDetailController,
         TimetableController,
         DiscoveryController,
@@ -88,6 +90,7 @@ export class AppModule {
       ],
       providers: [
         ReservationService,
+        ParticipantSearchService,
         ReservationDetailService,
         TimetableService,
         DiscoveryService,

@@ -294,6 +294,8 @@ UI03 화면3차는 층 선택 change 직후 `value`가 즉시 일치할 것으�
 
 ## DOC-GITHUB-PATCH-01: 문서 패치의 문맥은 실제 원문과 대조
 
+2026-12-22 재발: F27 계획/수용 문서 갱신에서 부분 줄과 미확인 제목을 독립 파일 추가에 결합한 패치2건이 문맥 검사에서 거절됐다. Git 상태로 미반영을 확인하고 실제 원문을 읽은 뒤 파일별 정확한 교체로 수정했다. 검증 근거는 [PLAN-047](plans/PLAN-047-F27-member-participants.md)의 문서 검사 기록이다. 기존 예방 절차는 이미 명시돼 있어 완화하거나 새 규칙으로 중복 작성하지 않는다.
+
 2026-12-01 GitHub 태스크 지침 작성 중 실제 문장의 일부만 전체 줄로 가정하거나 확인하지 않은 제목을 패치 문맥으로 사용해 `apply_patch verification failed`가 발생했다. 패치 시도는 총 3회(문맥 불일치, 루트 지침·새 Workflow·목차 반영 성공, 추가 문서 보강의 문맥 불일치)였으며 추가 보강 루프는 중단했다. 원인 확인은 `git diff`로 수행했고, 반영된 요청 범위는 `git diff --check` 및 새 Workflow·목차의 로컬 링크 13개·표·코드 블록 검사로 확인했다. 부가 문서까지 갱신했다고 보고하지 않는다. 예방: 패치 전 실제 전체 줄을 확인하고 독립 파일 보강을 불필요하게 하나의 패치에 결합하지 않는다. 적용 절차: [자기 개선 Workflow](../workflows/self-improvement.md#3-담당자의-최소-수정). 변경 결과: [공통 지침](../AGENTS.md#github-이슈작업-브랜치prdev-병합), [GitHub 태스크 Workflow](../workflows/github-task.md).
 
 ## LOCALDB-ENV-01: 로컬 실행 기록과 현재 자원 존재를 구분
@@ -424,3 +426,17 @@ frontend 최종 편집은 frontend cwd에 frontend/ 접두를 다시 붙여 첫 
 실제 API1의 정지 계정 기대403은 기존 인증401 SESSION_INVALID와 달랐다. 상태 변경의 authVersion trigger와 authenticate 경로를 대조한 뒤 실패/미도달 항목만 API2로 통과했다. 브라우저1은 시간표 URL의 search=1 누락, 브라우저2는 직접 링크 클릭 직후 기존 dialog의 공통 content를 준비 완료로 오인했다. 실제 applied guard 및 목적지 pathname/정적 title을 대기한 브라우저3에서 남은 항목만 통과했다. [원본 회차](../qa/reports/F26/runs.md). 기존 인증/탐색 교훈을 재사용하고 성공 범위·회차를 초기화하지 않는다.
 
 QA 소스 포맷 준비의 내부 API 가정은2회 실패 후 지원되는 printer로3회차에 끝났다. 새 실행 도구를 만들지 말고 검증된 공개 도구·기존 스타일로 작성한다. 통과한 실행을 관측 라벨 수정만을 위해 반복하지 않는다.
+
+## F27-ABORT-TEST-01: 복합 AbortSignal은 객체 동일성 대신 취소 전파로 검사
+
+Frontend F27 선택 검사1회차10개 중9PASS/1FAIL: authResponse가 호출자와 timeout signal을 합성하는데 테스트는 객체 동일성을 가정했다. 호출자 취소가 실제 전달 signal에 전파되는지 검사하도록 테스트만 수정해2회차10개 PASS했다. [Frontend 근거](../frontend/docs/f27-verification.md)·[QA 기록](../qa/reports/F27/runs.md). 예방은 기존 전송 계층의 합성 동작을 먼저 확인하고 실제 취소 전파를 관측하는 것이다. [구현 Workflow](../workflows/implement-feature.md)에 반영했다. 독립 API/브라우저 실행은 아직 승인 대기다.
+
+## F27-QA-FIXTURE-01: Prisma 계측 receiver와 대화형 fixture 수명을 보존
+
+첫 실제 fixture 준비2회는 기존 건물 POST503으로 실패했다. 추가한 raw query 계측이 원 메서드를 root client에 bind해 interactive tx receiver를 잃는 사실을 설치된 Prisma `_createItxClient` 기반 연결 없는 검사로 증명했다. 정상 함수와 `Reflect.apply`로 동적 receiver를 유지한 뒤3회차 전체 자원 준비가 성공했다. 구체 SQL 잠금 대기의 원문 오류는 보존하지 않았으므로 잠금 timeout의 정확한 경로는 추론과 구분한다. [backend 실행 근거](../backend/docs/f27-verification.md).
+
+3회차는 주 세션의 plain-pipe stdin EOF로 READY 전에 정상 정리됐다. 추가1회 명시 승인 후 tty:true에서 READY를 유지해 API1/브라우저4를 완료했고 close·exit0으로 소유 자료를 정리했다. 예방: stdin end를 정리 신호로 쓰는 fixture는 시작 전에 PTY·세션 소유자·close 전달을 확인한다. 실패·권한 대기·실제 실행은 별도 기록하고 회차를 초기화하지 않는다. [QA 원본](../qa/reports/F27/runs.md), [QA Workflow](../workflows/qa-feature.md).
+
+## F27-QA-BROWSER-01: 현재 계약·반응형 진입·실제 스크롤·테마를 먼저 대조
+
+브라우저1은 F26 opt-in detailAccess 누락,2는 dialog 대신 내부 body가 스크롤을 소유하는 조건과 명시적 테마 전환 누락,3은 모바일에서 숨겨진 desktop 버튼을 기다려 실패했다. 앱 소스 결함으로 오인해 CSS를 바꾸지 않았다. 현재 DTO·내부 body·실제 theme-switch·모바일 공간/예약 버튼으로 QA 도구를 최소 수정했다. 추가1회 승인 뒤4에서 남은 범위 PASS,2의 통과2그룹은 재사용했다. [회차·증거](../qa/reports/F27/runs.md). 신규 harness를 실행하기 전에 해당 제품 코드와 계약·responsive selector를 대조하는 예방 절차를 QA Workflow에 반영했다.

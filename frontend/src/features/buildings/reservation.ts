@@ -1,7 +1,7 @@
 import { AuthError, authResponse, type AuthTransport } from '../auth/session.ts';
 import { dayStart, type TimetableRow, type TimeRange } from './timetable.ts';
 
-export type ReservationInput = { title: string; description?: string; startAt: string; endAt: string; publicSummary?: boolean };
+export type ReservationInput = { title: string; description?: string; startAt: string; endAt: string; publicSummary?: boolean; memberParticipantIds?: string[] };
 export type ReservationResult = TimeRange & { reservationId: string; spaceId: string; status: 'CONFIRMED'; version: number; warnings: 'ORGANIZER_TIME_OVERLAP'[]; replayed: boolean };
 export const addDays = (date: string, count: number) => new Date(Date.parse(date + 'T00:00:00Z') + count * 86400000).toISOString().slice(0, 10);
 export const atMinute = (date: string, minute: number) => new Date(dayStart(date) + minute * 60000).toISOString();
@@ -24,8 +24,11 @@ export function operatingCovers(rows: (TimetableRow | null)[], start: number, en
   }
   return false;
 }
-export function reservationMessage(error: unknown): { field?: 'title' | 'description' | 'time'; message: string } {
+export function reservationMessage(error: unknown): { field?: 'title' | 'description' | 'time' | 'participants'; message: string } {
   const code = error instanceof AuthError ? error.code : '';
+  if (code === 'RESERVATION_CAPACITY_EXCEEDED') return { field: 'participants', message: '참석 인원이 공간 정원을 초과했습니다. 참석자를 제거해 주세요.' };
+  if (code === 'RESERVATION_PARTICIPANTS_UNAVAILABLE') return { field: 'participants', message: '선택한 참석자 중 이용할 수 없는 회원이 있습니다. 명단을 확인하고 다시 선택해 주세요.' };
+  if (code === 'RESERVATION_PARTICIPANTS_INVALID') return { field: 'participants', message: '참석자 명단을 다시 확인해 주세요.' };
   if (code === 'RESERVATION_TITLE_INVALID') return { field: 'title', message: '예약 제목을 1~100자로 입력해 주세요.' };
   if (code === 'RESERVATION_DESCRIPTION_INVALID') return { field: 'description', message: '설명은 1,000자 이내로 입력해 주세요.' };
   if (code === 'SPACE_TIME_CONFLICT') return { field: 'time', message: '선택한 시간에 예약이나 이용 제한이 있습니다. 최신 현황에서 다른 시간을 선택해 주세요.' };
@@ -35,17 +38,23 @@ export function reservationMessage(error: unknown): { field?: 'title' | 'descrip
   if (error instanceof AuthError && [401, 403, 404].includes(error.status)) return { message: '로그인 상태나 공간 이용 권한이 변경되었습니다. 다시 확인해 주세요.' };
   return { message: '예약 결과를 확인하지 못했습니다. 같은 입력으로 다시 누르면 같은 요청 키로 결과를 확인합니다. 입력을 바꾸면 새 예약이므로 중복 생성에 주의해 주세요.' };
 }
+function reservationBody(input: ReservationInput): string {
+  const { memberParticipantIds, ...fields } = input;
+  const ids = [...new Set((memberParticipantIds ?? []).map(id => id.toLowerCase()))].sort();
+  return JSON.stringify({ ...fields, title: input.title.trim(), ...(ids.length ? { memberParticipantIds: ids } : {}) });
+}
+
 // Kept only in this dialog's memory; identical retries reuse the original key and body.
 export class ReservationRequest {
   private previous: { fingerprint: string; key: string; body: string } | null = null;
 
   matches(spaceId: string, input: ReservationInput): boolean {
-    const body = JSON.stringify({ ...input, title: input.title.trim() });
+    const body = reservationBody(input);
     return this.previous?.fingerprint === JSON.stringify([spaceId, body]);
   }
 
   async send(spaceId: string, input: ReservationInput, csrfToken: string, transport: AuthTransport = fetch): Promise<ReservationResult> {
-    const body = JSON.stringify({ ...input, title: input.title.trim() });
+    const body = reservationBody(input);
     const fingerprint = JSON.stringify([spaceId, body]);
     if (this.previous?.fingerprint !== fingerprint) this.previous = { fingerprint, key: crypto.randomUUID(), body };
     const request = this.previous;
