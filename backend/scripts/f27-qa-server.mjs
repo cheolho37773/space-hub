@@ -31,6 +31,13 @@ process.stdin.on('data', value => {
     }
     try {
       const command = JSON.parse(line);
+      if (fixture && !closing && command.command === 'moveReservationToPast') {
+        // Fixture-owned reservations only; optional ISO startAt/endAt (default: started one hour ago).
+        void fixture.moveReservationToPast(command.reservationId, command.startAt, command.endAt)
+          .then(moved => console.log(JSON.stringify({ event: 'F29_QA_RESERVATION_MOVED', reservationId: command.reservationId, ...moved, syntheticOnly: true })))
+          .catch(() => console.error(JSON.stringify({ event: 'F27_QA_COMMAND_REJECTED', values: 'hidden' })));
+        continue;
+      }
       if (!fixture || command.command !== 'fault' || closing) throw new Error('Invalid command');
       fixture.failNextReservationWrite(command.spaceId, command.stage);
       console.log(JSON.stringify({ event: 'F27_QA_FAULT_ARMED', stage: command.stage, syntheticOnly: true }));

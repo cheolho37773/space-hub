@@ -1,0 +1,164 @@
+{
+  "attempt": 2,
+  "passed": true,
+  "ranAt": "2026-12-27T12:30:05.556Z",
+  "createdReservationIds": [
+    "c971a1ee-a1da-4452-99d7-1644f83ab178",
+    "ee68ad2b-3121-44bf-b0f1-88caf43574dd",
+    "aaef7fa0-e4cd-48e6-b6d2-c1356a2b8352",
+    "5d3a3bea-d7b4-4068-a44e-c59eaba0f1e5",
+    "524a9442-7030-4c64-9d55-b6691e66b384",
+    "3d4204e6-d81b-4af8-aa98-857b75d20da4",
+    "5d6d9204-b1ce-4ccc-a07d-44e698b6e334",
+    "240f52ae-1682-43e6-bd67-e282d7c8bb7a",
+    "17fe4498-c48f-4bbd-a534-9662cd44cc1f",
+    "71fc0644-0d5a-4d0f-a7ae-556a611e8e83",
+    "18e1105c-a6c7-4eb0-aba0-5ead7ef4b999",
+    "790ce99b-df3b-4df5-864e-2e2963a7a294",
+    "ea85d8d2-8ec9-46f2-aeaf-d8583836d3ce",
+    "568309ef-e5a6-4225-aed9-a3e777358ac9",
+    "5ff41587-7a46-4473-85af-66eab39552e2",
+    "19355341-d3dd-4b13-96fd-521f119dff8d",
+    "ed24896b-de57-4131-8822-e89bab143bdc",
+    "57bfa03c-8e36-4e5d-b4ad-1bf7fb579b2d",
+    "fda03396-a3d7-4803-9d8c-76540aaf1790"
+  ],
+  "observations": [
+    {
+      "name": "success: time change, version+1, history UPDATED, outbox 1, occupancy follows",
+      "result": "PASS"
+    },
+    {
+      "name": "detail-after-roster-clear",
+      "participants": 1
+    },
+    {
+      "name": "success: same-building other space (floor change) + roster replace + clear description",
+      "result": "PASS"
+    },
+    {
+      "name": "conflict: 409 SPACE_TIME_CONFLICT, original reservation/occupancy/roster untouched",
+      "result": "PASS"
+    },
+    {
+      "name": "stale version 409 RESERVATION_VERSION_CONFLICT, nothing changed; duplicate submit same version",
+      "result": "PASS"
+    },
+    {
+      "name": "concurrent-codes",
+      "first": [
+        null,
+        "HTTP_ERROR"
+      ],
+      "slot": [
+        null,
+        "SPACE_TIME_CONFLICT"
+      ]
+    },
+    {
+      "name": "concurrent PATCH x2 same version: exactly one 200",
+      "result": "PASS"
+    },
+    {
+      "name": "no-op 200: version unchanged, no history/outbox added",
+      "result": "PASS"
+    },
+    {
+      "name": "private-outsider-status",
+      "status": 404
+    },
+    {
+      "name": "consultation room move -> PRIVATE; back to meeting room with publicSummary -> PUBLIC",
+      "result": "PASS"
+    },
+    {
+      "name": "capacity exceeded 400, nothing changed",
+      "result": "PASS"
+    },
+    {
+      "name": "cancel: reason stored, 200, then same slot re-reservable 201; duplicate cancel 200 with one history/outbox",
+      "result": "PASS"
+    },
+    {
+      "name": "after start: PATCH and cancel 409 RESERVATION_NOT_EDITABLE (start moved to past by fixture command), detail editable=false",
+      "result": "PASS"
+    },
+    {
+      "name": "authz-outsider",
+      "patch": 404,
+      "cancel": 404
+    },
+    {
+      "name": "authz-attendee",
+      "patch": 404,
+      "cancel": 404
+    },
+    {
+      "name": "authz-admin",
+      "patch": 404,
+      "cancel": 404
+    },
+    {
+      "name": "authz: non-organizer outsider 404, attendee 404 (cannot edit), admin 404; DB unchanged",
+      "result": "PASS"
+    },
+    {
+      "name": "auth-statuses",
+      "anonPatch": 401,
+      "noCsrfPatch": 403,
+      "badOriginPatch": 403,
+      "anonCancel": 401,
+      "noCsrfCancel": 403,
+      "badOriginCancel": 403
+    },
+    {
+      "name": "auth: no session, missing CSRF, bad Origin rejected; DB unchanged",
+      "result": "PASS"
+    },
+    {
+      "name": "DB CHECK: cancel_shape / action / kind violations rejected (rolled back)",
+      "result": "PASS"
+    },
+    {
+      "name": "code-defects",
+      "codeDefects": [
+        {
+          "stage": "stale version 409 RESERVATION_VERSION_CONFLICT, nothing changed; duplicate submit same version",
+          "status": 409,
+          "expected": "RESERVATION_VERSION_CONFLICT",
+          "actual": "HTTP_ERROR"
+        },
+        {
+          "stage": "cancel: reason stored, 200, then same slot re-reservable 201; duplicate cancel 200 with one history/outbox",
+          "status": 400,
+          "expected": "RESERVATION_CANCEL_REASON_INVALID",
+          "actual": "VALIDATION_FAILED"
+        },
+        {
+          "stage": "cancel: reason stored, 200, then same slot re-reservable 201; duplicate cancel 200 with one history/outbox",
+          "status": 409,
+          "expected": "RESERVATION_NOT_EDITABLE",
+          "actual": "HTTP_ERROR"
+        },
+        {
+          "stage": "cancel: reason stored, 200, then same slot re-reservable 201; duplicate cancel 200 with one history/outbox",
+          "status": 409,
+          "expected": "RESERVATION_VERSION_CONFLICT",
+          "actual": "HTTP_ERROR"
+        },
+        {
+          "stage": "after start: PATCH and cancel 409 RESERVATION_NOT_EDITABLE (start moved to past by fixture command), detail editable=false",
+          "status": 409,
+          "expected": "RESERVATION_NOT_EDITABLE",
+          "actual": "HTTP_ERROR"
+        },
+        {
+          "stage": "after start: PATCH and cancel 409 RESERVATION_NOT_EDITABLE (start moved to past by fixture command), detail editable=false",
+          "status": 409,
+          "expected": "RESERVATION_NOT_EDITABLE",
+          "actual": "HTTP_ERROR"
+        }
+      ]
+    }
+  ]
+}

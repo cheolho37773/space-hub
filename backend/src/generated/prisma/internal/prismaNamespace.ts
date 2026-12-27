@@ -4565,6 +4565,9 @@ export const ReservationScalarFieldEnum = {
   version: 'version',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
+  cancelledAt: 'cancelledAt',
+  cancelledById: 'cancelledById',
+  cancelReason: 'cancelReason',
   title: 'title',
   description: 'description',
   visibility: 'visibility'

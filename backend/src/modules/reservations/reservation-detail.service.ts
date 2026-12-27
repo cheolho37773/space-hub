@@ -5,6 +5,7 @@ import { PrismaService } from '../../common/prisma/prisma.service.js';
 import { AuthError } from '../auth/auth-security.js';
 import { BuildingService } from '../buildings/building.service.js';
 import { reviewUuid } from '../membership-review/review-policy.js';
+import { reservationEditable } from './reservation-edit-policy.js';
 import { fullParticipants, reservationAccess, reservationDisplayName } from './reservation-detail-policy.js';
 
 function unavailable(): never {
@@ -51,7 +52,7 @@ export class ReservationDetailService {
       // snapshot includes current ACL so no SUMMARY response ever selects those columns.
       const row = await tx.reservation.findUnique({ where: { id }, select: {
         id: true, version: true, status: true, startAt: true, endAt: true, title: true,
-        organizerId: true, visibility: true, spaceId: true,
+        organizerId: true, visibility: true, spaceId: true, cancelledAt: true,
         organizer: { select: MEMBER_DISPLAY },
         participants: { where: { memberId: initial.id, kind: 'MEMBER' }, select: { memberId: true, kind: true } }
       } });
@@ -63,18 +64,27 @@ export class ReservationDetailService {
       if (currentAccess !== access) unavailable();
       const full = access === 'FULL' ? await tx.reservation.findUnique({ where: { id }, select: {
         description: true,
-        participants: { orderBy: { id: 'asc' }, select: { id: true, kind: true, displayName: true, affiliation: true, member: { select: MEMBER_DISPLAY } } }
+        ...(row.organizerId === initial.id ? { cancelReason: true } : {}),
+        participants: { orderBy: { id: 'asc' }, select: { id: true, memberId: true, kind: true, displayName: true, affiliation: true, member: { select: MEMBER_DISPLAY } } }
       } }) : null;
       if (access === 'FULL' && !full) unavailable();
+      // Start-time decisions use the database clock, like the edit and cancel writers.
+      const now = (await tx.$queryRaw<{ now: Date }[]>`SELECT clock_timestamp() AS now`)[0].now;
       await this.gate.actor(tx, request, initial, false, false);
       const common = {
         id: row.id, version: row.version, status: row.status, startAt: row.startAt.toISOString(), endAt: row.endAt.toISOString(), title: row.title,
         space: { id: spaceId, name: space.name, type: space.type, buildingId, buildingName: building.name, floorId, floorName: floor.name },
         organizer: reservationDisplayName(row.organizer)
       };
+      const editable = access === 'FULL' && reservationEditable(row, initial.id, now);
       return access === 'FULL' ? {
         ...common, access, description: full!.description,
-        participants: fullParticipants(full!.participants)
+        participants: fullParticipants(full!.participants, editable),
+        cancelledAt: row.cancelledAt?.toISOString() ?? null,
+        editable,
+        ...(editable ? { publicSummary: row.visibility === 'PUBLIC' } : {}),
+        // Only the organizer receives the key at all.
+        ...(row.organizerId === initial.id ? { cancelReason: (full as { cancelReason?: string | null }).cancelReason ?? null } : {})
       } : { ...common, access };
     }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted, timeout: 5000 }));
   }

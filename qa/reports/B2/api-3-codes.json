@@ -1,0 +1,57 @@
+{
+  "passed": true,
+  "ids": [
+    "3a058641-6de8-454d-bc38-c6fdf0639ede",
+    "77a34155-d971-4c47-b3f3-e7822f49b91f"
+  ],
+  "out": [
+    {
+      "name": "PATCH stale version",
+      "ok": true,
+      "status": 409,
+      "code": "RESERVATION_VERSION_CONFLICT"
+    },
+    {
+      "name": "cancel stale version",
+      "ok": true,
+      "status": 409,
+      "code": "RESERVATION_VERSION_CONFLICT"
+    },
+    {
+      "name": "cancel reason too long",
+      "ok": true,
+      "status": 400,
+      "code": "RESERVATION_CANCEL_REASON_INVALID"
+    },
+    {
+      "name": "cancel reason control char",
+      "ok": true,
+      "status": 400,
+      "code": "RESERVATION_CANCEL_REASON_INVALID"
+    },
+    {
+      "name": "PATCH cancelled",
+      "ok": true,
+      "status": 409,
+      "code": "RESERVATION_NOT_EDITABLE"
+    },
+    {
+      "name": "PATCH after start",
+      "ok": true,
+      "status": 409,
+      "code": "RESERVATION_NOT_EDITABLE"
+    },
+    {
+      "name": "cancel after start",
+      "ok": true,
+      "status": 409,
+      "code": "RESERVATION_NOT_EDITABLE"
+    },
+    {
+      "name": "non-organizer 404 still mapped",
+      "ok": true,
+      "status": 404,
+      "code": "RESERVATION_NOT_FOUND"
+    }
+  ]
+}

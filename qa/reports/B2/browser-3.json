@@ -1,0 +1,58 @@
+{
+  "attempt": "3",
+  "passed": true,
+  "viewport": "1440x900 light",
+  "createdReservationIds": [
+    "a5df8379-8e4c-4c3a-a0d8-5c69888d19e9"
+  ],
+  "observations": [
+    {
+      "step": "detail shows 변경/취소 buttons",
+      "result": "PASS"
+    },
+    {
+      "step": "future-date edit dialog space list",
+      "count": 3,
+      "result": "PASS"
+    },
+    {
+      "step": "future-date save button enabled after change",
+      "result": "PASS"
+    },
+    {
+      "step": "Tab x40 inside edit dialog stays within dialog",
+      "result": "PASS"
+    },
+    {
+      "step": "stale version 409 -> notice + 새로 불러오기 shown",
+      "result": "PASS"
+    }
+  ],
+  "proxied": [
+    {
+      "method": "GET",
+      "path": "/api/reservations/:id",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/buildings/:id/timetable",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/buildings/:id/spaces/search",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/buildings/:id/timetable",
+      "status": 200
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/reservations/:id",
+      "status": 409
+    }
+  ]
+}

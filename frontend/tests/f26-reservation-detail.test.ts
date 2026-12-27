@@ -16,7 +16,7 @@ const common = {
   organizer: { name: '합성 예약자' },
 };
 const summary = { ...common, access: 'SUMMARY' };
-const full = { ...common, access: 'FULL', description: '합성 비공개 설명\n둘째 줄', participants: [{ name: '합성 참석자' }] };
+const full = { ...common, access: 'FULL', description: '합성 비공개 설명\n둘째 줄', participants: [{ name: '합성 참석자' }], editable: false, cancelledAt: null };
 const busy = { kind: 'RESERVED', startAt: '2030-01-01T14:00:00Z', endAt: '2030-01-01T14:30:00Z' };
 const space = { id: other, buildingId: id, floorId: id, name: '합성 회의실', type: 'MEETING_ROOM', capacity: 4, guide: null, amenities: [], buildingName: '합성 건물', floorName: '합성 층' };
 const page = (intervals: unknown[]) => ({ date: '2030-01-01', timeZone: 'Asia/Seoul', asOf: '2030-01-01T00:00:00Z', nextCursor: null,

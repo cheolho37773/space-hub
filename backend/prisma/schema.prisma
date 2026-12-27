@@ -77,7 +77,8 @@ model User {
   loginMethodOperations LoginMethodOperation[]
   loginMethodEvents LoginMethodEvent[]
   accountEvents AccountEvent[]
-  reservations Reservation[]
+  reservations Reservation[] @relation("ReservationOrganizer")
+  cancelledReservations Reservation[] @relation("ReservationCancelledBy")
   reservationParticipants ReservationParticipant[]
   reservationChanges ReservationChange[]
   spaceBlocks SpaceBlock[]
@@ -745,7 +746,11 @@ model Reservation {
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
   space Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)
-  organizer User @relation(fields: [organizerId], references: [id], onDelete: Restrict)
+  organizer User @relation("ReservationOrganizer", fields: [organizerId], references: [id], onDelete: Restrict)
+  cancelledAt DateTime? @db.Timestamptz(3)
+  cancelledById String? @db.Uuid
+  cancelReason String? @db.VarChar(200)
+  cancelledBy User? @relation("ReservationCancelledBy", fields: [cancelledById], references: [id], onDelete: Restrict)
 
   @@index([spaceId, startAt, endAt], map: "reservations_day_idx")
   @@map("reservations")

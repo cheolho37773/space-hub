@@ -4,6 +4,6 @@ import { createOperatingFixture } from './f22-qa-fixture.mjs';
 export async function createMemberParticipantFixture({ port = 0 } = {}) {
   return createOperatingFixture({
     floorExceptions: true, discovery: true, timetable: true, reservations: true,
-    reservationDetails: true, participantSearch: true, port
+    reservationDetails: true, reservationEdit: true, participantSearch: true, port
   });
 }

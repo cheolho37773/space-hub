@@ -1,6 +1,7 @@
 import { ParticipantSearchController, ParticipantSearchService } from './modules/reservations/participant-search.service.js';
 import { ReservationDetailController, ReservationDetailService } from './modules/reservations/reservation-detail.service.js';
 import { ReservationController, ReservationService } from './modules/reservations/reservation.service.js';
+import { ReservationEditController, ReservationEditService } from './modules/reservations/reservation-edit.service.js';
 import { TimetableController, TimetableService } from './modules/reservations/timetable.service.js';
 import { DiscoveryController, DiscoveryService } from './modules/buildings/discovery.service.js';
 import { AdminPhotoController, MemberPhotoController, PhotoUploadGuard, PhotoMultipartInterceptor } from './modules/buildings/photo.controller.js';
@@ -60,6 +61,7 @@ export class AppModule {
       module: AppModule,
       controllers: [
         ReservationController,
+        ReservationEditController,
         ParticipantSearchController,
         ReservationDetailController,
         TimetableController,
@@ -90,6 +92,7 @@ export class AppModule {
       ],
       providers: [
         ReservationService,
+        ReservationEditService,
         ParticipantSearchService,
         ReservationDetailService,
         TimetableService,

@@ -216,6 +216,7 @@ export function TimetablePage() {
       key={reservationIdentity + reservationDetail.id}
       reservationId={reservationDetail.id} returnFocus={reservationDetail.trigger} fallbackFocus={reservationFallback.current}
       onClose={() => setReservationDetail(null)}
+      onChanged={() => { void search(); }}
       onUnavailable={() => setPage(previous => previous && ({ ...previous, items: previous.items.map(row => ({
         ...row, busyIntervals: row.busyIntervals.map(range => range.reservationId === reservationDetail.id
           ? { startAt: range.startAt, endAt: range.endAt, kind: 'RESERVED', detailAccess: 'NONE' } : range),
