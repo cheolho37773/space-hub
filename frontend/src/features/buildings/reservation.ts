@@ -1,7 +1,8 @@
 import { AuthError, authResponse, type AuthTransport } from '../auth/session.ts';
 import { dayStart, type TimetableRow, type TimeRange } from './timetable.ts';
+import { guestsForRequest, type GuestParticipant } from './guest-participants.ts';
 
-export type ReservationInput = { title: string; description?: string; startAt: string; endAt: string; publicSummary?: boolean; memberParticipantIds?: string[] };
+export type ReservationInput = { title: string; description?: string; startAt: string; endAt: string; publicSummary?: boolean; memberParticipantIds?: string[]; guestParticipants?: GuestParticipant[] };
 export type ReservationResult = TimeRange & { reservationId: string; spaceId: string; status: 'CONFIRMED'; version: number; warnings: 'ORGANIZER_TIME_OVERLAP'[]; replayed: boolean };
 export const addDays = (date: string, count: number) => new Date(Date.parse(date + 'T00:00:00Z') + count * 86400000).toISOString().slice(0, 10);
 export const atMinute = (date: string, minute: number) => new Date(dayStart(date) + minute * 60000).toISOString();
@@ -39,9 +40,10 @@ export function reservationMessage(error: unknown): { field?: 'title' | 'descrip
   return { message: '예약 결과를 확인하지 못했습니다. 같은 입력으로 다시 누르면 같은 요청 키로 결과를 확인합니다. 입력을 바꾸면 새 예약이므로 중복 생성에 주의해 주세요.' };
 }
 function reservationBody(input: ReservationInput): string {
-  const { memberParticipantIds, ...fields } = input;
+  const { memberParticipantIds, guestParticipants, ...fields } = input;
   const ids = [...new Set((memberParticipantIds ?? []).map(id => id.toLowerCase()))].sort();
-  return JSON.stringify({ ...fields, title: input.title.trim(), ...(ids.length ? { memberParticipantIds: ids } : {}) });
+  const guests = guestsForRequest(guestParticipants ?? []);
+  return JSON.stringify({ ...fields, title: input.title.trim(), ...(ids.length ? { memberParticipantIds: ids } : {}), ...(guests.length ? { guestParticipants: guests } : {}) });
 }
 
 // Kept only in this dialog's memory; identical retries reuse the original key and body.

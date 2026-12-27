@@ -729,6 +729,8 @@ export const ReservationParticipantScalarFieldEnum = {
   reservationId: 'reservationId',
   memberId: 'memberId',
   kind: 'kind',
+  displayName: 'displayName',
+  affiliation: 'affiliation',
   version: 'version'
 } as const
 

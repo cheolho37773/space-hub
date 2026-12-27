@@ -1,0 +1,123 @@
+{
+  "feature": "B1",
+  "scope": "F28 직접 입력 참석자: 예약 생성 시 회원 검색에서 원하는 사람이 없으면 직접 입력으로 이름(필수)과 선택 정보를 명단에 추가한다. 계정·초대·Slack DM·이메일 발송을 하지 않는다.",
+  "out_of_scope": [
+    "예약 변경 시 참석자 추가·삭제(ATT-06 변경 부분은 B2)",
+    "직접 입력 참석자 이메일 초대·발송(H04)",
+    "보존 기간 만료 정리(Q-15·Q-19, B7)",
+    "직접 입력 연락처 예외 열람자(Q-18, 기본 거절 유지)"
+  ],
+  "team": {
+    "size": "L",
+    "reason": "reservation_participants에 memberId nullable·이름·선택 정보 열과 kind별 CHECK 제약이 필요한 스키마 변경, 개인정보 노출 경계(F26 FULL/SUMMARY) 영향. 단 변경 범위가 F27 경로 확장에 한정되어 D-91에 따라 PM이 01_design.md 한 파일로 설계한다.",
+    "roles": [
+      "backend-impl",
+      "frontend-impl",
+      "boundary-verifier",
+      "test-suite"
+    ]
+  },
+  "open_questions": [
+    {
+      "id": "B1-Q1",
+      "question": "직접 입력에서 받을 항목: 이름(필수) 외에 소속·이메일을 받을 것인가? 권장: 이름+소속(선택)만, 이메일은 받지 않음(발송 용도 없음, 09 문서 최소 수집).",
+      "answer": "이름(필수)+소속(선택)만. 이메일은 받지 않는다.",
+      "answered_at": "2026-12-27"
+    },
+    {
+      "id": "B1-Q2",
+      "question": "직접 입력 참석자 이름은 누구에게 보이는가? 권장: 기존 F26 명단과 같이 예약 관계자(FULL)만, 다른 회원(SUMMARY)에게는 비노출.",
+      "answer": "예약 관계자(F26 FULL)만. SUMMARY·비관계자에게 비노출.",
+      "answered_at": "2026-12-27"
+    },
+    {
+      "id": "B1-Q3",
+      "question": "보존·삭제: 권장: 예약 레코드와 함께 보존하고 기간 확정·정리는 B7에서 처리(지금은 임의 기간을 두지 않음).",
+      "answer": "예약과 함께 보존. 기간 확정·정리는 B7에서 처리(임의 기간 없음).",
+      "answered_at": "2026-12-27"
+    },
+    {
+      "id": "B1-Q4",
+      "question": "입력 상한: 권장: 이름 1~50자, 소속 0~50자, 직접 입력 최대 50명(회원 포함 총원은 기존 정원 정책), 같은 이름은 경고 후 확인하면 허용.",
+      "answer": "이름 1~50자, 소속 0~50자, 직접 입력 최대 50명, 총원은 기존 정원 정책, 같은 이름은 경고 후 확인하면 허용.",
+      "answered_at": "2026-12-27"
+    }
+  ],
+  "items": [
+    {
+      "id": "B1-01",
+      "category": "db",
+      "description": "reservation_participants에 직접 입력 행 저장: kind MEMBER|GUEST, GUEST는 memberId null·displayName 필수, MEMBER는 memberId 필수(CHECK). 기존 회원 unique 유지. 공용 DB 직렬 마이그레이션.",
+      "ac_refs": [
+        "AC-P04"
+      ],
+      "test_steps": [
+        "마이그레이션 status·deploy dev 1회",
+        "CHECK 위반 INSERT 거절 확인(합성 데이터, 롤백)"
+      ],
+      "passes": false
+    },
+    {
+      "id": "B1-02",
+      "category": "backend",
+      "description": "예약 생성 요청에 guestParticipants 배열 추가: 형식 검증, 총원=1+회원+직접 입력, 정원 초과 400, 멱등 fingerprint 포함, 계정·초대·outbox DM 생성 없음, 이메일이 회원과 같아도 연결 없음.",
+      "ac_refs": [
+        "AC-P04",
+        "AC-P07",
+        "AC-P08"
+      ],
+      "test_steps": [
+        "이름만 저장 201",
+        "정원 초과 400",
+        "같은 키 다른 명단 409",
+        "User 행 수 불변"
+      ],
+      "passes": false
+    },
+    {
+      "id": "B1-03",
+      "category": "backend",
+      "description": "F26 상세 FULL 명단에 회원/직접 입력 구분 표시, SUMMARY·404 경계와 로그 비노출 유지.",
+      "ac_refs": [
+        "AC-P05"
+      ],
+      "test_steps": [
+        "관계자 FULL에 kind 구분",
+        "비관계자 SUMMARY에 직접 입력 이름 없음"
+      ],
+      "passes": false
+    },
+    {
+      "id": "B1-04",
+      "category": "frontend",
+      "description": "참석자 dialog: 회원 검색 후 '직접 입력' 전환, 이름·선택 정보 입력, 명단 칩 구분, 같은 이름 경고·확인, 총원/정원 표시, 검색 오류를 빈 결과로 취급하지 않음, 최소 정보 안내 문구.",
+      "ac_refs": [
+        "AC-P02",
+        "AC-P06"
+      ],
+      "test_steps": [
+        "빈 결과·오류 상태 구분",
+        "동명 경고",
+        "제출 payload 형식"
+      ],
+      "passes": false
+    },
+    {
+      "id": "B1-05",
+      "category": "qa",
+      "description": "실제 DB/API 통합: 생성·상세·정원·멱등·권한·CSRF + 브라우저 핵심 흐름 1회(1440 라이트).",
+      "ac_refs": [
+        "AC-P02",
+        "AC-P04",
+        "AC-P06",
+        "AC-P07",
+        "AC-P08"
+      ],
+      "test_steps": [
+        "qa 통합 테스트",
+        "브라우저 1회"
+      ],
+      "passes": false
+    }
+  ]
+}

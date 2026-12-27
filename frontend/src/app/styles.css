@@ -2224,3 +2224,10 @@ button.timetable-event:hover, button.timetable-event:focus-visible { z-index: 3;
 .participant-picker__list li { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .5rem 0; }
 .participant-picker__list span { min-width: 0; overflow-wrap: anywhere; }
 .participant-picker__list button { flex-shrink: 0; }
+
+.participant-badge { display: inline-block; padding: .05rem .5rem; border: 1px solid var(--accent-border); border-radius: 999px; font-size: .8125rem; color: var(--muted); }
+.participant-badge--guest { background: var(--accent-soft); color: var(--accent-deep); }
+.participant-guest { margin-top: .75rem; }
+.participant-guest button { min-height: 44px; }
+.participant-guest input { min-height: 44px; }
+.participant-guest__actions, .participant-guest__confirm { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
