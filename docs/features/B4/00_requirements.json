@@ -54,7 +54,7 @@
         "status·deploy·status",
         "CHECK 거절"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "B4-02",
@@ -68,7 +68,7 @@
         "일반 회원 403",
         "종료 409"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "B4-03",
@@ -82,7 +82,7 @@
         "동시 요청 공존 없음",
         "해제 후 재예약"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "B4-04",
@@ -94,7 +94,7 @@
       "test_steps": [
         "건수 일치"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "B4-05",
@@ -107,7 +107,7 @@
         "409 처리",
         "확인 체크"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "B4-06",
@@ -121,7 +121,7 @@
         "qa 통합",
         "브라우저 1회"
       ],
-      "passes": false
+      "passes": true
     }
   ]
 }

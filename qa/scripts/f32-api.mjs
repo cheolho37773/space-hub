@@ -32,6 +32,18 @@ const row = async id => (await db.query(`SELECT status,version,"cancelSource","c
 async function fresh(ageMs = 0) {
   await db.query(`UPDATE app.sessions SET "mfaVerifiedAt"=$2 WHERE id=ANY($1::uuid[]) AND "mfaVerifiedAt" IS NOT NULL AND "mfaFactorVersion" IS NOT NULL AND "mfaRecoveryUntil" IS NULL`, [m.owned.sessionIds, new Date(Date.now() - ageMs)]);
 }
+// Real tables: app.reservation_changes(reservationId,action,version), app.outbox_events(reservationId,kind,version). Query errors propagate -> scenario FAIL.
+const fx = async id => ({
+  changes: (await db.query(`SELECT action,version,count(*)::int n FROM app.reservation_changes WHERE "reservationId"=$1 GROUP BY 1,2 ORDER BY 2,1`, [id])).rows,
+  outbox: (await db.query(`SELECT kind,version,count(*)::int n FROM app.outbox_events WHERE "reservationId"=$1 GROUP BY 1,2 ORDER BY 2,1`, [id])).rows
+});
+const expectCancelFx = async (id, label) => {
+  const f = await fx(id);
+  assert.deepEqual(f.changes.filter(c => c.action === 'CANCELLED'), [{ action: 'CANCELLED', version: 2, n: 1 }], label + ' changes ' + JSON.stringify(f.changes));
+  assert.deepEqual(f.outbox.filter(o => o.kind === 'RESERVATION_CANCELLED'), [{ kind: 'RESERVATION_CANCELLED', version: 2, n: 1 }], label + ' outbox ' + JSON.stringify(f.outbox));
+  assert.equal(f.changes.length, 2, label + ' total changes'); assert.equal(f.outbox.length, 2, label + ' total outbox');
+  return JSON.stringify(f);
+};
 const uid = name => db.query(`SELECT id,name FROM app.users WHERE id=ANY($1::uuid[]) AND name=$2`, [m.owned.userIds, `${m.namespace} ${name}`]).then(x => x.rows[0]);
 const adminList = (q, role = 'admin') => http(`/api/admin/reservations?buildingId=${p.buildingId}&${q}`, role);
 const wr = (cmd, check) => async () => {
@@ -125,12 +137,13 @@ try {
     const c1 = await http(`/api/admin/reservations/${a}/cancel`, 'admin', 'POST', { version: 1, reason });
     assert.equal(c1.status, 200, JSON.stringify(c1.body)); obs.push({ name: 'cancel-200-body-keys', keys: Object.keys(c1.body ?? {}) });
     const db1 = await row(a); assert.equal(db1.status, 'CANCELLED'); assert.equal(db1.cancelSource, 'ADMIN'); assert.equal(db1.cancelReason, reason); assert.equal(db1.cancelledById, adm.id); assert.equal(db1.version, 2);
-    const hist = (await db.query(`SELECT count(*)::int n FROM app.reservation_histories WHERE "reservationId"=$1 AND action='CANCELLED'`, [a]).catch(e => ({ rows: [{ n: 'err:' + e.code }] }))).rows[0].n;
-    const ob = (await db.query(`SELECT count(*)::int n FROM app.outbox_events WHERE "aggregateId"=$1`, [a]).catch(e => ({ rows: [{ n: 'err:' + e.code }] }))).rows[0].n;
-    obs.push({ name: 'cancel-side-effects', history: hist, outbox: ob });
+    ctx.adminFx = await expectCancelFx(a, 'admin cancel');
+    obs.push({ name: 'cancel-side-effects', admin: ctx.adminFx });
     const again = await http(`/api/admin/reservations/${a}/cancel`, 'admin', 'POST', { version: 1, reason }); assert.equal(again.status, 200, JSON.stringify(again.body));
     assert.equal((await row(a)).version, 2, 'retry must not bump version');
     assert.equal((await http(`/api/admin/reservations/${a}/cancel`, 'admin', 'POST', { version: 1, reason: '다른사유' })).status, 200, 'retry different reason');
+    assert.equal(await expectCancelFx(a, 'after retries'), ctx.adminFx, 'retry must not add history/outbox');
+    assert.equal((await row(a)).cancelReason, reason, 'retry must keep original reason');
     // cancelled by member (SELF) then admin cancel -> 409
     const b = await create(p.spaceId, d, ['10', '00'], ['10', '30']);
     assert.equal((await http(`/api/reservations/${b}/cancel`, 'member', 'POST', { version: 1, reason: '자기취소' })).status, 200);
@@ -285,6 +298,9 @@ try {
     assert.equal(r.body.blocks.length, 2); assert.deepEqual(new Set(r.body.cancelledReservationIds), new Set(ids));
     ctx.group = r.body; 
     for (const id of ids) { const x = await row(id); assert.equal(x.status, 'CANCELLED'); assert.equal(x.cancelSource, 'BLOCK'); assert.equal(x.cancelReason, reason); assert.equal(x.cancelledById, adm.id); }
+    ctx.blockFx = {};
+    for (const id of ids) ctx.blockFx[id] = await expectCancelFx(id, 'block cancel ' + id);
+    assert.deepEqual((await fx(ctx.rOut)).changes.map(c => c.action), ['CREATED'], 'unaffected reservation untouched');
     assert.equal((await row(ctx.rOut)).status, 'CONFIRMED');
     const rows = (await db.query(`SELECT "spaceId","groupId",reason,status,"createdById" FROM app.space_blocks WHERE "spaceId"=ANY($1::uuid[])`, [own])).rows;
     assert.equal(rows.length, 2); assert.ok(rows.every(x => x.groupId === r.body.groupId && x.reason === reason && x.status === 'ACTIVE' && x.createdById === adm.id));
@@ -303,6 +319,7 @@ try {
     assert.equal(it.createdBy.name, adminName); assert.equal(it.reason, reason);
     // overlapping create / preview blockedAlready / reservation attempt
     const ov = await http('/api/admin/space-blocks', 'admin', 'POST', blockBody([p.spaceId], d, ['10', '00'], ['12'])); assert.equal(ov.status, 409); assert.equal(code(ov), 'BLOCK_OVERLAP');
+    for (const id of ids) assert.equal(await expectCancelFx(id, 're-request ' + id), ctx.blockFx[id], 're-request must not add history/outbox');
     const pv = await http('/api/admin/space-blocks/preview', 'admin', 'POST', { buildingId: p.buildingId, spaceIds: [p.spaceId], startAt: at(d, '10'), endAt: at(d, '12') });
     assert.equal(pv.status, 200); assert.equal(pv.body.blockedAlready.length, 1); assert.deepEqual(Object.keys(pv.body.blockedAlready[0]).sort(), ['endAt', 'spaceId', 'startAt']);
     const rs = await http(`/api/spaces/${p.spaceId}/reservations`, 'member', 'POST', { title: 'blocked try', startAt: at(d, '10'), endAt: at(d, '10', '30') }, { 'Idempotency-Key': randomUUID() });
@@ -387,6 +404,84 @@ try {
     assert.deepEqual(r.body.items.map(i => i.id), [sid]); assert.equal(r.body.items[0].organizer.suspended, true);
     const all = await adminList(`from=${d}&to=${d}`); assert.equal(all.body.items.find(i => i.id === sid).organizer.suspended, true);
     const none = await adminList(`from=${d}&to=${d}&organizerSuspended=true&organizer=${encodeURIComponent('member')}`); assert.equal(none.body.items.length, 0);
+  });
+
+  await scenario('DB constraint: CANCELLED with cancelSource NULL rejected (own fixture reservation, rolled back)', async () => {
+    const hh = String(9 + Math.floor(Math.random() * 8)).padStart(2, '0'), id = await create(p.otherFloorSpaceId, D(25 + Math.floor(Math.random() * 5)), [hh], [hh, '30']);
+    const attempt = async sql => {
+      await db.query('BEGIN');
+      try { await db.query(sql, [id, adm.id]); return { ok: true }; }
+      catch (e) { return { ok: false, code: e.code, constraint: e.constraint }; }
+      finally { await db.query('ROLLBACK'); }
+    };
+    const cancelledNull = await attempt(`UPDATE app.reservations SET status='CANCELLED',"cancelSource"=NULL,"cancelledAt"=now(),"cancelledById"=$2,"cancelReason"='B4 constraint probe' WHERE id=$1`);
+    const cancelledBad = await attempt(`UPDATE app.reservations SET status='CANCELLED',"cancelSource"='OTHER',"cancelledAt"=now(),"cancelledById"=$2,"cancelReason"='B4 constraint probe' WHERE id=$1`);
+    const confirmedWithSource = await attempt(`UPDATE app.reservations SET "cancelSource"='ADMIN' WHERE id=$1 AND $2::uuid IS NOT NULL`);
+    const cancelledOk = await attempt(`UPDATE app.reservations SET status='CANCELLED',"cancelSource"='ADMIN',"cancelledAt"=now(),"cancelledById"=$2,"cancelReason"='B4 constraint probe' WHERE id=$1`);
+    obs.push({ name: 'db-constraint-results', cancelledNull, cancelledBad, confirmedWithSource, cancelledOk });
+    assert.equal(cancelledNull.ok, false); assert.equal(cancelledNull.code, '23514', JSON.stringify(cancelledNull)); assert.equal(cancelledNull.constraint, 'reservations_cancel_source_shape', 'must be rejected by the cancelSource constraint, not the older cancel_shape');
+    assert.equal(cancelledBad.ok, false); assert.equal(confirmedWithSource.ok, false);
+    assert.equal(cancelledOk.ok, true, 'positive control must pass inside rolled-back tx');
+    const after = await row(id); assert.equal(after.status, 'CONFIRMED'); assert.equal(after.cancelSource, null); assert.equal(after.version, 1);
+  });
+
+  await scenario('group lookup: ?buildingId&groupId only; other params 400; ordered; includes released; 200 cap field', async () => {
+    const gid = ctx.group.groupId;
+    const base = `/api/admin/space-blocks?buildingId=${p.buildingId}`;
+    const ok = await http(`${base}&groupId=${gid}`, 'admin'); assert.equal(ok.status, 200, JSON.stringify(ok.body));
+    assert.deepEqual(Object.keys(ok.body).sort(), ['items', 'nextCursor']); assert.equal(ok.body.nextCursor, null);
+    assert.deepEqual(new Set(ok.body.items.map(i => i.id)), new Set(ctx.group.blocks.map(b => b.id)));
+    assert.ok(ok.body.items.every(i => i.groupId === gid));
+    assert.ok(ok.body.items.some(i => i.status === 'RELEASED') && ok.body.items.some(i => i.status === 'ACTIVE') || ok.body.items.length === 2, 'status-agnostic');
+    const sorted = [...ok.body.items].sort((a, b) => a.startAt.localeCompare(b.startAt) || a.id.localeCompare(b.id));
+    assert.deepEqual(ok.body.items.map(i => i.id), sorted.map(i => i.id));
+    const bad = {};
+    for (const [k, extra] of Object.entries({ from: `&from=${ctx.bd}`, to: `&to=${ctx.bd}`, status: '&status=all', spaceId: `&spaceId=${p.spaceId}`, floorId: `&floorId=${p.floorId}`, cursor: '&cursor=x', limit: '&limit=10', foo: '&foo=1', dupGroup: `&groupId=${gid}` })) {
+      const r = await http(`${base}&groupId=${gid}${extra}`, 'admin'); bad[k] = r.status + ':' + code(r); assert.equal(r.status, 400, k + JSON.stringify(r.body)); assert.equal(code(r), 'ADMIN_RESERVATIONS_INPUT_INVALID', k);
+    }
+    for (const g of ['not-a-uuid', '']) { const r = await http(`${base}&groupId=${g}`, 'admin'); bad['groupId=' + g] = r.status + ':' + code(r); assert.equal(r.status, 400, g); }
+    const none = await http(`${base}&groupId=${randomUUID()}`, 'admin'); assert.equal(none.status, 200); assert.equal(none.body.items.length, 0);
+    obs.push({ name: 'group-lookup-400', bad, items: ok.body.items.map(i => i.status) });
+  });
+
+  await scenario('inactive building: operator list + cancel work on its reservation (synthetic row in fixture-owned inactive building)', async () => {
+    const ib = m.targets.inactiveBuilding; assert.ok(ib?.spaceId, 'inactiveBuilding target');
+    assert.equal((await db.query(`SELECT status FROM app.buildings WHERE id=$1`, [ib.buildingId])).rows[0].status, 'INACTIVE');
+    assert.ok(m.owned.spaceIds.includes(ib.spaceId) && m.owned.buildingIds.includes(ib.buildingId));
+    const id = randomUUID(), d = D(5), start = new Date(`${d}T09:00:00+09:00`), end = new Date(`${d}T09:30:00+09:00`);
+    try {
+      await db.query(`INSERT INTO app.reservations(id,"spaceId","organizerId","startAt","endAt",status,version,"updatedAt",title,visibility) VALUES($1,$2,$3,$4,$5,'CONFIRMED',1,now(),$6,'PUBLIC')`, [id, ib.spaceId, mem.id, start, end, 'B4 inactive building row']);
+      await db.query(`INSERT INTO app.reservation_changes(id,"reservationId","actorId",action,version) VALUES($1,$2,$3,'CREATED',1)`, [randomUUID(), id, mem.id]);
+      await db.query(`INSERT INTO app.outbox_events(id,"reservationId",version,kind) VALUES($1,$2,1,'RESERVATION_CREATED')`, [randomUUID(), id]);
+      const lst = await http(`/api/admin/reservations?buildingId=${ib.buildingId}&from=${d}&to=${d}`, 'admin');
+      assert.equal(lst.status, 200, JSON.stringify(lst.body));
+      const it = lst.body.items.find(i => i.id === id); assert.ok(it, 'inactive-building reservation listed'); assert.equal(it.editableByAdmin, true);
+      const cnt = await http(`/api/admin/reservations/upcoming-count?buildingId=${ib.buildingId}`, 'admin'); obs.push({ name: 'inactive-building-count', status: cnt.status, body: cnt.body });
+      const c = await http(`/api/admin/reservations/${id}/cancel`, 'admin', 'POST', { version: 1, reason: '비활성건물취소B4' });
+      assert.equal(c.status, 200, JSON.stringify(c.body));
+      const x = await row(id); assert.deepEqual([x.status, x.cancelSource, x.version], ['CANCELLED', 'ADMIN', 2]);
+      assert.equal(await expectCancelFx(id, 'inactive building').then(() => 1), 1);
+    } finally { await db.query(`DELETE FROM app.reservations WHERE id=$1`, [id]); }
+  });
+
+  await scenario('space closed today can still be blocked tomorrow (preview + create)', async () => {
+    const base = `/api/admin/buildings/${p.buildingId}/floors/${p.secondFloorId}/spaces/${p.otherFloorSpaceId}`;
+    const today = D(0), tomorrow = D(1);
+    const pol = await http(`${base}/operating-policy`, 'admin'); assert.equal(pol.status, 200, JSON.stringify(pol.body));
+    const ver = pol.body.version ?? pol.body.policy?.version; assert.ok(Number.isInteger(ver), 'policy version ' + JSON.stringify(pol.body).slice(0, 200));
+    const closed = await http(`${base}/closures/${today}`, 'admin', 'PUT', { expectedVersion: ver }); assert.equal(closed.status, 200, JSON.stringify(closed.body));
+    try {
+      const av = await http(`${base}/operating-availability?date=${today}`, 'admin'); obs.push({ name: 'closed-today-availability', status: av.status, body: JSON.stringify(av.body).slice(0, 200) });
+      const pv = await http('/api/admin/space-blocks/preview', 'admin', 'POST', { buildingId: p.buildingId, spaceIds: [p.otherFloorSpaceId], startAt: at(tomorrow, '09'), endAt: at(tomorrow, '10') });
+      assert.equal(pv.status, 200, JSON.stringify(pv.body));
+      const cr = await http('/api/admin/space-blocks', 'admin', 'POST', blockBody([p.otherFloorSpaceId], tomorrow, ['09'], ['10']));
+      assert.equal(cr.status, 201, JSON.stringify(cr.body));
+      const dbb = (await db.query(`SELECT status FROM app.space_blocks WHERE id=$1`, [cr.body.blocks[0].id])).rows[0]; assert.equal(dbb.status, 'ACTIVE');
+      ctx.closedTodayBlock = cr.body;
+    } finally {
+      const pol2 = await http(`${base}/operating-policy`, 'admin'); const v2 = pol2.body.version ?? pol2.body.policy?.version;
+      const reopen = await http(`${base}/closures/${today}`, 'admin', 'DELETE', { expectedVersion: v2 }); obs.push({ name: 'closed-today-reopen', status: reopen.status });
+    }
   });
 } catch (e) {
   obs.push({ name: 'harness', result: 'FAIL', message: String(e?.message ?? e).slice(0, 500) });

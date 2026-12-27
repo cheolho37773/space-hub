@@ -1,0 +1,22 @@
+{
+  "attempt": 5,
+  "passed": false,
+  "observations": [
+    {
+      "name": "DB constraint: CANCELLED with cancelSource NULL rejected (own fixture reservation, rolled back)",
+      "result": "FAIL",
+      "message": "{\"error\":{\"code\":\"RESERVATION_DATE_OUT_OF_RANGE\",\"message\":\"Reservation input invalid\"},\"requestId\":\"f39c5416-4bd8-4dbc-bc89-01be2d110f37\"}\n\n400 !== 201\n"
+    },
+    {
+      "name": "inactive-building-count",
+      "status": 200,
+      "body": {
+        "upcomingConfirmed": 1
+      }
+    },
+    {
+      "name": "inactive building: operator list + cancel work on its reservation (synthetic row in fixture-owned inactive building)",
+      "result": "PASS"
+    }
+  ]
+}
