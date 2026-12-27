@@ -7,7 +7,7 @@
 | 계획 ID·제목 | PLAN-048 · OPS02 Claude Code 전환과 풀스택 기능 구현 팀 구성 |
 | 버전·작성일 | v2.2 · 2026-12-27 (v2.0: v1.0의 "메인 단독 구현" 구성을 대체. v2.1: 재시도 상한 A안 반영 §5.6. v2.2: D9 GitHub 보호·CI 추가) |
 | 작성자 | 오케스트레이터(Claude Code 2.1.352, Opus 5.5) |
-| 상태 | IN_PROGRESS |
+| 상태 | COMPLETED (2026-12-27, PR #96 병합 `cb9630a`, H단계 적용) |
 | 기준 | `dev` `d8fdfd5`, [Codex 시기 AGENTS.md 원문](../archive/codex-AGENTS-2026-12.md), 참고 문서 `harness_engine/풀스택_기능_구현_팀.md`(12장 정리 노트), Codex 토큰 분석(§2) |
 | 승인 요청 범위 | §8 작업 A~F·H, §7 결정 D1~D9 |
 | 사용자 승인 참조·시점 | 2026-12-27 사용자 "네 진행해주세요." — v2.2 전체(D1~D9 권장안, §8 A~F·H) 승인. 재시도 A안은 "A 안으로 해주세요.", D9는 "네, 권장안대로 D9 추가해주세요." |
@@ -411,3 +411,15 @@ docs/archive/codex-AGENTS-2026-12.md
   - 검증, Codex P0·P1 없음, 비밀 검사를 마치면 작업 브랜치 push → PR → CI 통과 → `dev` 병합까지 묻지 않고 진행하고 결과만 보고한다.
   - 계속 금지하는 것: force push, `main`·`dev` 직접 push, `main` 반영, 브랜치 삭제, 배포, 보호 규칙 변경(H단계 최초 설정은 이번 승인 범위).
   - 반영한 곳: `CLAUDE.md` 승인 관문 2, `feature-workflow`·`codex-review`·`handoff-report` 스킬, 운영 요약, 체크리스트, `settings.json`(push·PR 생성·병합·이슈 작업을 allow로 이동).
+
+### 완료 (2026-12-27)
+
+- PR [#96](https://github.com/cheolho37773/space-hub/pull/96)을 `dev`에 병합했다(merge `cb9630a`, head `de066e9`). CI `verify (backend)` 29초, `verify (frontend)` 19초, 모두 PASS. 이슈 #94 종료.
+- H단계: `dev`·`main`에 브랜치 보호를 적용했다.
+  - PR을 통한 병합만 허용, 승인 리뷰 0개
+  - 필수 검사 `verify (backend)`·`verify (frontend)`
+  - 관리자에게도 적용, force push·삭제 금지
+  - secret scanning·push protection 활성화
+  - 모두 `gh api`로 다시 조회해 적용을 확인했다.
+- 이 완료 기록도 보호 규칙에 따라 PR로 반영했다.
+- 후속: [#95](https://github.com/cheolho37773/space-hub/issues/95)(기존 실패 테스트 정상화와 CI 단위 테스트), F28부터 새 구조 시범 적용·토큰 지표 측정(G단계).
