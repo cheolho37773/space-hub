@@ -16,7 +16,7 @@ import { MemberAdministrationService } from '../src/modules/member-administratio
 import { hashPassword, verifyPassword } from '../src/modules/auth/password.service.js';
 import { AppModule } from '../src/app.module.js';
 import { configureHttp } from '../src/common/http/configure.js';
-import { fetchClosed, syntheticConfig, syntheticMfaConfig } from './fixtures.js';
+import { fetchClosed, syntheticConfig, syntheticMfaConfig, withBrowserCleanup } from './fixtures.js';
 
 const actorId = '11111111-1111-4111-8111-111111111111';
 const subjectId = '22222222-2222-4222-8222-222222222222';
@@ -213,7 +213,7 @@ test('F11 approval/reissue checks latest actor after request locks and commits o
 test('F11 sensitive namespaces keep no-store/no-cache for auth/parser/unmatched errors without reflecting private values', async () => {
   const logs: unknown[] = [];
   const module = await Test.createTestingModule({ imports: [AppModule.register(syntheticConfig(), authConfig, syntheticMfaConfig())] })
-    .overrideProvider(PrismaService).useValue({ isReady: async () => true }).compile();
+    .overrideProvider(PrismaService).useValue(withBrowserCleanup({ isReady: async () => true })).compile();
   const app = module.createNestApplication<NestExpressApplication>({ bodyParser: false, logger: false, forceCloseConnections: true });
   configureHttp(app, row => logs.push(row));
   await app.listen(0, '127.0.0.1');

@@ -81,7 +81,8 @@ test('F17 GCM binds target/user/purpose/keyId and detects ciphertext/nonce/tag t
 });
 test('F17 Guard/AuthState: current factor proof only, five-minute exact boundary/future rejected, recovery restricted', async () => {
   const now = Date.now();
-  assert.equal(validMfa(actor(), now), true);
+  // Pin verification to `now`: actor() reads the clock later and could land 1ms in the future.
+  assert.equal(validMfa(actor({ mfaVerifiedAt: new Date(now) }), now), true);
   requireFreshMfa(actor({ mfaVerifiedAt: new Date(now - 299999) }), now);
   assert.throws(() => requireFreshMfa(actor({ mfaVerifiedAt: new Date(now - 300000) }), now), isCode('MFA_FRESH_REQUIRED'));
   for (const value of [

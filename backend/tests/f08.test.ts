@@ -22,7 +22,7 @@ import {
 import { createPendingMemberWithinTransaction } from '../src/modules/members/pending-member.js';
 import { AppModule } from '../src/app.module.js';
 import { configureHttp } from '../src/common/http/configure.js';
-import { fetchClosed, syntheticConfig, syntheticMfaConfig } from './fixtures.js';
+import { fetchClosed, syntheticConfig, syntheticMfaConfig, withBrowserCleanup } from './fixtures.js';
 
 const actorId = '11111111-1111-4111-8111-111111111111';
 const subjectId = '22222222-2222-4222-8222-222222222222';
@@ -149,10 +149,10 @@ test('F08 HTTP new namespaces keep no-store for auth/parser/unmatched errors and
     syntheticConfig(),
     { target: 'test', secret: 'A'.repeat(43), origin: 'http://127.0.0.1:5174', secure: false },
     syntheticMfaConfig()
-  )] }).overrideProvider(PrismaProvider).useValue({
+  )] }).overrideProvider(PrismaProvider).useValue(withBrowserCleanup({
     isReady: async () => true,
     $transaction: async (work: (tx: unknown) => unknown) => work({})
-  }).compile();
+  })).compile();
   const app = module.createNestApplication<NestExpressApplication>({ bodyParser: false, logger: false, forceCloseConnections: true });
   configureHttp(app, record => logs.push(record));
   await app.listen(0, '127.0.0.1');

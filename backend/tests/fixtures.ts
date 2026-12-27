@@ -53,7 +53,7 @@ export async function unitHttpApp(sink: LogSink): Promise<NestExpressApplication
       syntheticMfaConfig()
     ), FixtureModule]
   })
-    .overrideProvider(PrismaService).useValue({ isReady: async () => true }).compile();
+    .overrideProvider(PrismaService).useValue(withBrowserCleanup({ isReady: async () => true })).compile();
   const app = module.createNestApplication<NestExpressApplication>({
     bodyParser: false,
     logger: false,
@@ -68,5 +68,45 @@ export async function fetchClosed(url: string, init: RequestInit = {}): Promise<
     ...init,
     headers: { Connection: 'close', ...init.headers },
     signal: AbortSignal.timeout(6000)
+  });
+}
+
+// Minimal fake of what browser-context bootstrap/cleanup uses; existing members of the wrapped fake win.
+function browserTx(): Record<string, unknown> {
+  const rows = { deleteMany: async () => ({ count: 0 }), updateMany: async () => ({ count: 0 }), delete: async () => ({}), update: async () => ({}) };
+  return {
+    $queryRaw: async () => [],
+    loginMethodOperation: rows,
+    googleAuthFlow: rows,
+    googleSignupProof: rows,
+    authBrowserContext: { ...rows, findUnique: async () => null, create: async () => ({}) }
+  };
+}
+function fallback<T extends object>(target: T, extra: Record<string, unknown>): T {
+  return new Proxy(target, {
+    get: (object, key, receiver) => key in object ? Reflect.get(object, key, receiver) : extra[key as string]
+  });
+}
+// Cleanup only (app start): bootstrap stays failing, so DB-less HTTP fixtures still fail safe.
+export function withBrowserCleanup<T extends object>(db: T): T {
+  const base = db as { $transaction?: (work: (tx: unknown) => unknown) => Promise<unknown> };
+  const transaction = async (work: (tx: unknown) => unknown) => base.$transaction
+    ? base.$transaction(tx => work(fallback(tx as object, browserTx())))
+    : work(browserTx());
+  return new Proxy(db, {
+    get: (object, key, receiver) => key === '$transaction' ? transaction : Reflect.get(object, key, receiver)
+  });
+}
+export function withBrowserContext<T extends object>(db: T): T {
+  const base = db as { $transaction?: (work: (tx: unknown) => unknown) => Promise<unknown> };
+  const extra = {
+    ...browserTx(),
+    $queryRaw: async () => [{ count: 1 }],
+    $transaction: async (work: (tx: unknown) => unknown) => base.$transaction
+      ? base.$transaction(tx => work(fallback(tx as object, browserTx())))
+      : work(browserTx())
+  };
+  return new Proxy(db, {
+    get: (object, key, receiver) => key === '$transaction' ? extra.$transaction : key in object ? Reflect.get(object, key, receiver) : (extra as Record<string, unknown>)[key as string]
   });
 }

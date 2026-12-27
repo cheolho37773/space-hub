@@ -6,7 +6,7 @@ import { AuthService, type Actor } from '../src/modules/auth/auth.service.js';
 import { SessionGuard, ActiveMemberGuard, AdminMfaGuard } from '../src/modules/auth/auth.guards.js';
 import type { PrismaService } from '../src/common/prisma/prisma.service.js';
 import type { ExecutionContext } from '@nestjs/common';
-import { unitHttpApp, fetchClosed } from './fixtures.js';
+import { unitHttpApp, fetchClosed, withBrowserContext } from './fixtures.js';
 const config: AuthConfig = {
   target: 'test',
   secret: 'A'.repeat(43),
@@ -92,7 +92,7 @@ $queryRaw: async (sql: TemplateStringsArray) => {
       return updated;
     }
 };
-  const db = { $transaction: async (work: (tx: unknown) => unknown) => work(tx) };
+  const db = withBrowserContext({ $transaction: async (work: (tx: unknown) => unknown) => work(tx) });
   return {
     auth: new AuthService(db as unknown as PrismaService, config),
     queries,

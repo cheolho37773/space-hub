@@ -1,5 +1,9 @@
 :root {
   color-scheme: light;
+  --space-color-0: #7561c4;
+  --space-color-1: #378276;
+  --space-color-2: #bf7b36;
+  --shadow-toast: #0003;
   --canvas: #F7F8FA;
   --surface: #FFFFFF;
   --ink: #11141A;
@@ -49,6 +53,10 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
+  --space-color-0: #a493e8;
+  --space-color-1: #5fb5a5;
+  --space-color-2: #e0a060;
+  --shadow-toast: #0008;
   --canvas: #12151D;
   --surface: #1B202C;
   --ink: #F1F3F9;
@@ -2103,7 +2111,7 @@ input[type="checkbox"], input[type="radio"] {
 }
 
 /* F24 daily calendar: rooms horizontally, time vertically. */
-.timetable-page { --timetable-room-0: #7561c4; --timetable-room-1: #378276; --timetable-room-2: #bf7b36; }
+.timetable-page { --timetable-room-0: var(--space-color-0); --timetable-room-1: var(--space-color-1); --timetable-room-2: var(--space-color-2); }
 .timetable-date-actions, .timetable-legend { display: flex; flex-wrap: wrap; gap: 12px; }
 .timetable-filters .discovery-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .timetable-legend { font-size: 12px; color: var(--text-secondary); }
@@ -2185,7 +2193,7 @@ input[type="checkbox"], input[type="radio"] {
 
 /* UI12: hover/focus information stays outside the calendar overflow container. */
 .timetable-hint-slot { position: absolute; width: 100%; height: 30px; background: var(--accent-soft); outline: 1px solid var(--line); outline-offset: -1px; pointer-events: none; }
-.timetable-slot-tooltip { position: fixed; z-index: 1000; display: grid; gap: 5px; max-width: calc(100vw - 16px); padding: 12px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); box-shadow: 0 6px 24px #0003; font-size: 13px; pointer-events: none; }
+.timetable-slot-tooltip { position: fixed; z-index: 1000; display: grid; gap: 5px; max-width: calc(100vw - 16px); padding: 12px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); box-shadow: 0 6px 24px var(--shadow-toast); font-size: 13px; pointer-events: none; }
 .timetable-slot-tooltip > span:first-child { color: var(--muted); }
 .timetable-slot-tooltip strong { font-size: 15px; }
 .timetable-slot-tooltip__available { color: var(--accent); font-weight: 600; }
