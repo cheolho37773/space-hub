@@ -14,14 +14,14 @@ export function reservationDisplayName(member: { name: string; status: string })
   return { name: member.status === 'ACTIVE' && member.name.trim() ? member.name : '표시할 수 없는 회원' };
 }
 
-type ParticipantRow = { id?: string; kind: string; displayName: string | null; affiliation: string | null; member: { name: string; status: string } | null };
+type ParticipantRow = { id?: string; memberId?: string | null; kind: string; displayName: string | null; affiliation: string | null; member: { name: string; status: string } | null };
 
-export type FullParticipant = { kind: 'MEMBER'; name: string } | { kind: 'GUEST'; name: string; affiliation: string | null };
+export type FullParticipant = { kind: 'MEMBER'; name: string; memberId?: string } | { kind: 'GUEST'; name: string; affiliation: string | null };
 
 // Rows arrive in id order; MEMBER rows precede GUEST rows (stable partition).
-export function fullParticipants(rows: ParticipantRow[]): FullParticipant[] {
+export function fullParticipants(rows: ParticipantRow[], withMemberIds = false): FullParticipant[] {
   const members = rows.filter(row => row.kind === 'MEMBER' && row.member)
-    .map(row => ({ kind: 'MEMBER' as const, ...reservationDisplayName(row.member!) }));
+    .map(row => ({ kind: 'MEMBER' as const, ...reservationDisplayName(row.member!), ...(withMemberIds && row.memberId ? { memberId: row.memberId } : {}) }));
   const text = (value: string | null) => value ?? '';
   const order = (left: string, right: string) => left < right ? -1 : left > right ? 1 : 0;
   // GUEST order: displayName, affiliation (null first), then row id.

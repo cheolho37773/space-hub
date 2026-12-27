@@ -6,6 +6,9 @@ import { Button } from '../../shared/ui/Button.tsx';
 import { canReadBuildings } from './buildings.ts';
 import { spaceTypes } from './spaces.ts';
 import { detailDateTime, detailMessage, ReservationDetailRequest, type ReservationDetail } from './reservation-detail.ts';
+import { statusNote } from './reservation-edit.ts';
+import { ReservationEditDialog } from './ReservationEditDialog.tsx';
+import { ReservationCancelDialog } from './ReservationCancelDialog.tsx';
 
 export function ReservationDetailContent({ detail }: { detail: ReservationDetail }) {
   return <div className="reservation-detail-content">
@@ -19,6 +22,8 @@ export function ReservationDetailContent({ detail }: { detail: ReservationDetail
       <div><dt>예약자</dt><dd>{detail.organizer.name}</dd></div>
     </dl>
     <p className="auth-help">한국 시간 · Asia/Seoul</p>
+    {detail.access === 'FULL' && statusNote(detail) && <p className="panel" role="note">{statusNote(detail)}</p>}
+    {detail.access === 'FULL' && detail.cancelledAt && <p role="note">취소 시각 · <time dateTime={detail.cancelledAt}>{detailDateTime(detail.cancelledAt)}</time>{'cancelReason' in detail && detail.cancelReason ? <><br />취소 사유 · <span className="reservation-detail-description">{detail.cancelReason}</span></> : null}</p>}
     {detail.access === 'SUMMARY' ? <p className="panel" role="note">제목과 예약자 이름만 공개됩니다. 설명과 참석자 명단은 예약자와 회원 참석자만 볼 수 있습니다.</p> : <>
       <section><h4>설명</h4><p className="reservation-detail-description">{detail.description || '등록된 설명이 없습니다.'}</p></section>
       <section><h4>참석자</h4>{detail.participants.length ? <ul>{detail.participants.map((person, index) => <li key={index}>{person.kind === 'GUEST' ? `${person.name}${person.affiliation ? ` (${person.affiliation})` : ''} · 직접 입력` : person.name}</li>)}</ul> : <p>등록된 참석자가 없습니다.</p>}</section>
@@ -27,7 +32,7 @@ export function ReservationDetailContent({ detail }: { detail: ReservationDetail
 }
 
 type State = { scope: string; detail: ReservationDetail | null; error: string; busy: boolean };
-export function ReservationDetailReader({ reservationId, onUnavailable }: { reservationId: string; onUnavailable?: () => void }) {
+export function ReservationDetailReader({ reservationId, onUnavailable, onChanged }: { reservationId: string; onUnavailable?: () => void; onChanged?: () => void }) {
   const session = useAuth();
   const allowed = session.ready && !session.busy && !session.logoutUncertain && canReadBuildings(session.auth);
   const scope = `${session.auth?.user?.id}:${session.auth?.access}:${session.auth?.user?.role}:${session.auth?.csrfToken}:${allowed}:${reservationId}`;
@@ -35,6 +40,9 @@ export function ReservationDetailReader({ reservationId, onUnavailable }: { rese
   const [revision, setRevision] = useState(0);
   const unavailable = useRef(onUnavailable);
   unavailable.current = onUnavailable;
+  const [mode, setMode] = useState<{ kind: 'edit' | 'cancel'; trigger: HTMLElement } | null>(null);
+  const [notice, setNotice] = useState('');
+  const fallback = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!allowed) return;
@@ -69,7 +77,23 @@ export function ReservationDetailReader({ reservationId, onUnavailable }: { rese
   return <div className="reservation-detail-reader" aria-busy={current.busy}>
     <p className="reservation-detail-loading" role="status">{current.busy ? '예약 상세 확인 중…' : ''}</p>
     {current.error && <div role="alert"><p>{current.error}</p><Button onClick={() => setRevision(value => value + 1)}>상세 다시 조회</Button></div>}
+    {notice && <p className="panel" role="status">{notice}</p>}
     {current.detail && <ReservationDetailContent detail={current.detail} />}
+    {current.detail?.access === 'FULL' && current.detail.editable && <div className="reservation-detail-actions">
+      <Button type="button" onClick={event => { setNotice(''); setMode({ kind: 'edit', trigger: event.currentTarget }); }}>예약 변경</Button>{' '}
+      <Button type="button" className="button--secondary" onClick={event => { setNotice(''); setMode({ kind: 'cancel', trigger: event.currentTarget }); }}>예약 취소</Button>
+    </div>}
+    <div ref={fallback} tabIndex={-1} />
+    {current.detail?.access === 'FULL' && mode?.kind === 'edit' && <ReservationEditDialog detail={current.detail}
+      returnFocus={mode.trigger} fallbackFocus={fallback.current}
+      onClose={() => setMode(null)}
+      onReload={() => { setMode(null); setRevision(value => value + 1); onChanged?.(); }}
+      onSuccess={() => { setMode(null); setNotice('예약을 변경했습니다.'); setRevision(value => value + 1); onChanged?.(); }} />}
+    {current.detail?.access === 'FULL' && mode?.kind === 'cancel' && <ReservationCancelDialog reservationId={reservationId} version={current.detail.version} title={current.detail.title}
+      returnFocus={mode.trigger} fallbackFocus={fallback.current}
+      onClose={() => setMode(null)}
+      onReload={() => { setMode(null); setRevision(value => value + 1); onChanged?.(); }}
+      onSuccess={() => { setMode(null); setNotice('예약을 취소했습니다.'); setRevision(value => value + 1); onChanged?.(); }} />}
   </div>;
 }
 
@@ -79,8 +103,9 @@ type DialogProps = {
   fallbackFocus: HTMLElement | null;
   onClose: () => void;
   onUnavailable: () => void;
+  onChanged?: () => void;
 };
-export function ReservationDetailDialog({ reservationId, returnFocus, fallbackFocus, onClose, onUnavailable }: DialogProps) {
+export function ReservationDetailDialog({ reservationId, returnFocus, fallbackFocus, onClose, onUnavailable, onChanged }: DialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const id = useId();
@@ -118,7 +143,7 @@ export function ReservationDetailDialog({ reservationId, returnFocus, fallbackFo
         <button ref={closeButton} className="button button--secondary" type="button" onClick={onClose}>상세 닫기</button>
       </header>
       <div className="space-detail-dialog__body">
-        <ReservationDetailReader reservationId={reservationId} onUnavailable={onUnavailable} />
+        <ReservationDetailReader reservationId={reservationId} onUnavailable={onUnavailable} onChanged={onChanged} />
         <Link to={`/reservations/${reservationId}`}>예약 상세 페이지 열기</Link>
       </div>
     </div>

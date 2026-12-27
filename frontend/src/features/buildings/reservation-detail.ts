@@ -20,9 +20,9 @@ type Common = {
   };
   organizer: { name: string };
 };
-export type DetailParticipant = { name: string; kind?: 'MEMBER' } | { kind: 'GUEST'; name: string; affiliation: string | null };
+export type DetailParticipant = { name: string; kind?: 'MEMBER'; memberId?: string } | { kind: 'GUEST'; name: string; affiliation: string | null };
 export type ReservationDetail =
-  | (Common & { access: 'FULL'; description: string | null; participants: DetailParticipant[] })
+  | (Common & { access: 'FULL'; description: string | null; participants: DetailParticipant[]; editable: boolean; cancelledAt: string | null; cancelReason?: string | null; publicSummary?: boolean })
   | (Common & { access: 'SUMMARY' });
 const uuid = (value: unknown): value is string => typeof value === 'string'
   && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
@@ -45,7 +45,8 @@ function participant(value: unknown) {
     return;
   }
   if (row.kind === 'MEMBER') {
-    if (!exact(row, ['kind', 'name']) || !name(row.name)) throw new Error('Invalid display name');
+    if (!exact(row, ['kind', 'name', ...('memberId' in row ? ['memberId'] : [])]) || !name(row.name)
+      || 'memberId' in row && !uuid(row.memberId)) throw new Error('Invalid display name');
     return;
   }
   person(value);
@@ -55,13 +56,16 @@ export function parseReservationDetail(value: unknown, reservationId: string): R
   const full = row.access === 'FULL';
   const keys = ['id', 'version', 'status', 'startAt', 'endAt', 'title', 'space', 'organizer', 'access'];
   if (!['FULL', 'SUMMARY'].includes(String(row.access))
-    || !exact(row, [...keys, ...(full ? ['description', 'participants'] : [])])
+    || !exact(row, [...keys, ...(full ? ['description', 'participants', 'editable', 'cancelledAt', ...('cancelReason' in row ? ['cancelReason'] : []), ...('publicSummary' in row ? ['publicSummary'] : [])] : [])])
     || !uuid(row.id) || row.id !== reservationId || !Number.isSafeInteger(row.version) || Number(row.version) < 1
     || !['CONFIRMED', 'CANCELLED'].includes(String(row.status))
     || !absoluteTime(row.startAt) || !absoluteTime(row.endAt)
     || Date.parse(row.startAt) >= Date.parse(row.endAt)
     || !(row.title === null || typeof row.title === 'string')
-    || full && (!(row.description === null || typeof row.description === 'string') || !Array.isArray(row.participants))) {
+    || full && (!(row.description === null || typeof row.description === 'string') || !Array.isArray(row.participants)
+      || typeof row.editable !== 'boolean' || !(row.cancelledAt === null || absoluteTime(row.cancelledAt))
+      || 'publicSummary' in row && typeof row.publicSummary !== 'boolean'
+      || 'cancelReason' in row && !(row.cancelReason === null || typeof row.cancelReason === 'string'))) {
     throw new Error('Invalid reservation detail');
   }
   const space = responseObject(row.space);

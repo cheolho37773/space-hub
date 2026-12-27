@@ -41,7 +41,7 @@ test('B1 payload omits empty guest key and sorts guests while keeping duplicates
 const common = {
   id: 'aaaaaaaa-1111-4111-8111-111111111111', version: 1, status: 'CONFIRMED', startAt: base.startAt, endAt: base.endAt, title: 't',
   space: { id: 'bbbbbbbb-1111-4111-8111-111111111111', name: 's', type: 'MEETING_ROOM', buildingId: 'cccccccc-1111-4111-8111-111111111111', buildingName: 'b', floorId: 'dddddddd-1111-4111-8111-111111111111', floorName: 'f' },
-  organizer: { name: 'o' }, access: 'FULL', description: null,
+  organizer: { name: 'o' }, access: 'FULL', description: null, editable: false, cancelledAt: null,
 };
 
 test('B1 detail parses kinds and legacy name-only participants strictly', () => {
