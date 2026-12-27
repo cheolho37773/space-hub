@@ -31,7 +31,7 @@
         "직접 입력 이름이 같아도 연결 안 됨",
         "중복 없음"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "B3-02",
@@ -44,7 +44,7 @@
         "탭·필터 요청 파라미터",
         "빈 상태"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "B3-03",
@@ -58,7 +58,7 @@
         "qa 통합",
         "브라우저 1회"
       ],
-      "passes": false
+      "passes": true
     }
   ]
 }
