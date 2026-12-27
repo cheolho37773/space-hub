@@ -1,21 +1,23 @@
 ---
 name: feature-workflow
 description: space-hub 기능 하나를 Phase 0~5(요구 JSON → 설계 팬아웃 → 계획 승인 → mock-first 구현+경계 검증 → 독립 QA → Codex 검수 → push·PR·병합)로 진행하는 PM 절차. 체크리스트의 다음 기능을 시작하거나 재개할 때 사용.
-argument-hint: "<기능ID, 예 F28>"
+argument-hint: "<기능ID 또는 묶음ID, 예 B1·F28>"
 disable-model-invocation: true
 ---
 
 # 기능 진행: $ARGUMENTS
 
-PM(메인 세션)의 절차다. 기능 1개 = 세션 1개. 재개 시 `docs/features/$ARGUMENTS/README.md`와 `git status`·`git log`만 먼저 읽는다.
+PM(메인 세션)의 절차다. 기능(또는 묶음) 1개 = 세션 1개. 묶음 ID(B1~B8)는 체크리스트의 `2026-12-27 범위 축소` 표에서 포함 기능을 찾고, 폴더는 `docs/features/<묶음ID>/`를 쓴다.
+
+**경량 진행(D-91)이 기본이다.** 아래 각 Phase의 `[경량]` 표시를 따른다. 재개 시 `docs/features/$ARGUMENTS/README.md`와 `git status`·`git log`만 먼저 읽는다.
 
 ## Phase 0 — 요구 분해 (PM 단독)
 1. 체크리스트에서 `### $ARGUMENTS` 절만 검색해 읽고, 거기 연결된 요구 ID·AC·결정(Q/D)만 해당 문서에서 검색한다.
 2. `docs/features/$ARGUMENTS/00_requirements.json`을 [requirements.schema.json](requirements.schema.json) 형식으로 작성(`passes:false`). 미정 정책은 `open_questions`로.
 3. 규모를 판정해 `team` 필드에 근거와 함께 기록:
-   - **S** UI만 또는 API 변경 없음·10파일 이하 → 설계 팀 없음(PM이 01·02를 간단히 작성), 구현자 1명 + (경계 변경 시) verifier
-   - **M** API+UI, 스키마 변경 없음 → api·ui 설계, backend·frontend·verifier
-   - **L** 스키마·권한·동시성 → api·ui·db 설계, backend·frontend·verifier
+   - **S** UI만 또는 API 변경 없음·10파일 이하 → 설계 팀 없음, 구현자 1명
+   - **M** API+UI → `[경량]` 설계 팀 없음(PM이 01·02·03을 한 파일 `01_design.md`로 작성), backend·frontend·verifier
+   - **L** 스키마·권한·동시성 변경이 큼 → api·ui·db 설계 팀, backend·frontend·verifier
 4. `open_questions`가 있으면 한 번에 사용자에게 묻고 멈춘다.
 
 ## Phase 1 — 설계 팬아웃
@@ -32,12 +34,12 @@ PM(메인 세션)의 절차다. 기능 1개 = 세션 1개. 재개 시 `docs/feat
 5. 모든 경계 PASS + 구현자 검사 통과 → 구현 팀원 종료.
 
 ## Phase 4 — 통합 + 독립 QA
-1. test-suite 서브에이전트에 요구 JSON·계약·`05_boundary_log.md`·실행 명령·서비스 주소·회차를 준다.
-2. PASS면 `passes:true` 갱신, `07_integration_summary.md` 작성(요구 표·경계 결과·QA 링크).
+1. test-suite 서브에이전트에 요구 JSON·계약·`05_boundary_log.md`·실행 명령·서비스 주소·회차를 준다. `[경량]` 범위는 실제 DB/API 통합 테스트 + 핵심 흐름 브라우저 확인 1회(1440 라이트)다. 390·다크 전체 점검은 B8에서 한다. 보고서는 `runs.md` 하나에 짧게.
+2. PASS면 `passes:true` 갱신, `07_integration_summary.md` 작성(요구 표·경계 결과·QA 링크). `[경량]` 20줄 이내.
 
 ## Phase 5 — Codex 검수 → 마감
-1. 커밋 후 `/codex-review $ARGUMENTS`.
-2. 체크리스트 해당 기능 1줄 갱신, README 영향 확인, 작업 캐시 정리(`.cache/runs/$ARGUMENTS` 등).
+1. 커밋 후 `/codex-review $ARGUMENTS`. `[경량]` B1·B2·B4·B5·B6·B7만 실행하고, B3·B8·문서 작업은 생략한다(생략 사실을 요약에 기록).
+2. 체크리스트 해당 기능 1줄 갱신, 작업 캐시 정리(`.cache/runs/$ARGUMENTS` 등). `[경량]` README 갱신과 사용자 수동 확인 요청은 B4·B6·B8이 끝날 때만 한다. 계획서·lessons·사용량 기록은 따로 쓰지 않는다.
 3. push 전 확인(승인 질문 없음, 2026-12-27 사용자 지시): 비밀 검사, Codex P0·P1 없음, `git log origin/dev..HEAD`가 이번 기능 커밋만인지.
 4. `git push -u origin <작업 브랜치>` → `gh pr create --base dev`(`Closes #n`, 본문은 임시 파일 `--body-file`) → `gh pr checks --watch`를 백그라운드로 → 통과 시 병합 → merge SHA·이슈 종료 확인.
 5. `/handoff-report`로 완료 보고. 다음 기능은 자동 시작하지 않는다.
