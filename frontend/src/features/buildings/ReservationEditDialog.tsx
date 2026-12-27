@@ -50,7 +50,7 @@ export function ReservationEditDialog({ detail, returnFocus, fallbackFocus, onCl
   const known = useRef(new Map<string, DiscoverySpace>());
   const id = useId();
   // Pinned at open so a background refresh cannot hide a version conflict.
-  const [pinned] = useState(() => ({ original: originalOf(detail), version: detail.version, detail }));
+  const [pinned] = useState(() => ({ original: originalOf(detail, session.auth?.user?.id), version: detail.version, detail }));
   const original = pinned.original;
   const originalDate = seoulDate(detail.startAt);
   const originalMinute = (Date.parse(detail.startAt) - dayStart(originalDate)) / 60000;
@@ -64,7 +64,7 @@ export function ReservationEditDialog({ detail, returnFocus, fallbackFocus, onCl
   const [publicSummary, setPublicSummary] = useState(original.publicSummary);
   const [spaces, setSpaces] = useState<DiscoverySpace[]>([]);
   const [spacesError, setSpacesError] = useState('');
-  const [participants, setParticipants] = useState<MemberParticipant[]>(() => detail.participants.flatMap(person => person.kind !== 'GUEST' && person.memberId ? [{ id: person.memberId, name: person.name, department: null }] : []));
+  const [participants, setParticipants] = useState<MemberParticipant[]>(() => pinned.original.memberIds.map(memberId => ({ id: memberId, name: detail.participants.find(person => person.kind !== 'GUEST' && person.memberId === memberId)?.name ?? '', department: null })));
   const [guests, setGuests] = useState<GuestParticipant[]>(original.guests);
   const [rows, setRows] = useState<[TimetableRow[], TimetableRow[]] | null>(null);
   const [loadError, setLoadError] = useState('');
@@ -242,6 +242,7 @@ export function ReservationEditDialog({ detail, returnFocus, fallbackFocus, onCl
             </div>
             <p id={`${id}-time-help`} className="auth-help">한국 시간 · {duration}분 · 30분 단위·최대 2시간{nextDay ? ` · 다음날 ${nextDate} ${minuteLabel(minute + duration)} 종료` : ''}</p>
             <div className="field"><label htmlFor={`${id}-description`}>예약 설명 · 선택</label><textarea id={`${id}-description`} maxLength={1000} value={description} onChange={event => setDescription(event.target.value)} aria-invalid={failure?.field === 'description'} aria-describedby={failure?.field === 'description' ? `${id}-error` : undefined} /></div>
+            <p className="auth-help">예약자(본인)는 항상 참석자에 포함되며 제거할 수 없습니다.</p>
             {space && <MemberParticipantPicker selected={participants} onChange={setParticipants} guests={guests} onGuestsChange={setGuests} capacity={space.capacity} disabled={busy} />}
           </fieldset>
           {loading && <p role="status">공간 정보 조회 중…</p>}

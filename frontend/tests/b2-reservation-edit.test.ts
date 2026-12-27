@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { AuthError } from '../src/features/auth/session.ts';
 import { parseReservationDetail } from '../src/features/buildings/reservation-detail.ts';
-import { buildPatch, cancelReservation, editOutcome, normalizeReason, patchReservation, statusNote } from '../src/features/buildings/reservation-edit.ts';
+import { originalOf, buildPatch, cancelReservation, editOutcome, normalizeReason, patchReservation, statusNote } from '../src/features/buildings/reservation-edit.ts';
 
 const id = '11111111-1111-4111-8111-111111111111';
 const other = '22222222-2222-4222-8222-222222222222';
@@ -87,4 +87,15 @@ test('patch and cancel validate the contract response exactly and send csrf plus
   assert.equal((await cancelReservation(id, 3, null, 'csrf', respond(200, cancelled))).status, 'CANCELLED');
   await assert.rejects(cancelReservation(id, 3, null, 'csrf', respond(200, { ...cancelled, status: 'CONFIRMED' })));
   await assert.rejects(cancelReservation(id, 3, '사유', 'csrf', respond(409, { code: 'RESERVATION_VERSION_CONFLICT' })), (e: unknown) => e instanceof AuthError && e.status === 409);
+});
+
+test('organizer member row is excluded from the original roster so it is neither shown nor sent', () => {
+  const detail = parseReservationDetail({ ...base, publicSummary: true, participants: [
+    { kind: 'MEMBER', name: '예약자', memberId: id }, { kind: 'MEMBER', name: '참석자', memberId: other }, { kind: 'GUEST', name: '손님', affiliation: null }] }, id);
+  assert.equal(detail.access, 'FULL');
+  const own = originalOf(detail as never, id.toUpperCase());
+  assert.deepEqual(own.memberIds, [other]);
+  assert.equal(buildPatch(own, { ...own, memberParticipantIds: [other], guestParticipants: own.guests }, 3), null);
+  assert.deepEqual(buildPatch(own, { ...own, memberParticipantIds: [], guestParticipants: own.guests }, 3), { version: 3, memberParticipantIds: [], guestParticipants: own.guests });
+  assert.match(editOutcome(error(404, 'SPACE_NOT_FOUND')).message, /선택한 공간/);
 });

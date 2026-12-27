@@ -40,7 +40,7 @@ export function ReservationDetailReader({ reservationId, onUnavailable, onChange
   const [revision, setRevision] = useState(0);
   const unavailable = useRef(onUnavailable);
   unavailable.current = onUnavailable;
-  const [mode, setMode] = useState<{ kind: 'edit' | 'cancel'; trigger: HTMLElement } | null>(null);
+  const [mode, setMode] = useState<{ kind: 'edit' | 'cancel'; trigger: HTMLElement; version: number } | null>(null);
   const [notice, setNotice] = useState('');
   const fallback = useRef<HTMLDivElement>(null);
 
@@ -80,16 +80,16 @@ export function ReservationDetailReader({ reservationId, onUnavailable, onChange
     {notice && <p className="panel" role="status">{notice}</p>}
     {current.detail && <ReservationDetailContent detail={current.detail} />}
     {current.detail?.access === 'FULL' && current.detail.editable && <div className="reservation-detail-actions">
-      <Button type="button" onClick={event => { setNotice(''); setMode({ kind: 'edit', trigger: event.currentTarget }); }}>예약 변경</Button>{' '}
-      <Button type="button" className="button--secondary" onClick={event => { setNotice(''); setMode({ kind: 'cancel', trigger: event.currentTarget }); }}>예약 취소</Button>
+      <Button type="button" onClick={event => { setNotice(''); setMode({ kind: 'edit', trigger: event.currentTarget, version: 0 }); }}>예약 변경</Button>{' '}
+      <Button type="button" className="button--secondary" onClick={event => { setNotice(''); setMode({ kind: 'cancel', trigger: event.currentTarget, version: current.detail?.version ?? 0 }); }}>예약 취소</Button>
     </div>}
     <div ref={fallback} tabIndex={-1} />
     {current.detail?.access === 'FULL' && mode?.kind === 'edit' && <ReservationEditDialog detail={current.detail}
       returnFocus={mode.trigger} fallbackFocus={fallback.current}
       onClose={() => setMode(null)}
       onReload={() => { setMode(null); setRevision(value => value + 1); onChanged?.(); }}
-      onSuccess={() => { setMode(null); setNotice('예약을 변경했습니다.'); setRevision(value => value + 1); onChanged?.(); }} />}
-    {current.detail?.access === 'FULL' && mode?.kind === 'cancel' && <ReservationCancelDialog reservationId={reservationId} version={current.detail.version} title={current.detail.title}
+      onSuccess={result => { setMode(null); setNotice(`예약을 변경했습니다.${result.warnings.includes('ORGANIZER_TIME_OVERLAP') ? ' 다른 공간의 본인 예약과 시간이 겹칩니다.' : ''}`); setRevision(value => value + 1); onChanged?.(); }} />}
+    {current.detail?.access === 'FULL' && mode?.kind === 'cancel' && <ReservationCancelDialog reservationId={reservationId} version={mode.version} title={current.detail.title}
       returnFocus={mode.trigger} fallbackFocus={fallback.current}
       onClose={() => setMode(null)}
       onReload={() => { setMode(null); setRevision(value => value + 1); onChanged?.(); }}

@@ -34,11 +34,12 @@ export type Outcome = {
   message: string;
 };
 
-export function originalOf(detail: Extract<ReservationDetail, { access: 'FULL' }>): EditOriginal {
+// The organizer row is excluded: the server always keeps the organizer and the roster must not count them twice.
+export function originalOf(detail: Extract<ReservationDetail, { access: 'FULL' }>, selfId?: string): EditOriginal {
   return {
     spaceId: detail.space.id, startAt: detail.startAt, endAt: detail.endAt, title: detail.title ?? '', description: detail.description ?? '',
     publicSummary: detail.publicSummary ?? false,
-    memberIds: detail.participants.flatMap(person => person.kind !== 'GUEST' && person.memberId ? [person.memberId] : []),
+    memberIds: detail.participants.flatMap(person => person.kind !== 'GUEST' && person.memberId && person.memberId.toLowerCase() !== selfId?.toLowerCase() ? [person.memberId] : []),
     guests: detail.participants.flatMap(person => person.kind === 'GUEST' ? [{ name: person.name, affiliation: person.affiliation }] : []),
   };
 }
@@ -89,6 +90,7 @@ export function editOutcome(error: unknown, cancel = false): Outcome {
   if (code === 'RESERVATION_PARTICIPANTS_INVALID') return { kind: 'field', field: 'participants', message: '참석자 명단을 다시 확인해 주세요.' };
   if (code === 'RESERVATION_TITLE_INVALID') return { kind: 'field', field: 'title', message: '예약 제목을 1~100자로 입력해 주세요.' };
   if (code === 'RESERVATION_DESCRIPTION_INVALID') return { kind: 'field', field: 'description', message: '설명은 1,000자 이내로 입력해 주세요.' };
+  if (status === 404 && code && code !== 'RESERVATION_NOT_FOUND') return { kind: 'field', field: 'time', message: '선택한 공간을 사용할 수 없습니다. 다른 공간을 선택해 주세요.' };
   if (status === 404) return { kind: 'gone', message: '예약을 찾을 수 없거나 변경 권한이 없습니다. 상세를 갱신합니다.' };
   if (status === 400) return { kind: 'field', field: cancel ? 'reason' : 'time', message: cancel ? '취소 요청이 올바르지 않습니다. 입력을 확인해 주세요.' : '오늘부터 30일 이내, 운영 시간 안의 미래 시간을 30분 단위·최대 2시간으로 선택해 주세요.' };
   if ([401, 403].includes(status)) return { kind: 'auth', message: '로그인 상태나 이용 권한이 변경되었습니다. 다시 확인해 주세요.' };
