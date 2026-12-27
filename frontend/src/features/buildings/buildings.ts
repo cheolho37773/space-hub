@@ -10,7 +10,6 @@ export type Building = {
   timeZone: 'Asia/Seoul';
 };
 export type ManagedBuilding = Building & {
-  futureReservationCount?: number;
   status: 'ACTIVE' | 'INACTIVE';
   version: number;
   createdAt: string;
@@ -68,7 +67,7 @@ function nullableText(value: unknown): value is string | null {
 
 export function parseBuilding(value: unknown, admin = false): Building | ManagedBuilding {
   const body = record(value);
-  const allowed = admin ? [...baseKeys, 'status', 'version', 'createdAt', 'updatedAt', 'futureReservationCount'] : baseKeys;
+  const allowed = admin ? [...baseKeys, 'status', 'version', 'createdAt', 'updatedAt'] : baseKeys;
   if (Object.keys(body).some((key) => !allowed.includes(key))
     || typeof body.id !== 'string' || !uuid.test(body.id)
     || typeof body.name !== 'string' || !body.name.trim()
@@ -91,7 +90,6 @@ export function parseBuilding(value: unknown, admin = false): Building | Managed
   return {
     ...basic, status: body.status, version: body.version as number,
     createdAt: body.createdAt, updatedAt: body.updatedAt,
-    ...(Number.isSafeInteger(body.futureReservationCount) ? { futureReservationCount: body.futureReservationCount as number } : {}),
   };
 }
 

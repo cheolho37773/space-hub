@@ -49,7 +49,7 @@ export function inputError(input: BlockInput, now = Date.now()): string | null {
   const startAt = toIso(input.startDate, input.startTime);
   const endAt = toIso(input.endDate, input.endTime);
   if (!startAt || !endAt) return '날짜와 시간(30분 단위)을 입력해 주세요.';
-  if (Date.parse(startAt) < nowBoundary(now)) return '시작은 현재 시각 이후여야 합니다.';
+  if (Date.parse(startAt) < now) return '시작은 현재 시각 이후여야 합니다.';
   if (Date.parse(endAt) <= Date.parse(startAt)) return '종료는 시작보다 늦어야 합니다.';
   if (Date.parse(endAt) - Date.parse(startAt) > blockMaxDays * 86_400_000) return `차단 기간은 최대 ${blockMaxDays}일입니다.`;
   return null;
@@ -185,6 +185,7 @@ export function blockOutcome(error: unknown): BlockOutcome {
 export function releaseMessage(error: unknown): string {
   const code = error instanceof AuthError ? error.code : '';
   if (code === 'BLOCK_NOT_RELEASABLE') return '이미 종료된 차단은 해제할 수 없습니다. 이력으로만 남습니다.';
+  if (code === 'BLOCK_VERSION_CONFLICT') return '다른 곳에서 이미 변경된 차단입니다. 차단 목록을 다시 조회한 뒤 확인해 주세요.';
   if (error instanceof AuthError && error.status === 409) return '다른 곳에서 변경되었습니다. 목록을 새로 불러와 주세요.';
   if (error instanceof AuthError && error.status === 404) return '차단을 찾을 수 없습니다.';
   return commonMessage(error) ?? '해제 결과를 확인하지 못했습니다. 목록을 새로 불러와 확인해 주세요.';

@@ -157,6 +157,22 @@ export function futureReservationNote(count: unknown, filters: Partial<Reservati
   return { count: Number(count), href: reservationsLink(filters) };
 }
 
+export type UpcomingScope = { buildingId: string; floorId?: string; spaceId?: string };
+export function upcomingCountPath(scope: UpcomingScope): string {
+  const params = new URLSearchParams({ buildingId: scope.buildingId });
+  if (scope.floorId) params.set('floorId', scope.floorId);
+  if (scope.spaceId) params.set('spaceId', scope.spaceId);
+  return `/api/admin/reservations/upcoming-count?${params}`;
+}
+export function parseUpcomingCount(value: unknown): number {
+  const body = record(value);
+  if (!exact(body, ['upcomingConfirmed']) || !Number.isSafeInteger(body.upcomingConfirmed) || Number(body.upcomingConfirmed) < 0) throw new Error('Invalid upcoming count');
+  return body.upcomingConfirmed as number;
+}
+export async function loadUpcomingCount(scope: UpcomingScope, signal: AbortSignal, transport: AuthTransport = fetch): Promise<number> {
+  return parseUpcomingCount(await adminRequest(upcomingCountPath(scope), { signal }, transport));
+}
+
 // Shared lookup data for both admin screens (active building, floors, spaces).
 export async function loadAllBuildings(signal: AbortSignal, transport: AuthTransport = fetch): Promise<Building[]> {
   const rows: Building[] = [];

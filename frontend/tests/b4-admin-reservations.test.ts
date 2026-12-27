@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { AuthError } from '../src/features/auth/session.ts';
 import {
   cancelOutcome, filtersError, filtersFromParams, itemTitle, normalizeCancelReason, paramsFromFilters, parseAdminReservation,
-  parseAdminReservationPage, requestPath, reservationsLink, defaultFilters, cancelAdminReservation, futureReservationNote,
+  parseAdminReservationPage, requestPath, reservationsLink, defaultFilters, cancelAdminReservation, futureReservationNote, parseUpcomingCount, upcomingCountPath,
 } from '../src/features/admin-reservations/reservations.ts';
 import {
   blockOutcome, canCreate, createBody, groupBlocks, groupByFloor, inputError, parsePreview, previewKey, releaseGroup, toggleGroup, toIso,
@@ -166,4 +166,11 @@ test('B4 group release is sequential and reports partial failure', async () => {
   const skipReleased = await releaseGroup([block(ids[0], { status: 'RELEASED' }), block(ids[1])], async () => undefined);
   assert.equal(skipReleased.results.length, 1);
   assert.equal(groupBlocks(blocks).length, 1);
+});
+
+test('B4 upcoming-count path and strict response', () => {
+  assert.equal(upcomingCountPath({ buildingId: 'b', spaceId: 's' }), '/api/admin/reservations/upcoming-count?buildingId=b&spaceId=s');
+  assert.equal(parseUpcomingCount({ upcomingConfirmed: 2 }), 2);
+  assert.throws(() => parseUpcomingCount({ upcomingConfirmed: 2, extra: 1 }));
+  assert.throws(() => parseUpcomingCount({ upcomingConfirmed: -1 }));
 });

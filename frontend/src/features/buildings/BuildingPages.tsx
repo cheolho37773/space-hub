@@ -182,7 +182,7 @@ function BuildingTransition({ building, busy, controller, onCancel }: {
       className="auth-help"
     >{[...reason.trim()].length}/500자 · 불필요한 개인정보는 입력하지 마세요.</p>
     {error && <p className="auth-help">{error}</p>}
-    {building.status === 'ACTIVE' && <FutureReservationsNote count={building.futureReservationCount} filters={{ buildingId: building.id }} />}
+    {building.status === 'ACTIVE' && <FutureReservationsNote scope={{ buildingId: building.id }} filters={{ buildingId: building.id }} />}
     {confirming && <p role="status">{building.name} 건물을 {label}하시겠습니까? 사유가 변경 이력에 남습니다.</p>}
     <div className="review-actions">
       <Button

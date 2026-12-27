@@ -188,8 +188,8 @@ function MemberStatusPanel({ member, fresh, busy, controller }: {
     <div className="member-reservation-note">
       <strong>예약은 자동 취소되지 않습니다</strong>
       <p>정지해도 예약은 자동 취소되지 않습니다.</p>
-      {Number.isSafeInteger(member.futureReservationCount)
-        && <FutureReservationsNote count={member.futureReservationCount} subject="향후 예약" filters={{ organizer: member.name, suspendedOnly: true }} />}
+      {Number.isSafeInteger(member.upcomingReservations)
+        && <FutureReservationsNote count={member.upcomingReservations} subject="향후 예약" filters={{ organizer: member.name, suspendedOnly: true }} />}
     </div>
     {fresh && !action && <div className="member-operation-entry">
       {member.allowedActions.map((allowed) => <Button

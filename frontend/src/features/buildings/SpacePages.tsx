@@ -179,7 +179,7 @@ function SpaceTransition({ space, busy, blocked, controller, onCancel }: {
   }}
   >
     <h4>공간 {label}</h4>
-    {space.status === 'ACTIVE' && <FutureReservationsNote count={space.futureReservationCount} filters={{ buildingId: space.buildingId, spaceId: space.id }} />}
+    {space.status === 'ACTIVE' && <FutureReservationsNote scope={{ buildingId: space.buildingId, spaceId: space.id }} filters={{ buildingId: space.buildingId, spaceId: space.id }} />}
     <label className="field"><span>공간 상태 변경 사유</span><textarea
       name="spaceReason"
       required
