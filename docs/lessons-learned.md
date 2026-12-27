@@ -296,7 +296,7 @@ UI03 화면3차는 층 선택 change 직후 `value`가 즉시 일치할 것으�
 
 2026-12-22 재발: F27 계획/수용 문서 갱신에서 부분 줄과 미확인 제목을 독립 파일 추가에 결합한 패치2건이 문맥 검사에서 거절됐다. Git 상태로 미반영을 확인하고 실제 원문을 읽은 뒤 파일별 정확한 교체로 수정했다. 검증 근거는 [PLAN-047](plans/PLAN-047-F27-member-participants.md)의 문서 검사 기록이다. 기존 예방 절차는 이미 명시돼 있어 완화하거나 새 규칙으로 중복 작성하지 않는다.
 
-2026-12-01 GitHub 태스크 지침 작성 중 실제 문장의 일부만 전체 줄로 가정하거나 확인하지 않은 제목을 패치 문맥으로 사용해 `apply_patch verification failed`가 발생했다. 패치 시도는 총 3회(문맥 불일치, 루트 지침·새 Workflow·목차 반영 성공, 추가 문서 보강의 문맥 불일치)였으며 추가 보강 루프는 중단했다. 원인 확인은 `git diff`로 수행했고, 반영된 요청 범위는 `git diff --check` 및 새 Workflow·목차의 로컬 링크 13개·표·코드 블록 검사로 확인했다. 부가 문서까지 갱신했다고 보고하지 않는다. 예방: 패치 전 실제 전체 줄을 확인하고 독립 파일 보강을 불필요하게 하나의 패치에 결합하지 않는다. 적용 절차: [자기 개선 Workflow](../workflows/self-improvement.md#3-담당자의-최소-수정). 변경 결과: [공통 지침](../AGENTS.md#github-이슈작업-브랜치prdev-병합), [GitHub 태스크 Workflow](../workflows/github-task.md).
+2026-12-01 GitHub 태스크 지침 작성 중 실제 문장의 일부만 전체 줄로 가정하거나 확인하지 않은 제목을 패치 문맥으로 사용해 `apply_patch verification failed`가 발생했다. 패치 시도는 총 3회(문맥 불일치, 루트 지침·새 Workflow·목차 반영 성공, 추가 문서 보강의 문맥 불일치)였으며 추가 보강 루프는 중단했다. 원인 확인은 `git diff`로 수행했고, 반영된 요청 범위는 `git diff --check` 및 새 Workflow·목차의 로컬 링크 13개·표·코드 블록 검사로 확인했다. 부가 문서까지 갱신했다고 보고하지 않는다. 예방: 패치 전 실제 전체 줄을 확인하고 독립 파일 보강을 불필요하게 하나의 패치에 결합하지 않는다. 적용 절차: [자기 개선 Workflow](../workflows/self-improvement.md#3-담당자의-최소-수정). 변경 결과: [공통 지침](archive/codex-AGENTS-2026-12.md#github-이슈작업-브랜치prdev-병합), [GitHub 태스크 Workflow](../workflows/github-task.md).
 
 ## LOCALDB-ENV-01: 로컬 실행 기록과 현재 자원 존재를 구분
 
@@ -304,7 +304,7 @@ UI03 화면3차는 층 선택 change 직후 `value`가 즉시 일치할 것으�
 
 ## LOCALDB-MIGRATE-01: 공용 DB에는 shadow 없는 deploy 경로 사용
 
-2026-12-01 기존 이력 적용에서 과거 `db.mjs prepare`의 shadow DB 생성과 F01 표식 전제를 사전 발견해 실행하지 않았다. 기존 Prisma config에 migration URL만 내부 주입하는 정식 CLI 경로로 단일 dev의 16개 이력을 deploy·status 각각 1회에 통과했고, DB 이력·파일 체크섬 일치와 shadow/test 미생성을 확인했다. 환경 복원은 고정 잠금파일 설치만 수행했다. 사전 SQL 조회는 최초 `docker exec`의 stdin 연결 누락으로 SQL 실행·출력이 없었고 `-i`를 연결한 2회차에 실제 조회를 확인했다. 종료코드만으로 SQL 성공을 판정하지 않는다. 예방: 입력 파이프가 있는 Docker SQL 명령은 stdin 전달과 예상 결과 형식을 먼저 확인하고, 과거 준비 wrapper가 추가 DB를 만드는지 검사한다. [실행 근거](../backend/docs/local-database.md#기존-마이그레이션-적용-결과-2026-12-01) · [공용 DB 정책](../AGENTS.md#로컬-db-공용-사용--2026-12-01-사용자-변경)
+2026-12-01 기존 이력 적용에서 과거 `db.mjs prepare`의 shadow DB 생성과 F01 표식 전제를 사전 발견해 실행하지 않았다. 기존 Prisma config에 migration URL만 내부 주입하는 정식 CLI 경로로 단일 dev의 16개 이력을 deploy·status 각각 1회에 통과했고, DB 이력·파일 체크섬 일치와 shadow/test 미생성을 확인했다. 환경 복원은 고정 잠금파일 설치만 수행했다. 사전 SQL 조회는 최초 `docker exec`의 stdin 연결 누락으로 SQL 실행·출력이 없었고 `-i`를 연결한 2회차에 실제 조회를 확인했다. 종료코드만으로 SQL 성공을 판정하지 않는다. 예방: 입력 파이프가 있는 Docker SQL 명령은 stdin 전달과 예상 결과 형식을 먼저 확인하고, 과거 준비 wrapper가 추가 DB를 만드는지 검사한다. [실행 근거](../backend/docs/local-database.md#기존-마이그레이션-적용-결과-2026-12-01) · [공용 DB 정책](archive/codex-AGENTS-2026-12.md#로컬-db-공용-사용--2026-12-01-사용자-변경)
 
 ## F21-DB-PREFLIGHT-01: DB 준비 상태와 절대 작업 경로를 실행 전에 확인
 

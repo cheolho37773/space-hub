@@ -1,5 +1,7 @@
 # Workflow: 한 기능의 상세 구현계획 작성
 
+> **Codex 시기 기록(2026-12-27 [PLAN-048](../docs/plans/PLAN-048-OPS02-claude-code-setup.md)로 대체).** 현재 절차는 [CLAUDE.md](../CLAUDE.md)와 `.claude/skills/`(`feature-workflow`·`codex-review` 등)를 따른다. 이 매뉴얼의 push 승인·역할별 서브에이전트 소유·모델 배정 규칙은 현재 적용하지 않는다.
+
 ## 목표
 
 사용자가 선택한 기능 하나를 구체적이고 검토 가능한 계획으로 만들어 **구현 전에 승인**받는다.

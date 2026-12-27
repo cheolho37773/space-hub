@@ -19,10 +19,11 @@ Flyway는 사용하지 않는다. 마이크로서비스·메시지 브로커·Re
 
 ## 2. 확정 저장소 기본 구조
 
-폴더 구조·역할별 쓰기 경계·동일 파일 동시 수정 금지의 기준은 AGENTS.md다. 최상위 역할 폴더를 분리하며 소스·실행 설정은 상세 계획 승인 후 생성한다. 현재 F01 로컬 DB와 F02 백엔드 기반을 완료했다. [AGENTS.md](../AGENTS.md) · [체크리스트](11-implementation-checklist.md)
+폴더 구조·역할별 쓰기 경계·동일 파일 동시 수정 금지의 기준은 [CLAUDE.md](../CLAUDE.md)와 `.claude/agents/` 정의다(2026-12-27 이전 기준은 [Codex 시기 지침 보관본](archive/codex-AGENTS-2026-12.md)). 루트 `AGENTS.md`는 현재 Codex 검수자 지침이다. 최상위 역할 폴더를 분리하며 소스·실행 설정은 상세 계획 승인 후 생성한다. 현재 F01 로컬 DB와 F02 백엔드 기반을 완료했다. [CLAUDE.md](../CLAUDE.md) · [체크리스트](11-implementation-checklist.md)
 
 ```text
 space-hub/
+├─ CLAUDE.md                     # Claude 상시 지침 (AGENTS.md는 Codex 검수자 지침)
 ├─ AGENTS.md
 ├─ frontend/                     # frontend 역할 전용 쓰기 영역
 │  ├─ AGENTS.md
