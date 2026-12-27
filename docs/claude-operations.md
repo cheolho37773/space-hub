@@ -11,7 +11,8 @@
 | `.claude/agents/` | api-designer·ui-designer·db-migrator(Opus), backend-impl·frontend-impl(Sonnet), boundary-verifier(Opus), test-suite(Sonnet) |
 | `.claude/skills/` | `feature-workflow`(사용자 호출), `codex-review`(사용자 호출), `boundary-check`, `shared-db-guard`, `handoff-report` |
 | `.claude/hooks/guard-write-scope.mjs` | 각 에이전트의 Edit/Write를 자기 폴더로 제한(에이전트 frontmatter hook) |
-| `.claude/settings.json` | 권한(읽기 허용, push·PR·설치·마이그레이션 확인, `.env` 읽기·force push·DB 초기화 거부), 에이전트 팀 실험 기능 켬 |
+| `.claude/hooks/guard-bash.mjs` | 모든 Bash 실행 전 검사: 대소문자 무관 DB 파괴 명령(DROP·TRUNCATE·WHERE 없는 DELETE·prisma reset/db push)과 강제·삭제·보호 브랜치 push 차단. 명령 문자열에 그 단어가 들어가기만 해도 막힌다(예: 그 단어가 든 grep·heredoc·커밋 메시지). 이럴 땐 내용을 파일로 분리해 실행 |
+| `.claude/settings.json` | 권한(읽기 허용, push·PR·설치·마이그레이션·psql 확인, `.env*`·`*.pem`·`*.key` 읽기·force push·DB 초기화·`git --output` 거부), Bash 검사 hook, 에이전트 팀 실험 기능 켬. `.env.example`도 Read로는 열리지 않으므로 변수 이름은 12 문서·코드에서 확인 |
 | `.github/workflows/ci.yml` | PR 필수 검사: backend·frontend 설치·typecheck·build |
 | `docs/features/<ID>/` | 기능별 계획·설계·경계·회차·통합 기록([규약](features/README.md)) |
 

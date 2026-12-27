@@ -389,3 +389,14 @@ docs/archive/codex-AGENTS-2026-12.md
 | 08 P2 | 중요 변경 재승인 조건이 기존보다 좁아짐 | 수용: CLAUDE.md 승인 관문 4와 feature-workflow REDO 절에 기존 범위(제품 정책·주요 API/DB·보안/개인정보·권한·외부 전송/비용·구현 범위) 복원 |
 
 재검증: hook 범위(같은 문제 누적 3/3 — 1회 최초 PASS, 2회 테스트 스크립트의 zsh 인자 분리 오류로 판정 무효, 3회 17건 PASS), settings JSON·frontmatter YAML PASS, `git --output`·`truncate` 거부 실제 확인.
+
+### Codex 검수 2라운드 (`09e5ce7`, 수정 커밋만)
+
+01·04·05·06·08 수정은 적절하다고 판정. 남은 지적은 P2 2건, P0·P1 없음.
+
+| ID | 내용 | 조치 |
+| --- | --- | --- |
+| 02 P2 | 맨 앞·맨 뒤 `-d` push가 거부 규칙을 피해 감 | 수용: 글로브 2개 추가. 근본 대책으로 `.claude/hooks/guard-bash.mjs`(인자를 해석하는 push 검사)를 등록 |
+| 03 P2 | 대소문자를 섞은 SQL이 빠짐 | 수용: 같은 hook으로 대소문자 무관 DB 파괴 명령·WHERE 없는 DELETE·prisma reset/db push 차단 |
+
+재검증(같은 문제 누적 2/3): hook 회귀 22/22 PASS, 라이브 세션에서 대소문자 혼합 문자열 차단 확인. Codex는 계획된 최대 2라운드를 사용해 3라운드는 실행하지 않았다. 알려진 부작용: 해당 단어가 든 무해한 명령도 차단된다(운영 요약에 회피 방법 기재).
