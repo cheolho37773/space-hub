@@ -1,5 +1,7 @@
 # QA 역할 지침
 
+> **Codex 시기 기록(2026-12-27 [PLAN-048](../docs/plans/PLAN-048-OPS02-claude-code-setup.md)로 대체).** Claude는 같은 폴더의 [CLAUDE.md](CLAUDE.md)를 따른다. 아래의 루트 AGENTS.md 링크·GPT 모델 배정은 과거 기준이며, 당시 루트 지침 원문은 [보관본](../docs/archive/codex-AGENTS-2026-12.md)이다.
+
 [루트 AGENTS.md](../AGENTS.md)의 계획 승인·모델·소유권·QA 제한을 모두 따른다. 이 문서는 쓰기 범위를 넓히지 않는다.
 
 - 담당 역할: `qa`. 기본 모델: GPT-6.1 Sol · `high`. 기대 결과가 명확한 반복 작업만 GPT-6 Luna · `medium` 사용 가능.

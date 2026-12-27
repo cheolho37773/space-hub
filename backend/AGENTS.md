@@ -1,5 +1,7 @@
 # Backend·인프라 역할 지침
 
+> **Codex 시기 기록(2026-12-27 [PLAN-048](../docs/plans/PLAN-048-OPS02-claude-code-setup.md)로 대체).** Claude는 같은 폴더의 [CLAUDE.md](CLAUDE.md)를 따른다. 아래의 루트 AGENTS.md 링크·GPT 모델 배정은 과거 기준이며, 당시 루트 지침 원문은 [보관본](../docs/archive/codex-AGENTS-2026-12.md)이다.
+
 ## 공용 로컬 DB 운영 (2026-12-01)
 
 - 사용자 요청에 따라 모든 에이전트는 공용 개발 DB 하나인 `space-hub-local` / `127.0.0.1:15432` / `space_hub_dev`를 사용한다. 역할별·QA용 별도 DB를 생성하거나 `test` DB를 자동 기동하지 않는다.

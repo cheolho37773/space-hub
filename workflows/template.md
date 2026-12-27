@@ -1,5 +1,7 @@
 # Workflow 작성 양식
 
+> **Codex 시기 기록(2026-12-27 [PLAN-048](../docs/plans/PLAN-048-OPS02-claude-code-setup.md)로 대체).** 현재 절차는 [CLAUDE.md](../CLAUDE.md)와 `.claude/skills/`(`feature-workflow`·`codex-review` 등)를 따른다. 이 매뉴얼의 push 승인·역할별 서브에이전트 소유·모델 배정 규칙은 현재 적용하지 않는다.
+
 반복되는 업무는 오케스트레이터가 이 양식을 바탕으로 `workflows/<업무명>.md`에 작성한다. 이 양식 자체는 실행 지시나 승인된 계획이 아니다.
 
 ## 목표·담당

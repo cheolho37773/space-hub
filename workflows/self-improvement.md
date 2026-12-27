@@ -1,5 +1,7 @@
 # Workflow: 제한된 자기 개선 루프
 
+> **Codex 시기 기록(2026-12-27 [PLAN-048](../docs/plans/PLAN-048-OPS02-claude-code-setup.md)로 대체).** 현재 절차는 [CLAUDE.md](../CLAUDE.md)와 `.claude/skills/`(`feature-workflow`·`codex-review` 등)를 따른다. 이 매뉴얼의 push 승인·역할별 서브에이전트 소유·모델 배정 규칙은 현재 적용하지 않는다.
+
 ## 목표
 
 오류를 실제 증거로 분석하고 승인된 범위에서 수정·검증한 뒤, 재발 방지 절차를 문서로 남긴다. 성공할 때까지 진행하되 **동일 문제·검증 범위는 최초 실행 포함 최대 3회**다. 기존 QA 한도와 공유하며 별도의 무제한 자동 복구를 만들지 않는다.

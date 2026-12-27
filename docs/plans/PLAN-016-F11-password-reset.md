@@ -89,7 +89,7 @@ frontend 소유자의 추가 정적 대조에서 `ResetPages.tsx`의 형제 Rese
 
 확정 요구: D-62의 운영자 승인별 임시 비밀번호 생성/운영자 직접 전달과 현재/새/확인의 본인 변경, D-63의 이메일 전달 H10 분리. 2026-11-23 사용자가 **“일반 회원·SUPER_ADMIN 모두 포함, 본인 승인 금지 (권장)”**를 선택했다. 다른 운영자가 없을 때의 오프라인 복구는 별도 단계다.
 
-기준은 [계획 Workflow](../../workflows/plan-feature.md), [프로젝트 승인 규칙](../../AGENTS.md#구현-전-상세-계획사용자-승인-필수), [F11 체크리스트](../11-implementation-checklist.md#f11-비밀번호-찾기재설정), AUTH-07/AC-A09·기존 F06/F17/DEV01 계약이다. 계약/상태 설계는 아래 내용으로 확정해 승인 요청한다.
+기준은 [계획 Workflow](../../workflows/plan-feature.md), [프로젝트 승인 규칙](../archive/codex-AGENTS-2026-12.md#구현-전-상세-계획사용자-승인-필수), [F11 체크리스트](../11-implementation-checklist.md#f11-비밀번호-찾기재설정), AUTH-07/AC-A09·기존 F06/F17/DEV01 계약이다. 계약/상태 설계는 아래 내용으로 확정해 승인 요청한다.
 
 ## 1. 목표·범위·유지 기준
 
