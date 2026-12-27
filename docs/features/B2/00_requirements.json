@@ -48,7 +48,7 @@
         "status·deploy·status",
         "CHECK 위반 거절"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "B2-02",
@@ -66,7 +66,7 @@
         "동시 2건 중 1건 성공",
         "시작 후 409"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "B2-03",
@@ -79,7 +79,7 @@
         "취소 후 재예약 201",
         "중복 취소 이력 1건"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "B2-04",
@@ -91,7 +91,7 @@
       "test_steps": [
         "비예약자 FULL에 cancelReason 없음"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "B2-05",
@@ -106,7 +106,7 @@
         "409 매핑",
         "payload 병합"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "B2-06",
@@ -123,7 +123,7 @@
         "qa 통합",
         "브라우저 1회"
       ],
-      "passes": false
+      "passes": true
     }
   ]
 }
