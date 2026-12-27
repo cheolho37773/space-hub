@@ -29,3 +29,7 @@ qa/artifacts/
 /backend/.claude/
 /backend/.windsurf/
 /backend/skills-lock.json
+
+# Claude Code personal settings (team settings in .claude/settings.json are tracked)
+.claude/settings.local.json
+CLAUDE.local.md

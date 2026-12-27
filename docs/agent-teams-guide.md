@@ -1,5 +1,8 @@
 # space-hub Codex 에이전트 팀 운영 가이드
 
+> **2026-12-27 [PLAN-048](plans/PLAN-048-OPS02-claude-code-setup.md)로 대체됨.** 개발은 Claude Code로 진행한다. 현재 규칙은 [CLAUDE.md](../CLAUDE.md), 구성은 [Claude 운영 요약](claude-operations.md)을 따른다. 이 문서는 Codex 시기 기록으로 보존한다.
+
+
 작성일: 2026-11-16 · 상태: 프로젝트 운영 지침
 
 ## 1. 목적과 적용 범위

@@ -25,12 +25,13 @@ space-hub는 한 회사의 여러 건물에 있는 회의실·상담실을 예�
 | [11. 기능별 순차 구현 체크리스트](11-implementation-checklist.md) | F00~F44의 선행 조건·구현 항목·완료 기준, 고도화 분리 |
 | [12. .env·비밀 관리](12-environment-and-secrets.md) | 고정 비밀 외부화·역할별 파일·공개 경계·Git/Docker 제외·키 교체 |
 | [13. 기능별 로컬 사용량 기록·분석](13-local-usage-metadata-policy.md) | 기능 시작/종료의 역할별 메타데이터·로컬 기록·완료 후 개선, 본문·외부 전송 제한 |
-| [Codex 프로젝트 지침](../AGENTS.md) | 공통 제품·기술 기준, 문서 라우팅, 위임·파일 소유권·검증 규칙 |
-| [Workflow 업무 매뉴얼](../workflows/README.md) | 계획·구현·QA의 입력·절차·Tool·산출물·실패 대응 |
-| [Tool 목록·설계 원칙](../tools/README.md) | 실제 도구의 재사용·입출력·검증·권한·역할별 위치 |
+| [CLAUDE.md](../CLAUDE.md) · [Claude 운영 요약](claude-operations.md) · [기능 폴더 규약](features/README.md) | 현재 상시 규칙·팀(.claude 에이전트·스킬)·기능 진행 절차(2026-12-27 PLAN-048) |
+| [Codex 검수자 지침](../AGENTS.md) · [Codex 시기 지침 원문](archive/codex-AGENTS-2026-12.md) | 최종 검수자 규칙 · 2026-12 이전 개발 지침 이력 |
+| [Workflow 업무 매뉴얼](../workflows/README.md) (Codex 시기 기록) | 계획·구현·QA의 입력·절차·Tool·산출물·실패 대응 |
+| [Tool 목록·설계 원칙](../tools/README.md) (Codex 시기 기록) | 실제 도구의 재사용·입출력·검증·권한·역할별 위치 |
 | [자기 개선 Workflow](../workflows/self-improvement.md) · [개선 기록](lessons-learned.md) | 에러·분석·수정·재테스트·문서화, QA와 공유하는 최대 3회 및 초과 승인 |
 | [Frontend](../frontend/AGENTS.md) · [Backend](../backend/AGENTS.md) · [QA](../qa/AGENTS.md) 지침 | 각 역할의 최상위 전용 폴더와 폴더 밖 변경 금지 |
-| [에이전트 팀 운영 가이드](agent-teams-guide.md) | 오케스트레이션·백엔드·프론트엔드·QA, 계약·연동·인계·실행 요청 예시 |
+| [에이전트 팀 운영 가이드](agent-teams-guide.md) (Codex 시기 기록) | 오케스트레이션·백엔드·프론트엔드·QA, 계약·연동·인계·실행 요청 예시 |
 | [기능 구현 운영 효율 분석](lessons-learned.md) | F03의 중복·인계·검증 도구 비용 원인과 F04 이전 개선안 |
 | [상세 구현계획서 템플릿](implementation-plan-template.md) | 구현 전 계획·사용자 승인, 상세 설계·역할 배정·검증·복구·변경 기록 |
 | [PLAN-001 · F01 로컬 PostgreSQL](plans/PLAN-001-F01-local-postgresql.md) | F00 조사·실행 기준·사용자 승인·F01 구현/QA 완료 기록 |
@@ -118,11 +119,11 @@ space-hub는 한 회사의 여러 건물에 있는 회의실·상담실을 예�
 
 모든 단계에서 [09 개인정보·보안](09-privacy-and-security.md)을 함께 적용한다. 보안 통제는 고도화로 미루지 않으며, 상세 정책은 회사 운영 조건과 처리 근거를 확인해 확정한다.
 
-팀 구현을 요청할 때는 루트 `AGENTS.md`와 에이전트 팀 운영 가이드를 함께 사용한다. 가이드는 Claude용 참고 파일을 재작성한 Markdown이며 custom agent 설정 설치·팀 실행·애플리케이션 구현을 완료했다는 뜻은 아니다.
+기능 구현은 루트 [CLAUDE.md](../CLAUDE.md)와 `/feature-workflow <ID>`를 따른다. 팀 구성·검수 절차는 [Claude 운영 요약](claude-operations.md)에 있다.
 
-**구현 전 승인:** 오케스트레이터가 `docs/plans/`에 상세 구현계획서를 작성해 제시하고 사용자의 명시적 승인을 받은 뒤 구현한다. 현재 일반 기획 문서·템플릿은 승인된 구현계획을 대체하지 않는다. 직접 요청한 문서 수정은 이 승인 절차 없이 처리한다.
+**구현 전 승인:** PM(메인 세션)이 `docs/features/<ID>/`에 요구·설계 묶음을 작성해 제시하고 사용자의 명시적 승인을 받은 뒤 구현한다. 현재 일반 기획 문서·템플릿은 승인된 구현계획을 대체하지 않는다. 직접 요청한 문서 수정은 이 승인 절차 없이 처리한다.
 
-**협업·QA 기준:** 기본 폴더 구조와 소유권은 루트 `AGENTS.md`를 따르며 같은 파일 동시 수정은 금지한다. 동일 QA 검증 범위는 최초 실행 포함 최대 3회가 기본이고, 4회차 이상은 사용자에게 결과·후속 조치·추가 횟수를 제시해 승인받는다.
+**협업·QA 기준:** 폴더 소유권은 루트 `CLAUDE.md`와 각 에이전트 정의를 따르며 같은 파일 동시 수정은 금지한다. 같은 문제의 테스트·수정은 구현·경계 FIX·QA·Codex 후속을 합쳐 최초 실행 포함 최대 3회가 기본이고, 4회차 이상은 사용자에게 결과·후속 조치·추가 횟수를 제시해 승인받는다.
 
 **역할 분리:** `frontend/`, `backend/`, `qa/`를 최상위에 분리했다. 각 역할은 자기 폴더 밖에 쓰지 않으며, 공통 문서·루트·CI는 오케스트레이터가 관리한다. F01의 DB 실행 도구·Compose는 backend, 독립 검증·실행 기록은 qa가 관리한다. 앱 구현은 해당 기능의 계획 승인 후 진행한다. QA 기록 위치는 `qa/reports/`다.
 

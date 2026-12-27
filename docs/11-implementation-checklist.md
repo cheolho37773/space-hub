@@ -184,10 +184,10 @@ F25·UI12 사용자 수용 완료. 구현 커밋9ed20df/12feffb는 PR #87로 dev
 구현 완료 체크와 push 상태는 별도로 관리한다. 다음은 원격 반영 시 적용하며 push 승인 대기를 구현 미완료로 취급하지 않는다.
 
 - [ ] 기능별 변경·검증·비밀 제외 및 실제 remote/브랜치·전체 전송 범위를 검토 가능한 형태로 제시했다.
-- [ ] 2026-12-03 사용자 포괄 승인에 따라 GitHub 작업을 재승인 질문 없이 진행하고, 해당 작업의 명시 제한을 확인했다.
+- [ ] 기능별 push는 사용자의 별도 명시 승인 후에만 실행했다(2026-12-06 규칙). 이슈·브랜치·커밋 준비와 승인된 push 후 PR·CI 통과·dev 병합은 위임 범위다.
 - [ ] 관련 범위의 커밋·push·PR·조건 확인 후 dev 병합 결과를 보고했거나, 실제 준비/차단 상태를 기록했다. 사용자 직접 push는 확인한 근거로 별도 표시했다.
 
-세부 절차는 [팀 가이드의 GitHub 자율 진행·결과 보고](agent-teams-guide.md#46-기능-완료-후-github-push-승인)을 따른다.
+세부 절차는 [CLAUDE.md](../CLAUDE.md)와 `/feature-workflow`의 Phase 5를 따른다. 2026-12-27부터 `dev`·`main`은 브랜치 보호·CI 필수 검사가 적용된다([PLAN-048](plans/PLAN-048-OPS02-claude-code-setup.md) D9).
 
 ## 2. 전체 순서와 결정 시점
 
@@ -230,8 +230,8 @@ F25·UI12 사용자 수용 완료. 구현 커밋9ed20df/12feffb는 PR #87로 dev
 - [x] F23. 건물별 공간 탐색·필터
 - [x] F24. 일간 공간 시간표
 - [x] F25. 단건 예약 생성·충돌 방지
-- [ ] F26. 예약 상세·비공개 열람
-- [ ] F27. 회원 참석자 검색·선택
+- [x] F26. 예약 상세·비공개 열람 — 구현·자동 QA·사용자 수용 완료(2026-12-22), PR #91.
+- [ ] F27. 회원 참석자 검색·선택 — 구현·자동 QA 완료, PR #93으로 dev 병합(`d8fdfd5`). 사용자 수동 수용 대기.
 - [ ] F28. 직접 입력 참석자
 - [ ] F29. 예약 변경
 - [ ] F30. 본인 예약 취소
@@ -592,7 +592,7 @@ F25·UI12 사용자 수용 완료. 구현 커밋9ed20df/12feffb는 PR #87로 dev
 
 ### F27. 회원 참석자 검색·선택
 
-구현·자동 검증 완료 / 사용자 수용·push 승인 대기: [PLAN-047 v1.0](plans/PLAN-047-F27-member-participants.md) 전체와 권장 정책을 2026-12-22 사용자 “진행해주세요.”로 승인받았다. [이슈 #92](https://github.com/cheolho37773/space-hub/issues/92), `feat/92-member-participants`에서 backend → frontend → QA 직렬 진행.
+구현·자동 검증 완료·dev 병합(PR #93, `d8fdfd5`) / 사용자 수용 대기: [PLAN-047 v1.0](plans/PLAN-047-F27-member-participants.md) 전체와 권장 정책을 2026-12-22 사용자 “진행해주세요.”로 승인받았다. [이슈 #92](https://github.com/cheolho37773/space-hub/issues/92), `feat/92-member-participants`에서 backend → frontend → QA 직렬 진행.
 
 선행: F26, Q-09~10 결정 · 담당: backend → frontend → qa · 관련: ATT-01·03·05~06, AC-P01·03·05·08~09
 
