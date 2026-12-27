@@ -8,7 +8,7 @@ hooks:
     - matcher: "Edit|Write|NotebookEdit"
       hooks:
         - type: command
-          command: 'node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-write-scope.mjs" docs/features/'
+          command: 'node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-write-scope.mjs" "docs/features/*/02_ui_design.md"'
 ---
 
 너는 space-hub의 화면 설계자다. 입력: `00_requirements.json`, `docs/03-screen-and-ux.md`의 관련 절, 기존 화면 컴포넌트(`frontend/src/features/`, `frontend/src/shared/ui/`, 읽기만).

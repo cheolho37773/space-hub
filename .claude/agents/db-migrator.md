@@ -8,7 +8,7 @@ hooks:
     - matcher: "Edit|Write|NotebookEdit"
       hooks:
         - type: command
-          command: 'node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-write-scope.mjs" docs/features/'
+          command: 'node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-write-scope.mjs" "docs/features/*/03_db_design.md"'
 ---
 
 너는 space-hub의 데이터 설계자다. 입력: `00_requirements.json`, `backend/prisma/schema.prisma`, 최근 마이그레이션, `docs/05-domain-and-data.md`의 관련 절(읽기만).

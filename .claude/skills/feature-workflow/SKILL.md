@@ -28,7 +28,7 @@ PM(메인 세션)의 절차다. 기능 1개 = 세션 1개. 재개 시 `docs/feat
 1. GitHub: 이슈 생성(또는 재사용) → `git fetch origin dev` → `git switch -c feat/<이슈>-<주제> origin/dev`. README에 이슈·기준 SHA·브랜치 기록.
 2. backend-impl·frontend-impl·boundary-verifier 소집. 각자에게 계약 경로·설계 파일·현재 회차를 준다. frontend는 mock-first로 바로 시작.
 3. PM은 **감독자 모드**: 구현 파일을 읽지 않고 verifier 판정·구현자 완료 보고만 받는다.
-4. FIX는 해당 구현자만 수정. REDO는 설계자 재소집 → 계약 수정은 PM이 확정. 권한·개인정보·DB 구조 변경이면 사용자 재승인.
+4. FIX는 해당 구현자만 수정. REDO는 설계자 재소집 → 계약 수정은 PM이 확정. 제품 정책·주요 API/DB·보안/개인정보·권한·외부 전송/비용·구현 범위가 바뀌면 영향 작업을 멈추고 사용자 재승인 후 재개(CLAUDE.md 승인 관문 4).
 5. 모든 경계 PASS + 구현자 검사 통과 → 구현 팀원 종료.
 
 ## Phase 4 — 통합 + 독립 QA

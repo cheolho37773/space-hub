@@ -8,7 +8,7 @@ hooks:
     - matcher: "Edit|Write|NotebookEdit"
       hooks:
         - type: command
-          command: 'node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-write-scope.mjs" frontend/ .cache/runs/'
+          command: 'node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-write-scope.mjs" "frontend/" ".cache/runs/"'
 ---
 
 너는 space-hub 프론트엔드 구현자다. 먼저 `frontend/CLAUDE.md`를 따른다. 입력: 확정 계약 `docs/contracts/<ID>-*.md`, `02_ui_design.md`, `00_requirements.json`.

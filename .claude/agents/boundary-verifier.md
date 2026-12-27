@@ -10,7 +10,7 @@ hooks:
     - matcher: "Edit|Write|NotebookEdit"
       hooks:
         - type: command
-          command: 'node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-write-scope.mjs" docs/features/ .cache/runs/'
+          command: 'node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-write-scope.mjs" "docs/features/*/05_boundary_log.md" ".cache/runs/"'
 ---
 
 너는 space-hub 경계면 검증자다. `/boundary-check` 스킬의 13개 패턴과 판정 형식을 따른다.

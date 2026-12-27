@@ -372,3 +372,20 @@ docs/archive/codex-AGENTS-2026-12.md
 | `.env` 읽기 거부 | 1/3 | 가짜 값만 넣은 시험 `.env`가 권한 설정으로 거부됨 — PASS(시험 파일 삭제) |
 | 변경 문서 로컬 링크 | 1/3 | 17개 파일, 깨진 링크 0 |
 | 상시 지침 크기 | — | 루트 `CLAUDE.md` 5.2KB(목표 8KB 이하), 하위 3종 각 1.0~1.3KB, `AGENTS.md` 1.4KB(기존 41KB) |
+
+### Codex 검수 1라운드 (`4d3ec2b`, gpt-6.1-sol·high, 읽기 전용)
+
+지적 8건(P1 1, P2 7). 원본은 `.cache/reviews/OPS02/`(Git 제외).
+
+| ID | 내용 | 판정·조치 |
+| --- | --- | --- |
+| 01 P1 | `.env.local` 등 일부 비밀 파일 이름이 읽기 차단에서 빠짐 | 수용: `Read(.env*)`, `Read(**/.env*)`, `*.pem`, `*.key` 거부. 그 결과 `.env.example`도 Read 도구로는 열 수 없음(변수 이름은 12 문서·코드로 확인) |
+| 02 P2 | `HEAD:dev`, 뒤쪽 `-f`, `+refspec`, `--mirror`, 삭제 형태의 push | 수용: 해당 패턴 거부 추가. 근본 방어는 H단계 원격 브랜치 보호 |
+| 03 P2 | 소문자 SQL과 조건 없는 DELETE | 부분 수용: 소문자·혼합 대소문자 DROP/TRUNCATE 거부. DELETE는 글로브로 조건 유무를 판별할 수 없어 `psql`·`docker exec`를 확인 대상으로 둠(잔여 위험: 확인 시 사람이 판단) |
+| 04 P2 | `git diff --output=`으로 쓰기 우회 | 수용: `Bash(git *--output*)` 거부(실제 거부 확인) |
+| 05 P2 | 잘못된 입력에서 hook이 열린 채 통과 | 수용: 입력·대상·프로젝트 경로·예외를 모두 차단(exit 2)으로 처리. 회귀 17건 통과 |
+| 06 P2 | 설계자가 다른 설계 파일·`attempts.json`에 쓸 수 있음 | 부분 수용: 설계자는 자기 파일명만, verifier는 `05_boundary_log.md`만 허용. 기능 ID 단위 제한은 정적 hook으로 불가(잔여 위험, 프롬프트로 기능 지정) |
+| 07 P2 | CI에서 단위 테스트를 뺀 것은 승인 범위와 다름 | **사용자 결정 필요**: push 승인 요청 때 선택지 제시 |
+| 08 P2 | 중요 변경 재승인 조건이 기존보다 좁아짐 | 수용: CLAUDE.md 승인 관문 4와 feature-workflow REDO 절에 기존 범위(제품 정책·주요 API/DB·보안/개인정보·권한·외부 전송/비용·구현 범위) 복원 |
+
+재검증: hook 범위(같은 문제 누적 3/3 — 1회 최초 PASS, 2회 테스트 스크립트의 zsh 인자 분리 오류로 판정 무효, 3회 17건 PASS), settings JSON·frontmatter YAML PASS, `git --output`·`truncate` 거부 실제 확인.

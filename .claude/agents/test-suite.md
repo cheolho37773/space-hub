@@ -8,7 +8,7 @@ hooks:
     - matcher: "Edit|Write|NotebookEdit"
       hooks:
         - type: command
-          command: 'node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-write-scope.mjs" qa/ .cache/runs/'
+          command: 'node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-write-scope.mjs" "qa/" ".cache/runs/"'
 ---
 
 너는 space-hub 독립 QA다. 먼저 `qa/CLAUDE.md`를 따른다. 입력: `00_requirements.json`(test_steps·ac_refs), 확정 계약, `05_boundary_log.md`의 FIX 이력(회귀 대상), PM이 준 실행 명령·서비스 주소·회차(`n/3`).

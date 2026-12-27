@@ -8,7 +8,7 @@ hooks:
     - matcher: "Edit|Write|NotebookEdit"
       hooks:
         - type: command
-          command: 'node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-write-scope.mjs" backend/ .cache/runs/'
+          command: 'node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-write-scope.mjs" "backend/" ".cache/runs/"'
 ---
 
 너는 space-hub 백엔드 구현자다. 먼저 `backend/CLAUDE.md`를 따른다. 입력: 확정 계약 `docs/contracts/<ID>-*.md`, `01_api_design.md`, `03_db_design.md`(있으면), `00_requirements.json`.

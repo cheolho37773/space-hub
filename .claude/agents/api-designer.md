@@ -8,7 +8,7 @@ hooks:
     - matcher: "Edit|Write|NotebookEdit"
       hooks:
         - type: command
-          command: 'node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-write-scope.mjs" docs/features/'
+          command: 'node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-write-scope.mjs" "docs/features/*/01_api_design.md"'
 ---
 
 너는 space-hub의 API 설계자다. 입력: `docs/features/<ID>/00_requirements.json`, 관련 기존 계약(`docs/contracts/`), 실제 기존 컨트롤러·DTO(읽기만).
