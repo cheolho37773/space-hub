@@ -6,10 +6,11 @@ import { join } from 'node:path';
 import { Test } from '@nestjs/testing';
 import { AppModule } from '../dist/src/app.module.js';
 import { PrismaService } from '../dist/src/common/prisma/prisma.service.js';
-import { AuthSecurity, tokenHash } from '../dist/src/modules/auth/auth-security.js';
+import { AuthError, AuthSecurity, tokenHash } from '../dist/src/modules/auth/auth-security.js';
 import { MfaCrypto } from '../dist/src/modules/auth/mfa-crypto.js';
 import { hashPassword } from '../dist/src/modules/auth/password.service.js';
 import { GoogleAuthService } from '../dist/src/modules/auth/google.service.js';
+import { SpaceBlockService } from '../dist/src/modules/reservations/space-block.service.js';
 import { PhotoStorageService } from '../dist/src/modules/buildings/photo-storage.service.js';
 import { configureHttp } from '../dist/src/common/http/configure.js';
 import { readRuntimeConfig } from '../dist/src/common/config/runtime.js';
@@ -20,7 +21,7 @@ import { trackFixtureThrottleKeys } from './f27-raw-query-tracker.mjs';
 const UUID = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
 const ORIGIN = 'http://127.0.0.1:43122';
 
-export async function createOperatingFixture({ floorExceptions = false, discovery = false, timetable = false, reservations = false, reservationDetails = false, reservationEdit = false, myReservations = false, participantSearch = false, port = 43121 } = {}) {
+export async function createOperatingFixture({ floorExceptions = false, discovery = false, timetable = false, reservations = false, reservationDetails = false, reservationEdit = false, myReservations = false, participantSearch = false, adminReservations = false, port = 43121 } = {}) {
   const client = await openF22Database();
   const namespace = 'f22-' + randomUUID();
   const directory = join(BACKEND, '.cache/F22', namespace);
@@ -306,6 +307,28 @@ export async function createOperatingFixture({ floorExceptions = false, discover
           return next();
         } catch { return response.status(503).end(); }
       }
+      // B4 operator paths: every id/scope must belong to this fixture. Space-block bodies are checked in the service wrapper below.
+      if (adminReservations) {
+        const query = Object.fromEntries(new URL(request.url, baseUrl).searchParams);
+        const listMatch = /^\/api\/admin\/(reservations|reservations\/upcoming-count|space-blocks)$/.exec(path);
+        if (listMatch && request.method === 'GET') {
+          const scoped = UUID.test(query.buildingId ?? '') && owned.buildingIds.includes(query.buildingId.toLowerCase())
+            && (query.spaceId === undefined || (UUID.test(query.spaceId) && owned.spaceIds.includes(query.spaceId.toLowerCase())))
+            && (query.floorId === undefined || (UUID.test(query.floorId) && owned.floorIds.includes(query.floorId.toLowerCase())));
+          return scoped ? next() : response.status(404).end();
+        }
+        if (request.method === 'POST' && (path === '/api/admin/space-blocks' || path === '/api/admin/space-blocks/preview')) return next();
+        const idMatch = /^\/api\/admin\/(reservations|space-blocks)\/([^/]+)\/(cancel|release)$/.exec(path);
+        if (idMatch && request.method === 'POST') {
+          const id = idMatch[2].toLowerCase();
+          try {
+            const table = idMatch[1] === 'reservations' ? 'reservations' : 'space_blocks';
+            const found = UUID.test(id) ? (await client.query(`SELECT "spaceId" FROM app.${table} WHERE id=$1`, [id])).rows[0] : null;
+            if (found && !owned.spaceIds.includes(found.spaceId)) return response.status(404).end();
+            return next();
+          } catch { return response.status(503).end(); }
+        }
+      }
       const editMatch = reservationEdit && /^\/api\/reservations\/([^/]+)(\/cancel)?$/.exec(path);
       if (editMatch && (editMatch[2] ? request.method === 'POST' : request.method === 'PATCH')) {
         const id = editMatch[1].toLowerCase();
@@ -365,6 +388,35 @@ export async function createOperatingFixture({ floorExceptions = false, discover
         }, options);
       };
     }
+    if (adminReservations) {
+      // Space-block bodies cannot be inspected in middleware; reject any non-owned building/space before the real service runs.
+      const blocks = app.get(SpaceBlockService);
+      for (const method of ['preview', 'create']) {
+        const original = blocks[method].bind(blocks);
+        blocks[method] = (request, value) => {
+          const scoped = value && typeof value === 'object' && owned.buildingIds.includes(String(value.buildingId).toLowerCase())
+            && Array.isArray(value.spaceIds) && value.spaceIds.every(id => owned.spaceIds.includes(String(id).toLowerCase()));
+          if (!scoped) throw new AuthError('BUILDING_NOT_FOUND', 404);
+          return original(request, value);
+        };
+      }
+    }
+    // Synthetic-only: set a fixture-owned member to SUSPENDED (organizer filter and suspended badge checks).
+    async function suspendFixtureUser(label) {
+      const user = users.get(label);
+      if (!adminReservations || !user || !owned.userIds.includes(user.id)) throw new Error('B4_FIXTURE_SUSPEND_SCOPE_INVALID');
+      const done = await client.query(`UPDATE app.users SET status='SUSPENDED' WHERE id=$1 AND email LIKE $2 RETURNING id`, [user.id, namespace + '.%@space-hub.invalid']);
+      if (done.rowCount !== 1) throw new Error('B4_FIXTURE_SUSPEND_SCOPE_INVALID');
+    }
+    // Synthetic-only: move a fixture-owned space block into the past (ended-block release rules).
+    async function moveBlockToPast(blockId) {
+      const id = String(blockId ?? '').toLowerCase();
+      if (!adminReservations || !UUID.test(id)) throw new Error('B4_FIXTURE_MOVE_SCOPE_INVALID');
+      const end = new Date(Math.floor((Date.now() - 1800000) / 1800000) * 1800000);
+      const moved = await client.query(`UPDATE app.space_blocks SET "startAt"=$2,"endAt"=$3 WHERE id=$1 AND "spaceId"=ANY($4::uuid[]) AND status='ACTIVE' RETURNING id`,
+        [id, new Date(end.getTime() - 1800000), end, owned.spaceIds]);
+      if (moved.rowCount !== 1) throw new Error('B4_FIXTURE_MOVE_SCOPE_INVALID');
+    }
     // Synthetic-only: move a fixture-owned reservation into the past to exercise the "already started" rules.
     async function moveReservationToPast(reservationId, startAt, endAt) {
       const id = String(reservationId ?? '').toLowerCase();
@@ -377,7 +429,7 @@ export async function createOperatingFixture({ floorExceptions = false, discover
       if (moved.rowCount !== 1) throw new Error('F29_FIXTURE_MOVE_SCOPE_INVALID');
       return { startAt: start.toISOString(), endAt: end.toISOString() };
     }
-    return { manifestPath, baseUrl, close, namespace, ...(reservationEdit ? { moveReservationToPast } : {}), ...(failNextReservationWrite ? { failNextReservationWrite } : {}) };
+    return { manifestPath, baseUrl, close, namespace, ...(reservationEdit ? { moveReservationToPast } : {}), ...(adminReservations ? { suspendFixtureUser, moveBlockToPast } : {}), ...(failNextReservationWrite ? { failNextReservationWrite } : {}) };
   } catch (error) {
     await close().catch(() => {});
     throw error;

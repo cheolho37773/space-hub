@@ -262,6 +262,14 @@ export function AuthNavigation() {
       <Icon name="spaces" />
       <span>건물 관리</span>
     </NavLink>
+    <NavLink to="/admin/reservations">
+      <Icon name="activity" />
+      <span>예약 관리</span>
+    </NavLink>
+    <NavLink to="/admin/space-blocks">
+      <Icon name="shield" />
+      <span>점검·공사 차단</span>
+    </NavLink>
     <NavLink to="/admin/members">
       <Icon name="users" />
       <span>회원 관리</span>

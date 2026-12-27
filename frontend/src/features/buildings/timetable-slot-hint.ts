@@ -10,7 +10,7 @@ export function timetableSlotHint(row: TimetableRow, date: string, minute: numbe
   let status: string;
   if (start < now) status = '예약 불가 · 지난 시간';
   else if (dayStart(date) > dayStart(today) + 30 * 86400000) status = '예약 불가 · 예약 가능 기간 초과';
-  else if (row.busyIntervals.some(range => range.kind === 'BLOCKED' && overlap(range))) status = '예약 불가 · 이용 제한과 겹침';
+  else if (row.busyIntervals.some(range => range.kind === 'BLOCKED' && overlap(range))) status = '예약 불가 · 점검·공사와 겹침';
   else if (row.busyIntervals.some(overlap)) status = '예약 불가 · 예약과 겹침';
   else if (!operatingCovers([row], start, end)) status = '예약 불가 · 운영 시간 외·휴무';
   else status = freeSlots(row, date, now).includes(minute) ? '예약 가능 · 조회 기준' : '예약 불가 · 조회 기준';

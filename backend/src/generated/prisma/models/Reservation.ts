@@ -47,6 +47,7 @@ export type ReservationMinAggregateOutputType = {
   cancelledAt: Date | null
   cancelledById: string | null
   cancelReason: string | null
+  cancelSource: string | null
   title: string | null
   description: string | null
   visibility: string | null
@@ -65,6 +66,7 @@ export type ReservationMaxAggregateOutputType = {
   cancelledAt: Date | null
   cancelledById: string | null
   cancelReason: string | null
+  cancelSource: string | null
   title: string | null
   description: string | null
   visibility: string | null
@@ -83,6 +85,7 @@ export type ReservationCountAggregateOutputType = {
   cancelledAt: number
   cancelledById: number
   cancelReason: number
+  cancelSource: number
   title: number
   description: number
   visibility: number
@@ -111,6 +114,7 @@ export type ReservationMinAggregateInputType = {
   cancelledAt?: true
   cancelledById?: true
   cancelReason?: true
+  cancelSource?: true
   title?: true
   description?: true
   visibility?: true
@@ -129,6 +133,7 @@ export type ReservationMaxAggregateInputType = {
   cancelledAt?: true
   cancelledById?: true
   cancelReason?: true
+  cancelSource?: true
   title?: true
   description?: true
   visibility?: true
@@ -147,6 +152,7 @@ export type ReservationCountAggregateInputType = {
   cancelledAt?: true
   cancelledById?: true
   cancelReason?: true
+  cancelSource?: true
   title?: true
   description?: true
   visibility?: true
@@ -252,6 +258,7 @@ export type ReservationGroupByOutputType = {
   cancelledAt: Date | null
   cancelledById: string | null
   cancelReason: string | null
+  cancelSource: string | null
   title: string | null
   description: string | null
   visibility: string
@@ -293,6 +300,7 @@ export type ReservationWhereInput = {
   cancelledAt?: Prisma.DateTimeNullableFilter<"Reservation"> | Date | string | null
   cancelledById?: Prisma.UuidNullableFilter<"Reservation"> | string | null
   cancelReason?: Prisma.StringNullableFilter<"Reservation"> | string | null
+  cancelSource?: Prisma.StringNullableFilter<"Reservation"> | string | null
   title?: Prisma.StringNullableFilter<"Reservation"> | string | null
   description?: Prisma.StringNullableFilter<"Reservation"> | string | null
   visibility?: Prisma.StringFilter<"Reservation"> | string
@@ -319,6 +327,7 @@ export type ReservationOrderByWithRelationInput = {
   cancelledAt?: Prisma.SortOrderInput | Prisma.SortOrder
   cancelledById?: Prisma.SortOrderInput | Prisma.SortOrder
   cancelReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  cancelSource?: Prisma.SortOrderInput | Prisma.SortOrder
   title?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   visibility?: Prisma.SortOrder
@@ -348,6 +357,7 @@ export type ReservationWhereUniqueInput = Prisma.AtLeast<{
   cancelledAt?: Prisma.DateTimeNullableFilter<"Reservation"> | Date | string | null
   cancelledById?: Prisma.UuidNullableFilter<"Reservation"> | string | null
   cancelReason?: Prisma.StringNullableFilter<"Reservation"> | string | null
+  cancelSource?: Prisma.StringNullableFilter<"Reservation"> | string | null
   title?: Prisma.StringNullableFilter<"Reservation"> | string | null
   description?: Prisma.StringNullableFilter<"Reservation"> | string | null
   visibility?: Prisma.StringFilter<"Reservation"> | string
@@ -374,6 +384,7 @@ export type ReservationOrderByWithAggregationInput = {
   cancelledAt?: Prisma.SortOrderInput | Prisma.SortOrder
   cancelledById?: Prisma.SortOrderInput | Prisma.SortOrder
   cancelReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  cancelSource?: Prisma.SortOrderInput | Prisma.SortOrder
   title?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   visibility?: Prisma.SortOrder
@@ -400,6 +411,7 @@ export type ReservationScalarWhereWithAggregatesInput = {
   cancelledAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Reservation"> | Date | string | null
   cancelledById?: Prisma.UuidNullableWithAggregatesFilter<"Reservation"> | string | null
   cancelReason?: Prisma.StringNullableWithAggregatesFilter<"Reservation"> | string | null
+  cancelSource?: Prisma.StringNullableWithAggregatesFilter<"Reservation"> | string | null
   title?: Prisma.StringNullableWithAggregatesFilter<"Reservation"> | string | null
   description?: Prisma.StringNullableWithAggregatesFilter<"Reservation"> | string | null
   visibility?: Prisma.StringWithAggregatesFilter<"Reservation"> | string
@@ -415,6 +427,7 @@ export type ReservationCreateInput = {
   updatedAt?: Date | string
   cancelledAt?: Date | string | null
   cancelReason?: string | null
+  cancelSource?: string | null
   title?: string | null
   description?: string | null
   visibility?: string
@@ -441,6 +454,7 @@ export type ReservationUncheckedCreateInput = {
   cancelledAt?: Date | string | null
   cancelledById?: string | null
   cancelReason?: string | null
+  cancelSource?: string | null
   title?: string | null
   description?: string | null
   visibility?: string
@@ -461,6 +475,7 @@ export type ReservationUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
@@ -487,6 +502,7 @@ export type ReservationUncheckedUpdateInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
@@ -510,6 +526,7 @@ export type ReservationCreateManyInput = {
   cancelledAt?: Date | string | null
   cancelledById?: string | null
   cancelReason?: string | null
+  cancelSource?: string | null
   title?: string | null
   description?: string | null
   visibility?: string
@@ -525,6 +542,7 @@ export type ReservationUpdateManyMutationInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
@@ -543,6 +561,7 @@ export type ReservationUncheckedUpdateManyInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
@@ -571,6 +590,7 @@ export type ReservationCountOrderByAggregateInput = {
   cancelledAt?: Prisma.SortOrder
   cancelledById?: Prisma.SortOrder
   cancelReason?: Prisma.SortOrder
+  cancelSource?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
   visibility?: Prisma.SortOrder
@@ -593,6 +613,7 @@ export type ReservationMaxOrderByAggregateInput = {
   cancelledAt?: Prisma.SortOrder
   cancelledById?: Prisma.SortOrder
   cancelReason?: Prisma.SortOrder
+  cancelSource?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
   visibility?: Prisma.SortOrder
@@ -611,6 +632,7 @@ export type ReservationMinOrderByAggregateInput = {
   cancelledAt?: Prisma.SortOrder
   cancelledById?: Prisma.SortOrder
   cancelReason?: Prisma.SortOrder
+  cancelSource?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
   visibility?: Prisma.SortOrder
@@ -840,6 +862,7 @@ export type ReservationCreateWithoutOrganizerInput = {
   updatedAt?: Date | string
   cancelledAt?: Date | string | null
   cancelReason?: string | null
+  cancelSource?: string | null
   title?: string | null
   description?: string | null
   visibility?: string
@@ -864,6 +887,7 @@ export type ReservationUncheckedCreateWithoutOrganizerInput = {
   cancelledAt?: Date | string | null
   cancelledById?: string | null
   cancelReason?: string | null
+  cancelSource?: string | null
   title?: string | null
   description?: string | null
   visibility?: string
@@ -894,6 +918,7 @@ export type ReservationCreateWithoutCancelledByInput = {
   updatedAt?: Date | string
   cancelledAt?: Date | string | null
   cancelReason?: string | null
+  cancelSource?: string | null
   title?: string | null
   description?: string | null
   visibility?: string
@@ -918,6 +943,7 @@ export type ReservationUncheckedCreateWithoutCancelledByInput = {
   updatedAt?: Date | string
   cancelledAt?: Date | string | null
   cancelReason?: string | null
+  cancelSource?: string | null
   title?: string | null
   description?: string | null
   visibility?: string
@@ -970,6 +996,7 @@ export type ReservationScalarWhereInput = {
   cancelledAt?: Prisma.DateTimeNullableFilter<"Reservation"> | Date | string | null
   cancelledById?: Prisma.UuidNullableFilter<"Reservation"> | string | null
   cancelReason?: Prisma.StringNullableFilter<"Reservation"> | string | null
+  cancelSource?: Prisma.StringNullableFilter<"Reservation"> | string | null
   title?: Prisma.StringNullableFilter<"Reservation"> | string | null
   description?: Prisma.StringNullableFilter<"Reservation"> | string | null
   visibility?: Prisma.StringFilter<"Reservation"> | string
@@ -1001,6 +1028,7 @@ export type ReservationCreateWithoutSpaceInput = {
   updatedAt?: Date | string
   cancelledAt?: Date | string | null
   cancelReason?: string | null
+  cancelSource?: string | null
   title?: string | null
   description?: string | null
   visibility?: string
@@ -1025,6 +1053,7 @@ export type ReservationUncheckedCreateWithoutSpaceInput = {
   cancelledAt?: Date | string | null
   cancelledById?: string | null
   cancelReason?: string | null
+  cancelSource?: string | null
   title?: string | null
   description?: string | null
   visibility?: string
@@ -1071,6 +1100,7 @@ export type ReservationCreateWithoutParticipantsInput = {
   updatedAt?: Date | string
   cancelledAt?: Date | string | null
   cancelReason?: string | null
+  cancelSource?: string | null
   title?: string | null
   description?: string | null
   visibility?: string
@@ -1096,6 +1126,7 @@ export type ReservationUncheckedCreateWithoutParticipantsInput = {
   cancelledAt?: Date | string | null
   cancelledById?: string | null
   cancelReason?: string | null
+  cancelSource?: string | null
   title?: string | null
   description?: string | null
   visibility?: string
@@ -1131,6 +1162,7 @@ export type ReservationUpdateWithoutParticipantsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1156,6 +1188,7 @@ export type ReservationUncheckedUpdateWithoutParticipantsInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1175,6 +1208,7 @@ export type ReservationCreateWithoutChangesInput = {
   updatedAt?: Date | string
   cancelledAt?: Date | string | null
   cancelReason?: string | null
+  cancelSource?: string | null
   title?: string | null
   description?: string | null
   visibility?: string
@@ -1200,6 +1234,7 @@ export type ReservationUncheckedCreateWithoutChangesInput = {
   cancelledAt?: Date | string | null
   cancelledById?: string | null
   cancelReason?: string | null
+  cancelSource?: string | null
   title?: string | null
   description?: string | null
   visibility?: string
@@ -1235,6 +1270,7 @@ export type ReservationUpdateWithoutChangesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1260,6 +1296,7 @@ export type ReservationUncheckedUpdateWithoutChangesInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1279,6 +1316,7 @@ export type ReservationCreateWithoutOutboxEventsInput = {
   updatedAt?: Date | string
   cancelledAt?: Date | string | null
   cancelReason?: string | null
+  cancelSource?: string | null
   title?: string | null
   description?: string | null
   visibility?: string
@@ -1304,6 +1342,7 @@ export type ReservationUncheckedCreateWithoutOutboxEventsInput = {
   cancelledAt?: Date | string | null
   cancelledById?: string | null
   cancelReason?: string | null
+  cancelSource?: string | null
   title?: string | null
   description?: string | null
   visibility?: string
@@ -1339,6 +1378,7 @@ export type ReservationUpdateWithoutOutboxEventsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1364,6 +1404,7 @@ export type ReservationUncheckedUpdateWithoutOutboxEventsInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1383,6 +1424,7 @@ export type ReservationCreateWithoutOccupancyInput = {
   updatedAt?: Date | string
   cancelledAt?: Date | string | null
   cancelReason?: string | null
+  cancelSource?: string | null
   title?: string | null
   description?: string | null
   visibility?: string
@@ -1408,6 +1450,7 @@ export type ReservationUncheckedCreateWithoutOccupancyInput = {
   cancelledAt?: Date | string | null
   cancelledById?: string | null
   cancelReason?: string | null
+  cancelSource?: string | null
   title?: string | null
   description?: string | null
   visibility?: string
@@ -1443,6 +1486,7 @@ export type ReservationUpdateWithoutOccupancyInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1468,6 +1512,7 @@ export type ReservationUncheckedUpdateWithoutOccupancyInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1487,6 +1532,7 @@ export type ReservationCreateWithoutRequestsInput = {
   updatedAt?: Date | string
   cancelledAt?: Date | string | null
   cancelReason?: string | null
+  cancelSource?: string | null
   title?: string | null
   description?: string | null
   visibility?: string
@@ -1512,6 +1558,7 @@ export type ReservationUncheckedCreateWithoutRequestsInput = {
   cancelledAt?: Date | string | null
   cancelledById?: string | null
   cancelReason?: string | null
+  cancelSource?: string | null
   title?: string | null
   description?: string | null
   visibility?: string
@@ -1547,6 +1594,7 @@ export type ReservationUpdateWithoutRequestsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1572,6 +1620,7 @@ export type ReservationUncheckedUpdateWithoutRequestsInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1593,6 +1642,7 @@ export type ReservationCreateManyOrganizerInput = {
   cancelledAt?: Date | string | null
   cancelledById?: string | null
   cancelReason?: string | null
+  cancelSource?: string | null
   title?: string | null
   description?: string | null
   visibility?: string
@@ -1610,6 +1660,7 @@ export type ReservationCreateManyCancelledByInput = {
   updatedAt?: Date | string
   cancelledAt?: Date | string | null
   cancelReason?: string | null
+  cancelSource?: string | null
   title?: string | null
   description?: string | null
   visibility?: string
@@ -1625,6 +1676,7 @@ export type ReservationUpdateWithoutOrganizerInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1649,6 +1701,7 @@ export type ReservationUncheckedUpdateWithoutOrganizerInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1671,6 +1724,7 @@ export type ReservationUncheckedUpdateManyWithoutOrganizerInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1686,6 +1740,7 @@ export type ReservationUpdateWithoutCancelledByInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1710,6 +1765,7 @@ export type ReservationUncheckedUpdateWithoutCancelledByInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1732,6 +1788,7 @@ export type ReservationUncheckedUpdateManyWithoutCancelledByInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1749,6 +1806,7 @@ export type ReservationCreateManySpaceInput = {
   cancelledAt?: Date | string | null
   cancelledById?: string | null
   cancelReason?: string | null
+  cancelSource?: string | null
   title?: string | null
   description?: string | null
   visibility?: string
@@ -1764,6 +1822,7 @@ export type ReservationUpdateWithoutSpaceInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1788,6 +1847,7 @@ export type ReservationUncheckedUpdateWithoutSpaceInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1810,6 +1870,7 @@ export type ReservationUncheckedUpdateManyWithoutSpaceInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   visibility?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1886,6 +1947,7 @@ export type ReservationSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   cancelledAt?: boolean
   cancelledById?: boolean
   cancelReason?: boolean
+  cancelSource?: boolean
   title?: boolean
   description?: boolean
   visibility?: boolean
@@ -1913,6 +1975,7 @@ export type ReservationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   cancelledAt?: boolean
   cancelledById?: boolean
   cancelReason?: boolean
+  cancelSource?: boolean
   title?: boolean
   description?: boolean
   visibility?: boolean
@@ -1934,6 +1997,7 @@ export type ReservationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   cancelledAt?: boolean
   cancelledById?: boolean
   cancelReason?: boolean
+  cancelSource?: boolean
   title?: boolean
   description?: boolean
   visibility?: boolean
@@ -1955,12 +2019,13 @@ export type ReservationSelectScalar = {
   cancelledAt?: boolean
   cancelledById?: boolean
   cancelReason?: boolean
+  cancelSource?: boolean
   title?: boolean
   description?: boolean
   visibility?: boolean
 }
 
-export type ReservationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "spaceId" | "organizerId" | "startAt" | "endAt" | "status" | "version" | "createdAt" | "updatedAt" | "cancelledAt" | "cancelledById" | "cancelReason" | "title" | "description" | "visibility", ExtArgs["result"]["reservation"]>
+export type ReservationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "spaceId" | "organizerId" | "startAt" | "endAt" | "status" | "version" | "createdAt" | "updatedAt" | "cancelledAt" | "cancelledById" | "cancelReason" | "cancelSource" | "title" | "description" | "visibility", ExtArgs["result"]["reservation"]>
 export type ReservationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
   organizer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -2008,6 +2073,7 @@ export type $ReservationPayload<ExtArgs extends runtime.Types.Extensions.Interna
     cancelledAt: Date | null
     cancelledById: string | null
     cancelReason: string | null
+    cancelSource: string | null
     title: string | null
     description: string | null
     visibility: string
@@ -2454,6 +2520,7 @@ export interface ReservationFieldRefs {
   readonly cancelledAt: Prisma.FieldRef<"Reservation", 'DateTime'>
   readonly cancelledById: Prisma.FieldRef<"Reservation", 'String'>
   readonly cancelReason: Prisma.FieldRef<"Reservation", 'String'>
+  readonly cancelSource: Prisma.FieldRef<"Reservation", 'String'>
   readonly title: Prisma.FieldRef<"Reservation", 'String'>
   readonly description: Prisma.FieldRef<"Reservation", 'String'>
   readonly visibility: Prisma.FieldRef<"Reservation", 'String'>

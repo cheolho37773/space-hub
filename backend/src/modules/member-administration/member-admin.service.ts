@@ -115,6 +115,8 @@ export class MemberAdministrationService {
       ...summary(row),
       allowedActions,
       restrictionCode,
+      // Future confirmed reservations; shown with a link on the suspension screen (D-54, no automatic cancellation).
+      upcomingReservations: await tx.reservation.count({ where: { organizerId: row.id, status: 'CONFIRMED', endAt: { gt: new Date() } } }),
       suspensionOrigin: row.status !== 'SUSPENDED' ? 'NOT_SUSPENDED' : originKnown ? 'F09' : 'UNKNOWN',
       ...await roleAvailability(tx, row, actorId)
     };

@@ -2,6 +2,8 @@ import { ParticipantSearchController, ParticipantSearchService } from './modules
 import { ReservationDetailController, ReservationDetailService } from './modules/reservations/reservation-detail.service.js';
 import { MyReservationsController, MyReservationsService } from './modules/reservations/my-reservations.service.js';
 import { ReservationController, ReservationService } from './modules/reservations/reservation.service.js';
+import { AdminReservationController, AdminReservationService } from './modules/reservations/admin-reservation.service.js';
+import { SpaceBlockController, SpaceBlockService } from './modules/reservations/space-block.service.js';
 import { ReservationEditController, ReservationEditService } from './modules/reservations/reservation-edit.service.js';
 import { TimetableController, TimetableService } from './modules/reservations/timetable.service.js';
 import { DiscoveryController, DiscoveryService } from './modules/buildings/discovery.service.js';
@@ -63,6 +65,8 @@ export class AppModule {
       controllers: [
         ReservationController,
         ReservationEditController,
+        AdminReservationController,
+        SpaceBlockController,
         ParticipantSearchController,
         ReservationDetailController,
         MyReservationsController,
@@ -95,6 +99,8 @@ export class AppModule {
       providers: [
         ReservationService,
         ReservationEditService,
+        AdminReservationService,
+        SpaceBlockService,
         ParticipantSearchService,
         ReservationDetailService,
         MyReservationsService,

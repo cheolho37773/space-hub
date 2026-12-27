@@ -5,7 +5,7 @@ import { ReservationDetailService } from '../dist/src/modules/reservations/reser
 import { AuthError } from '../dist/src/modules/auth/auth-security.js';
 
 const id = '11111111-1111-4111-8111-111111111111';
-function harness({ access = 'FULL', inactive = false, loseRelation = false, expire = false, self = false, status = 'CANCELLED', startAt = '2026-12-01T14:30:00Z', now = '2026-12-01T00:00:00Z' } = {}) {
+function harness({ access = 'FULL', inactive = false, loseRelation = false, expire = false, self = false, status = 'CANCELLED', source = 'SELF', startAt = '2026-12-01T14:30:00Z', now = '2026-12-01T00:00:00Z' } = {}) {
   const events = [], selects = [];
   let actors = 0;
   const relation = access === 'FULL' ? [{ memberId: 'actor', kind: 'MEMBER' }] : [];
@@ -26,7 +26,7 @@ function harness({ access = 'FULL', inactive = false, loseRelation = false, expi
       if (select.space) return { spaceId: 'space', space: { floorId: 'floor', floor: { buildingId: 'building' } } };
       if (select.description) return { description: 'Private description', ...(select.cancelReason ? { cancelReason: 'Because' } : {}), participants: [{ kind: 'MEMBER', memberId: 'pm', displayName: null, affiliation: null, member: { name: 'Participant', status: 'ACTIVE' } }] };
       if (!select.title) return acl;
-      return { ...acl, id, version: 2, status, title: null, cancelledAt: status === 'CANCELLED' ? new Date('2026-12-01T01:00:00Z') : null,
+      return { ...acl, id, version: 2, status, title: null, cancelledAt: status === 'CANCELLED' ? new Date('2026-12-01T01:00:00Z') : null, cancelSource: status === 'CANCELLED' ? source : null,
         startAt: new Date(startAt), endAt: new Date('2026-12-01T15:30:00Z'),
         organizer: { name: 'Organizer', status: 'ACTIVE' }, participants: loseRelation ? [] : relation };
     } }
@@ -56,7 +56,7 @@ test('F26 FULL DTO allowlist, historical cancelled state and actor/ancestor/rese
   assert.equal(dto.title, null);
   assert.equal(dto.description, 'Private description');
   assert.deepEqual(dto.participants, [{ kind: 'MEMBER', name: 'Participant' }]);
-  assert.deepEqual(Object.keys(dto).sort(), ['access', 'cancelledAt', 'description', 'editable', 'endAt', 'id', 'organizer', 'participants', 'space', 'startAt', 'status', 'title', 'version']);
+  assert.deepEqual(Object.keys(dto).sort(), ['access', 'cancelSource', 'cancelledAt', 'description', 'editable', 'endAt', 'id', 'organizer', 'participants', 'space', 'startAt', 'status', 'title', 'version']);
   assert.deepEqual(Object.keys(dto.organizer), ['name']);
 });
 
@@ -99,4 +99,23 @@ test('F29 detail: editable only for the organizer of a confirmed future reservat
   const summary = await harness({ access: 'SUMMARY', ...future }).service.read({}, id);
   assert.equal(Object.hasOwn(summary, 'editable'), false);
   assert.equal(Object.hasOwn(summary, 'cancelledAt'), false);
+});
+
+test('B4 detail: operator and block cancel reasons reach full-access participants; self reasons stay with the organizer', async () => {
+  for (const source of ['ADMIN', 'BLOCK']) {
+    const participant = await harness({ source }).service.read({}, id);
+    assert.equal(participant.cancelSource, source);
+    assert.equal(participant.cancelReason, 'Because');
+    assert.equal(Object.hasOwn(participant, 'cancelledById'), false);
+  }
+  const selfParticipant = await harness({ source: 'SELF' }).service.read({}, id);
+  assert.equal(selfParticipant.cancelSource, 'SELF');
+  assert.equal(Object.hasOwn(selfParticipant, 'cancelReason'), false);
+  const selfOrganizer = await harness({ source: 'SELF', self: true }).service.read({}, id);
+  assert.equal(selfOrganizer.cancelReason, 'Because');
+  const confirmed = await harness({ status: 'CONFIRMED', startAt: '2026-12-01T14:30:00Z' }).service.read({}, id);
+  assert.equal(confirmed.cancelSource, null);
+  const summary = await harness({ access: 'SUMMARY', source: 'ADMIN' }).service.read({}, id);
+  assert.equal(Object.hasOwn(summary, 'cancelSource'), false);
+  assert.equal(Object.hasOwn(summary, 'cancelReason'), false);
 });

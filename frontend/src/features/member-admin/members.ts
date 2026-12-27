@@ -21,6 +21,7 @@ export type MemberSummary = {
   statusVersion: number;
 };
 export type MemberDetail = MemberSummary & {
+  upcomingReservations?: number;
   allowedActions: MemberAction[];
   restrictionCode: string | null;
   suspensionOrigin: 'F09' | 'UNKNOWN' | 'NOT_SUSPENDED';
@@ -112,6 +113,7 @@ function member(value: unknown, detail = false): MemberSummary | MemberDetail {
     || !body.allowedActions.every((action) => ['SUSPEND', 'REACTIVATE'].includes(String(action)))
     || !(body.restrictionCode === null || typeof body.restrictionCode === 'string')
     || !['F09', 'UNKNOWN', 'NOT_SUSPENDED'].includes(String(body.suspensionOrigin))
+    || !(body.upcomingReservations === undefined || (Number.isSafeInteger(body.upcomingReservations) && Number(body.upcomingReservations) >= 0))
     || !Array.isArray(body.allowedRoleChanges)
     || !body.allowedRoleChanges.every((role) => ['MEMBER', 'SUPER_ADMIN'].includes(String(role)))
     || !(body.roleRestrictionCode === null || typeof body.roleRestrictionCode === 'string'))) {

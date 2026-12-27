@@ -170,7 +170,7 @@ export function TimetablePage() {
     <header className="page-heading">
       <div>
         <h1 ref={reservationFallback} tabIndex={-1}>시간표</h1>
-        <p>공간별 운영 시간과 예약·이용 제한을 확인하세요.</p>
+        <p>공간별 운영 시간과 예약·점검·공사를 확인하세요.</p>
       </div>
     </header>
     <div className="timetable-date-actions">

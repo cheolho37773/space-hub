@@ -1,3 +1,4 @@
+import { FutureReservationsNote } from '../admin-reservations/FutureReservationsNote.tsx';
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import type { FormEvent } from 'react';
 import { useAuth } from '../auth/AuthProvider.tsx';
@@ -178,6 +179,7 @@ function SpaceTransition({ space, busy, blocked, controller, onCancel }: {
   }}
   >
     <h4>공간 {label}</h4>
+    {space.status === 'ACTIVE' && <FutureReservationsNote scope={{ buildingId: space.buildingId, spaceId: space.id }} filters={{ buildingId: space.buildingId, spaceId: space.id }} />}
     <label className="field"><span>공간 상태 변경 사유</span><textarea
       name="spaceReason"
       required

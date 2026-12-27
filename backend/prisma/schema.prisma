@@ -81,7 +81,8 @@ model User {
   cancelledReservations Reservation[] @relation("ReservationCancelledBy")
   reservationParticipants ReservationParticipant[]
   reservationChanges ReservationChange[]
-  spaceBlocks SpaceBlock[]
+  spaceBlocks SpaceBlock[] @relation("SpaceBlockCreatedBy")
+  releasedBlocks SpaceBlock[] @relation("SpaceBlockReleasedBy")
   identities ProviderIdentity[]
   credential PasswordCredential?
   events MemberSecurityEvent[] @relation("SubjectEvents")
@@ -750,9 +751,11 @@ model Reservation {
   cancelledAt DateTime? @db.Timestamptz(3)
   cancelledById String? @db.Uuid
   cancelReason String? @db.VarChar(200)
+  cancelSource String? @db.VarChar(8)
   cancelledBy User? @relation("ReservationCancelledBy", fields: [cancelledById], references: [id], onDelete: Restrict)
 
   @@index([spaceId, startAt, endAt], map: "reservations_day_idx")
+  @@index([organizerId, startAt], map: "reservations_organizer_start_idx")
   @@map("reservations")
   @@schema("app")
   title String? @db.VarChar(100)
@@ -776,10 +779,16 @@ model SpaceBlock {
   version Int @default(1)
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  reason String @db.VarChar(200)
+  groupId String @db.Uuid
+  releasedAt DateTime? @db.Timestamptz(3)
+  releasedById String? @db.Uuid
   space Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)
-  createdBy User @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  createdBy User @relation("SpaceBlockCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  releasedBy User? @relation("SpaceBlockReleasedBy", fields: [releasedById], references: [id], onDelete: Restrict)
 
   @@index([spaceId, startAt, endAt], map: "space_blocks_day_idx")
+  @@index([groupId], map: "space_blocks_group_idx")
   @@map("space_blocks")
   @@schema("app")
   occupancy SpaceOccupancy?
@@ -797,6 +806,7 @@ model ReservationParticipant {
   reservation Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
   member User? @relation(fields: [memberId], references: [id], onDelete: Restrict)
   @@unique([reservationId, memberId])
+  @@index([memberId], map: "reservation_participants_member_idx")
   @@map("reservation_participants")
   @@schema("app")
 }

@@ -206,7 +206,7 @@ export function ReservationDialog({ space, initialDate, initialMinute, returnFoc
             const selectedDate = index ? nextDate : date;
             return <div key={selectedDate}><h4>{index ? '다음날 ' : ''}{selectedDate}</h4>
               <p>{row?.operatingIntervals.length ? `운영 시간 · ${row.operatingIntervals.map(range => intervalLabel(range, selectedDate)).join(', ')}` : '휴무 또는 운영하지 않는 공간입니다.'}</p>
-              {row?.busyIntervals.length ? <ul>{row.busyIntervals.map((range, i) => <li key={i}>{range.kind === 'RESERVED' ? '예약됨' : '이용 제한'} · {intervalLabel(range, selectedDate)}</li>)}</ul> : row?.operatingIntervals.length ? <p>등록된 점유가 없습니다.</p> : null}
+              {row?.busyIntervals.length ? <ul>{row.busyIntervals.map((range, i) => <li key={i}>{range.kind === 'RESERVED' ? '예약됨' : '점검·공사'} · {intervalLabel(range, selectedDate)}</li>)}</ul> : row?.operatingIntervals.length ? <p>등록된 점유가 없습니다.</p> : null}
             </div>;
           })}
         </section>
