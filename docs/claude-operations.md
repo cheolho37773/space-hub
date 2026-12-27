@@ -18,7 +18,7 @@
 
 ## 기능 진행
 
-`/feature-workflow F28` → Phase 0 요구 JSON → 1 설계 팬아웃 → **사용자 계획 승인** → 2·3 mock-first 구현 + 상주 경계 검증 → 4 독립 QA → 5 `/codex-review F28` → **사용자 push 승인** → PR → CI → `dev` 병합 → `/handoff-report`.
+`/feature-workflow F28` → Phase 0 요구 JSON → 1 설계 팬아웃 → **사용자 계획 승인** → 2·3 mock-first 구현 + 상주 경계 검증 → 4 독립 QA → 5 `/codex-review F28` → push → PR → CI → `dev` 병합(2026-12-27부터 push 승인 없음) → `/handoff-report`.
 
 규모별 소집: S(UI만) 설계 팀 없음 / M(API+UI) api·ui / L(스키마) api·ui·db. 구현 단계는 backend·frontend·verifier, QA는 test-suite.
 

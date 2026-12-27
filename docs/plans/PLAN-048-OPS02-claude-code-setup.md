@@ -400,3 +400,14 @@ docs/archive/codex-AGENTS-2026-12.md
 | 03 P2 | 대소문자를 섞은 SQL이 빠짐 | 수용: 같은 hook으로 대소문자 무관 DB 파괴 명령·WHERE 없는 DELETE·prisma reset/db push 차단 |
 
 재검증(같은 문제 누적 2/3): hook 회귀 22/22 PASS, 라이브 세션에서 대소문자 혼합 문자열 차단 확인. Codex는 계획된 최대 2라운드를 사용해 3라운드는 실행하지 않았다. 알려진 부작용: 해당 단어가 든 무해한 명령도 차단된다(운영 요약에 회피 방법 기재).
+
+### 사용자 결정 (2026-12-27)
+
+- 사용자 답변 "권장안으로 해줘."
+  - Codex 지적 07(CI 단위 테스트)은 **A안**으로 처리한다. 이번 PR의 CI는 typecheck·build만 필수로 걸고 병합한다.
+  - 기존 실패 테스트(backend 12, frontend 2) 수정과 DB 없이 도는 테스트를 CI에 넣는 일은 후속 이슈로 분리한다.
+- 같은 답변의 "PUSH 승인 앞으로 받지 않고 그냥 push 해도 됩니다. 지침서를 수정해줘."
+  - 2026-12-06의 기능별 push 승인 규칙을 폐지한다. 이번 브랜치부터 적용한다.
+  - 검증, Codex P0·P1 없음, 비밀 검사를 마치면 작업 브랜치 push → PR → CI 통과 → `dev` 병합까지 묻지 않고 진행하고 결과만 보고한다.
+  - 계속 금지하는 것: force push, `main`·`dev` 직접 push, `main` 반영, 브랜치 삭제, 배포, 보호 규칙 변경(H단계 최초 설정은 이번 승인 범위).
+  - 반영한 곳: `CLAUDE.md` 승인 관문 2, `feature-workflow`·`codex-review`·`handoff-report` 스킬, 운영 요약, 체크리스트, `settings.json`(push·PR 생성·병합·이슈 작업을 allow로 이동).

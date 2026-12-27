@@ -17,12 +17,15 @@
       "Bash(gh pr checks *)",
       "Bash(docker ps *)",
       "Bash(pnpm run typecheck)",
-      "Bash(pnpm run build)"
-    ],
-    "ask": [
+      "Bash(pnpm run build)",
       "Bash(git push *)",
       "Bash(gh pr create *)",
       "Bash(gh pr merge *)",
+      "Bash(gh issue create *)",
+      "Bash(gh issue close *)",
+      "Bash(gh issue comment *)"
+    ],
+    "ask": [
       "Bash(gh api * -X *)",
       "Bash(gh api * --method *)",
       "Bash(pnpm install *)",

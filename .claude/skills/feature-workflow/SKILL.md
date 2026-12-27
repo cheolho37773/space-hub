@@ -1,6 +1,6 @@
 ---
 name: feature-workflow
-description: space-hub 기능 하나를 Phase 0~5(요구 JSON → 설계 팬아웃 → 계획 승인 → mock-first 구현+경계 검증 → 독립 QA → Codex 검수 → push 승인·PR)로 진행하는 PM 절차. 체크리스트의 다음 기능을 시작하거나 재개할 때 사용.
+description: space-hub 기능 하나를 Phase 0~5(요구 JSON → 설계 팬아웃 → 계획 승인 → mock-first 구현+경계 검증 → 독립 QA → Codex 검수 → push·PR·병합)로 진행하는 PM 절차. 체크리스트의 다음 기능을 시작하거나 재개할 때 사용.
 argument-hint: "<기능ID, 예 F28>"
 disable-model-invocation: true
 ---
@@ -38,8 +38,8 @@ PM(메인 세션)의 절차다. 기능 1개 = 세션 1개. 재개 시 `docs/feat
 ## Phase 5 — Codex 검수 → 마감
 1. 커밋 후 `/codex-review $ARGUMENTS`.
 2. 체크리스트 해당 기능 1줄 갱신, README 영향 확인, 작업 캐시 정리(`.cache/runs/$ARGUMENTS` 등).
-3. push 승인 요청: 기능 ID, remote·브랜치, 변경 요약, 검증·Codex 결과, `git log origin/dev..HEAD` 전체 커밋.
-4. 승인 후 push → `gh pr create --base dev`(`Closes #n`, 본문은 임시 파일 `--body-file`) → `gh pr checks --watch`를 백그라운드로 → 통과 시 병합 → merge SHA·이슈 종료 확인.
+3. push 전 확인(승인 질문 없음, 2026-12-27 사용자 지시): 비밀 검사, Codex P0·P1 없음, `git log origin/dev..HEAD`가 이번 기능 커밋만인지.
+4. `git push -u origin <작업 브랜치>` → `gh pr create --base dev`(`Closes #n`, 본문은 임시 파일 `--body-file`) → `gh pr checks --watch`를 백그라운드로 → 통과 시 병합 → merge SHA·이슈 종료 확인.
 5. `/handoff-report`로 완료 보고. 다음 기능은 자동 시작하지 않는다.
 
 ## 재시도 한도 (모든 Phase 공통)
