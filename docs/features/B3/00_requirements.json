@@ -1,0 +1,64 @@
+{
+  "feature": "B3",
+  "scope": "F31 내 예약·참석 일정: 내가 만든 예약과 회원 참석자로 등록된 예약을 한 목록에서 예정·지난·취소로 보고 상세(변경·취소)로 이동한다.",
+  "out_of_scope": [
+    "운영자 예약 관리(B4)",
+    "캘린더 보기·내보내기",
+    "알림"
+  ],
+  "team": {
+    "size": "M",
+    "reason": "조회 API 1개와 화면 1개, DB·권한 변경 없음. D-91에 따라 PM 설계, Codex 생략(B3).",
+    "roles": [
+      "backend-impl",
+      "frontend-impl",
+      "boundary-verifier",
+      "test-suite"
+    ]
+  },
+  "open_questions": [],
+  "items": [
+    {
+      "id": "B3-01",
+      "category": "backend",
+      "description": "GET /api/me/reservations: 예약자 또는 MEMBER 참석자(memberId=본인)인 예약만, 예약 단위 중복 제거(예약자 우선), scope 예정/지난/취소, role 필터, 커서 페이지 20.",
+      "ac_refs": [
+        "BOOK-06",
+        "ATT-08"
+      ],
+      "test_steps": [
+        "참석 제외 후 목록에서 사라짐",
+        "직접 입력 이름이 같아도 연결 안 됨",
+        "중복 없음"
+      ],
+      "passes": true
+    },
+    {
+      "id": "B3-02",
+      "category": "frontend",
+      "description": "/my-reservations 화면: 탭(예정·지난·취소), 역할 필터, 항목(건물·층·공간·시간·제목·역할 배지·상태), 상세로 이동, 빈/오류/더 보기.",
+      "ac_refs": [
+        "BOOK-06"
+      ],
+      "test_steps": [
+        "탭·필터 요청 파라미터",
+        "빈 상태"
+      ],
+      "passes": true
+    },
+    {
+      "id": "B3-03",
+      "category": "qa",
+      "description": "실제 DB/API + 브라우저 1회(1440 라이트).",
+      "ac_refs": [
+        "BOOK-06",
+        "ATT-08"
+      ],
+      "test_steps": [
+        "qa 통합",
+        "브라우저 1회"
+      ],
+      "passes": true
+    }
+  ]
+}
