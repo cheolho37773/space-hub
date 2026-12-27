@@ -148,6 +148,23 @@ export async function createBlock(buildingId: string, input: BlockInput, preview
 export async function loadBlocks(filters: BlockListFilters, cursor: string | null, signal: AbortSignal, transport: AuthTransport = fetch) {
   return parseBlockPage(await adminRequest(blockListPath(filters, cursor), { signal }, transport));
 }
+export const groupMembersPath = (buildingId: string, groupId: string, cursor: string | null) => {
+  const params = new URLSearchParams({ buildingId, groupId });
+  if (cursor) params.set('cursor', cursor);
+  return `/api/admin/space-blocks?${params}`;
+};
+/** All members of one block group (no period filter), following every page. */
+export async function loadGroupMembers(buildingId: string, groupId: string, signal: AbortSignal, transport: AuthTransport = fetch): Promise<BlockItem[]> {
+  const rows: BlockItem[] = [];
+  let cursor: string | null = null;
+  for (let page = 0; page < 20; page += 1) {
+    const result = parseBlockPage(await adminRequest(groupMembersPath(buildingId, groupId, cursor), { signal }, transport));
+    rows.push(...result.items.filter(item => item.groupId === groupId));
+    cursor = result.nextCursor;
+    if (!cursor) return rows;
+  }
+  throw new Error('Too many group members');
+}
 export async function releaseBlock(id: string, version: number, csrfToken: string, transport: AuthTransport = fetch): Promise<void> {
   record(await adminRequest(`/api/admin/space-blocks/${encodeURIComponent(id)}/release`, { method: 'POST', body: { version }, csrfToken }, transport));
 }

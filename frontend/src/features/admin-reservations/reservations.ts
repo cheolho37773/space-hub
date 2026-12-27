@@ -1,8 +1,8 @@
 import { AuthError, type AuthTransport } from '../auth/session.ts';
-import { discoveryRequest, type DiscoverySpace, parseDiscovery, todaySeoul } from '../buildings/discovery.ts';
-import { parseBuilding } from '../buildings/buildings.ts';
-import type { Building } from '../buildings/buildings.ts';
-import { parseFloorPage, type Floor, type ManagedFloor } from '../buildings/floors.ts';
+import { todaySeoul } from '../buildings/discovery.ts';
+import { parseBuilding, type ManagedBuilding } from '../buildings/buildings.ts';
+import { parseFloorPage, type ManagedFloor } from '../buildings/floors.ts';
+import { parseSpace, type ManagedSpace } from '../buildings/spaces.ts';
 import {
   addDays, adminRequest, commonMessage, dayDiff, exact, isDate, isText, isTime, isUuid, isVersion, normalizeRequiredReason, record,
 } from './common.ts';
@@ -135,6 +135,18 @@ export type CancelOutcome = { kind: 'reason' | 'stale' | 'gone' | 'mfa' | 'auth'
 export function reopenCandidate(items: AdminReservation[], id: string): AdminReservation | null {
   return items.find(item => item.id === id && item.status === 'CONFIRMED' && item.editableByAdmin) ?? null;
 }
+export const reopenMissingNotice = '최신 목록 첫 페이지에서 예약을 찾지 못했습니다. 더 보기로 찾아 다시 열면 입력한 사유가 복원됩니다.';
+export const reopenGoneNotice = '예약이 이미 변경되어 취소할 수 없는 상태입니다. 최신 목록을 확인해 주세요.';
+export type SavedReason = { id: string; reason: string } | null;
+/** Reason kept after a version conflict: restored only for the same reservation id, otherwise empty. */
+export const savedReasonFor = (saved: SavedReason, id: string) => saved && saved.id === id ? saved.reason : '';
+/** Decides what to show after the refreshed first page: reopen, report it gone, or say it is just not on the first page. */
+export function reopenResult(items: AdminReservation[], id: string): { kind: 'reopen'; item: AdminReservation } | { kind: 'gone' } | { kind: 'missing' } {
+  const found = items.find(item => item.id === id);
+  if (!found) return { kind: 'missing' };
+  const open = reopenCandidate(items, id);
+  return open ? { kind: 'reopen', item: open } : { kind: 'gone' };
+}
 export function cancelOutcome(error: unknown): CancelOutcome {
   const code = error instanceof AuthError ? error.code : '';
   const status = error instanceof AuthError ? error.status : 0;
@@ -177,44 +189,59 @@ export async function loadUpcomingCount(scope: UpcomingScope, signal: AbortSigna
   return parseUpcomingCount(await adminRequest(upcomingCountPath(scope), { signal }, transport));
 }
 
-// Shared lookup data for both admin screens (active building, floors, spaces).
-export async function loadAllBuildings(signal: AbortSignal, transport: AuthTransport = fetch): Promise<Building[]> {
-  const rows: Building[] = [];
+// Shared lookup data for both admin screens. Uses operator APIs so inactive buildings stay reachable.
+export type AdminBuilding = ManagedBuilding;
+export type AdminSpaceOption = { id: string; name: string; floorId: string; floorName: string };
+export const inactiveSuffix = ' (비활성)';
+export const buildingLabel = (building: Pick<ManagedBuilding, 'name' | 'status'>) => building.status === 'INACTIVE' ? `${building.name}${inactiveSuffix}` : building.name;
+const maxPages = 100;
+
+async function allPages<T>(path: (cursor: string | null) => string, signal: AbortSignal, transport: AuthTransport,
+  parse: (body: unknown) => { items: T[]; nextCursor: string | null }): Promise<T[]> {
+  const rows: T[] = [];
   let cursor: string | null = null;
-  for (let page = 0; page < 10; page += 1) {
-    const query = new URLSearchParams({ limit: '50' });
-    if (cursor) query.set('cursor', cursor);
-    const body = record(await discoveryRequest(`/api/buildings?${query}`, signal, transport));
-    if (!Array.isArray(body.items) || !(body.nextCursor === null || typeof body.nextCursor === 'string')) throw new Error('Invalid building list');
-    rows.push(...body.items.map(item => parseBuilding(item) as Building));
-    cursor = body.nextCursor as string | null;
-    if (!cursor) break;
-  }
-  return rows;
-}
-export async function loadAllFloors(buildingId: string, signal: AbortSignal, transport: AuthTransport = fetch): Promise<(Floor | ManagedFloor)[]> {
-  const rows: (Floor | ManagedFloor)[] = [];
-  let cursor: string | null = null;
-  for (let page = 0; page < 10; page += 1) {
-    const query = new URLSearchParams({ limit: '50' });
-    if (cursor) query.set('cursor', cursor);
-    const result = parseFloorPage(await discoveryRequest(`/api/buildings/${buildingId}/floors?${query}`, signal, transport), buildingId, false);
+  for (let page = 0; page < maxPages; page += 1) {
+    const result = parse(await adminRequest(path(cursor), { signal }, transport));
     rows.push(...result.items);
     cursor = result.nextCursor;
-    if (!cursor) break;
+    if (!cursor) return rows;
   }
-  return rows;
+  throw new Error('Too many pages');
 }
-export async function loadAllSpaces(buildingId: string, signal: AbortSignal, transport: AuthTransport = fetch): Promise<DiscoverySpace[]> {
-  const rows: DiscoverySpace[] = [];
-  let cursor: string | null = null;
-  for (let page = 0; page < 10; page += 1) {
-    const query = new URLSearchParams({ date: todaySeoul() });
-    if (cursor) query.set('cursor', cursor);
-    const result = parseDiscovery(await discoveryRequest(`/api/buildings/${buildingId}/spaces/search?${query}`, signal, transport), buildingId);
-    rows.push(...result.items);
-    cursor = result.nextCursor;
-    if (!cursor) break;
+const pageQuery = (cursor: string | null, extra: Record<string, string> = {}) => {
+  const query = new URLSearchParams({ limit: '50', ...extra });
+  if (cursor) query.set('cursor', cursor);
+  return query.toString();
+};
+export async function loadAllBuildings(signal: AbortSignal, transport: AuthTransport = fetch): Promise<ManagedBuilding[]> {
+  return allPages(cursor => `/api/admin/buildings?${pageQuery(cursor, { status: 'ALL' })}`, signal, transport, body => {
+    const result = record(body);
+    if (!Array.isArray(result.items) || !(result.nextCursor === null || typeof result.nextCursor === 'string')) throw new Error('Invalid building list');
+    return { items: result.items.map(item => parseBuilding(item, true) as ManagedBuilding), nextCursor: result.nextCursor as string | null };
+  });
+}
+export async function loadAllFloors(buildingId: string, signal: AbortSignal, transport: AuthTransport = fetch): Promise<ManagedFloor[]> {
+  return allPages(cursor => `/api/admin/buildings/${buildingId}/floors?${pageQuery(cursor)}`, signal, transport,
+    body => parseFloorPage(body, buildingId, true) as { items: ManagedFloor[]; nextCursor: string | null });
+}
+/** Spaces of every floor through the operator API. activeOnly keeps active floors and active spaces only. */
+export async function loadAllSpaces(buildingId: string, signal: AbortSignal, activeOnly: boolean,
+  transport: AuthTransport = fetch): Promise<{ floors: { id: string; name: string }[]; spaces: AdminSpaceOption[] }> {
+  const all = await loadAllFloors(buildingId, signal, transport);
+  const floors = activeOnly ? all.filter(floor => floor.status === 'ACTIVE') : all;
+  const spaces: AdminSpaceOption[] = [];
+  for (const floor of floors) {
+    const rows = await allPages(cursor => `/api/admin/buildings/${buildingId}/floors/${floor.id}/spaces?${pageQuery(cursor, { status: activeOnly ? 'ACTIVE' : 'ALL' })}`,
+      signal, transport, body => {
+        const result = record(body);
+        if (!Array.isArray(result.items) || !(result.nextCursor === null || typeof result.nextCursor === 'string')) throw new Error('Invalid space page');
+        return { items: result.items.map(item => parseSpace(item, buildingId, floor.id, true) as ManagedSpace), nextCursor: result.nextCursor as string | null };
+      });
+    for (const space of rows) {
+      if (!activeOnly || space.status === 'ACTIVE') {
+        spaces.push({ id: space.id, name: space.status === 'INACTIVE' ? `${space.name}${inactiveSuffix}` : space.name, floorId: floor.id, floorName: floor.name });
+      }
+    }
   }
-  return rows;
+  return { floors: floors.map(floor => ({ id: floor.id, name: floor.name })), spaces };
 }

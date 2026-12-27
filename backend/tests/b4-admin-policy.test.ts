@@ -35,6 +35,15 @@ test('B4 cursor round trip and forged cursors', () => {
 test('B4 block list and upcoming-count queries', () => {
   assert.equal(blockListQuery({ buildingId: b }, now).status, 'active');
   assert.throws(() => blockListQuery({ buildingId: b, status: 'x' }, now), code('ADMIN_RESERVATIONS_INPUT_INVALID'));
+  const grouped = blockListQuery({ buildingId: b, groupId: s1 }, now);
+  assert.equal(grouped.groupId, s1);
+  assert.equal(grouped.status, 'all');
+  assert.equal(grouped.cursor, null);
+  assert.equal(blockListQuery({ buildingId: b }, now).groupId, null);
+  for (const extra of [{ from: '2026-12-28' }, { to: '2026-12-29' }, { status: 'active' }, { cursor: 'x' }, { groupId: 'bad' }]) {
+    assert.throws(() => blockListQuery({ buildingId: b, groupId: s1, ...extra }, now), code('ADMIN_RESERVATIONS_INPUT_INVALID'));
+  }
+  assert.throws(() => blockListQuery({ groupId: s1 }, now), code('ADMIN_RESERVATIONS_INPUT_INVALID'));
   assert.deepEqual(upcomingCountQuery({ buildingId: b }), { buildingId: b, floorId: null, spaceId: null });
   assert.throws(() => upcomingCountQuery({ buildingId: b, floorId: s1, spaceId: s2 }), code('ADMIN_RESERVATIONS_INPUT_INVALID'));
 });

@@ -18,7 +18,10 @@ export type AdminListQuery = {
   buildingId: string; spaceId: string | null; from: Date; to: Date; status: typeof STATUSES[number];
   organizer: string | null; organizerSuspended: boolean; cursor: AdminCursor | null;
 };
-export type BlockListQuery = { buildingId: string; from: Date; to: Date; status: typeof BLOCK_STATUSES[number]; cursor: AdminCursor | null };
+export const BLOCK_GROUP_MAX = 200;
+export type BlockListQuery = {
+  buildingId: string; from: Date; to: Date; status: typeof BLOCK_STATUSES[number]; cursor: AdminCursor | null; groupId: string | null;
+};
 
 function invalid(code = 'ADMIN_RESERVATIONS_INPUT_INVALID'): never {
   throw new AuthError(code, 400);
@@ -82,13 +85,19 @@ export function adminListQuery(query: unknown, now: number): AdminListQuery {
   };
 }
 export function blockListQuery(query: unknown, now: number): BlockListQuery {
-  const data = strictQuery(query, ['buildingId', 'from', 'to', 'status', 'cursor']);
+  const data = strictQuery(query, ['buildingId', 'groupId', 'from', 'to', 'status', 'cursor']);
   if (data.buildingId === undefined) invalid();
+  if (data.groupId !== undefined) {
+    // Group mode returns every member (any status, any period) and accepts no other filter.
+    if (Object.keys(data).some(key => key !== 'buildingId' && key !== 'groupId')) invalid();
+    const epoch = new Date(0);
+    return { buildingId: uuid(data.buildingId), groupId: uuid(data.groupId), from: epoch, to: epoch, status: 'all', cursor: null };
+  }
   const status = data.status === undefined ? 'active' : data.status;
   if (!(BLOCK_STATUSES as readonly string[]).includes(status)) invalid();
   return {
     buildingId: uuid(data.buildingId), ...seoulRange(data.from, data.to, now), status: status as BlockListQuery['status'],
-    cursor: data.cursor === undefined ? null : adminCursorDecode(data.cursor)
+    cursor: data.cursor === undefined ? null : adminCursorDecode(data.cursor), groupId: null
   };
 }
 export function upcomingCountQuery(query: unknown): { buildingId: string; floorId: string | null; spaceId: string | null } {

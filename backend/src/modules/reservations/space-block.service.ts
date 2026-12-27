@@ -8,7 +8,7 @@ import { AuthError } from '../auth/auth-security.js';
 import { reviewUuid } from '../membership-review/review-policy.js';
 import { BuildingService } from '../buildings/building.service.js';
 import {
-  ADMIN_ITEM_SELECT, ADMIN_PAGE_SIZE, BLOCK_MAX_CONFLICTS, adminCursorEncode, adminReservationItem, blockInput, blockListQuery,
+  ADMIN_ITEM_SELECT, ADMIN_PAGE_SIZE, BLOCK_GROUP_MAX, BLOCK_MAX_CONFLICTS, adminCursorEncode, adminReservationItem, blockInput, blockListQuery,
   blockReleaseInput, blockStartAllowed, sameIdSet, type BlockInput
 } from './admin-reservation-policy.js';
 import { cancelByOperator, databaseClock } from './admin-reservation.service.js';
@@ -136,13 +136,16 @@ export class SpaceBlockService {
       const keyset = query.cursor ? { OR: [
         { startAt: { gt: query.cursor.startAt } }, { startAt: query.cursor.startAt, id: { gt: query.cursor.id } }
       ] } : null;
+      const size = query.groupId ? BLOCK_GROUP_MAX : ADMIN_PAGE_SIZE;
       const rows = await tx.spaceBlock.findMany({
         where: { AND: [
-          { space: { floor: { buildingId: query.buildingId } }, startAt: { lt: query.to }, endAt: { gt: query.from } },
+          query.groupId
+            ? { space: { floor: { buildingId: query.buildingId } }, groupId: query.groupId }
+            : { space: { floor: { buildingId: query.buildingId } }, startAt: { lt: query.to }, endAt: { gt: query.from } },
           ...(query.status === 'all' ? [] : [{ status: query.status === 'active' ? 'ACTIVE' : 'RELEASED' }]),
           ...(keyset ? [keyset] : [])
         ] },
-        orderBy: [{ startAt: 'asc' }, { id: 'asc' }], take: ADMIN_PAGE_SIZE + 1,
+        orderBy: [{ startAt: 'asc' }, { id: 'asc' }], take: size + 1,
         select: {
           id: true, groupId: true, version: true, startAt: true, endAt: true, status: true, reason: true, createdAt: true, releasedAt: true,
           space: { select: { id: true, name: true, floor: { select: { id: true, name: true } } } },
@@ -150,7 +153,7 @@ export class SpaceBlockService {
         }
       });
       await this.gate.actor(tx, request, initial, true, false);
-      const page = rows.slice(0, ADMIN_PAGE_SIZE);
+      const page = rows.slice(0, size);
       return {
         items: page.map(row => ({
           id: row.id, groupId: row.groupId, version: row.version, space: { id: row.space.id, name: row.space.name },
@@ -159,7 +162,7 @@ export class SpaceBlockService {
           createdAt: row.createdAt.toISOString(), createdBy: { name: row.createdBy.name },
           releasedAt: row.releasedAt?.toISOString() ?? null, releasedBy: row.releasedBy ? { name: row.releasedBy.name } : null
         })),
-        nextCursor: rows.length > ADMIN_PAGE_SIZE ? adminCursorEncode(page[page.length - 1]) : null
+        nextCursor: rows.length > size ? adminCursorEncode(page[page.length - 1]) : null
       };
     }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted, timeout: 5000 }));
   }

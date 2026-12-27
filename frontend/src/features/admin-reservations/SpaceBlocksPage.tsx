@@ -3,16 +3,16 @@ import { Link } from 'react-router';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { Button } from '../../shared/ui/Button.tsx';
 import { StatusBadge } from '../../shared/ui/Feedback.tsx';
-import { canReadBuildings, type Building } from '../buildings/buildings.ts';
+import { canReadBuildings, type ManagedBuilding } from '../buildings/buildings.ts';
 import { isFresh } from '../membership/review.ts';
 import { AdminReservationRow } from './AdminReservationsPage.tsx';
 import {
-  blockOutcome, canCreate, createBlock, defaultListFilters, groupBlocks, groupByFloor, inputError, listBlockMessage, listRangeError, loadBlocks, maxConflicts,
+  blockOutcome, canCreate, createBlock, defaultListFilters, groupBlocks, groupByFloor, inputError, listBlockMessage, listRangeError, loadBlocks, loadGroupMembers, maxConflicts,
   previewKey, reasonError, releaseBlock, releaseGroup, requestPreview, toggleGroup, toggleSpace,
   type BlockCreated, type BlockInput, type BlockItem, type BlockListFilters, type BlockOutcome, type BlockPreview, type BlockSpace, type GroupRelease,
 } from './blocks.ts';
 import { dateInSeoul, isSessionProblem, rangeLabel, reasonLimit, stamp } from './common.ts';
-import { loadAllBuildings, loadAllFloors, loadAllSpaces } from './reservations.ts';
+import { buildingLabel, loadAllBuildings, loadAllSpaces } from './reservations.ts';
 
 const slots = Array.from({ length: 49 }, (_, index) => `${String(Math.floor(index / 2)).padStart(2, '0')}:${index % 2 ? '30' : '00'}`);
 const emptyInput = (): BlockInput => {
@@ -72,7 +72,7 @@ function BlockList({ buildingId, spaces, refreshKey, fresh }: { buildingId: stri
     } catch (failure) { setError(listBlockMessage(failure)); }
     finally { setBusy(false); }
   }
-  async function release(blocks: BlockItem[], token: string) {
+  async function release(blocks: BlockItem[], token: string, groupId?: string) {
     if (workingRef.current || !session.auth) return;
     if (pending !== token) { setPending(token); return; }
     workingRef.current = true;
@@ -80,7 +80,19 @@ function BlockList({ buildingId, spaces, refreshKey, fresh }: { buildingId: stri
     setPending('');
     setSummary(null);
     const csrf = session.auth.csrfToken;
-    const result = await releaseGroup(blocks, block => releaseBlock(block.id, block.version, csrf));
+    let targets = blocks;
+    if (groupId) {
+      try { targets = await loadGroupMembers(buildingId, groupId, new AbortController().signal); }
+      catch (failure) {
+        setSummary({ results: [], skipped: 0, stopped: true });
+        setError(listBlockMessage(failure));
+        if (isSessionProblem(failure)) await session.controller.refresh(true);
+        workingRef.current = false;
+        setWorking(false);
+        return;
+      }
+    }
+    const result = await releaseGroup(targets, block => releaseBlock(block.id, block.version, csrf));
     setSummary(result);
     if (result.results.some(row => !row.ok && row.message.includes('추가 인증'))) await session.controller.refresh(true);
     workingRef.current = false;
@@ -117,8 +129,8 @@ function BlockList({ buildingId, spaces, refreshKey, fresh }: { buildingId: stri
                 <strong>{rangeLabel(first)}</strong>
                 <p className="auth-help">사유: {first.reason} · {first.createdBy.name} 등록 {stamp(first.createdAt)} · 공간 {group.blocks.length}곳</p>
               </div>
-              {active.length > 1 && fresh && <Button type="button" className="button--secondary" disabled={working} onClick={() => void release(active, group.groupId)}>
-                {pending === group.groupId ? `그룹 ${active.length}건 해제 확인` : '그룹 전체 해제'}
+              {group.blocks.length > 1 && active.length > 0 && fresh && <Button type="button" className="button--secondary" disabled={working} onClick={() => void release(active, group.groupId, group.groupId)}>
+                {pending === group.groupId ? '그룹 전체 해제 확인 (구성원 전체 조회 후 활성만)' : '그룹 전체 해제'}
               </Button>}
             </div>
             <ul className="admin-list admin-list--nested">
@@ -149,7 +161,7 @@ export function SpaceBlocksPage() {
   const allowed = session.ready && !session.busy && !session.logoutUncertain && canReadBuildings(session.auth, true);
   const fresh = isFresh(session.auth);
   const identity = `${session.auth?.user?.id}:${allowed}`;
-  const [buildings, setBuildings] = useState<Building[]>([]);
+  const [buildings, setBuildings] = useState<ManagedBuilding[]>([]);
   const [buildingId, setBuildingId] = useState('');
   const [floors, setFloors] = useState<{ id: string; name: string }[]>([]);
   const [spaces, setSpaces] = useState<BlockSpace[]>([]);
@@ -168,6 +180,7 @@ export function SpaceBlocksPage() {
   const stalePreview = Boolean(preview) && previewFor !== currentKey;
   const problem = inputError(input) ?? reasonError(input.reason);
   const ready = canCreate({ input, preview, previewFor, currentKey, confirmed, busy });
+  const active = buildings.find(building => building.id === buildingId)?.status === 'ACTIVE';
   const spaceNames = new Map(spaces.map(space => [space.id, space.name]));
 
   useEffect(() => {
@@ -183,16 +196,17 @@ export function SpaceBlocksPage() {
     if (!allowed || !buildingId) return;
     const request = new AbortController();
     setLookupError('');
-    Promise.all([loadAllFloors(buildingId, request.signal), loadAllSpaces(buildingId, request.signal)]).then(
-      ([floorRows, spaceRows]) => {
+    if (!active) return;
+    loadAllSpaces(buildingId, request.signal, true).then(
+      result => {
         if (request.signal.aborted) return;
-        setFloors(floorRows.map(floor => ({ id: floor.id, name: floor.name })));
-        setSpaces(spaceRows.map(space => ({ id: space.id, name: space.name, floorId: space.floorId, floorName: space.floorName })));
+        setFloors(result.floors);
+        setSpaces(result.spaces);
       },
       () => { if (!request.signal.aborted) setLookupError('층·공간 목록을 불러오지 못했습니다. 건물을 다시 선택해 주세요.'); },
     );
     return () => request.abort();
-  }, [identity, buildingId]);
+  }, [identity, buildingId, active]);
 
   const change = (patch: Partial<BlockInput>) => { setInput(previous => ({ ...previous, ...patch })); setConfirmed(false); setCreated(null); };
   const groups = groupByFloor(floors, spaces);
@@ -257,10 +271,11 @@ export function SpaceBlocksPage() {
         <label className="field"><span>건물</span>
           <select value={buildingId} onChange={event => setBuildingId(event.target.value)}>
             <option value="">건물 선택</option>
-            {buildings.map(building => <option key={building.id} value={building.id}>{building.name}</option>)}
+            {buildings.map(building => <option key={building.id} value={building.id}>{buildingLabel(building)}</option>)}
           </select>
         </label>
-        {buildingId && <fieldset className="admin-spaces" disabled={busy}>
+        {buildingId && !active && <p role="note" className="auth-help">비활성 건물에는 새 차단을 만들 수 없습니다. 아래 목록에서 기존 차단을 확인하거나 해제할 수 있습니다.</p>}
+        {buildingId && active && <fieldset className="admin-spaces" disabled={busy}>
           <legend>차단할 공간 · {input.spaceIds.length}개 선택</legend>
           <div className="admin-spaces__bulk">
             <Button type="button" className="button--secondary" onClick={() => change({ spaceIds: toggleGroup(input.spaceIds, allIds) })}
@@ -299,7 +314,7 @@ export function SpaceBlocksPage() {
         </label>
         <p id="block-reason-help" className="auth-help">{[...input.reason].length}/{reasonLimit}자 · 겹치는 예약을 취소하면 이 사유가 예약자와 참석 회원에게 표시됩니다. 일반 회원 시간표에는 "점검·공사"만 보입니다.</p>
         {touched && problem && <p role="alert" className="field-error">{problem}</p>}
-        <Button type="submit" disabled={busy || !fresh}>{busy ? '확인 중…' : '미리보기'}</Button>
+        <Button type="submit" disabled={busy || !fresh || !active}>{busy ? '확인 중…' : '미리보기'}</Button>
       </form>
       {failure && <p role="alert" className="field-error panel">{failure.message}{failure.kind === 'mfa' && <> <Link to="/security/mfa">추가 인증하러 가기</Link></>}</p>}
       {created && <div className="panel" role="status">

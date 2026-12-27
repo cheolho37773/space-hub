@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { AuthError } from '../src/features/auth/session.ts';
 import {
   cancelOutcome, filtersError, filtersFromParams, itemTitle, normalizeCancelReason, paramsFromFilters, parseAdminReservation,
-  parseAdminReservationPage, requestPath, reservationsLink, defaultFilters, cancelAdminReservation, futureReservationNote, reopenCandidate, parseUpcomingCount, upcomingCountPath,
+  parseAdminReservationPage, requestPath, reservationsLink, defaultFilters, cancelAdminReservation, futureReservationNote, reopenCandidate, reopenResult, savedReasonFor, loadAllBuildings, loadAllSpaces, buildingLabel, parseUpcomingCount, upcomingCountPath,
 } from '../src/features/admin-reservations/reservations.ts';
 import {
-  blockOutcome, canCreate, defaultListFilters, listRangeError, createBody, groupBlocks, groupByFloor, inputError, parsePreview, previewKey, releaseGroup, toggleGroup, toIso,
+  blockOutcome, canCreate, defaultListFilters, listRangeError, createBody, groupBlocks, groupByFloor, inputError, parsePreview, previewKey, releaseGroup, toggleGroup, toIso, loadGroupMembers, groupMembersPath,
   type BlockInput, type BlockItem, type BlockPreview,
 } from '../src/features/admin-reservations/blocks.ts';
 
@@ -199,4 +199,73 @@ test('B4 version conflict keeps reason and reopens only a still cancellable rese
   assert.equal(reopenCandidate([parseAdminReservation(row({ editableByAdmin: false }))], id), null);
   assert.equal(reopenCandidate([parseAdminReservation(row({ status: 'CANCELLED', cancelledAt: '2030-01-01T00:00:00Z', cancelSource: 'ADMIN' }))], id), null);
   assert.equal(reopenCandidate([fresh], other), null);
+});
+
+test('B4 R04 reopen result and saved reason keyed by id', () => {
+  const fresh = parseAdminReservation(row({ version: 2 }));
+  assert.equal(reopenResult([fresh], id).kind, 'reopen');
+  assert.equal(reopenResult([], id).kind, 'missing');
+  assert.equal(reopenResult([parseAdminReservation(row({ editableByAdmin: false }))], id).kind, 'gone');
+  assert.equal(savedReasonFor({ id, reason: '점검' }, id), '점검');
+  assert.equal(savedReasonFor({ id, reason: '점검' }, other), '');
+  assert.equal(savedReasonFor(null, id), '');
+});
+
+const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+const jsonResponse = (body: unknown) => new Response(JSON.stringify(body), { status: 200 });
+const buildingRow = (n: number, status: string) => ({ id: uuid(n), name: `건물${n}`, address: null, locationGuide: null, timeZone: 'Asia/Seoul', status, version: 1,
+  createdAt: '2030-01-01T00:00:00Z', updatedAt: '2030-01-01T00:00:00Z' });
+
+test('B4 R02 buildings use the admin API with status ALL and mark inactive', async () => {
+  const paths: string[] = [];
+  const rows = await loadAllBuildings(new AbortController().signal, async path => {
+    paths.push(path);
+    return jsonResponse(paths.length === 1 ? { items: [buildingRow(1, 'ACTIVE')], nextCursor: 'c1' } : { items: [buildingRow(2, 'INACTIVE')], nextCursor: null });
+  });
+  assert.match(paths[0], /^\/api\/admin\/buildings\?limit=50&status=ALL$/);
+  assert.match(paths[1], /cursor=c1/);
+  assert.equal(rows.length, 2);
+  assert.equal(buildingLabel(rows[1]), '건물2 (비활성)');
+  assert.equal(buildingLabel(rows[0]), '건물1');
+});
+
+test('B4 R01 block spaces: active floors and active spaces from admin API, all pages', async () => {
+  const b = uuid(1);
+  const floor = (n: number, status: string) => ({ id: uuid(n), buildingId: b, name: `층${n}`, sortOrder: n, status, version: 1, createdAt: '2030-01-01T00:00:00Z', updatedAt: '2030-01-01T00:00:00Z' });
+  const space = (n: number, f: number, status: string) => ({ id: uuid(n), buildingId: b, floorId: uuid(f), name: `공간${n}`, type: 'MEETING_ROOM', capacity: 4, guide: null,
+    amenities: [], status, version: 1, createdAt: '2030-01-01T00:00:00Z', updatedAt: '2030-01-01T00:00:00Z' });
+  const paths: string[] = [];
+  const result = await loadAllSpaces(b, new AbortController().signal, true, async path => {
+    paths.push(path);
+    if (path.includes('/spaces')) {
+      if (path.includes(`/floors/${uuid(10)}/`)) return jsonResponse(path.includes('cursor=n') ? { items: [space(22, 10, 'ACTIVE')], nextCursor: null } : { items: [space(21, 10, 'ACTIVE'), space(23, 10, 'INACTIVE')], nextCursor: 'n' });
+      return jsonResponse({ items: [], nextCursor: null });
+    }
+    return jsonResponse({ items: [floor(10, 'ACTIVE'), floor(11, 'INACTIVE')], nextCursor: null });
+  });
+  assert.deepEqual(result.floors.map(item => item.id), [uuid(10)]);
+  assert.deepEqual(result.spaces.map(item => item.id), [uuid(21), uuid(22)]);
+  assert.ok(paths.every(path => path.startsWith('/api/admin/buildings/')));
+  assert.ok(paths.some(path => path.includes('status=ACTIVE')));
+  assert.ok(!paths.some(path => path.includes(uuid(11))));
+});
+
+test('B4 R03 group members query has no period filter and follows pages', async () => {
+  const g = uuid(50);
+  const b = uuid(1);
+  assert.equal(groupMembersPath(b, g, null), `/api/admin/space-blocks?buildingId=${b}&groupId=${g}`);
+  const item = (n: number, status: string) => ({ id: uuid(n), groupId: g, version: 1, space: { id: uuid(n + 100), name: '공간' }, floor: { id: uuid(9), name: '층' },
+    startAt: '2030-01-01T00:00:00Z', endAt: '2030-01-02T00:00:00Z', status, reason: '점검', createdAt: '2030-01-01T00:00:00Z', createdBy: { name: '운영자' },
+    releasedAt: null, releasedBy: null });
+  let call = 0;
+  const members = await loadGroupMembers(b, g, new AbortController().signal, async path => {
+    call += 1;
+    assert.ok(!path.includes('from=') && !path.includes('to='));
+    return jsonResponse(call === 1 ? { items: [item(1, 'ACTIVE')], nextCursor: 'x' } : { items: [item(2, 'RELEASED'), item(3, 'ACTIVE')], nextCursor: null });
+  });
+  assert.equal(members.length, 3);
+  const released: string[] = [];
+  const outcome = await releaseGroup(members as never, async block => { released.push(block.id); });
+  assert.deepEqual(released, [uuid(1), uuid(3)]);
+  assert.equal(outcome.results.every(rowItem => rowItem.ok), true);
 });
