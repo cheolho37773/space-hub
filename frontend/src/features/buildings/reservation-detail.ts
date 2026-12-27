@@ -20,8 +20,9 @@ type Common = {
   };
   organizer: { name: string };
 };
+export type DetailParticipant = { name: string; kind?: 'MEMBER' } | { kind: 'GUEST'; name: string; affiliation: string | null };
 export type ReservationDetail =
-  | (Common & { access: 'FULL'; description: string | null; participants: { name: string }[] })
+  | (Common & { access: 'FULL'; description: string | null; participants: DetailParticipant[] })
   | (Common & { access: 'SUMMARY' });
 const uuid = (value: unknown): value is string => typeof value === 'string'
   && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
@@ -35,6 +36,19 @@ function person(value: unknown): { name: string } {
   const row = responseObject(value);
   if (!exact(row, ['name']) || !name(row.name)) throw new Error('Invalid display name');
   return { name: row.name as string };
+}
+function participant(value: unknown) {
+  const row = responseObject(value);
+  if (row.kind === 'GUEST') {
+    if (!exact(row, ['kind', 'name', 'affiliation']) || !name(row.name)
+      || !(row.affiliation === null || typeof row.affiliation === 'string')) throw new Error('Invalid guest participant');
+    return;
+  }
+  if (row.kind === 'MEMBER') {
+    if (!exact(row, ['kind', 'name']) || !name(row.name)) throw new Error('Invalid display name');
+    return;
+  }
+  person(value);
 }
 export function parseReservationDetail(value: unknown, reservationId: string): ReservationDetail {
   const row = responseObject(value);
@@ -57,7 +71,7 @@ export function parseReservationDetail(value: unknown, reservationId: string): R
     || !['MEETING_ROOM', 'CONSULTATION_ROOM'].includes(String(space.type))
     || !full && space.type !== 'MEETING_ROOM') throw new Error('Invalid detail space');
   person(row.organizer);
-  if (full) (row.participants as unknown[]).forEach(person);
+  if (full) (row.participants as unknown[]).forEach(participant);
   return row as ReservationDetail;
 }
 export function detailMessage(error: unknown) {

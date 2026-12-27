@@ -39,6 +39,8 @@ export type ReservationParticipantMinAggregateOutputType = {
   reservationId: string | null
   memberId: string | null
   kind: string | null
+  displayName: string | null
+  affiliation: string | null
   version: number | null
 }
 
@@ -47,6 +49,8 @@ export type ReservationParticipantMaxAggregateOutputType = {
   reservationId: string | null
   memberId: string | null
   kind: string | null
+  displayName: string | null
+  affiliation: string | null
   version: number | null
 }
 
@@ -55,6 +59,8 @@ export type ReservationParticipantCountAggregateOutputType = {
   reservationId: number
   memberId: number
   kind: number
+  displayName: number
+  affiliation: number
   version: number
   _all: number
 }
@@ -73,6 +79,8 @@ export type ReservationParticipantMinAggregateInputType = {
   reservationId?: true
   memberId?: true
   kind?: true
+  displayName?: true
+  affiliation?: true
   version?: true
 }
 
@@ -81,6 +89,8 @@ export type ReservationParticipantMaxAggregateInputType = {
   reservationId?: true
   memberId?: true
   kind?: true
+  displayName?: true
+  affiliation?: true
   version?: true
 }
 
@@ -89,6 +99,8 @@ export type ReservationParticipantCountAggregateInputType = {
   reservationId?: true
   memberId?: true
   kind?: true
+  displayName?: true
+  affiliation?: true
   version?: true
   _all?: true
 }
@@ -182,8 +194,10 @@ export type ReservationParticipantGroupByArgs<ExtArgs extends runtime.Types.Exte
 export type ReservationParticipantGroupByOutputType = {
   id: string
   reservationId: string
-  memberId: string
+  memberId: string | null
   kind: string
+  displayName: string | null
+  affiliation: string | null
   version: number
   _count: ReservationParticipantCountAggregateOutputType | null
   _avg: ReservationParticipantAvgAggregateOutputType | null
@@ -213,18 +227,22 @@ export type ReservationParticipantWhereInput = {
   NOT?: Prisma.ReservationParticipantWhereInput | Prisma.ReservationParticipantWhereInput[]
   id?: Prisma.UuidFilter<"ReservationParticipant"> | string
   reservationId?: Prisma.UuidFilter<"ReservationParticipant"> | string
-  memberId?: Prisma.UuidFilter<"ReservationParticipant"> | string
+  memberId?: Prisma.UuidNullableFilter<"ReservationParticipant"> | string | null
   kind?: Prisma.StringFilter<"ReservationParticipant"> | string
+  displayName?: Prisma.StringNullableFilter<"ReservationParticipant"> | string | null
+  affiliation?: Prisma.StringNullableFilter<"ReservationParticipant"> | string | null
   version?: Prisma.IntFilter<"ReservationParticipant"> | number
   reservation?: Prisma.XOR<Prisma.ReservationScalarRelationFilter, Prisma.ReservationWhereInput>
-  member?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  member?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }
 
 export type ReservationParticipantOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   reservationId?: Prisma.SortOrder
-  memberId?: Prisma.SortOrder
+  memberId?: Prisma.SortOrderInput | Prisma.SortOrder
   kind?: Prisma.SortOrder
+  displayName?: Prisma.SortOrderInput | Prisma.SortOrder
+  affiliation?: Prisma.SortOrderInput | Prisma.SortOrder
   version?: Prisma.SortOrder
   reservation?: Prisma.ReservationOrderByWithRelationInput
   member?: Prisma.UserOrderByWithRelationInput
@@ -237,18 +255,22 @@ export type ReservationParticipantWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.ReservationParticipantWhereInput[]
   NOT?: Prisma.ReservationParticipantWhereInput | Prisma.ReservationParticipantWhereInput[]
   reservationId?: Prisma.UuidFilter<"ReservationParticipant"> | string
-  memberId?: Prisma.UuidFilter<"ReservationParticipant"> | string
+  memberId?: Prisma.UuidNullableFilter<"ReservationParticipant"> | string | null
   kind?: Prisma.StringFilter<"ReservationParticipant"> | string
+  displayName?: Prisma.StringNullableFilter<"ReservationParticipant"> | string | null
+  affiliation?: Prisma.StringNullableFilter<"ReservationParticipant"> | string | null
   version?: Prisma.IntFilter<"ReservationParticipant"> | number
   reservation?: Prisma.XOR<Prisma.ReservationScalarRelationFilter, Prisma.ReservationWhereInput>
-  member?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  member?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }, "id" | "reservationId_memberId">
 
 export type ReservationParticipantOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   reservationId?: Prisma.SortOrder
-  memberId?: Prisma.SortOrder
+  memberId?: Prisma.SortOrderInput | Prisma.SortOrder
   kind?: Prisma.SortOrder
+  displayName?: Prisma.SortOrderInput | Prisma.SortOrder
+  affiliation?: Prisma.SortOrderInput | Prisma.SortOrder
   version?: Prisma.SortOrder
   _count?: Prisma.ReservationParticipantCountOrderByAggregateInput
   _avg?: Prisma.ReservationParticipantAvgOrderByAggregateInput
@@ -263,62 +285,78 @@ export type ReservationParticipantScalarWhereWithAggregatesInput = {
   NOT?: Prisma.ReservationParticipantScalarWhereWithAggregatesInput | Prisma.ReservationParticipantScalarWhereWithAggregatesInput[]
   id?: Prisma.UuidWithAggregatesFilter<"ReservationParticipant"> | string
   reservationId?: Prisma.UuidWithAggregatesFilter<"ReservationParticipant"> | string
-  memberId?: Prisma.UuidWithAggregatesFilter<"ReservationParticipant"> | string
+  memberId?: Prisma.UuidNullableWithAggregatesFilter<"ReservationParticipant"> | string | null
   kind?: Prisma.StringWithAggregatesFilter<"ReservationParticipant"> | string
+  displayName?: Prisma.StringNullableWithAggregatesFilter<"ReservationParticipant"> | string | null
+  affiliation?: Prisma.StringNullableWithAggregatesFilter<"ReservationParticipant"> | string | null
   version?: Prisma.IntWithAggregatesFilter<"ReservationParticipant"> | number
 }
 
 export type ReservationParticipantCreateInput = {
   id?: string
   kind?: string
+  displayName?: string | null
+  affiliation?: string | null
   version?: number
   reservation: Prisma.ReservationCreateNestedOneWithoutParticipantsInput
-  member: Prisma.UserCreateNestedOneWithoutReservationParticipantsInput
+  member?: Prisma.UserCreateNestedOneWithoutReservationParticipantsInput
 }
 
 export type ReservationParticipantUncheckedCreateInput = {
   id?: string
   reservationId: string
-  memberId: string
+  memberId?: string | null
   kind?: string
+  displayName?: string | null
+  affiliation?: string | null
   version?: number
 }
 
 export type ReservationParticipantUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  affiliation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   reservation?: Prisma.ReservationUpdateOneRequiredWithoutParticipantsNestedInput
-  member?: Prisma.UserUpdateOneRequiredWithoutReservationParticipantsNestedInput
+  member?: Prisma.UserUpdateOneWithoutReservationParticipantsNestedInput
 }
 
 export type ReservationParticipantUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   reservationId?: Prisma.StringFieldUpdateOperationsInput | string
-  memberId?: Prisma.StringFieldUpdateOperationsInput | string
+  memberId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kind?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  affiliation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type ReservationParticipantCreateManyInput = {
   id?: string
   reservationId: string
-  memberId: string
+  memberId?: string | null
   kind?: string
+  displayName?: string | null
+  affiliation?: string | null
   version?: number
 }
 
 export type ReservationParticipantUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  affiliation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type ReservationParticipantUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   reservationId?: Prisma.StringFieldUpdateOperationsInput | string
-  memberId?: Prisma.StringFieldUpdateOperationsInput | string
+  memberId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kind?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  affiliation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
@@ -342,6 +380,8 @@ export type ReservationParticipantCountOrderByAggregateInput = {
   reservationId?: Prisma.SortOrder
   memberId?: Prisma.SortOrder
   kind?: Prisma.SortOrder
+  displayName?: Prisma.SortOrder
+  affiliation?: Prisma.SortOrder
   version?: Prisma.SortOrder
 }
 
@@ -354,6 +394,8 @@ export type ReservationParticipantMaxOrderByAggregateInput = {
   reservationId?: Prisma.SortOrder
   memberId?: Prisma.SortOrder
   kind?: Prisma.SortOrder
+  displayName?: Prisma.SortOrder
+  affiliation?: Prisma.SortOrder
   version?: Prisma.SortOrder
 }
 
@@ -362,6 +404,8 @@ export type ReservationParticipantMinOrderByAggregateInput = {
   reservationId?: Prisma.SortOrder
   memberId?: Prisma.SortOrder
   kind?: Prisma.SortOrder
+  displayName?: Prisma.SortOrder
+  affiliation?: Prisma.SortOrder
   version?: Prisma.SortOrder
 }
 
@@ -456,6 +500,8 @@ export type ReservationParticipantUncheckedUpdateManyWithoutReservationNestedInp
 export type ReservationParticipantCreateWithoutMemberInput = {
   id?: string
   kind?: string
+  displayName?: string | null
+  affiliation?: string | null
   version?: number
   reservation: Prisma.ReservationCreateNestedOneWithoutParticipantsInput
 }
@@ -464,6 +510,8 @@ export type ReservationParticipantUncheckedCreateWithoutMemberInput = {
   id?: string
   reservationId: string
   kind?: string
+  displayName?: string | null
+  affiliation?: string | null
   version?: number
 }
 
@@ -499,22 +547,28 @@ export type ReservationParticipantScalarWhereInput = {
   NOT?: Prisma.ReservationParticipantScalarWhereInput | Prisma.ReservationParticipantScalarWhereInput[]
   id?: Prisma.UuidFilter<"ReservationParticipant"> | string
   reservationId?: Prisma.UuidFilter<"ReservationParticipant"> | string
-  memberId?: Prisma.UuidFilter<"ReservationParticipant"> | string
+  memberId?: Prisma.UuidNullableFilter<"ReservationParticipant"> | string | null
   kind?: Prisma.StringFilter<"ReservationParticipant"> | string
+  displayName?: Prisma.StringNullableFilter<"ReservationParticipant"> | string | null
+  affiliation?: Prisma.StringNullableFilter<"ReservationParticipant"> | string | null
   version?: Prisma.IntFilter<"ReservationParticipant"> | number
 }
 
 export type ReservationParticipantCreateWithoutReservationInput = {
   id?: string
   kind?: string
+  displayName?: string | null
+  affiliation?: string | null
   version?: number
-  member: Prisma.UserCreateNestedOneWithoutReservationParticipantsInput
+  member?: Prisma.UserCreateNestedOneWithoutReservationParticipantsInput
 }
 
 export type ReservationParticipantUncheckedCreateWithoutReservationInput = {
   id?: string
-  memberId: string
+  memberId?: string | null
   kind?: string
+  displayName?: string | null
+  affiliation?: string | null
   version?: number
 }
 
@@ -548,12 +602,16 @@ export type ReservationParticipantCreateManyMemberInput = {
   id?: string
   reservationId: string
   kind?: string
+  displayName?: string | null
+  affiliation?: string | null
   version?: number
 }
 
 export type ReservationParticipantUpdateWithoutMemberInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  affiliation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   reservation?: Prisma.ReservationUpdateOneRequiredWithoutParticipantsNestedInput
 }
@@ -562,6 +620,8 @@ export type ReservationParticipantUncheckedUpdateWithoutMemberInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   reservationId?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  affiliation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
@@ -569,34 +629,44 @@ export type ReservationParticipantUncheckedUpdateManyWithoutMemberInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   reservationId?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  affiliation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type ReservationParticipantCreateManyReservationInput = {
   id?: string
-  memberId: string
+  memberId?: string | null
   kind?: string
+  displayName?: string | null
+  affiliation?: string | null
   version?: number
 }
 
 export type ReservationParticipantUpdateWithoutReservationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  affiliation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
-  member?: Prisma.UserUpdateOneRequiredWithoutReservationParticipantsNestedInput
+  member?: Prisma.UserUpdateOneWithoutReservationParticipantsNestedInput
 }
 
 export type ReservationParticipantUncheckedUpdateWithoutReservationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  memberId?: Prisma.StringFieldUpdateOperationsInput | string
+  memberId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kind?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  affiliation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type ReservationParticipantUncheckedUpdateManyWithoutReservationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  memberId?: Prisma.StringFieldUpdateOperationsInput | string
+  memberId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kind?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  affiliation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
@@ -607,9 +677,11 @@ export type ReservationParticipantSelect<ExtArgs extends runtime.Types.Extension
   reservationId?: boolean
   memberId?: boolean
   kind?: boolean
+  displayName?: boolean
+  affiliation?: boolean
   version?: boolean
   reservation?: boolean | Prisma.ReservationDefaultArgs<ExtArgs>
-  member?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  member?: boolean | Prisma.ReservationParticipant$memberArgs<ExtArgs>
 }, ExtArgs["result"]["reservationParticipant"]>
 
 export type ReservationParticipantSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -617,9 +689,11 @@ export type ReservationParticipantSelectCreateManyAndReturn<ExtArgs extends runt
   reservationId?: boolean
   memberId?: boolean
   kind?: boolean
+  displayName?: boolean
+  affiliation?: boolean
   version?: boolean
   reservation?: boolean | Prisma.ReservationDefaultArgs<ExtArgs>
-  member?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  member?: boolean | Prisma.ReservationParticipant$memberArgs<ExtArgs>
 }, ExtArgs["result"]["reservationParticipant"]>
 
 export type ReservationParticipantSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -627,9 +701,11 @@ export type ReservationParticipantSelectUpdateManyAndReturn<ExtArgs extends runt
   reservationId?: boolean
   memberId?: boolean
   kind?: boolean
+  displayName?: boolean
+  affiliation?: boolean
   version?: boolean
   reservation?: boolean | Prisma.ReservationDefaultArgs<ExtArgs>
-  member?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  member?: boolean | Prisma.ReservationParticipant$memberArgs<ExtArgs>
 }, ExtArgs["result"]["reservationParticipant"]>
 
 export type ReservationParticipantSelectScalar = {
@@ -637,34 +713,38 @@ export type ReservationParticipantSelectScalar = {
   reservationId?: boolean
   memberId?: boolean
   kind?: boolean
+  displayName?: boolean
+  affiliation?: boolean
   version?: boolean
 }
 
-export type ReservationParticipantOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "reservationId" | "memberId" | "kind" | "version", ExtArgs["result"]["reservationParticipant"]>
+export type ReservationParticipantOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "reservationId" | "memberId" | "kind" | "displayName" | "affiliation" | "version", ExtArgs["result"]["reservationParticipant"]>
 export type ReservationParticipantInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   reservation?: boolean | Prisma.ReservationDefaultArgs<ExtArgs>
-  member?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  member?: boolean | Prisma.ReservationParticipant$memberArgs<ExtArgs>
 }
 export type ReservationParticipantIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   reservation?: boolean | Prisma.ReservationDefaultArgs<ExtArgs>
-  member?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  member?: boolean | Prisma.ReservationParticipant$memberArgs<ExtArgs>
 }
 export type ReservationParticipantIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   reservation?: boolean | Prisma.ReservationDefaultArgs<ExtArgs>
-  member?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  member?: boolean | Prisma.ReservationParticipant$memberArgs<ExtArgs>
 }
 
 export type $ReservationParticipantPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "ReservationParticipant"
   objects: {
     reservation: Prisma.$ReservationPayload<ExtArgs>
-    member: Prisma.$UserPayload<ExtArgs>
+    member: Prisma.$UserPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     reservationId: string
-    memberId: string
+    memberId: string | null
     kind: string
+    displayName: string | null
+    affiliation: string | null
     version: number
   }, ExtArgs["result"]["reservationParticipant"]>
   composites: {}
@@ -1061,7 +1141,7 @@ readonly fields: ReservationParticipantFieldRefs;
 export interface Prisma__ReservationParticipantClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   reservation<T extends Prisma.ReservationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ReservationDefaultArgs<ExtArgs>>): Prisma.Prisma__ReservationClient<runtime.Types.Result.GetResult<Prisma.$ReservationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  member<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  member<T extends Prisma.ReservationParticipant$memberArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ReservationParticipant$memberArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1095,6 +1175,8 @@ export interface ReservationParticipantFieldRefs {
   readonly reservationId: Prisma.FieldRef<"ReservationParticipant", 'String'>
   readonly memberId: Prisma.FieldRef<"ReservationParticipant", 'String'>
   readonly kind: Prisma.FieldRef<"ReservationParticipant", 'String'>
+  readonly displayName: Prisma.FieldRef<"ReservationParticipant", 'String'>
+  readonly affiliation: Prisma.FieldRef<"ReservationParticipant", 'String'>
   readonly version: Prisma.FieldRef<"ReservationParticipant", 'Int'>
 }
     
@@ -1494,6 +1576,25 @@ export type ReservationParticipantDeleteManyArgs<ExtArgs extends runtime.Types.E
    * Limit how many ReservationParticipants to delete.
    */
   limit?: number
+}
+
+/**
+ * ReservationParticipant.member
+ */
+export type ReservationParticipant$memberArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
 }
 
 /**

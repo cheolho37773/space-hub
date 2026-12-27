@@ -90,6 +90,11 @@ export class ReservationService {
         await tx.reservationParticipant.createMany({ data: [initial.id, ...(input.memberParticipantIds ?? [])].map(memberId => ({
           id: randomUUID(), reservationId: row.id, memberId
         })) });
+        if (input.guestParticipants?.length) {
+          await tx.reservationParticipant.createMany({ data: input.guestParticipants.map(guest => ({
+            id: randomUUID(), reservationId: row.id, kind: 'GUEST', memberId: null, displayName: guest.name, affiliation: guest.affiliation
+          })) });
+        }
         await tx.reservationChange.create({ data: { id: randomUUID(), reservationId: row.id, actorId: initial.id } });
         await tx.outboxEvent.create({ data: { id: randomUUID(), reservationId: row.id } });
         await tx.reservationRequest.create({ data: { id: randomUUID(), sessionId: session.id, key, fingerprint, reservationId: row.id, warnings } });

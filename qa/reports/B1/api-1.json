@@ -1,0 +1,16 @@
+{
+  "attempt": 1,
+  "passed": false,
+  "ranAt": "2026-12-27T11:33:29.166Z",
+  "createdReservationIds": [
+    "290a5919-5edf-4685-8287-87b51e439ddc",
+    "bcd63b6f-db01-4656-8989-8b5a402faddc"
+  ],
+  "observations": [
+    {
+      "name": "201 name only / affiliation / duplicate names stored as separate rows, no member link",
+      "result": "FAIL",
+      "message": "Expected values to be strictly equal:\n\nnull !== '협력사'\n"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "attempt": 1,
+  "passed": true,
+  "ranAt": "2026-12-27T11:34:15.227Z",
+  "createdReservationIds": [
+    "4da30723-5a2f-42d9-9741-274148057505",
+    "15854618-5b13-44da-8519-5ea1ab5c7db2",
+    "09ecfafe-3e37-42df-9745-a856f1320fea",
+    "59528539-fa07-414b-87a7-517c47563372",
+    "88c41a89-d4eb-437b-b572-95d673b2df01",
+    "11cc248e-6cb7-479e-832c-86e250717f63",
+    "4477efd9-653e-415d-980e-e5e948961623",
+    "2e331ca8-ee5c-4249-a81f-220ff74c97bc"
+  ],
+  "observations": [
+    {
+      "name": "201 name only / affiliation / duplicate names stored as separate rows, no member link",
+      "result": "PASS"
+    },
+    {
+      "name": "400 RESERVATION_PARTICIPANTS_INVALID: 51 entries, 51 chars, control chars, email key, empty name, unknown key, bad types; zero partial writes",
+      "result": "PASS"
+    },
+    {
+      "name": "boundary accepted: 50 chars name/affiliation (code points), 4 guests rejected over capacity",
+      "result": "PASS"
+    },
+    {
+      "name": "idempotency: replay 200 same id, order-only difference same, different list 409, no new rows",
+      "result": "PASS"
+    },
+    {
+      "name": "no User rows / member links created by guests",
+      "result": "PASS"
+    },
+    {
+      "name": "detail-statuses",
+      "outsiderStatus": 404
+    },
+    {
+      "name": "detail: FULL for reserver has kind/affiliation ordered MEMBER then GUEST; SUMMARY outsider has no participants key; mixed member+guest; guest grants no access",
+      "result": "PASS"
+    },
+    {
+      "name": "auth-statuses",
+      "anon": 401,
+      "noCsrf": 403,
+      "badOrigin": 403
+    },
+    {
+      "name": "auth: no session 401, missing CSRF rejected, bad Origin rejected; no rows written",
+      "result": "PASS"
+    },
+    {
+      "name": "DB CHECK rejects invalid shapes (rolled back)",
+      "result": "PASS"
+    }
+  ]
+}

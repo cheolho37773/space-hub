@@ -5,7 +5,7 @@ import { PrismaService } from '../../common/prisma/prisma.service.js';
 import { AuthError } from '../auth/auth-security.js';
 import { BuildingService } from '../buildings/building.service.js';
 import { reviewUuid } from '../membership-review/review-policy.js';
-import { reservationAccess, reservationDisplayName } from './reservation-detail-policy.js';
+import { fullParticipants, reservationAccess, reservationDisplayName } from './reservation-detail-policy.js';
 
 function unavailable(): never {
   throw new AuthError('RESERVATION_NOT_FOUND', 404);
@@ -63,7 +63,7 @@ export class ReservationDetailService {
       if (currentAccess !== access) unavailable();
       const full = access === 'FULL' ? await tx.reservation.findUnique({ where: { id }, select: {
         description: true,
-        participants: { where: { kind: 'MEMBER' }, orderBy: { id: 'asc' }, select: { member: { select: MEMBER_DISPLAY } } }
+        participants: { orderBy: { id: 'asc' }, select: { id: true, kind: true, displayName: true, affiliation: true, member: { select: MEMBER_DISPLAY } } }
       } }) : null;
       if (access === 'FULL' && !full) unavailable();
       await this.gate.actor(tx, request, initial, false, false);
@@ -74,7 +74,7 @@ export class ReservationDetailService {
       };
       return access === 'FULL' ? {
         ...common, access, description: full!.description,
-        participants: full!.participants.map(member => reservationDisplayName(member.member))
+        participants: fullParticipants(full!.participants)
       } : { ...common, access };
     }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted, timeout: 5000 }));
   }

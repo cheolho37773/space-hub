@@ -23,7 +23,7 @@ function harness({ access = 'FULL', inactive = false, loseRelation = false, expi
     reservation: { findUnique: async ({ select }) => {
       selects.push(select);
       if (select.space) return { spaceId: 'space', space: { floorId: 'floor', floor: { buildingId: 'building' } } };
-      if (select.description) return { description: 'Private description', participants: [{ member: { name: 'Participant', status: 'ACTIVE' } }] };
+      if (select.description) return { description: 'Private description', participants: [{ kind: 'MEMBER', displayName: null, affiliation: null, member: { name: 'Participant', status: 'ACTIVE' } }] };
       if (!select.title) return acl;
       return { ...acl, id, version: 2, status: 'CANCELLED', title: null,
         startAt: new Date('2026-12-01T14:30:00Z'), endAt: new Date('2026-12-01T15:30:00Z'),
@@ -54,7 +54,7 @@ test('F26 FULL DTO allowlist, historical cancelled state and actor/ancestor/rese
   assert.equal(dto.status, 'CANCELLED');
   assert.equal(dto.title, null);
   assert.equal(dto.description, 'Private description');
-  assert.deepEqual(dto.participants, [{ name: 'Participant' }]);
+  assert.deepEqual(dto.participants, [{ kind: 'MEMBER', name: 'Participant' }]);
   assert.deepEqual(Object.keys(dto).sort(), ['access', 'description', 'endAt', 'id', 'organizer', 'participants', 'space', 'startAt', 'status', 'title', 'version']);
   assert.deepEqual(Object.keys(dto.organizer), ['name']);
 });
