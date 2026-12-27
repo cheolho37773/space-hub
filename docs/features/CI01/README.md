@@ -53,4 +53,5 @@
   - backend: typecheck·build 통과, `test:unit` **135/135**. DB URL 환경변수를 비운 상태로 실행했다.
   - frontend: typecheck·build 통과, `pnpm test` **204/204**.
 - 미검증: 시간표 다크 모드 브라우저 확인은 하지 않았다(로그인·데이터가 필요하다). 대비는 계산으로 확인했다. B4 사용자 수동 확인과 B8 전체 화면 점검에서 본다.
-- 재시도: backend 1/3, frontend 1/3(F18 키보드 단언 1회 재실행).
+- 재시도: backend 2/3, frontend 1/3(F18 키보드 단언 1회 재실행).
+  - backend 2회차: 첫 PR CI에서 `f17.test.ts:84`가 실패했다(134/135). 기존부터 가끔 실패하던 시각 경합이다. `now`를 잡은 뒤 `actor()`가 `new Date()`를 다시 읽어 1ms 뒤가 되면 `mfaVerifiedAt <= now`가 거짓이 된다. 테스트의 인증 시각을 `now`로 고정했다. 검증 내용은 같다.
