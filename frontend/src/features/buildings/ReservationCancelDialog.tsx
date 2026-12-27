@@ -74,6 +74,7 @@ export function ReservationCancelDialog({ reservationId, version, title, returnF
     onCancel={event => { event.preventDefault(); if (!busyRef.current) onClose(); }}
     onKeyDown={event => {
       if (event.key !== 'Tab') return;
+      event.stopPropagation();
       const nodes = [...event.currentTarget.querySelectorAll<HTMLElement>('button, textarea, [tabindex]')]
         .filter(node => node.tabIndex >= 0 && !node.matches(':disabled') && node.getClientRects().length > 0);
       const index = nodes.indexOf(document.activeElement as HTMLElement);

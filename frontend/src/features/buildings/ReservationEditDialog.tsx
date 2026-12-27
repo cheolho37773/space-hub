@@ -62,7 +62,7 @@ export function ReservationEditDialog({ detail, returnFocus, fallbackFocus, onCl
   const [title, setTitle] = useState(detail.title ?? '');
   const [description, setDescription] = useState(detail.description ?? '');
   const [publicSummary, setPublicSummary] = useState(original.publicSummary);
-  const [spaces, setSpaces] = useState<DiscoverySpace[]>([]);
+  const [, setSpaces] = useState<DiscoverySpace[]>([]);
   const [spacesError, setSpacesError] = useState('');
   const [participants, setParticipants] = useState<MemberParticipant[]>(() => pinned.original.memberIds.map(memberId => ({ id: memberId, name: detail.participants.find(person => person.kind !== 'GUEST' && person.memberId === memberId)?.name ?? '', department: null })));
   const [guests, setGuests] = useState<GuestParticipant[]>(original.guests);
@@ -119,6 +119,8 @@ export function ReservationEditDialog({ detail, returnFocus, fallbackFocus, onCl
     setLoadError('');
     void Promise.all([loadFloor(detail.space.buildingId, floorId, date, run.signal), loadFloor(detail.space.buildingId, floorId, nextDate, run.signal)]).then(result => {
       if (run.signal.aborted) return;
+      // The reserved space always comes with its own timetable row, so it never depends on the search list.
+      for (const row of result.flat()) if (!known.current.has(row.space.id)) known.current.set(row.space.id, row.space);
       setRows([result[0], result[1]]);
     }).catch(() => {
       if (!run.signal.aborted) setLoadError('조회 실패');
@@ -128,12 +130,13 @@ export function ReservationEditDialog({ detail, returnFocus, fallbackFocus, onCl
 
   useEffect(() => {
     const run = new AbortController();
+    setSpacesError('');
     async function loadSpaces() {
       const list: DiscoverySpace[] = [];
       const seen = new Set<string>();
       let cursor: string | null = null;
       for (let guard = 0; guard < 40; guard += 1) {
-        const query = discoveryParams(filtersFrom(new URLSearchParams()));
+        const query = discoveryParams(filtersFrom(new URLSearchParams({ date })));
         if (cursor) query.set('cursor', cursor);
         const page = parseDiscovery(await discoveryRequest(`/api/buildings/${detail.space.buildingId}/spaces/search?${query}`, run.signal), detail.space.buildingId);
         list.push(...page.items);
@@ -146,10 +149,11 @@ export function ReservationEditDialog({ detail, returnFocus, fallbackFocus, onCl
     void loadSpaces().then(list => {
       if (run.signal.aborted) return;
       for (const item of list) known.current.set(item.id, item);
+      setSpacesError('');
       setSpaces(list);
     }).catch(() => { if (!run.signal.aborted) setSpacesError('공간 목록을 불러오지 못했습니다.'); });
     return () => run.abort();
-  }, [detail.space.buildingId, revision]);
+  }, [detail.space.buildingId, date, revision]);
 
   function close() {
     if (busyRef.current) return;
@@ -200,6 +204,7 @@ export function ReservationEditDialog({ detail, returnFocus, fallbackFocus, onCl
     onCancel={event => { event.preventDefault(); close(); }}
     onKeyDown={event => {
       if (event.key !== 'Tab') return;
+      event.stopPropagation();
       const nodes = [...event.currentTarget.querySelectorAll<HTMLElement>('button, input, select, textarea, summary, [tabindex]')]
         .filter(node => node.tabIndex >= 0 && !node.matches(':disabled') && node.getClientRects().length > 0);
       const index = nodes.indexOf(document.activeElement as HTMLElement);
@@ -222,8 +227,8 @@ export function ReservationEditDialog({ detail, returnFocus, fallbackFocus, onCl
         <form className="auth-form" onSubmit={submit} aria-label="예약 변경">
           <fieldset disabled={busy || Boolean(stale)} className="reservation-fields">
             <div className="field"><label htmlFor={`${id}-space`}>공간</label><select id={`${id}-space`} value={spaceId} onChange={event => setSpaceId(event.target.value)}>
-              {!spaces.some(item => item.id === spaceId) && <option value={spaceId}>{detail.space.name}</option>}
-              {spaces.map(item => <option key={item.id} value={item.id}>{item.floorName} · {item.name} · {spaceTypes[item.type]} · 최대 {item.capacity}명</option>)}
+              {!known.current.has(spaceId) && <option value={spaceId}>{detail.space.name}</option>}
+              {[...known.current.values()].map(item => <option key={item.id} value={item.id}>{item.floorName} · {item.name} · {spaceTypes[item.type]} · 최대 {item.capacity}명</option>)}
             </select></div>
             <p className="auth-help">{detail.space.buildingName}의 모든 층 공간으로 옮길 수 있습니다. 다른 건물은 취소 후 새로 예약해 주세요. 새 공간 기준으로 운영 시간·정원·충돌을 다시 검사합니다.</p>
             {space?.type === 'MEETING_ROOM' && <label className="field"><span><input type="checkbox" checked={publicSummary} onChange={event => setPublicSummary(event.target.checked)} /> 제목과 예약자 이름을 승인된 모든 회원에게 공개</span></label>}

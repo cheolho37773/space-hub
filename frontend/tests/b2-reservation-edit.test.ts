@@ -99,3 +99,14 @@ test('organizer member row is excluded from the original roster so it is neither
   assert.deepEqual(buildPatch(own, { ...own, memberParticipantIds: [], guestParticipants: own.guests }, 3), { version: 3, memberParticipantIds: [], guestParticipants: own.guests });
   assert.match(editOutcome(error(404, 'SPACE_NOT_FOUND')).message, /선택한 공간/);
 });
+
+test('edit and cancel dialogs keep Tab inside themselves and search spaces by the selected date', async () => {
+  const { readFile } = await import('node:fs/promises');
+  for (const file of ['ReservationEditDialog.tsx', 'ReservationCancelDialog.tsx']) {
+    const source = await readFile(new URL(`../src/features/buildings/${file}`, import.meta.url), 'utf8');
+    assert.match(source, /event\.key !== 'Tab'\) return;\s+event\.stopPropagation\(\)/);
+  }
+  const edit = await readFile(new URL('../src/features/buildings/ReservationEditDialog.tsx', import.meta.url), 'utf8');
+  assert.match(edit, /new URLSearchParams\(\{ date \}\)/);
+  assert.match(edit, /setSpacesError\(''\)/);
+});
