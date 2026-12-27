@@ -72,6 +72,7 @@ test('F09 status transactions: advisory first, sorted auth locks, fresh/OCC/orig
   });
   const tx = {
     passwordCredential: { count: async () => 1 },
+    reservation: { count: async () => 0 },
     $queryRaw: async (sql: TemplateStringsArray, ...values: unknown[]) => {
       const query = sql.join('');
       order.push(query.includes('advisory') ? 'advisory' : query.includes('sessions') ? 'session' : 'user:' + values[0]);

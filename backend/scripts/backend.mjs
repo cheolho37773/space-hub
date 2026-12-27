@@ -19,6 +19,7 @@ const UNIT_MJS = [
   'f22-db.test.mjs',
   'f26-service.test.mjs',
   'f29-service.test.mjs',
+  'b4-service.test.mjs',
   'f27-query-context.test.mjs'
 ];
 const unitTests = () => [

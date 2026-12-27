@@ -4568,6 +4568,7 @@ export const ReservationScalarFieldEnum = {
   cancelledAt: 'cancelledAt',
   cancelledById: 'cancelledById',
   cancelReason: 'cancelReason',
+  cancelSource: 'cancelSource',
   title: 'title',
   description: 'description',
   visibility: 'visibility'
@@ -4585,7 +4586,11 @@ export const SpaceBlockScalarFieldEnum = {
   status: 'status',
   version: 'version',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  reason: 'reason',
+  groupId: 'groupId',
+  releasedAt: 'releasedAt',
+  releasedById: 'releasedById'
 } as const
 
 export type SpaceBlockScalarFieldEnum = (typeof SpaceBlockScalarFieldEnum)[keyof typeof SpaceBlockScalarFieldEnum]

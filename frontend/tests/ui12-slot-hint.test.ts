@@ -27,7 +27,7 @@ test('UI12 even partial reservation or block overlap makes the full cell unavail
   for (const kind of ['RESERVED', 'BLOCKED'] as const) {
     const result = timetableSlotHint(row({ busyIntervals: [{ ...range(610, 620), kind }], unoccupiedIntervals: [range(0, 610), range(620, 1440)] }), date, 600, now);
     assert.equal(result.available, false);
-    assert.match(result.status, kind === 'BLOCKED' ? /이용 제한/ : /예약과 겹침/);
+    assert.match(result.status, kind === 'BLOCKED' ? /점검·공사/ : /예약과 겹침/);
     assert.equal(timetableSlotHint(row({ busyIntervals: [{ ...range(570, 600), kind }] }), date, 600, now).available, true);
   }
 });

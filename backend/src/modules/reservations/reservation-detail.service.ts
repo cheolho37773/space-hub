@@ -5,6 +5,7 @@ import { PrismaService } from '../../common/prisma/prisma.service.js';
 import { AuthError } from '../auth/auth-security.js';
 import { BuildingService } from '../buildings/building.service.js';
 import { reviewUuid } from '../membership-review/review-policy.js';
+import { cancelReasonVisible } from './admin-reservation-policy.js';
 import { reservationEditable } from './reservation-edit-policy.js';
 import { fullParticipants, reservationAccess, reservationDisplayName } from './reservation-detail-policy.js';
 
@@ -52,7 +53,7 @@ export class ReservationDetailService {
       // snapshot includes current ACL so no SUMMARY response ever selects those columns.
       const row = await tx.reservation.findUnique({ where: { id }, select: {
         id: true, version: true, status: true, startAt: true, endAt: true, title: true,
-        organizerId: true, visibility: true, spaceId: true, cancelledAt: true,
+        organizerId: true, visibility: true, spaceId: true, cancelledAt: true, cancelSource: true,
         organizer: { select: MEMBER_DISPLAY },
         participants: { where: { memberId: initial.id, kind: 'MEMBER' }, select: { memberId: true, kind: true } }
       } });
@@ -64,7 +65,7 @@ export class ReservationDetailService {
       if (currentAccess !== access) unavailable();
       const full = access === 'FULL' ? await tx.reservation.findUnique({ where: { id }, select: {
         description: true,
-        ...(row.organizerId === initial.id ? { cancelReason: true } : {}),
+        ...(cancelReasonVisible(row.cancelSource, row.organizerId === initial.id) ? { cancelReason: true } : {}),
         participants: { orderBy: { id: 'asc' }, select: { id: true, memberId: true, kind: true, displayName: true, affiliation: true, member: { select: MEMBER_DISPLAY } } }
       } }) : null;
       if (access === 'FULL' && !full) unavailable();
@@ -83,8 +84,9 @@ export class ReservationDetailService {
         cancelledAt: row.cancelledAt?.toISOString() ?? null,
         editable,
         ...(editable ? { publicSummary: row.visibility === 'PUBLIC' } : {}),
-        // Only the organizer receives the key at all.
-        ...(row.organizerId === initial.id ? { cancelReason: (full as { cancelReason?: string | null }).cancelReason ?? null } : {})
+        cancelSource: row.cancelSource ?? null,
+        // SELF reasons reach only the organizer; operator and block reasons reach every full-access party.
+        ...(cancelReasonVisible(row.cancelSource, row.organizerId === initial.id) ? { cancelReason: (full as { cancelReason?: string | null }).cancelReason ?? null } : {})
       } : { ...common, access };
     }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted, timeout: 5000 }));
   }

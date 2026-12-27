@@ -11,6 +11,7 @@ export type Floor = {
   sortOrder: number;
 };
 export type ManagedFloor = Floor & {
+  futureReservationCount?: number;
   status: 'ACTIVE' | 'INACTIVE';
   version: number;
   createdAt: string;
@@ -52,7 +53,7 @@ export function floorFieldsError(name: string, order: string): string | null {
 
 export function parseFloor(value: unknown, buildingId: string, admin = false): Floor | ManagedFloor {
   const row = object(value);
-  const keys = ['id', 'buildingId', 'name', 'sortOrder', ...(admin ? ['status', 'version', 'createdAt', 'updatedAt'] : [])];
+  const keys = ['id', 'buildingId', 'name', 'sortOrder', ...(admin ? ['status', 'version', 'createdAt', 'updatedAt', 'futureReservationCount'] : [])];
   if (Object.keys(row).some((key) => !keys.includes(key))
     || typeof row.id !== 'string' || !uuid.test(row.id)
     || row.buildingId !== buildingId || !uuid.test(buildingId)
@@ -69,7 +70,8 @@ export function parseFloor(value: unknown, buildingId: string, admin = false): F
     || typeof row.updatedAt !== 'string' || !Number.isFinite(Date.parse(row.updatedAt))) {
     throw new Error('Invalid managed floor');
   }
-  return { ...base, status: row.status, version: row.version as number, createdAt: row.createdAt, updatedAt: row.updatedAt };
+  return { ...base, status: row.status, version: row.version as number, createdAt: row.createdAt, updatedAt: row.updatedAt,
+    ...(Number.isSafeInteger(row.futureReservationCount) ? { futureReservationCount: row.futureReservationCount as number } : {}) };
 }
 
 export function parseFloorPage(value: unknown, buildingId: string, admin: boolean): FloorPage {

@@ -141,6 +141,7 @@ test('F29 cancel: CANCELLED state, history, outbox and optional reason', async (
   assert.equal(writes[0][1].status, 'CANCELLED');
   assert.equal(writes[0][1].cancelReason, '일정 변경');
   assert.equal(writes[0][1].cancelledById, 'me');
+  assert.equal(writes[0][1].cancelSource, 'SELF');
   assert.deepEqual(writes.slice(1).map(write => [write[0], write[1].action ?? write[1].kind]), [['change', 'CANCELLED'], ['outbox', 'RESERVATION_CANCELLED']]);
   const blank = harness();
   await blank.service.cancel(request, id, { version: 1, reason: '   ' });

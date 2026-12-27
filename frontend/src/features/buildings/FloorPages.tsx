@@ -1,3 +1,4 @@
+import { FutureReservationsNote } from '../admin-reservations/FutureReservationsNote.tsx';
 import { DeletionDialog } from './DeletionDialog.tsx';
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import type { FormEvent, ReactNode } from 'react';
@@ -157,6 +158,7 @@ function FloorStateForm({ floor, busy, blocked, controller, onCancel }: {
   }}
   >
     <h4>{label}</h4>
+    {floor.status === 'ACTIVE' && <FutureReservationsNote count={floor.futureReservationCount} filters={{ buildingId: floor.buildingId }} />}
     <p className="auth-help">{floor.status === 'ACTIVE' ? '운영 중인 하위 공간도 함께 중지합니다. 이미 중지된 공간은 유지됩니다.' : '층만 활성화합니다. 하위 공간은 자동으로 복원되지 않습니다.'}</p>
     <label className="field"><span>층 상태 변경 사유</span><textarea
       name="floorReason"

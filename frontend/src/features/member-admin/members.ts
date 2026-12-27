@@ -21,6 +21,7 @@ export type MemberSummary = {
   statusVersion: number;
 };
 export type MemberDetail = MemberSummary & {
+  futureReservationCount?: number;
   allowedActions: MemberAction[];
   restrictionCode: string | null;
   suspensionOrigin: 'F09' | 'UNKNOWN' | 'NOT_SUSPENDED';

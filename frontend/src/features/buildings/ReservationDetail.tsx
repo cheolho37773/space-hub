@@ -23,7 +23,8 @@ export function ReservationDetailContent({ detail }: { detail: ReservationDetail
     </dl>
     <p className="auth-help">한국 시간 · Asia/Seoul</p>
     {detail.access === 'FULL' && statusNote(detail) && <p className="panel" role="note">{statusNote(detail)}</p>}
-    {detail.access === 'FULL' && detail.cancelledAt && <p role="note">취소 시각 · <time dateTime={detail.cancelledAt}>{detailDateTime(detail.cancelledAt)}</time>{'cancelReason' in detail && detail.cancelReason ? <><br />취소 사유 · <span className="reservation-detail-description">{detail.cancelReason}</span></> : null}</p>}
+    {detail.access === 'FULL' && detail.cancelledAt && <p role="note">취소 시각 · <time dateTime={detail.cancelledAt}>{detailDateTime(detail.cancelledAt)}</time>{detail.cancelSource === 'ADMIN' || detail.cancelSource === 'BLOCK' ? <><br />{detail.cancelSource === 'BLOCK' ? '점검·공사로 취소' : '운영자 취소'}{detail.cancelReason ? <> · 사유 · <span className="reservation-detail-description">{detail.cancelReason}</span></> : null}</>
+      : 'cancelReason' in detail && detail.cancelReason ? <><br />취소 사유 · <span className="reservation-detail-description">{detail.cancelReason}</span></> : null}</p>}
     {detail.access === 'SUMMARY' ? <p className="panel" role="note">제목과 예약자 이름만 공개됩니다. 설명과 참석자 명단은 예약자와 회원 참석자만 볼 수 있습니다.</p> : <>
       <section><h4>설명</h4><p className="reservation-detail-description">{detail.description || '등록된 설명이 없습니다.'}</p></section>
       <section><h4>참석자</h4>{detail.participants.length ? <ul>{detail.participants.map((person, index) => <li key={index}>{person.kind === 'GUEST' ? `${person.name}${person.affiliation ? ` (${person.affiliation})` : ''} · 직접 입력` : person.name}</li>)}</ul> : <p>등록된 참석자가 없습니다.</p>}</section>

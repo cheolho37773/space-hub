@@ -169,7 +169,7 @@ export class ReservationEditService {
         if (!reservationEditable(row, initial.id, now)) throw new AuthError('RESERVATION_NOT_EDITABLE', 409);
         if (row.version !== input.version) throw new AuthError('RESERVATION_VERSION_CONFLICT', 409);
         const updated = await tx.reservation.update({ where: { id }, data: {
-          status: 'CANCELLED', cancelledAt: now, cancelledById: initial.id, cancelReason: input.reason, version: { increment: 1 }
+          status: 'CANCELLED', cancelledAt: now, cancelledById: initial.id, cancelReason: input.reason, cancelSource: 'SELF', version: { increment: 1 }
         } });
         await tx.reservationChange.create({ data: { id: randomUUID(), reservationId: id, actorId: initial.id, action: 'CANCELLED', version: updated.version } });
         await tx.outboxEvent.create({ data: { id: randomUUID(), reservationId: id, kind: 'RESERVATION_CANCELLED', version: updated.version } });

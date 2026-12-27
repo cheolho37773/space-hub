@@ -22,6 +22,7 @@ export type Space = {
   amenities: Amenity[];
 };
 export type ManagedSpace = Space & {
+  futureReservationCount?: number;
   status: 'ACTIVE' | 'INACTIVE';
   version: number;
   createdAt: string;
@@ -107,7 +108,8 @@ export function spaceFieldsError(fields: SpaceFields): string | null {
 export function parseSpace(value: unknown, buildingId: string, floorId: string, admin = false): Space | ManagedSpace {
   const row = responseObject(value);
   if (!exact(row, ['id', 'buildingId', 'floorId', 'name', 'type', 'capacity', 'guide', 'amenities',
-    ...(admin ? ['status', 'version', 'createdAt', 'updatedAt'] : [])])
+    ...(admin ? ['status', 'version', 'createdAt', 'updatedAt'] : []),
+    ...('futureReservationCount' in row && admin ? ['futureReservationCount'] : [])])
     || typeof row.id !== 'string' || !uuid.test(row.id)
     || row.buildingId !== buildingId || row.floorId !== floorId
     || typeof row.name !== 'string' || typeof row.type !== 'string' || !Object.hasOwn(spaceTypes, row.type)
@@ -133,7 +135,8 @@ export function parseSpace(value: unknown, buildingId: string, floorId: string, 
     throw new Error('Invalid managed space');
   }
   return { ...base, status: row.status as ManagedSpace['status'], version: row.version as number,
-    createdAt: row.createdAt, updatedAt: row.updatedAt };
+    createdAt: row.createdAt, updatedAt: row.updatedAt,
+    ...(Number.isSafeInteger(row.futureReservationCount) ? { futureReservationCount: row.futureReservationCount as number } : {}) };
 }
 
 export function spaceMessage(error: unknown): string {

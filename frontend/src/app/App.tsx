@@ -12,6 +12,8 @@ import { GoogleProvider, GoogleCompletePage, GoogleFailedPage } from '../feature
 import { ForgotPasswordPage, PasswordChangePage } from '../features/password/PasswordPages.tsx';
 import { PasswordResetRequestsPage } from '../features/password/ResetPages.tsx';
 import { MembersPage } from '../features/member-admin/MembersPage.tsx';
+import { AdminReservationsPage } from '../features/admin-reservations/AdminReservationsPage.tsx';
+import { SpaceBlocksPage } from '../features/admin-reservations/SpaceBlocksPage.tsx';
 import { AdminMembershipPage } from '../features/membership/ReviewPages.tsx';
 import { useEffect, useRef, useState } from 'react';
 import { matchPath, Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router';
@@ -41,6 +43,8 @@ function Shell() {
         : pathname === '/my-reservations' ? '내 예약'
         : pathname === '/buildings' ? '건물 안내'
         : pathname === '/admin/buildings' ? '건물 관리'
+        : pathname === '/admin/reservations' ? '예약 관리'
+        : pathname === '/admin/space-blocks' ? '점검·공사 차단'
         : pathname === '/account' ? '내 계정'
         : pathname === '/privacy' ? '개인정보 안내'
         : pathname.startsWith('/security/login-methods') ? '로그인 수단 관리'
@@ -388,6 +392,8 @@ export function App() {
                 <Route path="spaces" element={<DiscoveryPage />} />
                 <Route path="buildings" element={<BuildingsPage key="public-buildings" />} />
                 <Route path="admin/buildings" element={<BuildingsPage key="admin-buildings" admin />} />
+                <Route path="admin/reservations" element={<AdminReservationsPage />} />
+                <Route path="admin/space-blocks" element={<SpaceBlocksPage />} />
                 <Route path="account" element={<AccountPage />} />
                 <Route path="privacy" element={<PrivacyPage />} />
                 <Route path="security/login-methods" element={<LoginMethodsPage />} />

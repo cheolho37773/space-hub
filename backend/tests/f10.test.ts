@@ -104,6 +104,7 @@ test('F10 role transaction shares advisory order, rechecks actor/fresh and rolls
       }
     },
     passwordCredential: { count: async () => credentials },
+    reservation: { count: async () => 0 },
     memberRoleEvent: {
       create: async (query: { data: Record<string, unknown> }) => {
         if (auditFault) throw new Error('PRIVATE_AUDIT_SENTINEL');
