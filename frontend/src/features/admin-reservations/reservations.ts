@@ -68,7 +68,7 @@ export function filtersError(filters: ReservationFilters): string | null {
   if (filters.spaceId && !isUuid(filters.spaceId)) return '공간 선택이 올바르지 않습니다.';
   if (!isDate(filters.from) || !isDate(filters.to)) return '올바른 기간을 입력해 주세요.';
   if (filters.to < filters.from) return '종료일은 시작일보다 빠를 수 없습니다.';
-  if (dayDiff(filters.from, filters.to) > maxRangeDays) return `기간은 최대 ${maxRangeDays}일까지 조회할 수 있습니다.`;
+  if (dayDiff(filters.from, filters.to) + 1 > maxRangeDays) return `기간은 최대 ${maxRangeDays}일까지 조회할 수 있습니다.`;
   const organizer = filters.organizer.trim();
   if (organizer && [...organizer].length > 50) return '예약자 이름은 50자 이하로 입력해 주세요.';
   return null;
@@ -130,11 +130,15 @@ export function listMessage(error: unknown): string {
   return '예약 목록을 불러오지 못했습니다. 다시 시도해 주세요.';
 }
 
-export type CancelOutcome = { kind: 'reason' | 'stale' | 'gone' | 'mfa' | 'auth' | 'unknown'; message: string };
+export type CancelOutcome = { kind: 'reason' | 'stale' | 'gone' | 'mfa' | 'auth' | 'unknown'; message: string; keepReason?: boolean };
+/** After a version conflict the refreshed list may still hold a cancellable copy of the same reservation. */
+export function reopenCandidate(items: AdminReservation[], id: string): AdminReservation | null {
+  return items.find(item => item.id === id && item.status === 'CONFIRMED' && item.editableByAdmin) ?? null;
+}
 export function cancelOutcome(error: unknown): CancelOutcome {
   const code = error instanceof AuthError ? error.code : '';
   const status = error instanceof AuthError ? error.status : 0;
-  if (code === 'RESERVATION_VERSION_CONFLICT') return { kind: 'stale', message: '다른 곳에서 예약이 변경되었습니다. 새로 불러온 뒤 다시 확인해 주세요. 입력한 사유는 유지됩니다.' };
+  if (code === 'RESERVATION_VERSION_CONFLICT') return { kind: 'stale', message: '다른 곳에서 예약이 변경되었습니다. 새로 불러온 뒤 다시 확인해 주세요. 입력한 사유는 유지됩니다.', keepReason: true };
   if (code === 'RESERVATION_NOT_EDITABLE') return { kind: 'stale', message: '이미 종료되었거나 취소된 예약입니다. 목록을 새로 불러옵니다.' };
   if (code === 'RESERVATION_NOT_FOUND' || status === 404) return { kind: 'gone', message: '예약을 찾을 수 없습니다. 목록을 새로 불러와 주세요.' };
   if (['MFA_FRESH_REQUIRED', 'MFA_REQUIRED', 'MFA_RECOVERY_RESTRICTED'].includes(code)) return { kind: 'mfa', message: commonMessage(error)! };

@@ -1,0 +1,109 @@
+{
+  "attempt": "1c",
+  "passed": true,
+  "viewport": "1440x900 light",
+  "observations": [
+    {
+      "step": "seed reservations via API",
+      "result": "PASS"
+    },
+    {
+      "step": "block create: select space -> preview(1 conflict) -> confirm -> create",
+      "result": "PASS"
+    },
+    {
+      "step": "DB: block ACTIVE, reservation CANCELLED/BLOCK",
+      "result": "PASS"
+    },
+    {
+      "step": "grid event cells",
+      "cells": [
+        "점검·공사10:00~11:00 timetable-event timetable-event--blocked",
+        "예약됨11:00~11:30 timetable-event timetable-event--reserved tim"
+      ]
+    },
+    {
+      "step": "timetable shows 점검·공사 (member), no reason",
+      "result": "PASS"
+    },
+    {
+      "step": "admin reservations: cancel with reason via dialog",
+      "result": "PASS"
+    },
+    {
+      "step": "reserver detail shows 운영자 취소 + reason, no operator name",
+      "result": "PASS"
+    },
+    {
+      "step": "block-cancelled reserver detail shows 점검·공사로 취소 + reason",
+      "result": "PASS"
+    }
+  ],
+  "proxied": [
+    {
+      "method": "GET",
+      "path": "/api/admin/space-blocks",
+      "status": 400
+    },
+    {
+      "method": "GET",
+      "path": "/api/buildings/:id/spaces/search",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/space-blocks/preview",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/space-blocks",
+      "status": 201
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/space-blocks",
+      "status": 400
+    },
+    {
+      "method": "GET",
+      "path": "/api/amenities",
+      "status": 404
+    },
+    {
+      "method": "GET",
+      "path": "/api/buildings/:id/timetable",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/reservations",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/buildings/:id/spaces/search",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/reservations/:id/cancel",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/reservations",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/reservations/:id",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/reservations/:id",
+      "status": 200
+    }
+  ]
+}

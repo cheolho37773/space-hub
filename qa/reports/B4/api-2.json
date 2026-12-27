@@ -1,0 +1,57 @@
+{
+  "attempt": 2,
+  "passed": false,
+  "observations": [
+    {
+      "name": "list filters: space / status / organizer name; invalid queries 400",
+      "result": "FAIL",
+      "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   '97a22bc0-64af-44b8-8105-65dab7fe798c'\n-   undefined\n  ]\n"
+    },
+    {
+      "name": "permission-matrix",
+      "res": {
+        "member": 403,
+        "memberList": 403,
+        "memberPreview": 403,
+        "memberBlockCreate": 403,
+        "memberCount": 403,
+        "memberBlockList": 403,
+        "unauth": 401,
+        "noMfa": 403,
+        "noMfaCode": "MFA_REQUIRED",
+        "recovery": 403,
+        "expired": 401,
+        "staleWrite": 200,
+        "staleRead": 200,
+        "noCsrf": 403,
+        "noOrigin": 403,
+        "badOrigin": 403,
+        "badCsrf": 403,
+        "queryOnWrite": 400
+      }
+    },
+    {
+      "name": "stale-mfa-10min-write",
+      "status": 200,
+      "note": "depends on runtime mfaFreshnessPolicy (DEV_SESSION in dev)"
+    },
+    {
+      "name": "cancel permissions: member 403, unauth 401, MFA missing/stale/recovery/expired, CSRF/Origin",
+      "result": "PASS"
+    },
+    {
+      "name": "count-missing-buildingId",
+      "status": 404
+    },
+    {
+      "name": "counts",
+      "building": 50,
+      "floor": 15,
+      "space": 14
+    },
+    {
+      "name": "counts: upcoming-count equals DB, floor/space variants, invalid combos",
+      "result": "PASS"
+    }
+  ]
+}

@@ -1,0 +1,279 @@
+{
+  "attempt": 1,
+  "passed": false,
+  "observations": [
+    {
+      "name": "list: PRIVATE / consultation minimal fields, no description/roster",
+      "result": "PASS"
+    },
+    {
+      "name": "list filters: space / status / organizer name; invalid queries 400",
+      "result": "FAIL",
+      "message": "spaceId=nope null\n\n404 !== 400\n"
+    },
+    {
+      "name": "range-93",
+      "code": "ADMIN_RESERVATIONS_INPUT_INVALID"
+    },
+    {
+      "name": "range: 92 days OK, 93 days 400; default range works",
+      "result": "PASS"
+    },
+    {
+      "name": "pages",
+      "pages": [
+        30,
+        2
+      ]
+    },
+    {
+      "name": "cursor pagination 30: 32+ reservations, no dup/miss, order startAt,id",
+      "result": "PASS"
+    },
+    {
+      "name": "cancel-200-body-keys",
+      "keys": [
+        "reservationId",
+        "status",
+        "version",
+        "cancelledAt",
+        "cancelSource"
+      ]
+    },
+    {
+      "name": "cancel-side-effects",
+      "history": "err:42P01",
+      "outbox": "err:42703"
+    },
+    {
+      "name": "cancel-self-cancelled",
+      "code": "RESERVATION_NOT_EDITABLE"
+    },
+    {
+      "name": "cancel-400-codes",
+      "codes": [
+        "400:RESERVATION_CANCEL_REASON_INVALID",
+        "400:RESERVATION_CANCEL_REASON_INVALID",
+        "400:RESERVATION_CANCEL_REASON_INVALID",
+        "400:RESERVATION_CANCEL_REASON_INVALID",
+        "400:RESERVATION_CANCEL_REASON_INVALID",
+        "400:RESERVATION_INPUT_INVALID",
+        "400:RESERVATION_INPUT_INVALID",
+        "400:RESERVATION_INPUT_INVALID",
+        "400:RESERVATION_INPUT_INVALID"
+      ]
+    },
+    {
+      "name": "ended-item-editable",
+      "editableByAdmin": false
+    },
+    {
+      "name": "cancel: in-progress 200, retry 200, DB fields; ended 409; version 409; reason 400; 404",
+      "result": "PASS"
+    },
+    {
+      "name": "permission-matrix",
+      "res": {
+        "member": 403,
+        "memberList": 403,
+        "memberPreview": 403,
+        "memberBlockCreate": 403,
+        "memberCount": 403,
+        "memberBlockList": 403,
+        "unauth": 401,
+        "noMfa": 403,
+        "noMfaCode": "MFA_REQUIRED",
+        "recovery": 403,
+        "expired": 401,
+        "staleWrite": 200,
+        "staleRead": 200,
+        "noCsrf": 403,
+        "noOrigin": 403,
+        "badOrigin": 403,
+        "badCsrf": 403,
+        "queryOnWrite": 400
+      }
+    },
+    {
+      "name": "cancel permissions: member 403, unauth 401, MFA missing/stale/recovery/expired, CSRF/Origin",
+      "result": "FAIL",
+      "message": "expired 401\n\n401 !== 403\n"
+    },
+    {
+      "name": "nonparty-detail",
+      "status": 404
+    },
+    {
+      "name": "detail-keys",
+      "adminCancelled": [
+        "access",
+        "cancelReason",
+        "cancelSource",
+        "cancelledAt",
+        "description",
+        "editable",
+        "endAt",
+        "id",
+        "organizer",
+        "participants",
+        "space",
+        "startAt",
+        "status",
+        "title",
+        "version"
+      ]
+    },
+    {
+      "name": "cancel reason visibility in detail: ADMIN/BLOCK to organizer+participant, no admin name; SELF organizer only",
+      "result": "PASS"
+    },
+    {
+      "name": "preview-400-codes",
+      "got": {
+        "past": "400:BLOCK_TIME_INVALID",
+        "notHalf": "400:BLOCK_TIME_INVALID",
+        "endBeforeStart": "400:BLOCK_TIME_INVALID",
+        "over30d": "400:BLOCK_TIME_INVALID",
+        "noSpaces": "400:BLOCK_INPUT_INVALID",
+        "dupSpaces": "400:BLOCK_INPUT_INVALID",
+        "otherBuilding": "400:BLOCK_SPACES_INVALID",
+        "extraKey": "400:BLOCK_INPUT_INVALID",
+        "noTz": "400:BLOCK_TIME_INVALID"
+      }
+    },
+    {
+      "name": "block preview: conflicts min fields, blockedAlready, validation",
+      "result": "PASS"
+    },
+    {
+      "name": "create-400-codes",
+      "got": {
+        "noReason": "400:BLOCK_REASON_INVALID",
+        "longReason": "400:BLOCK_REASON_INVALID",
+        "ctrl": "400:BLOCK_REASON_INVALID",
+        "past": "400:BLOCK_TIME_INVALID",
+        "notHalf": "400:BLOCK_TIME_INVALID",
+        "noIds": "400:BLOCK_INPUT_INVALID",
+        "otherBuilding": "400:BLOCK_SPACES_INVALID"
+      }
+    },
+    {
+      "name": "block create: validation 400 with no DB change",
+      "result": "PASS"
+    },
+    {
+      "name": "block create: changed set -> 409 BLOCK_CONFLICTS_CHANGED, DB unchanged",
+      "result": "PASS"
+    },
+    {
+      "name": "reserve-into-block",
+      "code": "SPACE_TIME_CONFLICT"
+    },
+    {
+      "name": "block create: success cancels overlapping (BLOCK), blocks per space, timetable BLOCKED w/o reason",
+      "result": "PASS"
+    },
+    {
+      "name": "release-body",
+      "keys": [
+        "id",
+        "spaceId",
+        "status",
+        "version",
+        "releasedAt"
+      ]
+    },
+    {
+      "name": "block release: 200, retry 200, version 409, rebook 201, ended 409",
+      "result": "PASS"
+    },
+    {
+      "name": "concurrency-results",
+      "results": [
+        {
+          "i": 0,
+          "res": "201:undefined",
+          "blk": "409:BLOCK_CONFLICTS_CHANGED"
+        },
+        {
+          "i": 1,
+          "res": "409:SPACE_TIME_CONFLICT",
+          "blk": "201:undefined"
+        },
+        {
+          "i": 2,
+          "res": "409:SPACE_TIME_CONFLICT",
+          "blk": "201:undefined"
+        },
+        {
+          "i": 3,
+          "res": "201:undefined",
+          "blk": "409:BLOCK_CONFLICTS_CHANGED"
+        },
+        {
+          "i": 4,
+          "res": "201:undefined",
+          "blk": "409:BLOCK_CONFLICTS_CHANGED"
+        },
+        {
+          "i": 5,
+          "res": "201:undefined",
+          "blk": "409:BLOCK_CONFLICTS_CHANGED"
+        },
+        {
+          "i": 6,
+          "res": "201:undefined",
+          "blk": "409:BLOCK_CONFLICTS_CHANGED"
+        },
+        {
+          "i": 7,
+          "res": "201:undefined",
+          "blk": "409:BLOCK_CONFLICTS_CHANGED"
+        },
+        {
+          "i": 8,
+          "res": "201:undefined",
+          "blk": "409:BLOCK_CONFLICTS_CHANGED"
+        },
+        {
+          "i": 9,
+          "res": "201:undefined",
+          "blk": "409:BLOCK_CONFLICTS_CHANGED"
+        },
+        {
+          "i": 10,
+          "res": "201:undefined",
+          "blk": "409:BLOCK_CONFLICTS_CHANGED"
+        },
+        {
+          "i": 11,
+          "res": "201:undefined",
+          "blk": "409:BLOCK_CONFLICTS_CHANGED"
+        },
+        {
+          "burst": [
+            "409:SPACE_TIME_CONFLICT",
+            "201:undefined",
+            "409:SPACE_TIME_CONFLICT",
+            "409:BLOCK_CONFLICTS_CHANGED",
+            "409:BLOCK_CONFLICTS_CHANGED",
+            "409:BLOCK_CONFLICTS_CHANGED"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "AC-B09 concurrency: reservation create vs block create never coexist (12 rounds)",
+      "result": "PASS"
+    },
+    {
+      "name": "counts: upcoming-count equals DB, floor/space variants, invalid combos",
+      "result": "FAIL",
+      "message": "Expected values to be strictly equal:\n\n404 !== 400\n"
+    },
+    {
+      "name": "suspended organizer filter + badge (fixture suspendUser)",
+      "result": "PASS"
+    }
+  ]
+}

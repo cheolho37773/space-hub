@@ -1,5 +1,5 @@
 import { AuthError, type AuthTransport } from '../auth/session.ts';
-import { addDays, adminRequest, commonMessage, dateInSeoul, exact, isDate, isText, isTime, isUuid, isVersion, normalizeRequiredReason, record } from './common.ts';
+import { addDays, dayDiff, adminRequest, commonMessage, dateInSeoul, exact, isDate, isText, isTime, isUuid, isVersion, normalizeRequiredReason, record } from './common.ts';
 import { parseAdminReservation, type AdminReservation } from './reservations.ts';
 
 export const blockMaxDays = 30;
@@ -125,7 +125,12 @@ export function parseBlockPage(value: unknown): { items: BlockItem[]; nextCursor
 }
 export function defaultListFilters(buildingId = '', now = Date.now()): BlockListFilters {
   const today = dateInSeoul(now);
-  return { buildingId, status: 'active', from: today, to: addDays(today, 92) };
+  return { buildingId, status: 'active', from: today, to: addDays(today, 91) };
+}
+export function listRangeError(filters: Pick<BlockListFilters, 'from' | 'to'>): string | null {
+  if (filters.to < filters.from) return '종료일은 시작일보다 빠를 수 없습니다.';
+  if (dayDiff(filters.from, filters.to) + 1 > 92) return '기간은 최대 92일까지 조회할 수 있습니다.';
+  return null;
 }
 export function blockListPath(filters: BlockListFilters, cursor: string | null): string {
   const params = new URLSearchParams({ buildingId: filters.buildingId, status: filters.status, from: filters.from, to: filters.to });

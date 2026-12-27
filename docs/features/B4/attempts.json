@@ -2,6 +2,17 @@
   "feature": "B4",
   "limit": 3,
   "problems": [
-    { "id": "B4-FE-CONTRACT", "summary": "향후 예약 건수 필드·API 가정이 backend와 다름(계약 v1.1로 확정)", "attempts": 2, "status": "resolved" }
+    {
+      "id": "B4-FE-CONTRACT",
+      "summary": "향후 예약 건수 필드·API 가정이 backend와 다름(계약 v1.1로 확정)",
+      "attempts": 2,
+      "status": "resolved"
+    },
+    {
+      "id": "B4-BOUNDARY-FE",
+      "summary": "경계 FIX 3건(기간 92일 경계, 차단 목록 기본 기간, 충돌 후 사유 유지)",
+      "attempts": 1,
+      "status": "fixed-pending-recheck"
+    }
   ]
 }

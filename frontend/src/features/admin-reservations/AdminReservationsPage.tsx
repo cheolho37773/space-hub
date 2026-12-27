@@ -10,7 +10,7 @@ import { isFresh } from '../membership/review.ts';
 import { AdminCancelDialog } from './AdminCancelDialog.tsx';
 import { isSessionProblem, rangeLabel } from './common.ts';
 import {
-  appendUnique, filtersError, filtersFromParams, itemTitle, listMessage, loadAdminReservations, loadAllBuildings, loadAllSpaces,
+  appendUnique, filtersError, filtersFromParams, itemTitle, reopenCandidate, listMessage, loadAdminReservations, loadAllBuildings, loadAllSpaces,
   paramsFromFilters, sourceLabel, statusOptions, type AdminReservation, type ReservationFilters, type StatusFilter,
 } from './reservations.ts';
 import type { DiscoverySpace } from '../buildings/discovery.ts';
@@ -52,6 +52,9 @@ export function AdminReservationsPage() {
   const [revision, setRevision] = useState(0);
   const [target, setTarget] = useState<{ item: AdminReservation; trigger: HTMLElement } | null>(null);
   const [notice, setNotice] = useState('');
+  const [reopen, setReopen] = useState<{ id: string; reason: string; trigger: HTMLElement | null } | null>(null);
+  const reopenSeenBusy = useRef(false);
+  const [reopenReason, setReopenReason] = useState('');
   const moreRequest = useRef<AbortController | null>(null);
   const identity = `${session.auth?.user?.id}:${allowed}`;
   const key = `${identity}:${appliedKey}`;
@@ -90,6 +93,21 @@ export function AdminReservationsPage() {
     );
     return () => request.abort();
   }, [key, revision]);
+
+  useEffect(() => {
+    if (!reopen) return;
+    if (state.busy) { reopenSeenBusy.current = true; return; }
+    if (!reopenSeenBusy.current || state.key !== key) return;
+    reopenSeenBusy.current = false;
+    const found = state.error ? null : reopenCandidate(state.items, reopen.id);
+    if (found) {
+      setReopenReason(reopen.reason);
+      setTarget({ item: found, trigger: reopen.trigger! });
+    } else if (!state.error) {
+      setNotice('예약이 이미 변경되어 취소할 수 없는 상태입니다. 최신 목록을 확인해 주세요.');
+    }
+    setReopen(null);
+  }, [state, reopen]);
 
   async function loadMore() {
     const cursor = state.nextCursor;
@@ -176,14 +194,21 @@ export function AdminReservationsPage() {
         {!current.busy && !current.error && !invalid && applied.buildingId && current.key === key && current.items.length === 0
           && <p className="panel" role="status">조건에 맞는 예약이 없습니다.</p>}
         {current.items.length > 0 && <ul className="admin-list">
-          {current.items.map(item => <AdminReservationRow key={item.id} item={item} onCancel={fresh ? (row, trigger) => { setNotice(''); setTarget({ item: row, trigger }); } : undefined} />)}
+          {current.items.map(item => <AdminReservationRow key={item.id} item={item} onCancel={fresh ? (row, trigger) => { setNotice(''); setReopenReason(''); setTarget({ item: row, trigger }); } : undefined} />)}
         </ul>}
         {current.nextCursor && <Button type="button" className="button--secondary" disabled={current.more}
           onClick={() => void loadMore()}>{current.more ? '불러오는 중…' : '더 보기'}</Button>}
       </div>
-      {target && <AdminCancelDialog item={target.item} returnFocus={target.trigger}
+      {target && <AdminCancelDialog key={`${target.item.id}:${target.item.version}`} item={target.item} returnFocus={target.trigger}
+        initialReason={reopenReason}
         onClose={() => setTarget(null)}
-        onReload={() => { setTarget(null); setRevision(value => value + 1); }}
+        onReload={(reason, keep) => {
+          const current = target!;
+          reopenSeenBusy.current = false;
+          setReopen(keep && reason ? { id: current.item.id, reason, trigger: current.trigger } : null);
+          setTarget(null);
+          setRevision(value => value + 1);
+        }}
         onDone={() => { setTarget(null); setNotice('예약을 운영자 취소했습니다.'); setRevision(value => value + 1); }} />}
     </>}
   </section>;

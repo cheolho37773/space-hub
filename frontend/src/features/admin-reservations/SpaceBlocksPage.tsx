@@ -7,7 +7,7 @@ import { canReadBuildings, type Building } from '../buildings/buildings.ts';
 import { isFresh } from '../membership/review.ts';
 import { AdminReservationRow } from './AdminReservationsPage.tsx';
 import {
-  blockOutcome, canCreate, createBlock, defaultListFilters, groupBlocks, groupByFloor, inputError, listBlockMessage, loadBlocks, maxConflicts,
+  blockOutcome, canCreate, createBlock, defaultListFilters, groupBlocks, groupByFloor, inputError, listBlockMessage, listRangeError, loadBlocks, maxConflicts,
   previewKey, reasonError, releaseBlock, releaseGroup, requestPreview, toggleGroup, toggleSpace,
   type BlockCreated, type BlockInput, type BlockItem, type BlockListFilters, type BlockOutcome, type BlockPreview, type BlockSpace, type GroupRelease,
 } from './blocks.ts';
@@ -42,7 +42,8 @@ function BlockList({ buildingId, spaces, refreshKey, fresh }: { buildingId: stri
   const [summary, setSummary] = useState<GroupRelease | null>(null);
   const workingRef = useRef(false);
   const applied = { ...filters, buildingId };
-  const rangeInvalid = applied.to < applied.from;
+  const rangeMessage = listRangeError(applied);
+  const rangeInvalid = Boolean(rangeMessage);
 
   useEffect(() => {
     setItems([]); setCursor(null); setError('');
@@ -100,7 +101,7 @@ function BlockList({ buildingId, spaces, refreshKey, fresh }: { buildingId: stri
       <label className="field"><span>시작일</span><input type="date" value={filters.from} onChange={event => setFilters({ ...filters, from: event.target.value })} /></label>
       <label className="field"><span>종료일</span><input type="date" value={filters.to} onChange={event => setFilters({ ...filters, to: event.target.value })} /></label>
     </div>
-    {rangeInvalid && <p role="alert" className="field-error">종료일은 시작일보다 빠를 수 없습니다.</p>}
+    {rangeInvalid && <p role="alert" className="field-error">{rangeMessage}</p>}
     {summary && <ReleaseSummary result={summary} />}
     <div aria-busy={busy}>
       <p className="reservation-detail-loading" role="status">{busy ? '차단 목록 확인 중…' : ''}</p>

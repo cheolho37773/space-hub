@@ -11,18 +11,19 @@ type Props = {
   item: AdminReservation;
   returnFocus: HTMLElement | null;
   onClose: () => void;
-  onReload: () => void;
+  initialReason?: string;
+  onReload: (reason: string, keepReason: boolean) => void;
   onDone: () => void;
 };
 
-export function AdminCancelDialog({ item, returnFocus, onClose, onReload, onDone }: Props) {
+export function AdminCancelDialog({ item, returnFocus, initialReason = '', onClose, onReload, onDone }: Props) {
   const session = useAuth();
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const alive = useRef(true);
   const busyRef = useRef(false);
   const id = useId();
-  const [reason, setReason] = useState('');
+  const [reason, setReason] = useState(initialReason);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<CancelOutcome | null>(null);
   const stale = failure && ['stale', 'gone'].includes(failure.kind);
@@ -102,7 +103,7 @@ export function AdminCancelDialog({ item, returnFocus, onClose, onReload, onDone
           </fieldset>
           {failure && <p id={`${id}-error`} role="alert" className="field-error">{failure.message}</p>}
           {failure?.kind === 'mfa' && <Link className="button button--secondary" to="/security/mfa">추가 인증하러 가기</Link>}
-          {stale && <Button type="button" onClick={onReload}>목록 새로 불러오기</Button>}
+          {stale && <Button type="button" onClick={() => onReload(reason, Boolean(failure?.keepReason))}>목록 새로 불러오기</Button>}
           <Button type="submit" className="button--danger" disabled={busy || Boolean(stale)}>{busy ? '취소 중…' : '운영자 취소 확정'}</Button>
           <span className="sr-only" role="status">{busy ? '취소 요청을 처리하고 있습니다.' : ''}</span>
         </form>

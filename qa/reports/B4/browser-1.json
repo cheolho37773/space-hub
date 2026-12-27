@@ -1,0 +1,13 @@
+{
+  "attempt": "1",
+  "passed": false,
+  "viewport": "1440x900 light",
+  "observations": [
+    {
+      "step": "data",
+      "result": "FAIL",
+      "message": "{\"error\":{\"code\":\"SPACE_TIME_CONFLICT\",\"message\":\"Space is occupied\"},\"requestId\":\"aa7253b0-f55a-4d8a-ac0a-4e9725228143\"}\n\n409 !== 201\n"
+    }
+  ],
+  "proxied": []
+}

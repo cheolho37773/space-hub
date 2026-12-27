@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { AuthError } from '../src/features/auth/session.ts';
 import {
   cancelOutcome, filtersError, filtersFromParams, itemTitle, normalizeCancelReason, paramsFromFilters, parseAdminReservation,
-  parseAdminReservationPage, requestPath, reservationsLink, defaultFilters, cancelAdminReservation, futureReservationNote, parseUpcomingCount, upcomingCountPath,
+  parseAdminReservationPage, requestPath, reservationsLink, defaultFilters, cancelAdminReservation, futureReservationNote, reopenCandidate, parseUpcomingCount, upcomingCountPath,
 } from '../src/features/admin-reservations/reservations.ts';
 import {
-  blockOutcome, canCreate, createBody, groupBlocks, groupByFloor, inputError, parsePreview, previewKey, releaseGroup, toggleGroup, toIso,
+  blockOutcome, canCreate, defaultListFilters, listRangeError, createBody, groupBlocks, groupByFloor, inputError, parsePreview, previewKey, releaseGroup, toggleGroup, toIso,
   type BlockInput, type BlockItem, type BlockPreview,
 } from '../src/features/admin-reservations/blocks.ts';
 
@@ -173,4 +173,30 @@ test('B4 upcoming-count path and strict response', () => {
   assert.equal(parseUpcomingCount({ upcomingConfirmed: 2 }), 2);
   assert.throws(() => parseUpcomingCount({ upcomingConfirmed: 2, extra: 1 }));
   assert.throws(() => parseUpcomingCount({ upcomingConfirmed: -1 }));
+});
+
+test('B4 range is inclusive: 92 days ok, 93 days rejected (reservations and blocks)', async () => {
+  const { addDays } = await import('../src/features/admin-reservations/common.ts');
+  const ok = { ...defaultFilters('2030-01-01'), buildingId: id };
+  assert.equal(filtersError({ ...ok, to: addDays('2030-01-01', 91) }), null);
+  assert.match(filtersError({ ...ok, to: addDays('2030-01-01', 92) })!, /92일/);
+  assert.equal(listRangeError({ from: '2030-01-01', to: addDays('2030-01-01', 91) }), null);
+  assert.match(listRangeError({ from: '2030-01-01', to: addDays('2030-01-01', 92) })!, /92일/);
+});
+
+test('B4 default block list range is accepted by the 92 day rule', () => {
+  const filters = defaultListFilters(id, Date.parse('2030-01-01T03:00:00Z'));
+  assert.equal(listRangeError(filters), null);
+  assert.equal(filters.to, '2030-04-02');
+});
+
+test('B4 version conflict keeps reason and reopens only a still cancellable reservation', () => {
+  const conflict = cancelOutcome(fail(409, 'RESERVATION_VERSION_CONFLICT'));
+  assert.equal(conflict.keepReason, true);
+  assert.equal(cancelOutcome(fail(409, 'RESERVATION_NOT_EDITABLE')).keepReason, undefined);
+  const fresh = parseAdminReservation(row({ version: 2 }));
+  assert.equal(reopenCandidate([fresh], id)?.version, 2);
+  assert.equal(reopenCandidate([parseAdminReservation(row({ editableByAdmin: false }))], id), null);
+  assert.equal(reopenCandidate([parseAdminReservation(row({ status: 'CANCELLED', cancelledAt: '2030-01-01T00:00:00Z', cancelSource: 'ADMIN' }))], id), null);
+  assert.equal(reopenCandidate([fresh], other), null);
 });
