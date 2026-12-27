@@ -12,6 +12,7 @@
     "typecheck": "node scripts/backend.mjs typecheck",
     "build": "node scripts/backend.mjs build",
     "test": "node scripts/backend.mjs test",
+    "test:unit": "node scripts/backend.mjs test-unit",
     "start": "node scripts/backend.mjs start dev",
     "start:dev": "node scripts/backend.mjs watch dev",
     "start:test": "node scripts/backend.mjs start test",

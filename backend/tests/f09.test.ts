@@ -19,7 +19,7 @@ import {
   memberSearch
 } from '../src/modules/member-administration/member-admin-policy.js';
 import { rejectionReason } from '../src/modules/membership-review/review-policy.js';
-import { fetchClosed, syntheticConfig, syntheticMfaConfig } from './fixtures.js';
+import { fetchClosed, syntheticConfig, syntheticMfaConfig, withBrowserCleanup } from './fixtures.js';
 
 const actorId = '11111111-1111-4111-8111-111111111111';
 const subjectId = '22222222-2222-4222-8222-222222222222';
@@ -173,7 +173,7 @@ test('F09 HTTP namespace parser/auth/unmatched errors are no-store with fixed pr
     syntheticConfig(),
     { target: 'test', secret: 'A'.repeat(43), origin: 'http://127.0.0.1:5174', secure: false },
     syntheticMfaConfig()
-  )] }).overrideProvider(PrismaService).useValue({ isReady: async () => true }).compile();
+  )] }).overrideProvider(PrismaService).useValue(withBrowserCleanup({ isReady: async () => true })).compile();
   const app = module.createNestApplication<NestExpressApplication>({ bodyParser: false, logger: false, forceCloseConnections: true });
   configureHttp(app, record => logs.push(record));
   await app.listen(0, '127.0.0.1');

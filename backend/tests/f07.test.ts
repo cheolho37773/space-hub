@@ -12,7 +12,7 @@ import { AuthService } from '../src/modules/auth/auth.service.js';
 import { SignupService } from '../src/modules/auth/signup.service.js';
 import { signupInput } from '../src/modules/auth/signup-policy.js';
 import { verifyPassword } from '../src/modules/auth/password.service.js';
-import { fetchClosed, syntheticConfig, syntheticMfaConfig } from './fixtures.js';
+import { fetchClosed, syntheticConfig, syntheticMfaConfig, withBrowserCleanup } from './fixtures.js';
 
 const config: AuthConfig = {
   target: 'test',
@@ -176,6 +176,9 @@ test('F07 signup throttle uses separate domains and 3/10 limits, authenticated s
         counts.set(key, count);
         return [{ count }];
       }
+      if (sql.join('').includes('auth_browser_contexts')) {
+        return [{ bindingHash: 'synthetic', generation: 1, phase: 'OPEN', expiresAt: new Date(Date.now() + 1200000) }];
+      }
       return [{
         id: 'synthetic',
         status: 'PENDING',
@@ -202,7 +205,7 @@ test('F07 signup throttle uses separate domains and 3/10 limits, authenticated s
   const ipKey = tokenHash(anon.security.hmac('signup-ip', `${bucket}:127.0.0.1`));
   assert.equal(limits.get(emailKey), 3);
   assert.equal(limits.get(ipKey), 10);
-  await assert.rejects(() => auth.login(request(anon.headers), {} as Response, { email: base.email, password: base.password }), hasCode('INVALID_CREDENTIALS'));
+  await assert.rejects(() => auth.login(request({ ...anon.headers, Cookie: `${anon.headers.Cookie}; sh_browser_test=${'A'.repeat(43)}` }), {} as Response, { email: base.email, password: base.password }), hasCode('INVALID_CREDENTIALS'));
   assert.equal(limits.get(tokenHash(anon.security.hmac('throttle-email', `${bucket}:${base.email}`))), 5);
   assert.equal(limits.get(tokenHash(anon.security.hmac('throttle-ip', `${bucket}:127.0.0.1`))), 100);
   const before = writes;
@@ -237,7 +240,7 @@ test('F07 HTTP contract: 201 no cookie, fixed policy/notice/409/503, parser/no-s
     membershipReview: { create: async () => ({ id: 'review', round: 1, version: 1 }) },
     membershipReviewEvent: { create: async () => ({ id: 'review-event' }) }
   };
-  const module = await Test.createTestingModule({ imports: [AppModule.register(syntheticConfig(), config, syntheticMfaConfig())] }).overrideProvider(PrismaService).useValue({ isReady: async () => true, $transaction: async (work: (tx: unknown) => unknown) => work(tx) }).compile();
+  const module = await Test.createTestingModule({ imports: [AppModule.register(syntheticConfig(), config, syntheticMfaConfig())] }).overrideProvider(PrismaService).useValue(withBrowserCleanup({ isReady: async () => true, $transaction: async (work: (tx: unknown) => unknown) => work(tx) })).compile();
   const app = module.createNestApplication<NestExpressApplication>({
     bodyParser: false,
     logger: false,

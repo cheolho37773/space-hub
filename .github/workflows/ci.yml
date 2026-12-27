@@ -1,7 +1,6 @@
 # space-hub minimal CI (PLAN-048 D9-c)
-# Required check for PRs into dev/main: dependency install from lockfiles, typecheck, build.
-# Unit tests are not run yet: dev d8fdfd5 has pre-existing failures (backend 12, frontend 2)
-# and some backend tests need the local DB/env files. Add them after the follow-up fix.
+# Required check for PRs into dev/main: dependency install from lockfiles, typecheck, build,
+# and DB-free unit tests (CI01 #95). Real-DB/local-env tests stay local-only.
 # No secrets are used. No automatic retries.
 
 name: ci
@@ -59,3 +58,12 @@ jobs:
 
       - name: Build
         run: pnpm run build
+
+      # DB-free unit tests only. Real-DB and local private-settings tests run locally (backend/CLAUDE.md).
+      - name: Unit tests (backend)
+        if: matrix.role == 'backend'
+        run: pnpm run test:unit
+
+      - name: Unit tests (frontend)
+        if: matrix.role == 'frontend'
+        run: pnpm test

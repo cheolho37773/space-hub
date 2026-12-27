@@ -10,6 +10,20 @@ import { loadMfaSettings } from './mfa-settings.mjs';
 const args = process.argv.slice(2).filter(a => a !== '--');
 const [command, target = 'dev'] = args;
 const bin = name => join(BACKEND, 'node_modules/.bin', name);
+// test:unit = dist unit tests + DB-free .mjs; excludes real-DB/private-env tests (see backend/CLAUDE.md).
+const EXCLUDED = new Set(['database.test.js']);
+const UNIT_MJS = [
+  'bootstrap-local-settings.test.mjs',
+  'f05-settings.test.mjs',
+  'f17-settings.test.mjs',
+  'f22-db.test.mjs',
+  'f26-service.test.mjs',
+  'f27-query-context.test.mjs'
+];
+const unitTests = () => [
+  ...readdirSync(join(BACKEND, 'dist/tests')).filter(name => name.endsWith('.test.js') && !EXCLUDED.has(name)).sort().map(name => join(BACKEND, 'dist/tests', name)),
+  ...UNIT_MJS.map(name => join(BACKEND, 'tests', name))
+];
 let file, childArgs, env;
 try {
   env = toolEnvironment();
@@ -21,6 +35,7 @@ try {
     case 'test': file = process.execPath; childArgs = ['--test', '--test-concurrency=1', ...(args.slice(1).length
       ? args.slice(1)
       : readdirSync(join(BACKEND, 'dist/tests')).filter(name => name.endsWith('.test.js')).sort().map(name => join(BACKEND, 'dist/tests', name)))]; break;
+    case 'test-unit': file = process.execPath; childArgs = ['--test', '--test-concurrency=1', ...unitTests()]; break;
     case 'start': case 'debug': case 'watch': case 'seed':
       env = toolEnvironment(loadTargetEnv('app', target));
       if (command !== 'seed') {
