@@ -171,3 +171,14 @@ test('F29 cancel reason and body validation', async () => {
   await rejects(harness().service.cancel(request, id, { reason: 'x' }), 'RESERVATION_INPUT_INVALID', 400);
   await rejects(harness().service.cancel({ query: { a: 1 } }, id, { version: 1 }), 'RESERVATION_INPUT_INVALID', 400);
 });
+
+test('F29 error filter exposes the fixed public codes for edit and cancel failures', async () => {
+  const { ErrorFilter } = await import('../dist/src/common/http/error.filter.js');
+  for (const [code, status] of [['RESERVATION_VERSION_CONFLICT', 409], ['RESERVATION_NOT_EDITABLE', 409], ['RESERVATION_CANCEL_REASON_INVALID', 400], ['RESERVATION_NOT_FOUND', 404], ['SPACE_TIME_CONFLICT', 409]]) {
+    let sent;
+    const response = { locals: {}, status(value) { sent = { status: value }; return this; }, json(body) { sent.body = body; return this; }, setHeader() { } };
+    new ErrorFilter().catch(new AuthError(code, status), { switchToHttp: () => ({ getResponse: () => response }) });
+    assert.equal(sent.status, status);
+    assert.equal(sent.body.code ?? sent.body.error?.code, code);
+  }
+});
