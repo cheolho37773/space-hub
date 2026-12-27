@@ -45,7 +45,7 @@ D-91에 따라 PM이 API·DB·화면을 한 파일로 설계했다. 근거 요�
 ### 상세 `GET /api/reservations/:id` (F26)
 
 - FULL `participants`를 `{ kind: 'MEMBER'; name } | { kind: 'GUEST'; name; affiliation: string | null }` 배열로 바꾼다.
-  - 정렬: MEMBER 먼저(기존 id 순), 그다음 GUEST(id 순).
+  - 정렬: MEMBER 먼저(기존 id 순), 그다음 GUEST(이름 → 소속 → id 순. 행 id가 무작위라 안정 순서를 위해 QA 후 변경).
   - 기존 `{ name }`에 키만 더한 하위 호환 확장이다.
 - SUMMARY·404에는 변화가 없다. 비관계자에게는 participants 키가 없다(B1-Q2).
 - 접근 판정(FULL)은 기존 그대로 MEMBER 참석자만 기준으로 한다. GUEST는 권한을 만들지 않는다.

@@ -63,7 +63,7 @@ export class ReservationDetailService {
       if (currentAccess !== access) unavailable();
       const full = access === 'FULL' ? await tx.reservation.findUnique({ where: { id }, select: {
         description: true,
-        participants: { orderBy: { id: 'asc' }, select: { kind: true, displayName: true, affiliation: true, member: { select: MEMBER_DISPLAY } } }
+        participants: { orderBy: { id: 'asc' }, select: { id: true, kind: true, displayName: true, affiliation: true, member: { select: MEMBER_DISPLAY } } }
       } }) : null;
       if (access === 'FULL' && !full) unavailable();
       await this.gate.actor(tx, request, initial, false, false);

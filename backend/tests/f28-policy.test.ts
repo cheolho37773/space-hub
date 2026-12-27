@@ -47,14 +47,18 @@ test('F28 fingerprint: unchanged when absent, order-insensitive, duplicates kept
 
 test('F28 FULL participants order MEMBER then GUEST; access ignores GUEST', () => {
   const rows = [
-    { kind: 'GUEST', displayName: 'G1', affiliation: null, member: null },
+    { id: '3', kind: 'GUEST', displayName: 'G1', affiliation: null, member: null },
+    { id: '1', kind: 'GUEST', displayName: 'G1', affiliation: 'B', member: null },
+    { id: '0', kind: 'GUEST', displayName: 'G1', affiliation: 'A', member: null },
+    { id: '2', kind: 'GUEST', displayName: 'G1', affiliation: null, member: null },
     { kind: 'MEMBER', displayName: null, affiliation: null, member: { name: 'M1', status: 'ACTIVE' } },
-    { kind: 'GUEST', displayName: 'G2', affiliation: 'S', member: null },
+    { id: '4', kind: 'GUEST', displayName: 'G0', affiliation: 'S', member: null },
     { kind: 'MEMBER', displayName: null, affiliation: null, member: { name: 'M2', status: 'DELETED' } }
   ];
   assert.deepEqual(fullParticipants(rows), [
     { kind: 'MEMBER', name: 'M1' }, { kind: 'MEMBER', name: '표시할 수 없는 회원' },
-    { kind: 'GUEST', name: 'G1', affiliation: null }, { kind: 'GUEST', name: 'G2', affiliation: 'S' }
+    { kind: 'GUEST', name: 'G0', affiliation: 'S' }, { kind: 'GUEST', name: 'G1', affiliation: null },
+    { kind: 'GUEST', name: 'G1', affiliation: null }, { kind: 'GUEST', name: 'G1', affiliation: 'A' }, { kind: 'GUEST', name: 'G1', affiliation: 'B' }
   ]);
   const base = { organizerId: 'o', visibility: 'PRIVATE', spaceType: 'MEETING_ROOM' };
   assert.equal(reservationAccess('u', { ...base, participants: [{ memberId: null, kind: 'GUEST' }] }), 'NONE');

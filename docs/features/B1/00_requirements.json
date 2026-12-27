@@ -55,7 +55,7 @@
         "마이그레이션 status·deploy dev 1회",
         "CHECK 위반 INSERT 거절 확인(합성 데이터, 롤백)"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "B1-02",
@@ -72,7 +72,7 @@
         "같은 키 다른 명단 409",
         "User 행 수 불변"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "B1-03",
@@ -85,7 +85,7 @@
         "관계자 FULL에 kind 구분",
         "비관계자 SUMMARY에 직접 입력 이름 없음"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "B1-04",
@@ -100,7 +100,7 @@
         "동명 경고",
         "제출 payload 형식"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "B1-05",
@@ -117,7 +117,7 @@
         "qa 통합 테스트",
         "브라우저 1회"
       ],
-      "passes": false
+      "passes": true
     }
   ]
 }

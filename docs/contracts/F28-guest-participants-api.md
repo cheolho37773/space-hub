@@ -1,4 +1,4 @@
-# F28 직접 입력 참석자 API 계약 v1.0
+# F28 직접 입력 참석자 API 계약 v1.1
 
 2026-12-27 · 승인 [B1 설계](../features/B1/01_design.md) · 이슈 #103 · [F27 계약](F27-member-participants-api.md) 확장.
 
@@ -23,7 +23,7 @@
 ## 상세 `GET /api/reservations/:id`
 
 - FULL `participants`는 `({ kind: 'MEMBER'; name: string } | { kind: 'GUEST'; name: string; affiliation: string | null })[]`다.
-  - 정렬은 MEMBER 먼저(행 id 순), 그다음 GUEST(행 id 순)다.
+  - 정렬은 MEMBER 먼저(행 id 순), 그다음 GUEST(`name` → `affiliation`(null 먼저) → 행 id 순)다. v1.1(2026-12-27 QA 관찰: 행 id가 무작위 UUID라 GUEST 표시 순서가 불안정).
 - SUMMARY·404는 변경 없다. SUMMARY에는 `participants` 키가 없다.
 - FULL 접근 판정은 기존 그대로 MEMBER 참석자만 기준이다. GUEST는 권한을 만들지 않는다.
 
