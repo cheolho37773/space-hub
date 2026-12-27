@@ -9,6 +9,7 @@ const AUTH_ERRORS: Record<string, [number, string]> = {
   RESERVATION_VERSION_CONFLICT: [409, 'Reservation version conflict'],
   RESERVATION_NOT_EDITABLE: [409, 'Reservation not editable'],
   RESERVATION_CANCEL_REASON_INVALID: [400, 'Reservation cancel reason invalid'],
+  MY_RESERVATIONS_INPUT_INVALID: [400, 'My reservations input invalid'],
   RESERVATION_INPUT_INVALID: [400, 'Reservation input invalid'],
   RESERVATION_TITLE_INVALID: [400, 'Reservation input invalid'],
   RESERVATION_DESCRIPTION_INVALID: [400, 'Reservation input invalid'],

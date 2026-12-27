@@ -20,7 +20,7 @@ import { trackFixtureThrottleKeys } from './f27-raw-query-tracker.mjs';
 const UUID = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
 const ORIGIN = 'http://127.0.0.1:43122';
 
-export async function createOperatingFixture({ floorExceptions = false, discovery = false, timetable = false, reservations = false, reservationDetails = false, reservationEdit = false, participantSearch = false, port = 43121 } = {}) {
+export async function createOperatingFixture({ floorExceptions = false, discovery = false, timetable = false, reservations = false, reservationDetails = false, reservationEdit = false, myReservations = false, participantSearch = false, port = 43121 } = {}) {
   const client = await openF22Database();
   const namespace = 'f22-' + randomUUID();
   const directory = join(BACKEND, '.cache/F22', namespace);
@@ -117,6 +117,8 @@ export async function createOperatingFixture({ floorExceptions = false, discover
 
   function allowed(path, method) {
     if (preparing && method === 'POST' && path === '/api/admin/buildings') return true;
+    // Own-reservation list is scoped by the synthetic session user, so only fixture-created reservations appear.
+    if (myReservations && method === 'GET' && path === '/api/me/reservations') return true;
     if (participantSearch && method === 'POST' && path === '/api/reservation-participants/search') return true;
     const parts = path.split('/').filter(Boolean);
     if (reservations && parts[0] === 'api' && parts[1] === 'spaces' && owned.spaceIds.includes(parts[2])

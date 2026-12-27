@@ -1,5 +1,6 @@
 import { ReservationDetailPage } from '../features/buildings/ReservationDetail.tsx';
 import { TimetablePage } from '../features/buildings/TimetablePage.tsx';
+import { MyReservationsPage } from '../features/buildings/MyReservationsPage.tsx';
 import { DiscoveryPage } from '../features/buildings/DiscoveryPage.tsx';
 import { ThemeSwitch } from './ThemeSwitch.tsx';
 import { AccountControls } from '../features/navigation/AccountControls.tsx';
@@ -37,6 +38,7 @@ function Shell() {
   useEffect(
     () => {
       const name = matchPath('/reservations/:reservationId', pathname) ? '예약 상세'
+        : pathname === '/my-reservations' ? '내 예약'
         : pathname === '/buildings' ? '건물 안내'
         : pathname === '/admin/buildings' ? '건물 관리'
         : pathname === '/account' ? '내 계정'
@@ -175,6 +177,7 @@ function Shell() {
               <span>홈</span>
             </NavLink>
             {canReadBuildings(auth) && <NavLink to="/timetable"><Icon name="activity" /><span>시간표</span></NavLink>}
+            {canReadBuildings(auth) && <NavLink to="/my-reservations"><Icon name="user" /><span>내 예약</span></NavLink>}
             {canReadBuildings(auth) && <NavLink to="/spaces"><Icon name="spaces" /><span>공간 찾기</span></NavLink>}
             {canReadBuildings(auth) && <NavLink to="/buildings">
               <Icon name="spaces" />
@@ -380,6 +383,7 @@ export function App() {
             <Routes>
               <Route element={<Shell />}>
                 <Route path="reservations/:reservationId" element={<ReservationDetailPage />} />
+                <Route path="my-reservations" element={<MyReservationsPage />} />
                 <Route path="timetable" element={<TimetablePage />} />
                 <Route path="spaces" element={<DiscoveryPage />} />
                 <Route path="buildings" element={<BuildingsPage key="public-buildings" />} />

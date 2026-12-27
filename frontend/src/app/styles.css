@@ -2231,3 +2231,16 @@ button.timetable-event:hover, button.timetable-event:focus-visible { z-index: 3;
 .participant-guest button { min-height: 44px; }
 .participant-guest input { min-height: 44px; }
 .participant-guest__actions, .participant-guest__confirm { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+
+.my-reservations-page { max-width: 880px; }
+.my-reservations__tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 12px; }
+.my-reservations__tabs .button { min-height: 44px; }
+.my-reservations__list { display: grid; gap: 12px; margin: 16px 0; padding: 0; list-style: none; }
+.my-reservation__link { display: grid; gap: 6px; min-height: 44px; padding: 16px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--surface); color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
+.my-reservation__link:hover { border-color: var(--text-secondary); }
+.my-reservation__link:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.my-reservation__time, .my-reservation__place { color: var(--text-secondary); }
+.my-reservation__title { font-size: 18px; font-weight: 600; }
+.my-reservation__badges { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 480px) { .my-reservation__link { padding: 12px; } .my-reservation__title { font-size: 16px; } }
