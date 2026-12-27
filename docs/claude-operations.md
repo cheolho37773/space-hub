@@ -22,6 +22,10 @@
 
 규모별 소집: S(UI만) 설계 팀 없음 / M(API+UI) api·ui / L(스키마) api·ui·db. 구현 단계는 backend·frontend·verifier, QA는 test-suite.
 
+## 경량 진행 (D-90·D-91, 2026-12-27)
+
+남은 범위는 B1~B8 묶음([체크리스트](11-implementation-checklist.md)). 설계 팀은 L 규모만, 기능별 QA는 통합 테스트+브라우저 1회, Codex는 B1·B2·B4~B7만 1회, 수동 확인·README는 B4·B6·B8 끝. 근거: [결정 기록](08-decisions-and-open-questions.md#d-90d-91-범위-축소와-절차-경량화-2026-12-27).
+
 ## 토큰 효율 원칙 (Codex 분석 근거)
 
 Codex는 오케스트레이터 세션 하나를 6일간 유지해 호출당 맥락이 약 20만 토큰이었고, 1,790회 호출 중 약 19%가 대기·상태 확인이었다(전체 사용량의 66%가 그 세션). 그래서 다음을 지킨다.

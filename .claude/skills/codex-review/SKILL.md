@@ -7,6 +7,8 @@ disable-model-invocation: true
 
 # Codex 최종 검수: $ARGUMENTS
 
+대상(D-91): 묶음 B1·B2·B4·B5·B6·B7만. B3·B8·문서 작업은 생략한다.
+
 ## 1. 준비 (PM)
 - 모든 변경이 커밋됐는지 `git status`, 범위 `git diff --stat origin/dev...HEAD` 확인.
 - `.cache/reviews/<ID>/prompt.md`를 [review-prompt.md](review-prompt.md)에서 만든다: `{{FEATURE}}`, `{{BASE}}`(r1: `origin/dev`, r2: r1 시점 커밋), `{{AC}}`, `{{FOCUS}}`(기능별 추가 위험) 치환.
@@ -27,7 +29,7 @@ codex exec -s read-only --ephemeral -m gpt-6.1-sol -c model_reasoning_effort=hig
 - 기각은 코드·테스트·계약 근거 필수. 질문은 사용자에게 한 번에 묻는다.
 - 수용한 P0·P1과 합리적인 P2를 해당 구현 에이전트(backend-impl/frontend-impl)에 `파일:줄`로 맡긴다. 영향 범위만 재테스트(누적 3회 한도 포함, `attempts.json` 기록).
 
-## 4. 2라운드 (필요 시 1회만)
+## 4. 2라운드 (P0·P1이 있을 때만 1회)
 - 수정 커밋만 대상(`{{BASE}}` = r1 시점 HEAD). 2라운드 후에도 P0·P1이 남으면 push하지 않고 사용자에게 보고.
 
 ## 5. 기록
