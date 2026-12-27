@@ -1,0 +1,61 @@
+# space-hub minimal CI (PLAN-048 D9-c)
+# Required check for PRs into dev/main: dependency install from lockfiles, typecheck, build.
+# Unit tests are not run yet: dev d8fdfd5 has pre-existing failures (backend 12, frontend 2)
+# and some backend tests need the local DB/env files. Add them after the follow-up fix.
+# No secrets are used. No automatic retries.
+
+name: ci
+
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: verify (${{ matrix.role }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        role: [backend, frontend]
+    defaults:
+      run:
+        working-directory: ${{ matrix.role }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: ${{ matrix.role }}/package.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.2
+
+      - name: Install (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Prisma engines and client
+        if: matrix.role == 'backend'
+        env:
+          # Placeholder only: generate does not connect to a database.
+          MIGRATION_DATABASE_URL: postgresql://ci:ci@127.0.0.1:5432/ci
+        run: |
+          pnpm --config.ignore-scripts=false rebuild @prisma/engines
+          node_modules/.bin/prisma generate
+
+      - name: Typecheck
+        run: pnpm run typecheck
+
+      - name: Build
+        run: pnpm run build

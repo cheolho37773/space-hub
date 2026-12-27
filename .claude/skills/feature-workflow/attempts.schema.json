@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "space-hub retry ledger (attempts.json) — PM only",
+  "type": "object",
+  "required": ["feature", "limit", "problems"],
+  "properties": {
+    "feature": { "type": "string" },
+    "limit": { "const": 3 },
+    "problems": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["problem_id", "scope", "attempts"],
+        "properties": {
+          "problem_id": { "type": "string" },
+          "scope": { "type": "string" },
+          "extra_approved": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["count", "user_quote", "at"],
+              "properties": {
+                "count": { "type": "integer", "minimum": 1 },
+                "user_quote": { "type": "string" },
+                "at": { "type": "string" }
+              }
+            }
+          },
+          "attempts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["attempt", "phase", "result", "at"],
+              "properties": {
+                "attempt": { "type": "integer", "minimum": 1 },
+                "phase": { "enum": ["impl-test", "boundary-fix", "qa", "codex-followup"] },
+                "result": { "enum": ["PASS", "FAIL", "ENV_FAIL"] },
+                "cause": { "type": "string" },
+                "fix_basis": { "type": "string" },
+                "evidence": { "type": "string" },
+                "at": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

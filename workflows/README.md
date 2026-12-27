@@ -1,5 +1,8 @@
 # Workflow 업무 매뉴얼
 
+> **2026-12-27 [PLAN-048](../docs/plans/PLAN-048-OPS02-claude-code-setup.md)로 대체됨.** 개발은 Claude Code로 진행한다. 현재 규칙은 [CLAUDE.md](../CLAUDE.md), 구성은 [Claude 운영 요약](../docs/claude-operations.md)을 따른다. 이 문서는 Codex 시기 기록으로 보존한다.
+
+
 Workflow는 특정 업무를 어떻게 수행할지 설명하는 쉬운 말의 지시서다. Agent는 목적·입력·승인·실패 조건을 확인하고 실제 Tool을 사용해 수행한다. 기존 [AGENTS.md](../AGENTS.md)의 구현 사전 승인·역할별 쓰기 경계·QA 3회 상한이 항상 적용된다.
 
 ## 업무별 선택
