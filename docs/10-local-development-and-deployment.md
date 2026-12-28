@@ -1,5 +1,7 @@
 # 10. 로컬 개발 및 개발계 Docker 배포
 
+**2026-12-28 변경(D-94):** 개발계 배포는 하지 않고 운영계로 바로 전환한다. 아래의 개발계 Docker 설명은 과거 기준이며, 운영 구성은 [B7](features/B7/01_design.md)을 따른다. 로컬 실행 방식은 바뀌지 않는다.
+
 2026-12-01 사용자 변경: 로컬 팀 작업은 기존 Docker 개발 DB `127.0.0.1:15432 / space_hub_dev` 하나를 공용으로 사용한다. 에이전트/역할/worktree/QA별 DB·컨테이너·스키마를 추가 생성하지 않는다. 아래 과거 dev/test 분리 설명·15433 실행 경로는 이전 이력이며 현재 로컬 작업에 자동 적용하지 않는다. 기존 QA 데이터·볼륨은 삭제하지 않고 QA 컨테이너는 중지한다. 공용 DB 변경은 backend와 오케스트레이터가 직렬 조율하며 초기화성 테스트는 금지한다. 기존 test 전용 도구의 설정 변경은 별도 상세 계획 대상이다. 개발계·운영계는 이 로컬 공용화와 구분한다. [공통 정책](../CLAUDE.md#공용-로컬-db-12700115432space_hub_dev) (원문: [보관본](archive/codex-AGENTS-2026-12.md#로컬-db-공용-사용--2026-12-01-사용자-변경))
 
 DEV04 현재 포트(2026-12-01): [PLAN-031 v1.0](plans/PLAN-031-DEV04-local-web-api-ports.md) 승인으로 로컬 개발 API는 `http://127.0.0.1:43121`, 웹·로컬 preview는 `http://127.0.0.1:43122`로 변경한다. 프록시·허용 Origin·Google callback도 함께 맞춘다. DB15432·debug9229·QA API3001/웹5174는 유지하며 별도 QA DB를 만들지 않는다. 구현/검증 결과는 계획의 완료 기록을 따르고 실제 IntelliJ 사용자 확인은 별도다. 기존 실행을 중지 후 backend `start:dev` → frontend `dev` 순으로 재실행하고, IDE의 Browser URL이 있으면43122로 변경한다. [백엔드 안내](../backend/docs/dev04-local-ports.md) · [프론트엔드 안내](../frontend/docs/local-development.md).
