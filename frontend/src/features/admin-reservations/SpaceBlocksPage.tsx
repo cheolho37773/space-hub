@@ -312,7 +312,7 @@ export function SpaceBlocksPage() {
         <label className="field"><span>차단 사유 · 필수</span>
           <textarea value={input.reason} maxLength={reasonLimit} required onChange={event => change({ reason: event.target.value })} aria-describedby="block-reason-help" />
         </label>
-        <p id="block-reason-help" className="auth-help">{[...input.reason].length}/{reasonLimit}자 · 겹치는 예약을 취소하면 이 사유가 예약자와 참석 회원에게 표시됩니다. 일반 회원 시간표에는 "점검·공사"만 보입니다.</p>
+        <p id="block-reason-help" className="auth-help">{[...input.reason].length}/{reasonLimit}자 · 겹치는 예약을 취소하면 이 사유가 예약자와 참석 회원에게 표시됩니다. 일반 회원의 공간 예약 화면에는 "점검·공사"만 보입니다.</p>
         {touched && problem && <p role="alert" className="field-error">{problem}</p>}
         <Button type="submit" disabled={busy || !fresh || !active}>{busy ? '확인 중…' : '미리보기'}</Button>
       </form>

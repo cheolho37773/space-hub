@@ -180,7 +180,7 @@ function Shell() {
               <Icon name="home" />
               <span>홈</span>
             </NavLink>
-            {canReadBuildings(auth) && <NavLink to="/timetable"><Icon name="calendar" /><span>시간표</span></NavLink>}
+            {canReadBuildings(auth) && <NavLink to="/timetable"><Icon name="calendar" /><span>공간 예약</span></NavLink>}
             {canReadBuildings(auth) && <NavLink to="/my-reservations"><Icon name="bookmark" /><span>내 예약</span></NavLink>}
             {canReadBuildings(auth) && <NavLink to="/spaces"><Icon name="search" /><span>공간 찾기</span></NavLink>}
             {canReadBuildings(auth) && <NavLink to="/buildings">
@@ -269,8 +269,8 @@ function Home() {
       ? [
           {
             to: '/timetable',
-            title: '시간표',
-            description: '건물의 공간별 점유를 보고 빈 30분 칸에서 바로 예약하세요.',
+            title: '공간 예약',
+            description: '건물과 날짜를 고르고 빈 30분 칸을 눌러 바로 예약하세요.',
             icon: 'calendar',
           },
           {

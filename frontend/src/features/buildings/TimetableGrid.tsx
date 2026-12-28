@@ -35,11 +35,11 @@ export function TimetableGrid({ page, queryKey, scrollNode, scrollMemory, onSpac
   const row = page.items.find(row => row.space.id === mobileSpace) ?? page.items[0];
   function open(event: MouseEvent<HTMLButtonElement>, space: DiscoverySpace) { slotHint.dismiss(); onSpace(space, event.currentTarget); }
   return <>
-    <div className="timetable-legend" aria-label="시간표 범례"><span className="legend-open">미점유</span><span className="legend-reserved">예약됨</span><span className="legend-blocked">점검·공사</span><span className="legend-outside">운영 시간 외</span></div>
-    <p className="auth-help">미래의 빈 30분 칸을 선택해 예약하세요.</p>
-    <div className="timetable-desktop timetable-scroll" ref={scroll} onScroll={event => remember(event.currentTarget)} onPointerLeave={slotHint.dismiss} onKeyDown={event => { if (event.key === 'Escape') slotHint.dismiss(); }} role="region" aria-label="공간별 일간 시간표" tabIndex={0}>
+    <div className="timetable-legend" aria-label="예약 현황 범례"><span className="legend-open">예약 가능</span><span className="legend-reserved">예약됨</span><span className="legend-blocked">점검·공사</span><span className="legend-outside">운영 시간 외</span></div>
+    <p className="auth-help">빈 30분 칸을 누르면 예약 창이 열립니다.</p>
+    <div className="timetable-desktop timetable-scroll" ref={scroll} onScroll={event => remember(event.currentTarget)} onPointerLeave={slotHint.dismiss} onKeyDown={event => { if (event.key === 'Escape') slotHint.dismiss(); }} role="region" aria-label="공간별 예약 현황" tabIndex={0}>
       <table className="timetable-table" style={{ minWidth: 64 + page.items.length * 220 }}>
-        <caption className="sr-only">{page.date} 공간별 운영 및 점유 시간표</caption>
+        <caption className="sr-only">{page.date} 공간별 예약 현황</caption>
         <thead><tr><th className="timetable-axis-heading" scope="col">시간</th>{page.items.map((row, index) => <th key={row.space.id} scope="col" style={{ '--room-color': `var(--timetable-room-${index % 3})` } as CSSProperties}>
           <button type="button" className="timetable-room" aria-haspopup="dialog" onClick={event => open(event, row.space)}><strong>{row.space.floorName} · {row.space.name}</strong><span>{spaceTypes[row.space.type]} · {row.space.capacity}명</span></button>
         </th>)}</tr></thead>
@@ -81,8 +81,8 @@ export function TimetableGrid({ page, queryKey, scrollNode, scrollMemory, onSpac
       {row && <article className="auth-card timetable-mobile-card"><button type="button" className="button button--secondary" aria-haspopup="dialog" onClick={event => open(event, row.space)}>{row.space.name} 상세 보기</button>
         <h3>예약·점검·공사</h3>{row.busyIntervals.length ? <ul>{row.busyIntervals.map((range, i) => <li key={i}>{range.reservationId && onReservation && (range.detailAccess === 'FULL' || range.detailAccess === 'SUMMARY')
           ? <button type="button" className="button button--secondary timetable-mobile-detail" aria-haspopup="dialog" onClick={event => { slotHint.dismiss(); onReservation(range.reservationId!, event.currentTarget); }}>{kindNames[range.kind]} · {intervalLabel(range, page.date)} · 상세 보기</button>
-          : <>{kindNames[range.kind]} · {intervalLabel(range, page.date)}</>}</li>)}</ul> : <p>등록된 점유가 없습니다.</p>}
-        <h3>미점유 구간</h3>{row.unoccupiedIntervals.length ? <ul>{row.unoccupiedIntervals.map((range, i) => <li key={i}>{intervalLabel(range, page.date)}</li>)}</ul> : <p>운영 시간 내 미점유 구간이 없습니다.</p>}
+          : <>{kindNames[range.kind]} · {intervalLabel(range, page.date)}</>}</li>)}</ul> : <p>등록된 예약이 없습니다.</p>}
+        <h3>예약 가능 시간</h3>{row.unoccupiedIntervals.length ? <ul>{row.unoccupiedIntervals.map((range, i) => <li key={i}>{intervalLabel(range, page.date)}</li>)}</ul> : <p>운영 시간 내 예약 가능한 시간이 없습니다.</p>}
         {onReserve && <div className="timetable-mobile-reserve"><h3>이 시간 예약</h3>{freeSlots(row, page.date, clock).map(minute => <button key={minute} type="button" className="button button--secondary" aria-haspopup="dialog" onClick={event => { if (freeSlots(row, page.date, Date.now()).includes(minute)) onReserve(row.space, minute, event.currentTarget); }}>{minuteLabel(minute)} 이 시간 예약</button>)}</div>}
         <h3>운영 시간 외</h3><ul>{outsideRanges(row.operatingIntervals, page.date).map((range, i) => <li key={i}>{intervalLabel(range, page.date)}</li>)}</ul>
       </article>}
