@@ -1,6 +1,6 @@
 export type IconName = 'home' | 'users' | 'shield' | 'login' | 'logout' | 'arrow'
   | 'sun' | 'moon' | 'menu' | 'close' | 'activity' | 'review' | 'user' | 'check' | 'spaces' | 'database'
-  | 'calendar' | 'bookmark' | 'search' | 'map' | 'list' | 'wrench' | 'key';
+  | 'calendar' | 'bookmark' | 'search' | 'map' | 'list' | 'wrench' | 'key' | 'bell';
 
 const paths: Record<IconName, string> = {
   sun: 'M12 3v1M12 20v1M3 12h1M20 12h1M5.6 5.6l.7.7M17.7 17.7l.7.7M5.6 18.4l.7-.7M17.7 6.3l.7-.7M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z',
@@ -25,6 +25,7 @@ const paths: Record<IconName, string> = {
   map: 'M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5L9 4ZM9 4v13.5M15 6.5V20',
   list: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',
   wrench: 'M14.5 6.5a4 4 0 0 0 5.2 5.2l-8.9 8.9a2.1 2.1 0 0 1-3-3l8.9-8.9a4 4 0 0 1 5.2-5.2l-2.6 2.6.4 2.6 2.6.4',
+  bell: 'M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9ZM10 20a2 2 0 0 0 4 0',
   key: 'M14.5 13a4.5 4.5 0 1 0-4-2.5L3 18v3h3v-2h2v-2h2l1.5-1.5a4.5 4.5 0 0 0 3 0ZM16.5 7.5h.01',
 };
 

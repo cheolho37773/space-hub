@@ -25,6 +25,13 @@ import { GoogleAuthController } from './modules/auth/google.controller.js';
 import { GoogleAuthService } from './modules/auth/google.service.js';
 import { GoogleOidcProvider, GOOGLE_CONFIG, type GoogleConfig } from './modules/auth/google-provider.js';
 import { loadGoogleSettings } from '../scripts/google-settings.mjs';
+import { loadSlackSettings } from '../scripts/slack-settings.mjs';
+import { SLACK_CLIENT, SLACK_CONFIG, type SlackConfig } from './modules/slack/slack-config.js';
+import { HttpSlackClient } from './modules/slack/slack-client.js';
+import { SlackWorkspaceService } from './modules/slack/slack-workspace.service.js';
+import { NotificationSettingsService } from './modules/slack/notification-settings.service.js';
+import { SlackLinkService } from './modules/slack/slack-link.service.js';
+import { AccountSlackController, AdminNotificationSettingsController, AdminSlackController } from './modules/slack/slack.controller.js';
 import { Module, type DynamicModule } from '@nestjs/common';
 import { APP_CONFIG, type RuntimeConfig } from './common/config/runtime.js';
 import { PrismaService } from './common/prisma/prisma.service.js';
@@ -59,10 +66,13 @@ import { PasswordResetThrottleService } from './modules/auth/password-reset-thro
 
 @Module({})
 export class AppModule {
-  static register(config: RuntimeConfig, authConfig: AuthConfig = loadAuthSettings(config.target) as AuthConfig, mfaConfig: MfaConfig = loadMfaSettings(config.target) as MfaConfig, googleConfig: GoogleConfig = loadGoogleSettings(config.target) as GoogleConfig, photoConfig: PhotoConfig = DISABLED_PHOTOS): DynamicModule {
+  static register(config: RuntimeConfig, authConfig: AuthConfig = loadAuthSettings(config.target) as AuthConfig, mfaConfig: MfaConfig = loadMfaSettings(config.target) as MfaConfig, googleConfig: GoogleConfig = loadGoogleSettings(config.target) as GoogleConfig, photoConfig: PhotoConfig = DISABLED_PHOTOS, slackConfig: SlackConfig = loadSlackSettings(config.target) as SlackConfig): DynamicModule {
     return {
       module: AppModule,
       controllers: [
+        AdminSlackController,
+        AdminNotificationSettingsController,
+        AccountSlackController,
         ReservationController,
         ReservationEditController,
         AdminReservationController,
@@ -97,6 +107,11 @@ export class AppModule {
         AdminPasswordResetController
       ],
       providers: [
+        { provide: SLACK_CONFIG, useValue: slackConfig },
+        { provide: SLACK_CLIENT, useFactory: (cfg: SlackConfig) => new HttpSlackClient(cfg), inject: [SLACK_CONFIG] },
+        SlackWorkspaceService,
+        NotificationSettingsService,
+        SlackLinkService,
         ReservationService,
         ReservationEditService,
         AdminReservationService,

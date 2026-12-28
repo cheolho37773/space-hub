@@ -6,6 +6,7 @@ import { profileError } from '../membership/review.ts';
 import { Button, LinkButton } from '../../shared/ui/Button.tsx';
 import { Feedback, StatusBadge } from '../../shared/ui/Feedback.tsx';
 import { Input } from '../../shared/ui/Input.tsx';
+import { SlackAccountSection } from '../slack/SlackAccountSection.tsx';
 import { AccountController, canViewAccount, canWriteAccount } from './account.ts';
 import type { AccountProfile, AccountSession, RevokeTarget } from './account.ts';
 
@@ -176,6 +177,10 @@ export function AccountPage() {
           </LinkButton>
           <LinkButton to="/privacy">개인정보 안내</LinkButton>
         </div>
+        {auth?.user?.status === 'PENDING' && <>
+          <h2>Slack 알림</h2>
+          <p>승인 후 연결할 수 있습니다.</p>
+        </>}
       </section>
       : <>
         {auth?.user?.role === 'SUPER_ADMIN' && !canWriteAccount(auth) && <Feedback
@@ -232,6 +237,7 @@ export function AccountPage() {
             {auth?.mfa.required && <LinkButton to="/security/mfa">계정 보안·추가 인증</LinkButton>}
           </section>
         </div>
+        <SlackAccountSection />
         {view.uncertain && <Feedback
           tone="warning"
           title="변경 결과를 먼저 확인해 주세요"

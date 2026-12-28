@@ -13,6 +13,7 @@ import { ForgotPasswordPage, PasswordChangePage } from '../features/password/Pas
 import { PasswordResetRequestsPage } from '../features/password/ResetPages.tsx';
 import { MembersPage } from '../features/member-admin/MembersPage.tsx';
 import { AdminReservationsPage } from '../features/admin-reservations/AdminReservationsPage.tsx';
+import { SlackAdminPage } from '../features/slack/SlackAdminPage.tsx';
 import { SpaceBlocksPage } from '../features/admin-reservations/SpaceBlocksPage.tsx';
 import { AdminMembershipPage } from '../features/membership/ReviewPages.tsx';
 import { useEffect, useRef, useState } from 'react';
@@ -45,6 +46,7 @@ function Shell() {
         : pathname === '/admin/buildings' ? '건물 관리'
         : pathname === '/admin/reservations' ? '예약 관리'
         : pathname === '/admin/space-blocks' ? '점검·공사 차단'
+        : pathname === '/admin/slack' ? 'Slack 알림 설정'
         : pathname === '/account' ? '내 계정'
         : pathname === '/privacy' ? '개인정보 안내'
         : pathname.startsWith('/security/login-methods') ? '로그인 수단 관리'
@@ -414,6 +416,7 @@ export function App() {
                 <Route path="admin/buildings" element={<BuildingsPage key="admin-buildings" admin />} />
                 <Route path="admin/reservations" element={<AdminReservationsPage />} />
                 <Route path="admin/space-blocks" element={<SpaceBlocksPage />} />
+                <Route path="admin/slack" element={<SlackAdminPage />} />
                 <Route path="account" element={<AccountPage />} />
                 <Route path="privacy" element={<PrivacyPage />} />
                 <Route path="security/login-methods" element={<LoginMethodsPage />} />

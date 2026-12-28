@@ -443,7 +443,15 @@ export const ModelName = {
   ReservationChange: 'ReservationChange',
   OutboxEvent: 'OutboxEvent',
   SpaceOccupancy: 'SpaceOccupancy',
-  ReservationRequest: 'ReservationRequest'
+  ReservationRequest: 'ReservationRequest',
+  SlackWorkspaceState: 'SlackWorkspaceState',
+  SlackMemberLink: 'SlackMemberLink',
+  SlackLinkChallenge: 'SlackLinkChallenge',
+  NotificationSettings: 'NotificationSettings',
+  NotificationEventRule: 'NotificationEventRule',
+  BuildingSlackChannel: 'BuildingSlackChannel',
+  NotificationSettingEvent: 'NotificationSettingEvent',
+  MemberNotificationPref: 'MemberNotificationPref'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -459,7 +467,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "foundationProbe" | "user" | "passwordCredential" | "memberSecurityEvent" | "bootstrapState" | "session" | "authThrottle" | "mfaFactor" | "mfaEnrollment" | "mfaRecoveryCode" | "offlineMfaRecoveryRequest" | "mfaSecurityEvent" | "membershipReview" | "membershipReviewEvent" | "memberStatusEvent" | "memberRoleEvent" | "passwordResetRequest" | "passwordResetEvent" | "providerIdentity" | "authBrowserContext" | "googleAuthFlow" | "googleSignupProof" | "loginMethodOperation" | "loginMethodFlow" | "loginMethodEvent" | "accountEvent" | "building" | "buildingEvent" | "floor" | "floorEvent" | "space" | "operatingPolicy" | "operatingWindow" | "operatingClosure" | "operatingPolicyEvent" | "amenity" | "spaceAmenity" | "spaceEvent" | "spacePhoto" | "photoStorageObject" | "reservation" | "spaceBlock" | "reservationParticipant" | "reservationChange" | "outboxEvent" | "spaceOccupancy" | "reservationRequest"
+    modelProps: "foundationProbe" | "user" | "passwordCredential" | "memberSecurityEvent" | "bootstrapState" | "session" | "authThrottle" | "mfaFactor" | "mfaEnrollment" | "mfaRecoveryCode" | "offlineMfaRecoveryRequest" | "mfaSecurityEvent" | "membershipReview" | "membershipReviewEvent" | "memberStatusEvent" | "memberRoleEvent" | "passwordResetRequest" | "passwordResetEvent" | "providerIdentity" | "authBrowserContext" | "googleAuthFlow" | "googleSignupProof" | "loginMethodOperation" | "loginMethodFlow" | "loginMethodEvent" | "accountEvent" | "building" | "buildingEvent" | "floor" | "floorEvent" | "space" | "operatingPolicy" | "operatingWindow" | "operatingClosure" | "operatingPolicyEvent" | "amenity" | "spaceAmenity" | "spaceEvent" | "spacePhoto" | "photoStorageObject" | "reservation" | "spaceBlock" | "reservationParticipant" | "reservationChange" | "outboxEvent" | "spaceOccupancy" | "reservationRequest" | "slackWorkspaceState" | "slackMemberLink" | "slackLinkChallenge" | "notificationSettings" | "notificationEventRule" | "buildingSlackChannel" | "notificationSettingEvent" | "memberNotificationPref"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3941,6 +3949,598 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    SlackWorkspaceState: {
+      payload: Prisma.$SlackWorkspaceStatePayload<ExtArgs>
+      fields: Prisma.SlackWorkspaceStateFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SlackWorkspaceStateFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlackWorkspaceStatePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SlackWorkspaceStateFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlackWorkspaceStatePayload>
+        }
+        findFirst: {
+          args: Prisma.SlackWorkspaceStateFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlackWorkspaceStatePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SlackWorkspaceStateFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlackWorkspaceStatePayload>
+        }
+        findMany: {
+          args: Prisma.SlackWorkspaceStateFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlackWorkspaceStatePayload>[]
+        }
+        create: {
+          args: Prisma.SlackWorkspaceStateCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlackWorkspaceStatePayload>
+        }
+        createMany: {
+          args: Prisma.SlackWorkspaceStateCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SlackWorkspaceStateCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlackWorkspaceStatePayload>[]
+        }
+        delete: {
+          args: Prisma.SlackWorkspaceStateDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlackWorkspaceStatePayload>
+        }
+        update: {
+          args: Prisma.SlackWorkspaceStateUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlackWorkspaceStatePayload>
+        }
+        deleteMany: {
+          args: Prisma.SlackWorkspaceStateDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SlackWorkspaceStateUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SlackWorkspaceStateUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlackWorkspaceStatePayload>[]
+        }
+        upsert: {
+          args: Prisma.SlackWorkspaceStateUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlackWorkspaceStatePayload>
+        }
+        aggregate: {
+          args: Prisma.SlackWorkspaceStateAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSlackWorkspaceState>
+        }
+        groupBy: {
+          args: Prisma.SlackWorkspaceStateGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SlackWorkspaceStateGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SlackWorkspaceStateCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SlackWorkspaceStateCountAggregateOutputType> | number
+        }
+      }
+    }
+    SlackMemberLink: {
+      payload: Prisma.$SlackMemberLinkPayload<ExtArgs>
+      fields: Prisma.SlackMemberLinkFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SlackMemberLinkFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlackMemberLinkPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SlackMemberLinkFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlackMemberLinkPayload>
+        }
+        findFirst: {
+          args: Prisma.SlackMemberLinkFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlackMemberLinkPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SlackMemberLinkFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlackMemberLinkPayload>
+        }
+        findMany: {
+          args: Prisma.SlackMemberLinkFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlackMemberLinkPayload>[]
+        }
+        create: {
+          args: Prisma.SlackMemberLinkCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlackMemberLinkPayload>
+        }
+        createMany: {
+          args: Prisma.SlackMemberLinkCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SlackMemberLinkCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlackMemberLinkPayload>[]
+        }
+        delete: {
+          args: Prisma.SlackMemberLinkDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlackMemberLinkPayload>
+        }
+        update: {
+          args: Prisma.SlackMemberLinkUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlackMemberLinkPayload>
+        }
+        deleteMany: {
+          args: Prisma.SlackMemberLinkDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SlackMemberLinkUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SlackMemberLinkUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlackMemberLinkPayload>[]
+        }
+        upsert: {
+          args: Prisma.SlackMemberLinkUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlackMemberLinkPayload>
+        }
+        aggregate: {
+          args: Prisma.SlackMemberLinkAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSlackMemberLink>
+        }
+        groupBy: {
+          args: Prisma.SlackMemberLinkGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SlackMemberLinkGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SlackMemberLinkCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SlackMemberLinkCountAggregateOutputType> | number
+        }
+      }
+    }
+    SlackLinkChallenge: {
+      payload: Prisma.$SlackLinkChallengePayload<ExtArgs>
+      fields: Prisma.SlackLinkChallengeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SlackLinkChallengeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlackLinkChallengePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SlackLinkChallengeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlackLinkChallengePayload>
+        }
+        findFirst: {
+          args: Prisma.SlackLinkChallengeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlackLinkChallengePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SlackLinkChallengeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlackLinkChallengePayload>
+        }
+        findMany: {
+          args: Prisma.SlackLinkChallengeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlackLinkChallengePayload>[]
+        }
+        create: {
+          args: Prisma.SlackLinkChallengeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlackLinkChallengePayload>
+        }
+        createMany: {
+          args: Prisma.SlackLinkChallengeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SlackLinkChallengeCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlackLinkChallengePayload>[]
+        }
+        delete: {
+          args: Prisma.SlackLinkChallengeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlackLinkChallengePayload>
+        }
+        update: {
+          args: Prisma.SlackLinkChallengeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlackLinkChallengePayload>
+        }
+        deleteMany: {
+          args: Prisma.SlackLinkChallengeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SlackLinkChallengeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SlackLinkChallengeUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlackLinkChallengePayload>[]
+        }
+        upsert: {
+          args: Prisma.SlackLinkChallengeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlackLinkChallengePayload>
+        }
+        aggregate: {
+          args: Prisma.SlackLinkChallengeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSlackLinkChallenge>
+        }
+        groupBy: {
+          args: Prisma.SlackLinkChallengeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SlackLinkChallengeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SlackLinkChallengeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SlackLinkChallengeCountAggregateOutputType> | number
+        }
+      }
+    }
+    NotificationSettings: {
+      payload: Prisma.$NotificationSettingsPayload<ExtArgs>
+      fields: Prisma.NotificationSettingsFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.NotificationSettingsFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationSettingsPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.NotificationSettingsFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationSettingsPayload>
+        }
+        findFirst: {
+          args: Prisma.NotificationSettingsFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationSettingsPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.NotificationSettingsFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationSettingsPayload>
+        }
+        findMany: {
+          args: Prisma.NotificationSettingsFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationSettingsPayload>[]
+        }
+        create: {
+          args: Prisma.NotificationSettingsCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationSettingsPayload>
+        }
+        createMany: {
+          args: Prisma.NotificationSettingsCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.NotificationSettingsCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationSettingsPayload>[]
+        }
+        delete: {
+          args: Prisma.NotificationSettingsDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationSettingsPayload>
+        }
+        update: {
+          args: Prisma.NotificationSettingsUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationSettingsPayload>
+        }
+        deleteMany: {
+          args: Prisma.NotificationSettingsDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.NotificationSettingsUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.NotificationSettingsUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationSettingsPayload>[]
+        }
+        upsert: {
+          args: Prisma.NotificationSettingsUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationSettingsPayload>
+        }
+        aggregate: {
+          args: Prisma.NotificationSettingsAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateNotificationSettings>
+        }
+        groupBy: {
+          args: Prisma.NotificationSettingsGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NotificationSettingsGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.NotificationSettingsCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NotificationSettingsCountAggregateOutputType> | number
+        }
+      }
+    }
+    NotificationEventRule: {
+      payload: Prisma.$NotificationEventRulePayload<ExtArgs>
+      fields: Prisma.NotificationEventRuleFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.NotificationEventRuleFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationEventRulePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.NotificationEventRuleFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationEventRulePayload>
+        }
+        findFirst: {
+          args: Prisma.NotificationEventRuleFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationEventRulePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.NotificationEventRuleFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationEventRulePayload>
+        }
+        findMany: {
+          args: Prisma.NotificationEventRuleFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationEventRulePayload>[]
+        }
+        create: {
+          args: Prisma.NotificationEventRuleCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationEventRulePayload>
+        }
+        createMany: {
+          args: Prisma.NotificationEventRuleCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.NotificationEventRuleCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationEventRulePayload>[]
+        }
+        delete: {
+          args: Prisma.NotificationEventRuleDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationEventRulePayload>
+        }
+        update: {
+          args: Prisma.NotificationEventRuleUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationEventRulePayload>
+        }
+        deleteMany: {
+          args: Prisma.NotificationEventRuleDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.NotificationEventRuleUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.NotificationEventRuleUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationEventRulePayload>[]
+        }
+        upsert: {
+          args: Prisma.NotificationEventRuleUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationEventRulePayload>
+        }
+        aggregate: {
+          args: Prisma.NotificationEventRuleAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateNotificationEventRule>
+        }
+        groupBy: {
+          args: Prisma.NotificationEventRuleGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NotificationEventRuleGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.NotificationEventRuleCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NotificationEventRuleCountAggregateOutputType> | number
+        }
+      }
+    }
+    BuildingSlackChannel: {
+      payload: Prisma.$BuildingSlackChannelPayload<ExtArgs>
+      fields: Prisma.BuildingSlackChannelFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.BuildingSlackChannelFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BuildingSlackChannelPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.BuildingSlackChannelFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BuildingSlackChannelPayload>
+        }
+        findFirst: {
+          args: Prisma.BuildingSlackChannelFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BuildingSlackChannelPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.BuildingSlackChannelFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BuildingSlackChannelPayload>
+        }
+        findMany: {
+          args: Prisma.BuildingSlackChannelFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BuildingSlackChannelPayload>[]
+        }
+        create: {
+          args: Prisma.BuildingSlackChannelCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BuildingSlackChannelPayload>
+        }
+        createMany: {
+          args: Prisma.BuildingSlackChannelCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.BuildingSlackChannelCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BuildingSlackChannelPayload>[]
+        }
+        delete: {
+          args: Prisma.BuildingSlackChannelDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BuildingSlackChannelPayload>
+        }
+        update: {
+          args: Prisma.BuildingSlackChannelUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BuildingSlackChannelPayload>
+        }
+        deleteMany: {
+          args: Prisma.BuildingSlackChannelDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.BuildingSlackChannelUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.BuildingSlackChannelUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BuildingSlackChannelPayload>[]
+        }
+        upsert: {
+          args: Prisma.BuildingSlackChannelUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BuildingSlackChannelPayload>
+        }
+        aggregate: {
+          args: Prisma.BuildingSlackChannelAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateBuildingSlackChannel>
+        }
+        groupBy: {
+          args: Prisma.BuildingSlackChannelGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BuildingSlackChannelGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.BuildingSlackChannelCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BuildingSlackChannelCountAggregateOutputType> | number
+        }
+      }
+    }
+    NotificationSettingEvent: {
+      payload: Prisma.$NotificationSettingEventPayload<ExtArgs>
+      fields: Prisma.NotificationSettingEventFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.NotificationSettingEventFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationSettingEventPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.NotificationSettingEventFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationSettingEventPayload>
+        }
+        findFirst: {
+          args: Prisma.NotificationSettingEventFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationSettingEventPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.NotificationSettingEventFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationSettingEventPayload>
+        }
+        findMany: {
+          args: Prisma.NotificationSettingEventFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationSettingEventPayload>[]
+        }
+        create: {
+          args: Prisma.NotificationSettingEventCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationSettingEventPayload>
+        }
+        createMany: {
+          args: Prisma.NotificationSettingEventCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.NotificationSettingEventCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationSettingEventPayload>[]
+        }
+        delete: {
+          args: Prisma.NotificationSettingEventDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationSettingEventPayload>
+        }
+        update: {
+          args: Prisma.NotificationSettingEventUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationSettingEventPayload>
+        }
+        deleteMany: {
+          args: Prisma.NotificationSettingEventDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.NotificationSettingEventUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.NotificationSettingEventUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationSettingEventPayload>[]
+        }
+        upsert: {
+          args: Prisma.NotificationSettingEventUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationSettingEventPayload>
+        }
+        aggregate: {
+          args: Prisma.NotificationSettingEventAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateNotificationSettingEvent>
+        }
+        groupBy: {
+          args: Prisma.NotificationSettingEventGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NotificationSettingEventGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.NotificationSettingEventCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NotificationSettingEventCountAggregateOutputType> | number
+        }
+      }
+    }
+    MemberNotificationPref: {
+      payload: Prisma.$MemberNotificationPrefPayload<ExtArgs>
+      fields: Prisma.MemberNotificationPrefFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MemberNotificationPrefFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberNotificationPrefPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MemberNotificationPrefFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberNotificationPrefPayload>
+        }
+        findFirst: {
+          args: Prisma.MemberNotificationPrefFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberNotificationPrefPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MemberNotificationPrefFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberNotificationPrefPayload>
+        }
+        findMany: {
+          args: Prisma.MemberNotificationPrefFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberNotificationPrefPayload>[]
+        }
+        create: {
+          args: Prisma.MemberNotificationPrefCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberNotificationPrefPayload>
+        }
+        createMany: {
+          args: Prisma.MemberNotificationPrefCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MemberNotificationPrefCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberNotificationPrefPayload>[]
+        }
+        delete: {
+          args: Prisma.MemberNotificationPrefDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberNotificationPrefPayload>
+        }
+        update: {
+          args: Prisma.MemberNotificationPrefUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberNotificationPrefPayload>
+        }
+        deleteMany: {
+          args: Prisma.MemberNotificationPrefDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MemberNotificationPrefUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MemberNotificationPrefUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberNotificationPrefPayload>[]
+        }
+        upsert: {
+          args: Prisma.MemberNotificationPrefUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberNotificationPrefPayload>
+        }
+        aggregate: {
+          args: Prisma.MemberNotificationPrefAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMemberNotificationPref>
+        }
+        groupBy: {
+          args: Prisma.MemberNotificationPrefGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MemberNotificationPrefGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MemberNotificationPrefCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MemberNotificationPrefCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -4659,12 +5259,115 @@ export const ReservationRequestScalarFieldEnum = {
 export type ReservationRequestScalarFieldEnum = (typeof ReservationRequestScalarFieldEnum)[keyof typeof ReservationRequestScalarFieldEnum]
 
 
+export const SlackWorkspaceStateScalarFieldEnum = {
+  id: 'id',
+  status: 'status',
+  teamId: 'teamId',
+  teamName: 'teamName',
+  botUserId: 'botUserId',
+  missingScopes: 'missingScopes',
+  disconnected: 'disconnected',
+  checkedAt: 'checkedAt',
+  version: 'version'
+} as const
+
+export type SlackWorkspaceStateScalarFieldEnum = (typeof SlackWorkspaceStateScalarFieldEnum)[keyof typeof SlackWorkspaceStateScalarFieldEnum]
+
+
+export const SlackMemberLinkScalarFieldEnum = {
+  userId: 'userId',
+  slackUserId: 'slackUserId',
+  slackTeamId: 'slackTeamId',
+  linkedAt: 'linkedAt'
+} as const
+
+export type SlackMemberLinkScalarFieldEnum = (typeof SlackMemberLinkScalarFieldEnum)[keyof typeof SlackMemberLinkScalarFieldEnum]
+
+
+export const SlackLinkChallengeScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  slackUserId: 'slackUserId',
+  codeHash: 'codeHash',
+  expiresAt: 'expiresAt',
+  failedAttempts: 'failedAttempts',
+  createdAt: 'createdAt'
+} as const
+
+export type SlackLinkChallengeScalarFieldEnum = (typeof SlackLinkChallengeScalarFieldEnum)[keyof typeof SlackLinkChallengeScalarFieldEnum]
+
+
+export const NotificationSettingsScalarFieldEnum = {
+  id: 'id',
+  defaultPublicChannelId: 'defaultPublicChannelId',
+  defaultPublicChannelName: 'defaultPublicChannelName',
+  defaultPublicChannelExtShared: 'defaultPublicChannelExtShared',
+  adminChannelId: 'adminChannelId',
+  adminChannelName: 'adminChannelName',
+  adminChannelExtShared: 'adminChannelExtShared',
+  version: 'version',
+  updatedBy: 'updatedBy',
+  updatedAt: 'updatedAt'
+} as const
+
+export type NotificationSettingsScalarFieldEnum = (typeof NotificationSettingsScalarFieldEnum)[keyof typeof NotificationSettingsScalarFieldEnum]
+
+
+export const NotificationEventRuleScalarFieldEnum = {
+  event: 'event',
+  dm: 'dm',
+  publicChannel: 'publicChannel',
+  adminChannel: 'adminChannel'
+} as const
+
+export type NotificationEventRuleScalarFieldEnum = (typeof NotificationEventRuleScalarFieldEnum)[keyof typeof NotificationEventRuleScalarFieldEnum]
+
+
+export const BuildingSlackChannelScalarFieldEnum = {
+  buildingId: 'buildingId',
+  channelId: 'channelId',
+  channelName: 'channelName',
+  extShared: 'extShared',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BuildingSlackChannelScalarFieldEnum = (typeof BuildingSlackChannelScalarFieldEnum)[keyof typeof BuildingSlackChannelScalarFieldEnum]
+
+
+export const NotificationSettingEventScalarFieldEnum = {
+  id: 'id',
+  actorUserId: 'actorUserId',
+  kind: 'kind',
+  before: 'before',
+  after: 'after',
+  createdAt: 'createdAt'
+} as const
+
+export type NotificationSettingEventScalarFieldEnum = (typeof NotificationSettingEventScalarFieldEnum)[keyof typeof NotificationSettingEventScalarFieldEnum]
+
+
+export const MemberNotificationPrefScalarFieldEnum = {
+  userId: 'userId',
+  dmEnabled: 'dmEnabled',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MemberNotificationPrefScalarFieldEnum = (typeof MemberNotificationPrefScalarFieldEnum)[keyof typeof MemberNotificationPrefScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
 } as const
 
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {
@@ -4681,6 +5384,15 @@ export const NullsOrder = {
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 
 
 
@@ -4777,6 +5489,20 @@ export type EnumMemberSecurityEventKindFieldRefInput<$PrismaModel> = FieldRefInp
  * Reference to a field of type 'MemberSecurityEventKind[]'
  */
 export type ListEnumMemberSecurityEventKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MemberSecurityEventKind[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Json'
+ */
+export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
+    
+
+
+/**
+ * Reference to a field of type 'QueryMode'
+ */
+export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
     
 
 
@@ -4991,6 +5717,14 @@ export type GlobalOmitConfig = {
   outboxEvent?: Prisma.OutboxEventOmit
   spaceOccupancy?: Prisma.SpaceOccupancyOmit
   reservationRequest?: Prisma.ReservationRequestOmit
+  slackWorkspaceState?: Prisma.SlackWorkspaceStateOmit
+  slackMemberLink?: Prisma.SlackMemberLinkOmit
+  slackLinkChallenge?: Prisma.SlackLinkChallengeOmit
+  notificationSettings?: Prisma.NotificationSettingsOmit
+  notificationEventRule?: Prisma.NotificationEventRuleOmit
+  buildingSlackChannel?: Prisma.BuildingSlackChannelOmit
+  notificationSettingEvent?: Prisma.NotificationSettingEventOmit
+  memberNotificationPref?: Prisma.MemberNotificationPrefOmit
 }
 
 /* Types for Logging */

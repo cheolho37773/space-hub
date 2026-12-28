@@ -81,6 +81,9 @@ model User {
   cancelledReservations Reservation[] @relation("ReservationCancelledBy")
   reservationParticipants ReservationParticipant[]
   reservationChanges ReservationChange[]
+  slackLink SlackMemberLink?
+  slackChallenge SlackLinkChallenge?
+  notificationPref MemberNotificationPref?
   spaceBlocks SpaceBlock[] @relation("SpaceBlockCreatedBy")
   releasedBlocks SpaceBlock[] @relation("SpaceBlockReleasedBy")
   identities ProviderIdentity[]
@@ -496,6 +499,7 @@ model Building {
   events BuildingEvent[]
   floors Floor[]
   operatingPolicy OperatingPolicy?
+  slackChannel BuildingSlackChannel?
 
   @@index([createdAt, id], map: "buildings_page_idx")
   @@map("buildings")
@@ -865,5 +869,106 @@ model ReservationRequest {
   reservation Reservation? @relation(fields: [reservationId], references: [id], onDelete: SetNull)
   @@unique([sessionId, key])
   @@map("reservation_requests")
+  @@schema("app")
+}
+
+model SlackWorkspaceState {
+  id Int @id @default(1)
+  status String @default("NOT_CONFIGURED") @db.VarChar(24)
+  teamId String? @db.VarChar(32)
+  teamName String? @db.VarChar(100)
+  botUserId String? @db.VarChar(32)
+  missingScopes String[] @default([])
+  disconnected Boolean @default(false)
+  checkedAt DateTime? @db.Timestamptz(3)
+  version Int @default(1)
+
+  @@map("slack_workspace_state")
+  @@schema("app")
+}
+
+model SlackMemberLink {
+  userId String @id @db.Uuid
+  slackUserId String @unique @db.VarChar(32)
+  slackTeamId String @db.VarChar(32)
+  linkedAt DateTime @default(now()) @db.Timestamptz(3)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("slack_member_links")
+  @@schema("app")
+}
+
+model SlackLinkChallenge {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @unique @db.Uuid
+  slackUserId String @db.VarChar(32)
+  codeHash String @db.VarChar(64)
+  expiresAt DateTime @db.Timestamptz(3)
+  failedAttempts Int @default(0)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("slack_link_challenges")
+  @@schema("app")
+}
+
+model NotificationSettings {
+  id Int @id @default(1)
+  defaultPublicChannelId String? @db.VarChar(32)
+  defaultPublicChannelName String? @db.VarChar(100)
+  defaultPublicChannelExtShared Boolean @default(false)
+  adminChannelId String? @db.VarChar(32)
+  adminChannelName String? @db.VarChar(100)
+  adminChannelExtShared Boolean @default(false)
+  version Int @default(1)
+  updatedBy String? @db.Uuid
+  updatedAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@map("notification_settings")
+  @@schema("app")
+}
+
+model NotificationEventRule {
+  event String @id @db.VarChar(32)
+  dm Boolean
+  publicChannel Boolean
+  adminChannel Boolean
+
+  @@map("notification_event_rules")
+  @@schema("app")
+}
+
+model BuildingSlackChannel {
+  buildingId String @id @db.Uuid
+  channelId String @db.VarChar(32)
+  channelName String @db.VarChar(100)
+  extShared Boolean @default(false)
+  updatedAt DateTime @default(now()) @db.Timestamptz(3)
+  building Building @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+
+  @@map("building_slack_channels")
+  @@schema("app")
+}
+
+model NotificationSettingEvent {
+  id String @id @default(uuid()) @db.Uuid
+  actorUserId String @db.Uuid
+  kind String @db.VarChar(32)
+  before Json
+  after Json
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([createdAt], map: "notification_setting_events_created_idx")
+  @@map("notification_setting_events")
+  @@schema("app")
+}
+
+model MemberNotificationPref {
+  userId String @id @db.Uuid
+  dmEnabled Boolean @default(true)
+  updatedAt DateTime @default(now()) @db.Timestamptz(3)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("member_notification_prefs")
   @@schema("app")
 }

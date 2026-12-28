@@ -274,6 +274,10 @@ export function AuthNavigation() {
       <Icon name="users" />
       <span>회원 관리</span>
     </NavLink>
+    <NavLink to="/admin/slack">
+      <Icon name="bell" />
+      <span>Slack 알림 설정</span>
+    </NavLink>
     <NavLink to="/admin/password-reset-requests">
       <Icon name="key" />
       <span>비밀번호 초기화 요청</span>

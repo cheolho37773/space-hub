@@ -2450,3 +2450,41 @@ button.timetable-event:hover, button.timetable-event:focus-visible { z-index: 3;
   .workspace-bar > span:first-child { display: none; }
   .workspace-actions { flex: 1 1 auto; flex-wrap: nowrap; justify-content: space-between; }
 }
+
+/* B5 Slack settings */
+.slack-page > .panel { display: grid; gap: 14px; }
+.slack-card h2, .slack-card h3, .slack-account h2 { margin: 0; }
+.slack-card-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.slack-env { padding: 2px 8px; border: 1px solid var(--line); border-radius: 6px; font-size: 12px; font-weight: 700; color: var(--text-secondary); }
+.slack-account { display: grid; gap: 14px; align-content: start; }
+.slack-channel { display: grid; gap: 8px; padding: 14px; border: 1px solid var(--line); border-radius: 10px; }
+.slack-channel-label { margin: 0; font-weight: 700; }
+.slack-channel-current { margin: 0; overflow-wrap: anywhere; }
+.slack-id { color: var(--muted); font-size: 12px; }
+.slack-channel-input { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.slack-channel-input .field { flex: 1 1 200px; }
+.slack-external { padding: 12px; border: 1px solid var(--warning-border); border-radius: 8px; background: var(--warning-bg); color: var(--warning-text); }
+.slack-external p { margin: 0 0 8px; }
+.slack-check { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+.slack-check input { width: 20px; height: 20px; accent-color: var(--selection); }
+.slack-check input:disabled { cursor: not-allowed; }
+.slack-lock { padding: 1px 6px; border-radius: 4px; background: var(--canvas); color: var(--muted); font-size: 11px; font-weight: 700; }
+.slack-lock-reason { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.slack-table-wrap { overflow-x: auto; }
+.slack-rules { width: 100%; border-collapse: collapse; }
+.slack-rules th, .slack-rules td { padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.slack-rules thead th { font-size: 12px; color: var(--text-secondary); }
+.slack-rules tbody th { font-weight: 600; }
+.slack-caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.slack-target { display: grid; gap: 4px; margin: 0; padding: 0; border: 0; }
+.slack-target legend { margin-bottom: 4px; font-size: 12px; font-weight: 650; color: var(--text-secondary); }
+.slack-dialog select { min-height: 44px; }
+.slack-code input { letter-spacing: 0.3em; font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) {
+  .slack-rules thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .slack-rules, .slack-rules tbody, .slack-rules tr, .slack-rules th, .slack-rules td { display: block; width: 100%; }
+  .slack-rules tr { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .slack-rules th, .slack-rules td { padding: 4px 0; border: 0; }
+  .slack-rules td::before { content: attr(data-label); display: block; font-size: 12px; color: var(--text-secondary); }
+  .slack-channel-input .button { flex: 1 1 auto; }
+}

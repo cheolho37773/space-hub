@@ -1,1 +1,38 @@
-{ "feature": "B5", "limit": 3, "problems": [] }
+{
+  "feature": "B5",
+  "limit": 3,
+  "problems": [
+    {
+      "problem_id": "B5-FE-CODE-ATTEMPTS",
+      "scope": "frontend SlackAccountSection 남은 시도 횟수·0회 처리",
+      "attempts": [
+        {
+          "n": 1,
+          "at": "2026-12-28",
+          "result": "FIX (boundary)"
+        },
+        {
+          "n": 2,
+          "at": "2026-12-28",
+          "result": "PASS (boundary 재확인)"
+        }
+      ]
+    },
+    {
+      "problem_id": "B5-BE-SETTINGS-RECHECK",
+      "scope": "PUT notification-settings가 바뀌지 않은 채널까지 재확인",
+      "attempts": [
+        {
+          "n": 1,
+          "at": "2026-12-28",
+          "result": "FIX (boundary)"
+        },
+        {
+          "n": 2,
+          "at": "2026-12-28",
+          "result": "PASS (boundary 재확인)"
+        }
+      ]
+    }
+  ]
+}

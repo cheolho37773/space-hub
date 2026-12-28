@@ -6,6 +6,7 @@ import { loadPhotoSettings } from './photo-settings.mjs';
 import { loadAuthSettings } from './auth-settings.mjs';
 import { loadGoogleSettings } from './google-settings.mjs';
 import { loadMfaSettings } from './mfa-settings.mjs';
+import { loadSlackSettings } from './slack-settings.mjs';
 
 const args = process.argv.slice(2).filter(a => a !== '--');
 const [command, target = 'dev'] = args;
@@ -20,6 +21,7 @@ const UNIT_MJS = [
   'f26-service.test.mjs',
   'f29-service.test.mjs',
   'b4-service.test.mjs',
+  'b5-service.test.mjs',
   'f27-query-context.test.mjs'
 ];
 const unitTests = () => [
@@ -44,6 +46,7 @@ try {
         loadAuthSettings(target);
         loadMfaSettings(target);
         loadGoogleSettings(target);
+        loadSlackSettings(target);
         loadPhotoSettings(target);
 
       } // Validate conflicts before sanitizing the child environment.

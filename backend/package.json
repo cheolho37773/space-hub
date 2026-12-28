@@ -32,6 +32,7 @@
     "qa:f06": "node scripts/f06-qa-driver.mjs",
     "test:f07": "node scripts/backend.mjs test dist/tests/f07.test.js",
     "qa:f07": "node scripts/f07-qa-driver.mjs",
+    "slack:prepare": "node scripts/slack-prepare.mjs",
     "mfa:prepare": "node scripts/mfa-prepare.mjs",
     "mfa:recovery": "node scripts/mfa-recovery.mjs",
     "test:f17": "node scripts/backend.mjs test dist/tests/f17.test.js tests/f17-settings.test.mjs",
