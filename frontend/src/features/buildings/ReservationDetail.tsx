@@ -160,7 +160,7 @@ export function ReservationDetailPage() {
     <div className="panel"><ReservationDetailReader reservationId={reservationId} /></div>
     <div className="reservation-detail-links">
       <Link className="button button--secondary" to="/my-reservations">내 예약 목록</Link>
-      <Link className="button button--secondary" to="/timetable">시간표로 이동</Link>
+      <Link className="button button--secondary" to="/timetable">공간 예약으로 이동</Link>
     </div>
   </section>;
 }

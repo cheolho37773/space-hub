@@ -165,12 +165,17 @@ export function TimetablePage() {
       void search(false, next, true);
     } else setParams(next);
   }
-  if (!allowed) return <section className="page discovery-page timetable-page"><h1>시간표</h1><p>승인된 회원만 공간을 탐색할 수 있습니다.</p></section>;
+  if (!allowed) return <section className="page discovery-page timetable-page"><h1>공간 예약</h1><p>승인된 회원만 공간을 예약할 수 있습니다.</p></section>;
   return <section className="page discovery-page timetable-page">
     <header className="page-heading">
       <div>
-        <h1 ref={reservationFallback} tabIndex={-1}>시간표</h1>
-        <p>공간별 운영 시간과 예약·점검·공사를 확인하세요.</p>
+        <h1 ref={reservationFallback} tabIndex={-1}>공간 예약</h1>
+        <p>공간별 예약 현황을 보고 빈 시간에 바로 예약하세요.</p>
+        <ol className="booking-steps" aria-label="예약 순서">
+          <li><span>1</span>건물·날짜 선택</li>
+          <li><span>2</span>빈 칸 누르기</li>
+          <li><span>3</span>제목 입력 후 예약</li>
+        </ol>
       </div>
     </header>
     <div className="timetable-date-actions">
@@ -178,7 +183,7 @@ export function TimetablePage() {
       <Button className="button--secondary" onClick={() => moveDate('today')} disabled={!buildingId || busy}>오늘</Button>
       <Button className="button--secondary" onClick={() => moveDate(1)} disabled={!buildingId || busy}>다음 날짜</Button>
     </div>
-    <form className="panel auth-form discovery-form timetable-filters" onSubmit={submit} aria-label="시간표 조회 조건">
+    <form className="panel auth-form discovery-form timetable-filters" onSubmit={submit} aria-label="예약 현황 조건">
       <div className="field">
         <label htmlFor="discovery-building">건물</label>
         <select id="discovery-building" required value={buildingId} onChange={event => { const next = new URLSearchParams(); if (event.target.value) next.set('buildingId', event.target.value); setParams(next); }}>
@@ -200,15 +205,15 @@ export function TimetablePage() {
       </div>
       {floorCursor && <Button type="button" disabled={metadataBusy} onClick={() => void moreMetadata('floors')}>층 더 불러오기</Button>}
       <fieldset><legend>필요한 설비 · 선택한 항목 모두 포함</legend><div className="discovery-amenities">{amenities.map(row => <label key={row.id}><input type="checkbox" checked={fields.amenityIds.includes(row.id)} onChange={event => setFields({ ...fields, amenityIds: event.target.checked ? [...fields.amenityIds, row.id] : fields.amenityIds.filter(id => id !== row.id) })} />{row.name}</label>)}</div></fieldset>
-      <div className="discovery-actions"><Button type="submit" disabled={!buildingId || busy}>시간표 조회</Button><Button type="button" className="button--secondary" onClick={reset}>필터 초기화</Button></div>
-      <p className="auth-help">운영 시간·휴무·현재 등록된 점유를 조회합니다. 미래의 빈 30분 칸에서 예약할 수 있습니다.</p>
+      <div className="discovery-actions"><Button type="submit" disabled={!buildingId || busy}>현황 보기</Button><Button type="button" className="button--secondary" onClick={reset}>필터 초기화</Button></div>
+      <p className="auth-help">건물과 날짜를 고르고 현황 보기를 누르세요. 운영 시간·휴무와 현재 예약·점검이 함께 표시됩니다.</p>
     </form>
     {metadataError && <div role="alert" className="panel"><p>{metadataError}</p><Button type="button" onClick={() => setRevision(value => value + 1)}>목록 새로고침</Button></div>}
-    <div className="discovery-status" role="status" aria-live="polite">{busy ? '시간표 조회 중…' : page ? `${page.date} · ${page.items.length}개 공간` : !error ? '조건을 선택하고 시간표를 조회해 주세요.' : ''}</div>
+    <div className="discovery-status" role="status" aria-live="polite">{busy ? '예약 현황 확인 중…' : page ? `${page.date} · ${page.items.length}개 공간` : !error ? '건물과 날짜를 고르고 현황 보기를 눌러 주세요.' : ''}</div>
     {success && <p className="panel" role="status">{success}</p>}
     {error && <div className="panel" role="alert"><p>{error}</p><Button onClick={() => void search()}>다시 조회</Button></div>}
     {page && resultKey.current === cacheKey(params) && !busy && <>
-      <p className="auth-help">마지막 조회: <time dateTime={page.asOf}>{new Date(page.asOf).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })}</time> · 조회 이후 점유는 달라질 수 있습니다.</p>
+      <p className="auth-help"><time dateTime={page.asOf}>{new Date(page.asOf).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })}</time> 기준</p>
       {page.items.length ? <TimetableGrid page={page} queryKey={resultKey.current} scrollNode={scrollNode} scrollMemory={scrollMemory} onReservation={(id, trigger) => { setSelected(null); setReservationDetail({ id, trigger, scope: reservationDetailScope }); }} onReserve={(space, minute, trigger) => setReservation({ space, date: page.date, minute, trigger })} onSpace={(space, trigger) => { detailTrigger.current = trigger; setSelected(space); }} /> : <div className="panel"><p>조건에 맞는 운영 중 공간이 없습니다. 필터를 줄이거나 다른 건물을 선택해 주세요.</p></div>}
       {page.nextCursor && <Button disabled={busy} onClick={() => void search(true)}>다음 공간 더 보기</Button>}
     </>}

@@ -30,6 +30,12 @@ function TimeSelect({ id, label, value, times, onChange }: {
   </select></div>;
 }
 
+// UI14: 검색 결과에서 그 건물·층·날짜의 공간 예약 화면을 바로 연다.
+function reserveLink(row: DiscoverySpace, date: string) {
+  const query = new URLSearchParams({ buildingId: row.buildingId, floorId: row.floorId, date, search: '1' });
+  return `/timetable?${query.toString()}`;
+}
+
 export function DiscoveryPage() {
   const session = useAuth();
   const [params, setParams] = useSearchParams();
@@ -144,7 +150,7 @@ export function DiscoveryPage() {
         <h1>공간 찾기</h1>
         <p>건물과 이용 조건에 맞는 회의실·상담실을 찾아보세요.</p>
       </div>
-      <Link className="button button--secondary" to={`/timetable?${(() => { const query = discoveryParams({ ...filtersFrom(params), start: '', end: '' }); if (buildingId) query.set('buildingId', buildingId); query.set('search', '1'); return query.toString(); })()}`}>시간표 보기</Link>
+      <Link className="button button--secondary" to={`/timetable?${(() => { const query = discoveryParams({ ...filtersFrom(params), start: '', end: '' }); if (buildingId) query.set('buildingId', buildingId); query.set('search', '1'); return query.toString(); })()}`}>공간 예약으로 이동</Link>
     </header>
     <form className="panel auth-form discovery-form" onSubmit={submit} aria-label="공간 검색 조건">
       <div className="field">
@@ -180,7 +186,10 @@ export function DiscoveryPage() {
     {page && !page.items.length && <div className="panel"><p>{page.nextCursor ? '확인한 공간 중 조건에 맞는 결과가 없습니다. 남은 공간을 더 확인할 수 있습니다.' : '조건에 맞는 공간이 없습니다. 필터를 줄이거나 다른 날짜를 선택해 주세요.'}</p></div>}
     <div className="discovery-results" aria-busy={busy}>{page?.items.map(row => <article className="panel" key={row.id}>
       <h2>{row.name}</h2><p>{row.buildingName} · {row.floorName} · {spaceTypes[row.type]} · 최대 {row.capacity}명</p><p>{row.amenities.map(item => item.name).join(' · ') || '등록된 설비 없음'}</p>
-      <Button type="button" className="button--secondary" onClick={(event) => { detailTrigger.current = event.currentTarget; setSelected(row); }} aria-haspopup="dialog" aria-expanded={selected?.id === row.id}>{row.name} 상세 보기</Button>
+      <div className="discovery-card-actions">
+        <Link className="button" to={reserveLink(row, page?.date ?? fields.date)} aria-label={`${row.name} 예약하기`}>이 공간 예약하기</Link>
+        <Button type="button" className="button--secondary" onClick={(event) => { detailTrigger.current = event.currentTarget; setSelected(row); }} aria-haspopup="dialog" aria-expanded={selected?.id === row.id}>{row.name} 상세 보기</Button>
+      </div>
     </article>)}</div>
     {page?.nextCursor && <Button type="button" disabled={busy} onClick={() => void search(true)}>다음 공간 더 확인</Button>}
     {selected && <SpaceDetailDialog
