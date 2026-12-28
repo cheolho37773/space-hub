@@ -5,7 +5,7 @@ export type AuthCapability = 'APPLICATION' | 'SESSION_READ' | 'PASSWORD_CHANGE' 
 
 export function requireAuthCapability(actor: Actor, capability: AuthCapability = 'APPLICATION', now = Date.now()): void {
   if (actor.mustChangePassword) {
-    if (!actor.resetRequestId || !actor.temporaryExpiresAt
+    if ((!actor.resetRequestId && !actor.bootstrapTemporary) || !actor.temporaryExpiresAt
       || !Number.isFinite(actor.temporaryExpiresAt.getTime()) || actor.temporaryExpiresAt.getTime() <= now) {
       throw new AuthError('SESSION_INVALID', 401);
     }

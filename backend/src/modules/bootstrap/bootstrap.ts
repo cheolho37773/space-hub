@@ -39,7 +39,7 @@ export async function prepareBootstrap(input: BootstrapInput): Promise<{
   }
 }
 // Caller owns BEGIN/COMMIT/ROLLBACK; also reusable in an uncommitted QA transaction.
-export async function bootstrapWithinTransaction(client: Client, prepared: Awaited<ReturnType<typeof prepareBootstrap>>): Promise<void> {
+export async function bootstrapWithinTransaction(client: Client, prepared: Awaited<ReturnType<typeof prepareBootstrap>> & { temporary?: boolean }): Promise<void> {
   const state = await client.query('SELECT "initializedAt", "initialUserId" FROM app.bootstrap_state WHERE id=$1 FOR UPDATE', ['INITIAL_ADMIN']);
   if (state.rowCount !== 1) throw new BootstrapError('BOOTSTRAP_FAILED');
   if (state.rows[0].initializedAt || state.rows[0].initialUserId) throw new BootstrapError('BOOTSTRAP_COMPLETE');
@@ -51,7 +51,12 @@ export async function bootstrapWithinTransaction(client: Client, prepared: Await
   if (!Number.isFinite(prepared.expiresAt) || Date.now() >= prepared.expiresAt) throw new BootstrapError('BOOTSTRAP_EXPIRED');
   const id = randomUUID();
   await client.query('INSERT INTO app.users(id,email,name,status,role,"updatedAt") VALUES($1,$2,$3,$4,$5,now())', [id, prepared.email, prepared.name, 'ACTIVE', 'SUPER_ADMIN']);
-  await client.query('INSERT INTO app.password_credentials("userId","passwordHash") VALUES($1,$2)', [id, prepared.passwordHash]);
+  // Production first administrator: the password is temporary and must be changed before anything else.
+  if (prepared.temporary) {
+    await client.query('INSERT INTO app.password_credentials("userId","passwordHash","mustChangePassword","temporaryExpiresAt","bootstrapTemporary") VALUES($1,$2,true,$3,true)', [id, prepared.passwordHash, new Date(prepared.expiresAt)]);
+  } else {
+    await client.query('INSERT INTO app.password_credentials("userId","passwordHash") VALUES($1,$2)', [id, prepared.passwordHash]);
+  }
   await client.query('INSERT INTO app.member_security_events(id,"userId",kind,"nextStatus","reasonCode") VALUES($1,$2,$3,$4,$5)', [randomUUID(), id, 'BOOTSTRAP_COMPLETED', 'ACTIVE', 'OFFLINE_INITIAL_ADMIN']);
   await client.query('UPDATE app.bootstrap_state SET "initializedAt"=now(), "initialUserId"=$1 WHERE id=$2', [id, 'INITIAL_ADMIN']);
 }

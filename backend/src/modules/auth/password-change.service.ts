@@ -48,7 +48,7 @@ export class PasswordChangeService {
           where: { userId: actor.id, passwordHash: credential.passwordHash },
           data: {
             passwordHash, changedAt: new Date(), mustChangePassword: false,
-            temporaryExpiresAt: null, resetRequestId: null
+            temporaryExpiresAt: null, resetRequestId: null, bootstrapTemporary: false
           }
         });
         if (changed.count !== 1) throw new AuthError('INVALID_CREDENTIALS', 401);

@@ -9,6 +9,7 @@ import { TimetableController, TimetableService } from './modules/reservations/ti
 import { DiscoveryController, DiscoveryService } from './modules/buildings/discovery.service.js';
 import { AdminPhotoController, MemberPhotoController, PhotoUploadGuard, PhotoMultipartInterceptor } from './modules/buildings/photo.controller.js';
 import { PhotoService } from './modules/buildings/photo.service.js';
+import { S3PhotoStorageService, S3PhotoObjectStore } from './modules/buildings/photo-s3-storage.service.js';
 import { PhotoStorageService, PHOTO_CONFIG, DISABLED_PHOTOS, type PhotoConfig } from './modules/buildings/photo-storage.service.js';
 import { AccountService } from './modules/auth/account.service.js';
 import { BuildingService } from './modules/buildings/building.service.js';
@@ -36,6 +37,7 @@ import { DEFAULT_NOTIFICATION_WORKER, NOTIFICATION_WORKER, NotificationDeliveryS
 import { DeliverySummaryController, DeliverySummaryService } from './modules/notifications/delivery-summary.service.js';
 import { Module, type DynamicModule } from '@nestjs/common';
 import { APP_CONFIG, type RuntimeConfig } from './common/config/runtime.js';
+import { RetentionCleanupService, RETENTION_CLEANUP_ENABLED } from './modules/maintenance/retention-cleanup.service.js';
 import { PrismaService } from './common/prisma/prisma.service.js';
 import { MembersService } from './modules/members/members.service.js';
 import { PasswordCredentialsService } from './modules/auth/password-credentials.service.js';
@@ -68,7 +70,7 @@ import { PasswordResetThrottleService } from './modules/auth/password-reset-thro
 
 @Module({})
 export class AppModule {
-  static register(config: RuntimeConfig, authConfig: AuthConfig = loadAuthSettings(config.target) as AuthConfig, mfaConfig: MfaConfig = loadMfaSettings(config.target) as MfaConfig, googleConfig: GoogleConfig = loadGoogleSettings(config.target) as GoogleConfig, photoConfig: PhotoConfig = DISABLED_PHOTOS, slackConfig: SlackConfig = loadSlackSettings(config.target) as SlackConfig, notificationWorker: NotificationWorkerConfig = DEFAULT_NOTIFICATION_WORKER): DynamicModule {
+  static register(config: RuntimeConfig, authConfig: AuthConfig = loadAuthSettings(config.target) as AuthConfig, mfaConfig: MfaConfig = loadMfaSettings(config.target) as MfaConfig, googleConfig: GoogleConfig = loadGoogleSettings(config.target) as GoogleConfig, photoConfig: PhotoConfig = DISABLED_PHOTOS, slackConfig: SlackConfig = loadSlackSettings(config.target) as SlackConfig, notificationWorker: NotificationWorkerConfig = DEFAULT_NOTIFICATION_WORKER, retentionCleanup = false): DynamicModule {
     return {
       module: AppModule,
       controllers: [
@@ -129,10 +131,18 @@ export class AppModule {
         DiscoveryService,
         OperatingService,
         PhotoService,
-        PhotoStorageService,
+        {
+          provide: PhotoStorageService,
+          inject: [PrismaService, PHOTO_CONFIG],
+          useFactory: (db: PrismaService, config: PhotoConfig) => config.enabled && config.target === 'prod'
+            ? new S3PhotoStorageService(db, config, new S3PhotoObjectStore(config.s3))
+            : new PhotoStorageService(db, config)
+        },
         PhotoUploadGuard,
         PhotoMultipartInterceptor,
         { provide: PHOTO_CONFIG, useValue: photoConfig },
+        { provide: RETENTION_CLEANUP_ENABLED, useValue: retentionCleanup },
+        RetentionCleanupService,
         SpaceService,
         DeletionService,
         ActivationService,

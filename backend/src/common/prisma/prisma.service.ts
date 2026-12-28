@@ -17,7 +17,7 @@ export class PrismaService extends PrismaClient implements OnApplicationShutdown
   }
   async isReady(): Promise<boolean> {
     try {
-      const row = await this.foundationProbe.findUnique({ where: { id: 'F02' }, select: { marker: true } });
+      const row = await this.foundationProbe.findUnique({ where: { id: this.config.target === 'prod' ? 'F02-PROD' : 'F02' }, select: { marker: true } });
       return row?.marker === this.config.marker;
     } catch { return false; }
   }

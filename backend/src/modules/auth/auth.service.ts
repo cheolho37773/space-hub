@@ -40,6 +40,7 @@ export type Actor = {
   mustChangePassword?: boolean;
   temporaryExpiresAt?: Date | null;
   resetRequestId?: string | null;
+  bootstrapTemporary?: boolean;
 };
 
 const IDLE = 1800000,
@@ -53,6 +54,7 @@ const DUMMY = '$argon2id$v=19$m=19456,t=2,p=1$AAAAAAAAAAAAAAAAAAAAAA$AAAAAAAAAAA
 export class AuthService {
   readonly security: AuthSecurity;
   readonly freshnessPolicy: MfaFreshnessPolicy;
+  private readonly runtimeTarget?: RuntimeConfig["target"];
   readonly browser: AuthBrowserContextService;
 
   constructor(
@@ -63,6 +65,7 @@ export class AuthService {
     this.security = new AuthSecurity(config);
     this.browser = new AuthBrowserContextService(db, config);
     this.freshnessPolicy = runtime?.mfaFreshnessPolicy ?? 'RECENT';
+    this.runtimeTarget = runtime?.target;
     if (runtime && (runtime.target !== config.target
       || !['RECENT', 'DEV_SESSION'].includes(this.freshnessPolicy))) {
       throw new Error('Authentication runtime policy mismatch; values hidden');
@@ -100,7 +103,7 @@ export class AuthService {
     await tx.$queryRaw`SELECT id FROM app.users WHERE id=${owner[0].id}::uuid FOR UPDATE`;
     await this.lockMfaRows(tx, owner[0].id);
 
-    const rows = await tx.$queryRaw<Actor[]>`SELECT u.id,u.email,u.name,u.status,u.role,u."authVersion",s."absoluteExpiresAt",s."idleExpiresAt",s."tokenHash",s."revokedAt",s."authVersion" AS "issuedVersion",s."mfaVerifiedAt",s."mfaFactorVersion",s."mfaRecoveryUntil",f.state AS "factorState",f."factorVersion",COALESCE(c."mustChangePassword",false) AS "mustChangePassword",c."temporaryExpiresAt",c."resetRequestId",s."familyId",s."authenticationMethod",(c."userId" IS NOT NULL) AS "passwordLoginAvailable",EXISTS(SELECT 1 FROM app.provider_identities i WHERE i."userId"=u.id AND i.provider='GOOGLE') AS "googleLoginAvailable" FROM app.sessions s JOIN app.users u ON u.id=s."userId" LEFT JOIN app.mfa_factors f ON f."userId"=u.id LEFT JOIN app.password_credentials c ON c."userId"=u.id WHERE s."tokenHash"=${hash} FOR UPDATE OF s`;
+    const rows = await tx.$queryRaw<Actor[]>`SELECT u.id,u.email,u.name,u.status,u.role,u."authVersion",s."absoluteExpiresAt",s."idleExpiresAt",s."tokenHash",s."revokedAt",s."authVersion" AS "issuedVersion",s."mfaVerifiedAt",s."mfaFactorVersion",s."mfaRecoveryUntil",f.state AS "factorState",f."factorVersion",COALESCE(c."mustChangePassword",false) AS "mustChangePassword",c."temporaryExpiresAt",c."resetRequestId",COALESCE(c."bootstrapTemporary",false) AS "bootstrapTemporary",s."familyId",s."authenticationMethod",(c."userId" IS NOT NULL) AS "passwordLoginAvailable",EXISTS(SELECT 1 FROM app.provider_identities i WHERE i."userId"=u.id AND i.provider='GOOGLE') AS "googleLoginAvailable" FROM app.sessions s JOIN app.users u ON u.id=s."userId" LEFT JOIN app.mfa_factors f ON f."userId"=u.id LEFT JOIN app.password_credentials c ON c."userId"=u.id WHERE s."tokenHash"=${hash} FOR UPDATE OF s`;
     const row = rows[0],
       now = new Date();
 
@@ -111,7 +114,7 @@ export class AuthService {
       row.absoluteExpiresAt <= now ||
       row.idleExpiresAt <= now ||
       (row.mfaRecoveryUntil && row.mfaRecoveryUntil <= now) ||
-      (row.mustChangePassword && (!row.resetRequestId || !row.temporaryExpiresAt || row.temporaryExpiresAt <= now
+      (row.mustChangePassword && ((!row.resetRequestId && !row.bootstrapTemporary) || !row.temporaryExpiresAt || row.temporaryExpiresAt <= now
         || row.mfaVerifiedAt || row.mfaFactorVersion || row.mfaRecoveryUntil)) ||
       !['ACTIVE', 'PENDING', 'REJECTED'].includes(row.status)
     )
@@ -293,6 +296,13 @@ export class AuthService {
       throw new AuthError('SIGNUP_NOT_ALLOWED', 409);
 
     this.security.csrf(request);
+    if (this.runtimeTarget === 'prod') await this.requireInitialAdmin();
+  }
+
+  // Production accepts sign-ups only after the first administrator exists; otherwise a stranger could register first.
+  private async requireInitialAdmin(): Promise<void> {
+    const rows = await this.safe(() => this.db.$queryRaw<{ initializedAt: Date | null }[]>`SELECT "initializedAt" FROM app.bootstrap_state WHERE id='INITIAL_ADMIN'`);
+    if (!rows[0]?.initializedAt) throw new AuthError('SERVICE_NOT_READY', 503);
   }
 
   async reserveSignup(email: string, ip: string): Promise<void> {

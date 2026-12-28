@@ -1,6 +1,6 @@
 # B7 — 운영 전환 + 만료 임시 데이터 정리
 
-상태: **B7-a 완료**(이슈 #121), B7-b 대기 · 규모 L · [설계](01_design.md) · 결정 D-94 · 인프라 소통 `1_infra/docs/comms/space-hub.md`
+상태: B7-a 완료(PR #122) · **B7-b·c 완료**(이슈 #123), B7-d 대기 · 규모 L · [설계](01_design.md) · 결정 D-94 · 인프라 소통 `1_infra/docs/comms/space-hub.md`
 
 ## 승인 요청 요약
 
@@ -43,3 +43,14 @@
 - 검증: backend 단위 223/223, frontend 255/255, 실제 DB 회귀 B5·B6(216/216) 통과. 운영 모드로 실제 프로세스를 띄워 상태 확인·IP 거부·비밀값 비노출 확인.
 - 남은 일: 운영 readiness 성공은 B7-c의 migration 뒤에 가능하다. `PHOTO_KEY_ID`는 지금 `photos-prod-v1`만 허용하므로 키 교체를 위해 B7-b에서 넓힌다. 브라우저 문맥·Google·로그인 수단 임시 데이터는 이미 1분마다 정리되고 있어 B7-c의 새 정리 대상은 세션·시도 제한·Slack 확인 코드다.
 - Codex 검수는 B7-d에서 전체 diff에 한 번 한다.
+
+### B7-b 사진 S3, B7-c migration·Job·정리 (2026-12-28)
+
+- 사진은 운영에서만 Garage S3를 쓰고 dev·test는 기존 파일 방식을 쓴다. 일회용 Garage v2.6.0에서 11개 항목 통과(용량 초과·장애 복구·평문 없음 포함).
+- migration `20261228030000_b7_production_readiness`: 공용 dev 적용(28개, 대기 0). 재발급 감사 코드 `OFFLINE_INITIAL_ADMIN_REISSUE`를 포함한다.
+- Job 3개와 운영 프로세스를 플랫폼 초기화 SQL을 재현한 일회용 PostgreSQL에서 16개 항목 통과. 최초 운영자 재발급은 MFA 등록 뒤 종료 코드 3으로 거부된다([A-4] 2).
+- 정리 작업은 `RETENTION_CLEANUP_ENABLED=true`일 때만 동작한다. 예약 요청 기록이 참조하는 세션은 지우지 않는다.
+- 회귀 확인 중 B6의 시계 차이 문제를 찾아 고쳤다. 원인은 코드와 실패 모습으로 추정했고, 실패 순간의 시계 차이를 직접 재지는 못했다(확인 시점 차이는 1ms 이하).
+- 검증: backend 단위 245/245, B5 234/234, B6 216/216(2회 연속).
+- B7-d에 남은 확인: 이미지 안에서 `prod-migrate` 실제 실행, 운영 모드 Google 가입 차단 HTTP 확인.
+- 일회용 컨테이너는 모두 지웠다. 사전 시험 볼륨 `space-hub-b7-trial`은 사용자가 직접 지운다(B7이 끝날 때 다시 안내).

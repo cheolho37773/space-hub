@@ -9,9 +9,16 @@ import { PhotoWork } from './photo-image.js';
 import { AuthError } from '../auth/auth-security.js';
 
 export const PHOTO_CONFIG = Symbol('PHOTO_CONFIG');
-export type PhotoConfig = Readonly<{ enabled: false }> | Readonly<{
+export type FilePhotoConfig = Readonly<{
   enabled: true; target: 'dev' | 'test'; root: string; keyId: string; encryptionKey: string
 }>;
+export type S3Credentials = Readonly<{ accessKeyId: string; secretAccessKey: string }>;
+export type S3PhotoConfig = Readonly<{
+  enabled: true; target: 'prod'; keyId: string; encryptionKey: string; readKeys: Readonly<Record<string, string>>;
+  s3: Readonly<{ endpoint: string; region: string; bucket: string; writer: S3Credentials; reader: S3Credentials }>
+}>;
+export type ReadyPhotoConfig = FilePhotoConfig | S3PhotoConfig;
+export type PhotoConfig = Readonly<{ enabled: false }> | ReadyPhotoConfig;
 export const DISABLED_PHOTOS: PhotoConfig = Object.freeze({ enabled: false });
 type Tx = Prisma.TransactionClient;
 export async function settledPhotoTransaction<T>(
@@ -37,42 +44,51 @@ export async function settledPhotoTransaction<T>(
 
 const delays = [0, 10_000, 60_000, 300_000, 1_800_000];
 
-export function sealPhoto(config: Exclude<PhotoConfig, { enabled: false }>, id: string, data: Buffer): Buffer {
+// The active key seals new photos; rows written under an older key id are opened with a read-only key.
+function photoKey(config: ReadyPhotoConfig, keyId: string): Buffer {
+  if (keyId === config.keyId) return Buffer.from(config.encryptionKey, 'base64url');
+  const other = 'readKeys' in config && Object.hasOwn(config.readKeys, keyId) ? config.readKeys[keyId] : undefined;
+  if (!other) throw new Error('PHOTO_KEY_UNKNOWN');
+  return Buffer.from(other, 'base64url');
+}
+
+export function sealPhoto(config: ReadyPhotoConfig, id: string, data: Buffer): Buffer {
   const nonce = randomBytes(12);
-  const cipher = createCipheriv('aes-256-gcm', Buffer.from(config.encryptionKey, 'base64url'), nonce);
+  const cipher = createCipheriv('aes-256-gcm', photoKey(config, config.keyId), nonce);
   cipher.setAAD(Buffer.from(JSON.stringify(['space-photo-v1', config.target, config.keyId, id])));
   const encrypted = Buffer.concat([cipher.update(data), cipher.final()]);
   return Buffer.concat([nonce, cipher.getAuthTag(), encrypted]);
 }
 
-export function unsealPhoto(config: Exclude<PhotoConfig, { enabled: false }>, id: string, data: Buffer): Buffer {
-  const cipher = createDecipheriv('aes-256-gcm', Buffer.from(config.encryptionKey, 'base64url'), data.subarray(0, 12));
-  cipher.setAAD(Buffer.from(JSON.stringify(['space-photo-v1', config.target, config.keyId, id])));
+export function unsealPhoto(config: ReadyPhotoConfig, id: string, data: Buffer, keyId: string = config.keyId): Buffer {
+  const cipher = createDecipheriv('aes-256-gcm', photoKey(config, keyId), data.subarray(0, 12));
+  cipher.setAAD(Buffer.from(JSON.stringify(['space-photo-v1', config.target, keyId, id])));
   cipher.setAuthTag(data.subarray(12, 28));
   return Buffer.concat([cipher.update(data.subarray(28)), cipher.final()]);
 }
 
 @Injectable()
 export class PhotoStorageService implements OnModuleInit, OnApplicationShutdown {
-  private timer?: ReturnType<typeof setInterval>;
-  private running = false;
-  private stopping = false;
-  private unavailableFailures = 0;
-  private work?: Promise<void>;
+  protected timer?: ReturnType<typeof setInterval>;
+  protected running = false;
+  protected stopping = false;
+  protected unavailableFailures = 0;
+  protected work?: Promise<void>;
   private orphanDirectory?: Dir;
 
   constructor(
-    @Inject(PrismaService) private readonly db: PrismaService,
+    @Inject(PrismaService) protected readonly db: PrismaService,
     @Inject(PHOTO_CONFIG) readonly config: PhotoConfig
   ) { }
 
-  requireReady(): Exclude<PhotoConfig, { enabled: false }> {
+  requireReady(): ReadyPhotoConfig {
     if (!this.config.enabled || this.unavailableFailures >= 5) throw new AuthError('PHOTO_STORAGE_UNAVAILABLE', 503);
     return this.config;
   }
 
   private async root(): Promise<string> {
     const config = this.requireReady();
+    if (!('root' in config)) throw new AuthError('PHOTO_STORAGE_UNAVAILABLE', 503);
     for (const path of [dirname(dirname(config.root)), dirname(config.root), config.root]) {
       const stat = await lstat(path);
       if (!stat.isDirectory() || stat.isSymbolicLink() || (stat.mode & 0o777) !== 0o700 || await realpath(path) !== path) {

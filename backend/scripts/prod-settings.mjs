@@ -4,6 +4,11 @@ export const PROD_ORIGIN = 'https://space-hub.jsnspace.com';
 export const PROD_HOST = '0.0.0.0';
 export const PROD_PORT = 8080;
 export const SLACK_PROD_BASE = 'https://slack.com/api';
+export const S3_ENDPOINT = 'http://garage.storage.svc.cluster.local:3900';
+export const S3_REGION = 'garage';
+export const S3_BUCKET = 'space-hub-media';
+const PHOTO_ACTIVE_ID = /^photos-prod-v[1-9][0-9]{0,2}$/;
+const PHOTO_READ_ID = /^photos-prod-v(0|[1-9][0-9]{0,2})$/;
 const KEY43 = /^[A-Za-z0-9_-]{43}$/;
 const FORBIDDEN = ['DEV_MFA_SESSION_FRESHNESS', 'DEV_DISABLE_RESOURCE_RATE_LIMIT'];
 
@@ -59,16 +64,33 @@ export function prodSettings(env = process.env) {
     need('GOOGLE_CLIENT_SECRET', /^[\x21-\x7e]{8,512}$/.test(env.GOOGLE_CLIENT_SECRET ?? ''));
   }
 
-  // Photo storage stays disabled until B7-b; only the key format is validated here.
-  need('PHOTO_KEY_ID', env.PHOTO_KEY_ID === 'photos-prod-v1');
+  need('PHOTO_KEY_ID', PHOTO_ACTIVE_ID.test(env.PHOTO_KEY_ID ?? ''));
   need('PHOTO_ENCRYPTION_KEY', canonicalKey(env.PHOTO_ENCRYPTION_KEY));
+  const readKeys = {};
   if (present(env.PHOTO_READ_KEYS)) {
-    const items = String(env.PHOTO_READ_KEYS).split(',');
-    need('PHOTO_READ_KEYS', items.every(item => {
+    const items = String(env.PHOTO_READ_KEYS).split(',').map(item => {
       const at = item.indexOf(':');
-      return at > 0 && /^[A-Za-z0-9._-]{1,64}$/.test(item.slice(0, at)) && canonicalKey(item.slice(at + 1));
-    }));
+      return [item.slice(0, at), item.slice(at + 1)];
+    });
+    const shapeOk = items.every(([id, value]) => id && PHOTO_READ_ID.test(id) && canonicalKey(value));
+    const ids = items.map(([id]) => id);
+    const values = items.map(([, value]) => value);
+    const unique = new Set(ids).size === ids.length && new Set(values).size === values.length
+      && !ids.includes(env.PHOTO_KEY_ID) && !values.includes(env.PHOTO_ENCRYPTION_KEY);
+    need('PHOTO_READ_KEYS', shapeOk && unique);
+    if (shapeOk && unique) for (const [id, value] of items) readKeys[id] = value;
   }
+  const s3Id = value => typeof value === 'string' && /^[A-Za-z0-9_-]{8,128}$/.test(value);
+  const s3Secret = value => typeof value === 'string' && /^[\x21-\x7e]{16,256}$/.test(value);
+  need('S3_ENDPOINT', env.S3_ENDPOINT === S3_ENDPOINT);
+  need('S3_REGION', env.S3_REGION === S3_REGION);
+  need('S3_BUCKET', env.S3_BUCKET === S3_BUCKET);
+  need('S3_RW_ACCESS_KEY_ID', s3Id(env.S3_RW_ACCESS_KEY_ID));
+  need('S3_RW_SECRET_ACCESS_KEY', s3Secret(env.S3_RW_SECRET_ACCESS_KEY));
+  need('S3_RO_ACCESS_KEY_ID', s3Id(env.S3_RO_ACCESS_KEY_ID));
+  need('S3_RO_SECRET_ACCESS_KEY', s3Secret(env.S3_RO_SECRET_ACCESS_KEY));
+  if (env.S3_RW_ACCESS_KEY_ID === env.S3_RO_ACCESS_KEY_ID) bad.push('S3_RO_ACCESS_KEY_ID');
+  if (env.S3_RW_SECRET_ACCESS_KEY === env.S3_RO_SECRET_ACCESS_KEY) bad.push('S3_RO_SECRET_ACCESS_KEY');
 
   const slackEnabled = env.SLACK_ENABLED ?? 'false';
   need('SLACK_ENABLED', ['true', 'false'].includes(slackEnabled));
@@ -84,11 +106,12 @@ export function prodSettings(env = process.env) {
 
   const secrets = [
     ['AUTH_SECRET', env.AUTH_SECRET], ['MFA_ENCRYPTION_KEY', env.MFA_ENCRYPTION_KEY], ['MFA_RECOVERY_SECRET', env.MFA_RECOVERY_SECRET],
-    ['GOOGLE_FLOW_ENCRYPTION_KEY', flowKey], ['PHOTO_ENCRYPTION_KEY', env.PHOTO_ENCRYPTION_KEY]
+    ['GOOGLE_FLOW_ENCRYPTION_KEY', flowKey], ['PHOTO_ENCRYPTION_KEY', env.PHOTO_ENCRYPTION_KEY],
+    ...Object.values(readKeys).map(value => ['PHOTO_READ_KEYS', value])
   ].filter(([, value]) => canonicalKey(value));
-  for (const [name, value] of secrets) {
-    if (secrets.some(([other, candidate]) => other !== name && candidate === value)) bad.push(name);
-  }
+  secrets.forEach(([name, value], index) => {
+    if (secrets.some(([, candidate], other) => other !== index && candidate === value)) bad.push(name);
+  });
   if (bad.length) throw new ProdSettingsError(bad);
 
   return Object.freeze({
@@ -121,7 +144,19 @@ export function prodSettings(env = process.env) {
       envLabel: 'PROD',
       apiBase: SLACK_PROD_BASE
     }),
-    // Storage is connected in B7-b; until then photo uploads keep answering 503.
-    photo: Object.freeze({ enabled: false })
+    photo: Object.freeze({
+      enabled: true,
+      target: 'prod',
+      keyId: env.PHOTO_KEY_ID,
+      encryptionKey: env.PHOTO_ENCRYPTION_KEY,
+      readKeys: Object.freeze(readKeys),
+      s3: Object.freeze({
+        endpoint: S3_ENDPOINT,
+        region: S3_REGION,
+        bucket: S3_BUCKET,
+        writer: Object.freeze({ accessKeyId: env.S3_RW_ACCESS_KEY_ID, secretAccessKey: env.S3_RW_SECRET_ACCESS_KEY }),
+        reader: Object.freeze({ accessKeyId: env.S3_RO_ACCESS_KEY_ID, secretAccessKey: env.S3_RO_SECRET_ACCESS_KEY })
+      })
+    })
   });
 }
