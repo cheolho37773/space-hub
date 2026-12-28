@@ -9,6 +9,8 @@ import { createFront, at } from './lib/b6-harness.mjs';
 
 const ROOT = new URL('../../', import.meta.url).pathname;
 const OUT = join(ROOT, 'qa/reports/B6');
+const ROUND = process.argv[2] ?? '1';
+const decoyIds = [];
 mkdirSync(OUT, { recursive: true });
 const results = [];
 const captured = [];
@@ -39,8 +41,8 @@ try {
   const svcB = h2.module.get(NotificationDeliveryService, { strict: false });
   const svcOff = h3.module.get(NotificationDeliveryService, { strict: false });
   const outsideBefore = async () => ({
-    outbox: (await db.query(`SELECT state,count(*)::int n FROM app.outbox_events WHERE id<>ALL($1::uuid[]) GROUP BY 1 ORDER BY 1`, [scope.eventIds])).rows,
-    deliveries: (await db.query(`SELECT state,count(*)::int n FROM app.notification_deliveries WHERE "eventId"<>ALL($1::uuid[]) GROUP BY 1 ORDER BY 1`, [scope.eventIds])).rows
+    outbox: (await db.query(`SELECT state,count(*)::int n FROM app.outbox_events WHERE id<>ALL($1::uuid[]) GROUP BY 1 ORDER BY 1`, [[...scope.eventIds, ...decoyIds]])).rows,
+    deliveries: (await db.query(`SELECT state,count(*)::int n FROM app.notification_deliveries WHERE "eventId"<>ALL($1::uuid[]) GROUP BY 1 ORDER BY 1`, [[...scope.eventIds, ...decoyIds]])).rows
   });
   const outside0 = await outsideBefore();
   const privs = (await db.query(`SELECT has_column_privilege('space_hub_app','app.outbox_events','state','UPDATE') st, has_column_privilege('space_hub_app','app.outbox_events','createdAt','UPDATE') ca,
@@ -611,6 +613,201 @@ try {
     await setSettings();
   });
 
+
+  // ============ R2. Codex r1 fixes (R01 recheck, R02 disconnect/reconnect, R03 roster at event time) ============
+  const prefs = (u, on) => db.query(`INSERT INTO app.member_notification_prefs("userId","dmEnabled") VALUES($1,$2) ON CONFLICT ("userId") DO UPDATE SET "dmEnabled"=$2`, [u.id, on]);
+  const dmRes = (title, extra = {}) => reserve('orgu', B1.M1, { title, publicSummary: true, memberParticipantIds: [U.p1.id], ...extra });
+  const hookOnce = fn => { let once = false; front.state.onOpen = async () => { if (once) return; once = true; await sleep(200); await fn(); }; };
+  const discon = () => call(A, '/api/admin/slack/disconnect', 'POST');
+  const recon = () => call(A, '/api/admin/slack/reconnect', 'POST');
+  const stateOf = async (id, ev, u = U.p1) => find(await rowsOf(id, ev), 'DM', u);
+
+  await scenario('R01 recheck right before posting (DM opened slowly)', async () => {
+    await setSettings({ rules: { RESERVATION_CREATED: [1, 0, 0], RESERVATION_CHANGED: [1, 0, 0], PARTICIPANT_ADDED: [1, 0, 0], ADMIN_CANCELLED: [1, 0, 0] } });
+    // (a) public -> private during open: sent without the title
+    let r = await dmRes('R01공개제목'); await sync();
+    hookOnce(() => db.query(`UPDATE app.reservations SET visibility='PRIVATE' WHERE id=$1`, [r.id]));
+    await svcA.runOnce();
+    let d = dmPosts(U.p1);
+    eq('a: DM still sent once', [d.length, (await stateOf(r.id, 'RESERVATION_CREATED')).state], [1, 'SENT']);
+    check('a: no title after public->private', !/R01공개제목|제목:/.test(d[0]?.text ?? ''), d[0]?.text);
+    // control: stays public => title present
+    front.reset();
+    const ctl = await dmRes('R01대조제목'); await drain();
+    check('a: control (public) keeps the title', /R01대조제목/.test(dmPosts(U.p1)[0]?.text ?? ''), dmPosts(U.p1));
+    // (b) participant removed during open: CREATED / CHANGED / ADDED not sent
+    front.reset();
+    r = await dmRes('R01b생성'); await sync();
+    hookOnce(() => db.query(`DELETE FROM app.reservation_participants WHERE "reservationId"=$1 AND "memberId"=$2`, [r.id, U.p1.id]));
+    await svcA.runOnce();
+    eq('b: created not sent to removed member', [dmPosts(U.p1).length, (await stateOf(r.id, 'RESERVATION_CREATED')).r], [0, 'NOT_PARTICIPANT']);
+    front.reset();
+    r = await dmRes('R01b변경'); await drain(); front.reset();
+    await patch('orgu', r.id, { version: 1, startAt: at(r.slot.day, 19), endAt: at(r.slot.day, 19, '30') }); await sync();
+    hookOnce(() => db.query(`DELETE FROM app.reservation_participants WHERE "reservationId"=$1 AND "memberId"=$2`, [r.id, U.p1.id]));
+    await svcA.runOnce();
+    eq('b: changed not sent to removed member', [dmPosts(U.p1).length, (await stateOf(r.id, 'RESERVATION_CHANGED')).r], [0, 'NOT_PARTICIPANT']);
+    front.reset();
+    r = await reserve('orgu', B1.M1, { title: 'R01b추가', publicSummary: true }); await drain(); front.reset();
+    await patch('orgu', r.id, { version: 1, memberParticipantIds: [U.p1.id] }); await sync();
+    hookOnce(() => db.query(`DELETE FROM app.reservation_participants WHERE "reservationId"=$1 AND "memberId"=$2`, [r.id, U.p1.id]));
+    await svcA.runOnce();
+    eq('b: added not sent to removed member', [dmPosts(U.p1).length, (await stateOf(r.id, 'PARTICIPANT_ADDED')).r], [0, 'NOT_PARTICIPANT']);
+    // (c) DM switched off during open: ordinary skipped, mandatory still sent
+    front.reset();
+    r = await dmRes('R01c일반'); await sync();
+    hookOnce(() => prefs(U.p1, false));
+    await svcA.runOnce();
+    eq('c: ordinary DM skipped DM_OFF', [dmPosts(U.p1).length, (await stateOf(r.id, 'RESERVATION_CREATED')).r], [0, 'DM_OFF']);
+    front.reset();
+    r = await dmRes('R01c필수'); await drain(); front.reset(); // dm off: created skipped (fine)
+    await call(A, `/api/admin/reservations/${r.id}/cancel`, 'POST', { version: 1, reason: 'R01c사유' }); await sync();
+    hookOnce(() => prefs(U.p1, false));
+    await svcA.runOnce();
+    eq('c: mandatory admin cancel still sent with DM off', [dmPosts(U.p1).length, (await stateOf(r.id, 'ADMIN_CANCELLED')).state], [1, 'SENT']);
+    await prefs(U.p1, true);
+    // (d) disconnect during open
+    front.reset();
+    r = await dmRes('R01d'); await sync();
+    hookOnce(async () => { await discon(); });
+    await svcA.runOnce();
+    eq('d: no post after disconnect', [front.state.posts.length, (await stateOf(r.id, 'RESERVATION_CREATED')).state], [0, 'SKIPPED']);
+    await recon();
+    // (e) reservation cancelled during open
+    front.reset();
+    r = await dmRes('R01e'); await sync();
+    hookOnce(() => call(sess.get('orgu'), `/api/reservations/${r.id}/cancel`, 'POST', { version: 1, reason: 'r' }));
+    await svcA.runOnce();
+    eq('e: no post for cancelled reservation', [front.state.posts.length, (await stateOf(r.id, 'RESERVATION_CREATED')).r], [0, 'RESERVATION_CLOSED']);
+  });
+
+  await scenario('R02 disconnect/reconnect clears queued work (only own scope)', async () => {
+    await setSettings({ rules: { RESERVATION_CREATED: [1, 0, 0] } });
+    // decoy rows outside the QA scope must stay untouched
+    const dec = await reserve('org', B1.M1b, { title: 'decoy' }, { day: 29, hh: 9 }); ownRes.pop(); // out of scope on purpose
+    const decEvent = (await db.query(`SELECT id FROM app.outbox_events WHERE "reservationId"=$1`, [dec.id])).rows[0].id; decoyIds.push(decEvent);
+    const decDel = randomUUID();
+    await db.query(`INSERT INTO app.notification_deliveries(id,"eventId",event,route,"channelId","dedupeKey",state,"nextAttemptAt") VALUES($1,$2,'RESERVATION_CREATED','PUBLIC','CQAB6DECOY',$3,'RETRY_WAIT',now()+interval '1 hour')`, [decDel, decEvent, 'qa-b6-decoy:' + decDel]);
+    // (a) event created while disconnected, reconnect before the worker runs
+    await discon();
+    let r = await dmRes('R02a'); await sync();
+    await recon();
+    await drain();
+    eq('a: event of the disconnected period never sent', [front.state.posts.length, (await db.query(`SELECT state FROM app.outbox_events WHERE "reservationId"=$1`, [r.id])).rows[0].state], [0, 'SKIPPED']);
+    // (b) RETRY_WAIT, disconnect -> reconnect, pull the time forward
+    front.reset();
+    r = await dmRes('R02b'); await sync();
+    front.script({ http: 500 }); await svcA.runOnce();
+    let d = await stateOf(r.id, 'RESERVATION_CREATED');
+    eq('b: RETRY_WAIT after 5xx', d.state, 'RETRY_WAIT');
+    await discon(); await recon(); await dueNow(d.id); front.reset();
+    await svcA.runOnce(); await svcB.runOnce();
+    d = await stateOf(r.id, 'RESERVATION_CREATED');
+    eq('b: not sent after reconnect, SKIPPED SLACK_DISCONNECTED', [front.state.posts.length, d.state, d.r], [0, 'SKIPPED', 'SLACK_DISCONNECTED']);
+    // (c1) disconnect + reconnect during openDm
+    front.reset();
+    r = await dmRes('R02c1'); await sync();
+    hookOnce(async () => { await discon(); await recon(); });
+    await svcA.runOnce();
+    d = await stateOf(r.id, 'RESERVATION_CREATED');
+    eq('c1: no post, closed as SKIPPED (no RETRY_WAIT/PROCESSING)', [front.state.posts.length, d.state, d.r], [0, 'SKIPPED', 'SLACK_DISCONNECTED']);
+    await svcA.runOnce(); await svcB.runOnce();
+    eq('c1: nothing sent later', front.state.posts.length, 0);
+    // (c2) during the pacing wait before the second post to the same channel
+    front.reset();
+    await setSettings({ rules: { RESERVATION_CREATED: [0, 1, 0] } });
+    const x1 = await oneChan('R02c2a'), x2 = await oneChan('R02c2b');
+    let cycle = null;
+    front.state.onPost = async () => { if (!cycle) cycle = new Promise(res => setTimeout(async () => { await discon(); await recon(); res(); }, 300)); };
+    await svcA.runOnce(); await cycle; front.state.onPost = null;
+    const st = [...await rowsOf(x1.id, 'RESERVATION_CREATED'), ...await rowsOf(x2.id, 'RESERVATION_CREATED')].map(x => x.state + ':' + (x.r ?? '')).sort();
+    eq('c2: first sent, second (paced) not sent, no RETRY_WAIT', [chPosts('CQAB6BLD01').length, st], [1, ['SENT:', 'SKIPPED:SLACK_DISCONNECTED']]);
+    await svcA.runOnce(); eq('c2: nothing sent later', chPosts('CQAB6BLD01').length, 1);
+    // (d) 5xx while processing, then a status check keeps RETRY_WAIT and sends later
+    front.reset();
+    r = await oneChan('R02d');
+    front.state.onPost = async () => { front.state.onPost = null; const c = await call(A, '/api/admin/slack/check', 'POST'); if (c.status !== 200) throw new Error('check ' + c.status); };
+    front.script({ http: 500 });
+    await svcA.runOnce();
+    d = (await rowsOf(r.id, 'RESERVATION_CREATED'))[0];
+    eq('d: check during processing keeps RETRY_WAIT', [d.state, d.a], ['RETRY_WAIT', 1]);
+    await dueNow(d.id); await svcA.runOnce();
+    eq('d: sent after the retry', [(await rowOne(d.id)).state, chPosts('CQAB6BLD01').length], ['SENT', 1]);
+    // (e) reconnect while connected keeps queued work
+    front.reset();
+    const e1 = await oneChan('R02e1'); const e2 = await oneChan('R02e2');
+    await svcA.expandBatch(false);
+    front.script({ http: 500 }); await svcA.runOnce();
+    const mid = (await rowsOf(e1.id, 'RESERVATION_CREATED'))[0]; // sent or retry
+    const e3 = await oneChan('R02e3');
+    const retry = [...await rowsOf(e1.id), ...await rowsOf(e2.id)].find(x => x.state === 'RETRY_WAIT');
+    check('e: setup has a RETRY_WAIT delivery', !!retry, [mid]);
+    const rc = await recon();
+    eq('e: reconnect 200 CONNECTED', [rc.status, rc.body?.status], [200, 'CONNECTED']);
+    eq('e: queued event stays PENDING, RETRY_WAIT stays', [(await db.query(`SELECT state FROM app.outbox_events WHERE "reservationId"=$1`, [e3.id])).rows[0].state, (await rowOne(retry.id)).state], ['PENDING', 'RETRY_WAIT']);
+    await dueNow(retry.id); await drain();
+    const all = [...await rowsOf(e1.id), ...await rowsOf(e2.id), ...await rowsOf(e3.id)];
+    check('e: all three eventually SENT', all.length >= 3 && all.every(x => x.state === 'SENT'), all.map(x => x.state));
+    // (f) concurrency
+    front.reset();
+    await setSettings({ rules: { RESERVATION_CREATED: [1, 0, 0] } });
+    const statuses = []; const started = Date.now(); let errors = 0;
+    for (let i = 0; i < 22; i++) {
+      await dmRes('R02f' + i); await sync();
+      const res = await Promise.all([discon(), recon(), svcA.runOnce(), svcB.runOnce(), svcA.expandBatch(false), discon(), recon()].map(p => p.catch?.(e => { errors++; return { status: 599 }; }) ?? p));
+      for (const x of res) if (x && typeof x.status === 'number') statuses.push(x.status);
+    }
+    check('f: 22 rounds finished (no deadlock) within 150s', Date.now() - started < 150000, Date.now() - started);
+    check('f: no 5xx from disconnect/reconnect, no worker errors', statuses.every(c => c < 500) && errors === 0, { statuses: [...new Set(statuses)], errors });
+    check('f: no worker error logs', !/NOTIFICATION_WORKER_FAILED|deadlock/i.test(captured.join('')), captured.join('').match(/NOTIFICATION_[A-Z_]+|deadlock/gi));
+    await recon();
+    eq('f: ends connected', (await call(A, '/api/admin/slack/status')).body.status, 'CONNECTED');
+    const bad = (await db.query(`SELECT count(*)::int n FROM app.notification_deliveries WHERE "eventId"=ANY($1::uuid[]) AND state IN ('PROCESSING')`, [scope.eventIds])).rows[0].n;
+    eq('f: no stuck PROCESSING deliveries', bad, 0);
+    // decoy untouched
+    const dd = (await db.query(`SELECT state FROM app.notification_deliveries WHERE id=$1`, [decDel])).rows[0];
+    const de = (await db.query(`SELECT state FROM app.outbox_events WHERE id=$1`, [decEvent])).rows[0];
+    eq('rows outside eventIds untouched by disconnect/reconnect cleanup', [dd.state, de.state], ['RETRY_WAIT', 'PENDING']);
+  });
+
+  await scenario('R03 roster restored to the time of each event', async () => {
+    await setSettings({ rules: { RESERVATION_CREATED: [1, 0, 0], RESERVATION_CHANGED: [1, 0, 0], PARTICIPANT_ADDED: [1, 0, 0], PARTICIPANT_REMOVED: [1, 0, 0] } });
+    const byVer = async id => (await db.query(`SELECT o.version v,d.event,d.state,d."reasonCode" r,d."recipientUserId" u FROM app.notification_deliveries d JOIN app.outbox_events o ON o.id=d."eventId" WHERE o."reservationId"=$1 AND d.route='DM' ORDER BY o.version,d.event`, [id])).rows;
+    const who = (rows, v, ev) => rows.filter(x => x.v === v && x.event === ev).map(x => x.u).sort();
+    // (a) title change (v2) then roster add (v3), expanded together
+    let r = await reserve('org', B1.M1, { title: 'R03a', publicSummary: true, memberParticipantIds: [U.p1.id] }); await sync();
+    await patch('org', r.id, { version: 1, title: 'R03a변경' });
+    await patch('org', r.id, { version: 2, memberParticipantIds: [U.p1.id, U.a1.id], guestParticipants: [] }); await drain();
+    let rows = await byVer(r.id);
+    eq('a: v1 CREATED to org,p1 only', who(rows, 1, 'RESERVATION_CREATED'), [U.org.id, U.p1.id].sort());
+    eq('a: v2 CHANGED to org,p1 only (a1 not yet a member)', who(rows, 2, 'RESERVATION_CHANGED'), [U.org.id, U.p1.id].sort());
+    eq('a: v3 ADDED to a1 only', [who(rows, 3, 'PARTICIPANT_ADDED'), who(rows, 3, 'RESERVATION_CHANGED')], [[U.a1.id], []]);
+    eq('a: a1 received exactly 1 DM (the add notice)', [dmPosts(U.a1).length, /추가되었습니다/.test(dmPosts(U.a1)[0]?.text ?? '')], [1, true]);
+    // (b) roster change right after create
+    front.reset();
+    r = await reserve('org', B1.M1, { title: 'R03b', publicSummary: true, memberParticipantIds: [U.p1.id] }); await sync();
+    await patch('org', r.id, { version: 1, memberParticipantIds: [U.p1.id, U.a1.id], guestParticipants: [] }); await drain();
+    rows = await byVer(r.id);
+    eq('b: CREATED has no a1; ADDED only a1', [who(rows, 1, 'RESERVATION_CREATED'), who(rows, 2, 'PARTICIPANT_ADDED')], [[U.org.id, U.p1.id].sort(), [U.a1.id]]);
+    eq('b: a1 got 1 DM', dmPosts(U.a1).length, 1);
+    // (c) removed then re-added, expanded together
+    front.reset();
+    r = await reserve('org', B1.M1, { title: 'R03c', publicSummary: true, memberParticipantIds: [U.p1.id] }); await sync();
+    await patch('org', r.id, { version: 1, memberParticipantIds: [], guestParticipants: [] });
+    await patch('org', r.id, { version: 2, memberParticipantIds: [U.p1.id], guestParticipants: [] }); await drain();
+    rows = await byVer(r.id);
+    eq('c: v1 CREATED org,p1; v2 REMOVED p1; v3 ADDED p1', [who(rows, 1, 'RESERVATION_CREATED'), who(rows, 2, 'PARTICIPANT_REMOVED'), who(rows, 3, 'PARTICIPANT_ADDED')], [[U.org.id, U.p1.id].sort(), [U.p1.id], [U.p1.id]]);
+    eq('c: no CHANGED rows (roster-only)', rows.filter(x => x.event === 'RESERVATION_CHANGED').length, 0);
+    eq('c: p1 got 3 DMs (created, removed, added)', dmPosts(U.p1).length, 3);
+    // (d) remove then later events, member removed at v2 not told about v3 change
+    front.reset();
+    r = await reserve('org', B1.M1, { title: 'R03d', publicSummary: true, memberParticipantIds: [U.p1.id, U.a1.id] }); await sync();
+    await patch('org', r.id, { version: 1, memberParticipantIds: [U.p1.id], guestParticipants: [] });
+    await patch('org', r.id, { version: 2, title: 'R03d변경' }); await drain();
+    rows = await byVer(r.id);
+    eq('d: v1 CREATED includes a1 (member then); v2 REMOVED a1; v3 CHANGED org,p1 only', [who(rows, 1, 'RESERVATION_CREATED'), who(rows, 2, 'PARTICIPANT_REMOVED'), who(rows, 3, 'RESERVATION_CHANGED')], [[U.org.id, U.p1.id, U.a1.id].sort(), [U.a1.id], [U.org.id, U.p1.id].sort()]);
+  });
+
   // ============ 3. summary API ============
   await scenario('V summary API', async () => {
     const P = '/api/admin/slack/delivery-summary';
@@ -712,10 +909,10 @@ try {
   await c2.end();
 } catch (e) { cleanup.leftoverError = String(e?.message ?? e).slice(0, 150); }
 const restored = snap && closeInfo?.after ? verifyRestored(snap, closeInfo.after) : null;
-const countsSame = snap && closeInfo?.after ? JSON.stringify(snap.counts) === JSON.stringify(closeInfo.after.counts) : null;
+const countsSame = snap && closeInfo?.after ? JSON.stringify({ ...snap.counts, throttles: 0 }) === JSON.stringify({ ...closeInfo.after.counts, throttles: 0 }) : null;
 const pass = results.filter(r => r.ok).length, fail = results.filter(r => !r.ok);
 const summary = { pass, fail: fail.length, total: results.length, fatal, cleanup, closeProblems: closeInfo?.problems, restored, countsSame, scopeEvents: scope.eventIds.length };
-writeFileSync(join(OUT, 'api-1.json'), JSON.stringify({ summary, failures: fail, results }, null, 2));
+writeFileSync(join(OUT, `api-${ROUND}.json`), JSON.stringify({ summary, failures: fail, results }, null, 2));
 console.log(JSON.stringify(summary));
 for (const f of fail) console.log('FAIL', f.scenario, '|', f.name, '|', JSON.stringify(f.detail).slice(0, 400));
 process.exit(fail.length || fatal || restored === false ? 1 : 0);

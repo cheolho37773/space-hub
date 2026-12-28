@@ -22,9 +22,9 @@
 브라우저에서 Slack을 열면 주소가 `https://app.slack.com/client/T0XXXXXXX/...` 형태다. `T`로 시작하는 부분이 워크스페이스 ID다.
 채널 ID는 채널 이름 클릭 → 맨 아래 `C`로 시작하는 값이다.
 
-## 4. 서비스에 넣기 (B5 구현 후)
+## 4. 서비스에 넣기
 
-구현이 끝나면 backend 준비 도구가 `backend/.env.slack.dev` 빈 틀을 만든다. 그 파일을 편집기로 열어 직접 넣는다.
+`backend` 폴더에서 `pnpm run slack:prepare -- dev`를 실행하면 `backend/.env.slack.dev` 빈 틀이 생긴다. 그 파일을 편집기로 열어 직접 넣는다.
 
 ```
 SLACK_ENABLED=true

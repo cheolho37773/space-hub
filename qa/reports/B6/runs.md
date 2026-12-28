@@ -23,3 +23,15 @@
 - auth_throttles 행 수가 늘었다(8→46). 로그인·세션 호출의 공용 throttle이며 삭제 금지 규칙에 따라 그대로 둠(B5 실행도 동일 패턴).
 
 미검증: 실제 Slack 워크스페이스 전달(가짜 Slack만), 실제 프로세스 강제 종료(lease 만료는 DB 행 조작으로 모사), 업무 트랜잭션 중간 강제 롤백(실패 호출·409로 이벤트 없음만 확인), 1440·390·다크 전체 점검(B8).
+
+## 회차 2/3 (2026-12-28) — Codex r1 R01·R02·R03 수정 재테스트
+
+- backend 재빌드 통과(build-be2.log). 사용자 서버 없음(43121 비어 있음), 격리·복원 규칙은 1회차와 동일.
+- `node qa/scripts/b6-api.mjs 2` → api-4.log, qa/reports/B6/api-2.json: 216/216 PASS (1회차 177 + 신규 39). api-1.json은 보존. countsSame은 auth_throttles 제외 비교로 수정, true.
+- R01 PASS: 공개→비공개 전환(제목 없이 발송, 대조군은 제목 포함), 참석자 제외 시 생성·변경·추가 알림 미발송(NOT_PARTICIPANT), DM 끔(일반 DM_OFF 건너뜀, 필수 운영자 취소는 발송), 연결 해제·예약 취소 시 미발송.
+- R02 PASS: 해제 중 생성 이벤트는 재연결 후 미발송, RETRY_WAIT 중 해제→재연결은 시각을 당겨도 미발송, openDm 중·pacing 대기 중 해제→재연결은 미발송이며 RETRY_WAIT 복귀 없음, 5xx 처리 중 check는 RETRY_WAIT 유지 후 발송, 연결 상태 reconnect는 대기 알림 유지, disconnect/reconnect/전개/발송 동시 22회 교착·5xx·워커 오류 없음·PROCESSING 잔류 없음, eventIds 밖 행(PENDING 이벤트·RETRY_WAIT delivery 미끼) 변경 없음.
+- R03 PASS: 제목 변경 뒤 명단 추가 일괄 전개 시 추가 회원은 PARTICIPANT_ADDED만, 생성 직후 명단 변경, 제외 후 재추가, 제외 후 변경 모두 당시 명단대로 행 생성.
+- b5-api.mjs 회귀 재실행: b5-api-2.log.
+- 브라우저는 화면 변경이 없어 생략(PM 지시).
+- 정리: 사용자·세션·건물·예약·이벤트 잔여 0, 공용 설정 행 복원 확인(restored=true).
+- 미검증: 1회차와 동일(실제 Slack, 실제 프로세스 강제 종료, 트랜잭션 중간 강제 롤백). R04(처리기 다수 시 429 공유 제어)는 보류 항목이라 검증 안 함.

@@ -1,6 +1,6 @@
 # B6 — F38 가입·예약 이벤트 알림 발송 + 자동 재시도
 
-상태: **구현 중** · 이슈 #119 · 브랜치 `feat/119-b6-slack-delivery` (기준 origin/dev 9749f0d) · 규모 L, 설계는 PM 단일 파일(D-91) · [설계](01_design.md) · [요구](00_requirements.json)
+상태: **구현·검증 완료**(실제 Slack·사용자 수동 확인 대기) · [통합 요약](07_integration_summary.md) · 이슈 #119 · 브랜치 `feat/119-b6-slack-delivery` (기준 origin/dev 9749f0d) · 규모 L, 설계는 PM 단일 파일(D-91) · [설계](01_design.md) · [요구](00_requirements.json)
 
 ## 승인 요청 요약
 
@@ -21,3 +21,4 @@
 ## 승인 기록
 
 - 2026-12-28 사용자 "네"(위 요약 전체, 기본값 ★·기존 outbox_events 변경·미발송 행 SKIPPED 전환 포함). 계약: [B6-notification-delivery-api.md](../../contracts/B6-notification-delivery-api.md).
+- 2026-12-28 사용자 "네": Codex r2 잔여 P2 1건을 알려진 한계로 기록하고 `dev` 병합.

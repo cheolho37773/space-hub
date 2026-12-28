@@ -214,7 +214,7 @@ F25·UI12 사용자 수용 완료. 구현 커밋9ed20df/12feffb는 PR #87로 dev
 | 3 | B3 | F31 내 예약·참석 일정(✅ 2026-12-27 [B3](features/B3/07_integration_summary.md)) | — |
 | 4 | B4 | F32 점검 차단 + F33 운영자 예약 관리·강제 취소(✅ 2026-12-27 [B4](features/B4/07_integration_summary.md), 사용자 수동 확인 대기) | ✅ 예약 묶음 마감 |
 | 5 | B5 | F35+F36+F37 Slack 연결·회원 연결·채널 설정(✅ 2026-12-28 [B5](features/B5/07_integration_summary.md), 실제 Slack 테스트 워크스페이스 확인 대기) | — |
-| 6 | B6 | F38 이벤트 알림 + 유한 자동 재시도 | ✅ Slack 마감 |
+| 6 | B6 | F38 이벤트 알림 + 유한 자동 재시도(✅ 2026-12-28 [B6](features/B6/07_integration_summary.md), 실제 Slack·사용자 수동 확인 대기) | ✅ Slack 마감 |
 | 7 | B7 | F43 개발계 Docker 배포 + F42 최소 정리 작업 (Q-16·21 답변 필요) | — |
 | 8 | B8 | F44 출시 통합 검증(축소) | ✅ 최종 |
 
