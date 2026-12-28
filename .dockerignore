@@ -1,0 +1,22 @@
+# Allow list: only what the two images need. Secrets, local data, docs and QA never enter the build context.
+*
+!backend
+!frontend
+**/.env*
+**/.private
+**/node_modules
+**/dist
+**/.cache
+**/coverage
+**/*.log
+**/*.pem
+**/*.key
+**/.DS_Store
+backend/.agents
+backend/.claude
+backend/.windsurf
+backend/docs
+backend/infra
+backend/tests
+frontend/docs
+frontend/tests

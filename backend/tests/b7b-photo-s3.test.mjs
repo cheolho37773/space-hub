@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { randomBytes, randomUUID } from 'node:crypto';
+import { createServer } from 'node:http';
 import { mkdtemp, mkdir, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { S3PhotoStorageService } from '../dist/src/modules/buildings/photo-s3-storage.service.js';
+import { S3PhotoObjectStore, S3PhotoStorageService } from '../dist/src/modules/buildings/photo-s3-storage.service.js';
 import { PhotoStorageService } from '../dist/src/modules/buildings/photo-storage.service.js';
 
 const key43 = () => randomBytes(32).toString('base64url');
@@ -331,5 +332,43 @@ test('B7b dev/test file storage keeps working unchanged', async () => {
     await service.onApplicationShutdown();
   } finally {
     await rm(base, { recursive: true, force: true });
+  }
+});
+
+test('B7b object store works with the frozen credentials of the production settings', async () => {
+  const seen = [];
+  const server = createServer((request, response) => {
+    seen.push({ method: request.method, authorization: request.headers.authorization ?? '' });
+    request.resume();
+    request.on('end', () => {
+      if (request.method === 'GET' && !request.url.includes('list-type')) return response.end('photo');
+      response.setHeader('content-type', 'application/xml');
+      response.end(request.method === 'GET' ? '<ListBucketResult><IsTruncated>false</IsTruncated></ListBucketResult>' : '');
+    });
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  try {
+    const store = new S3PhotoObjectStore(Object.freeze({
+      endpoint: `http://127.0.0.1:${server.address().port}`,
+      region: 'garage',
+      bucket: 'bucket',
+      writer: Object.freeze({ accessKeyId: 'writer-id', secretAccessKey: 'synthetic' }),
+      reader: Object.freeze({ accessKeyId: 'reader-id', secretAccessKey: 'synthetic' })
+    }));
+    const signal = () => AbortSignal.timeout(5_000);
+
+    await store.put('photos/a', Buffer.from('photo'), signal());
+    assert.equal((await store.get('photos/a', signal())).toString(), 'photo');
+    assert.deepEqual((await store.list('photos/', undefined, 10, signal())).items, []);
+    await store.delete('photos/a', signal());
+
+    assert.deepEqual(seen.map(item => item.method), ['PUT', 'GET', 'GET', 'DELETE']);
+    assert.deepEqual(
+      seen.map(item => item.authorization.match(/Credential=([^/]+)/)?.[1]),
+      ['writer-id', 'reader-id', 'writer-id', 'writer-id']
+    );
+  } finally {
+    server.closeAllConnections();
+    await new Promise(resolve => server.close(resolve));
   }
 });

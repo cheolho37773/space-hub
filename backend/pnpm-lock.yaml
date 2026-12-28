@@ -44,6 +44,9 @@ importers:
       pg:
         specifier: 8.23.1
         version: 8.23.1
+      prisma:
+        specifier: 7.10.1
+        version: 7.10.1(@types/node@24.10.1)(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
       qrcode:
         specifier: 1.5.4
         version: 1.5.4
@@ -75,9 +78,6 @@ importers:
       '@types/qrcode':
         specifier: 1.5.2
         version: 1.5.2
-      prisma:
-        specifier: 7.10.1
-        version: 7.10.1(@types/node@24.10.1)(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
       typescript:
         specifier: 6.0.3
         version: 6.0.3

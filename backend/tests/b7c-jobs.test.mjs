@@ -1,9 +1,11 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { EventEmitter } from 'node:events';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { JobExit, ownerDatabaseConfig, runJob, describeFailure } from '../dist/src/jobs/job-runtime.js';
-import { migrationEnvironment, runMigrate } from '../dist/src/jobs/migrate-job.js';
+import { backendRoot, migrationEnvironment, runMigrate } from '../dist/src/jobs/migrate-job.js';
 import { reissueWithinTransaction, runBootstrap } from '../dist/src/jobs/bootstrap-job.js';
 import { recoveryInput, recoverWithinTransaction } from '../dist/src/jobs/mfa-recovery-job.js';
 import { MfaCrypto } from '../dist/src/modules/auth/mfa-crypto.js';
@@ -62,7 +64,7 @@ test('B7c migrate: environment is /tmp-only, URL is checked first, only migrate 
     assert.equal((await runMigrate(env, {}, { spawn: fake('No pending migrations to apply.\n', 0), root: '/tmp', cli: '/x/prisma' })).code, 'NO_CHANGE');
     await rejects(() => runMigrate(env, {}, { spawn: fake('Error: postgresql://x:y@h/db\n', 1), root: '/tmp', cli: '/x/prisma' }), 1, 'MIGRATE_FAILED');
     // The administrator needs the Prisma error number and migration name, never the message or connection details.
-    await rejects(() => runMigrate(env, {}, { spawn: fake('', 1, 'Error: P3009\nThe `20261228030000_b7_production_readiness` migration failed postgresql://owner:hidden-pw@h/db'), root: '/tmp', cli: '/x/prisma' }), 1, 'MIGRATE_FAILED');
+    await rejects(() => runMigrate(env, {}, { spawn: fake('', 1, 'Error: \u001b[31mP3009\u001b[39m\nThe `20261228030000_b7_production_readiness` migration failed postgresql://owner:hidden-pw@h/db'), root: '/tmp', cli: '/x/prisma' }), 1, 'MIGRATE_FAILED');
     assert.deepEqual(JSON.parse(lines.at(-1)), { step: 'migrate-deploy', state: 'failed', prismaCode: 'P3009', migrations: ['20261228030000_b7_production_readiness'] });
     assert.ok(!lines.join('').includes('hidden-pw'));
     const before = spawned.length;
@@ -183,4 +185,10 @@ test('B7c readiness: prod looks at F02-PROD, dev and test keep F02', async () =>
   assert.equal(await make('dev', 'F02-dev', { marker: 'F02-dev' }).isReady(), true);
   assert.equal(await make('test', 'F02-test', null).isReady(), false);
   assert.deepEqual(asked, ['F02-PROD', 'F02-PROD', 'F02', 'F02']);
+});
+
+test('B7c migration job root holds the files prisma migrate deploy needs', () => {
+  for (const file of ['package.json', 'prisma.config.ts', 'prisma/schema.prisma', 'prisma/migrations/20261228030000_b7_production_readiness/migration.sql']) {
+    assert.ok(existsSync(join(backendRoot(), file)), file);
+  }
 });

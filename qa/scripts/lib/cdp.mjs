@@ -4,7 +4,7 @@ import { once } from 'node:events';
 import { rmSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
 
-export async function createBrowser(profile, { timeoutMs = 7000, onDiagnostic = () => {} } = {}) {
+export async function createBrowser(profile, { timeoutMs = 7000, onDiagnostic = () => {}, extraArgs = [] } = {}) {
   const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
     [
       '--headless=new',
@@ -15,6 +15,7 @@ export async function createBrowser(profile, { timeoutMs = 7000, onDiagnostic = 
       '--disable-sync',
       '--no-first-run',
       '--no-default-browser-check',
+      ...extraArgs,
       'about:blank',
     ],
     { stdio: ['ignore', 'ignore', 'pipe', 'pipe', 'pipe'] });
