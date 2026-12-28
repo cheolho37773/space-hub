@@ -111,7 +111,32 @@ const AUTH_ERRORS: Record<string, [number, string]> = {
   RESET_ALREADY_PROCESSED: [409, 'Password reset operation already processed'],
   SELF_RESET_FORBIDDEN: [409, 'Self password reset processing forbidden'],
   RESET_TARGET_UNAVAILABLE: [409, 'Password reset target unavailable'],
+  SLACK_DISCONNECTED: [409, 'Slack disconnected'],
+  SLACK_NOT_READY: [409, 'Slack not ready'],
+  SLACK_CHANNEL_ID_INVALID: [400, 'Slack channel id invalid'],
+  SLACK_CHANNEL_NOT_FOUND: [404, 'Slack channel not found'],
+  SLACK_RATE_LIMITED: [429, 'Slack rate limited'],
+  NOTIFICATION_SETTINGS_INVALID: [400, 'Notification settings invalid'],
+  NOTIFICATION_RULE_LOCKED: [400, 'Notification rule locked'],
+  SLACK_CHANNEL_INVALID: [400, 'Slack channel invalid'],
+  SLACK_CHANNEL_EXTERNAL_CONFIRM_REQUIRED: [400, 'External channel confirmation required'],
+  NOTIFICATION_SETTINGS_VERSION_CONFLICT: [409, 'Notification settings changed'],
+  SLACK_CHANNEL_NOT_SET: [409, 'Slack channel not set'],
+  SLACK_TEST_RATE_LIMITED: [429, 'Slack test message rate limited'],
+  SLACK_SEND_FAILED: [502, 'Slack send failed'],
+  MEMBER_NOT_APPROVED: [403, 'Member not approved'],
+  SLACK_ALREADY_LINKED: [409, 'Slack already linked'],
+  SLACK_USER_NOT_FOUND: [404, 'Slack user not found'],
+  SLACK_USER_NOT_ELIGIBLE: [400, 'Slack user not eligible'],
+  SLACK_USER_TAKEN: [409, 'Slack user already linked to another member'],
+  SLACK_LINK_RATE_LIMITED: [429, 'Slack link rate limited'],
+  SLACK_LINK_NOT_PENDING: [409, 'No pending Slack link'],
+  SLACK_LINK_CODE_EXPIRED: [410, 'Slack link code expired'],
+  SLACK_LINK_CODE_INVALID: [400, 'Slack link code invalid'],
 };
+const SLACK_DETAIL_KEYS = ['retryAfter', 'channelId', 'problem', 'reason', 'remainingAttempts'];
+const SLACK_DETAIL_CODES = new Set(['SLACK_RATE_LIMITED', 'SLACK_TEST_RATE_LIMITED', 'SLACK_LINK_RATE_LIMITED', 'SLACK_CHANNEL_INVALID',
+  'SLACK_CHANNEL_EXTERNAL_CONFIRM_REQUIRED', 'SLACK_SEND_FAILED', 'SLACK_LINK_CODE_INVALID']);
 const ERRORS: Record<number, [string, string]> = {
   400: ['VALIDATION_FAILED', 'Request validation failed'],
   404: ['NOT_FOUND', 'Resource not found'],
@@ -138,12 +163,21 @@ export class ErrorFilter implements ExceptionFilter {
         code = candidate;
         message = AUTH_ERRORS[candidate]![1];
       }
-      if (code === 'AUTH_RATE_LIMITED' || code === 'PHOTO_PROCESSING_BUSY') {
+      if (code === 'AUTH_RATE_LIMITED' || code === 'PHOTO_PROCESSING_BUSY' || SLACK_DETAIL_CODES.has(code)) {
         const retry = (exception as { retryAfter?: number }).retryAfter;
         if (Number.isSafeInteger(retry) && retry! > 0 && retry! <= 900) response.setHeader('Retry-After', retry!);
       }
     }
     let details: unknown;
+    if (SLACK_DETAIL_CODES.has(code)) {
+      const source = (exception as { details?: Record<string, unknown> }).details;
+      const picked: Record<string, string | number> = {};
+      for (const key of SLACK_DETAIL_KEYS) {
+        const value = source?.[key];
+        if (typeof value === 'number' && Number.isSafeInteger(value) || typeof value === 'string' && /^[A-Z0-9_]{1,40}$/.test(value)) picked[key] = value;
+      }
+      if (Object.keys(picked).length) details = picked;
+    }
     if (code === 'RESET_ALREADY_PROCESSED' && status === 409) {
       const outcome = (exception as { resetOutcome?: { status?: unknown; version?: unknown } }).resetOutcome;
       if (outcome && typeof outcome.status === 'string'

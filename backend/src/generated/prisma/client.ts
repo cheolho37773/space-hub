@@ -276,3 +276,43 @@ export type SpaceOccupancy = Prisma.SpaceOccupancyModel
  * 
  */
 export type ReservationRequest = Prisma.ReservationRequestModel
+/**
+ * Model SlackWorkspaceState
+ * 
+ */
+export type SlackWorkspaceState = Prisma.SlackWorkspaceStateModel
+/**
+ * Model SlackMemberLink
+ * 
+ */
+export type SlackMemberLink = Prisma.SlackMemberLinkModel
+/**
+ * Model SlackLinkChallenge
+ * 
+ */
+export type SlackLinkChallenge = Prisma.SlackLinkChallengeModel
+/**
+ * Model NotificationSettings
+ * 
+ */
+export type NotificationSettings = Prisma.NotificationSettingsModel
+/**
+ * Model NotificationEventRule
+ * 
+ */
+export type NotificationEventRule = Prisma.NotificationEventRuleModel
+/**
+ * Model BuildingSlackChannel
+ * 
+ */
+export type BuildingSlackChannel = Prisma.BuildingSlackChannelModel
+/**
+ * Model NotificationSettingEvent
+ * 
+ */
+export type NotificationSettingEvent = Prisma.NotificationSettingEventModel
+/**
+ * Model MemberNotificationPref
+ * 
+ */
+export type MemberNotificationPref = Prisma.MemberNotificationPrefModel

@@ -97,7 +97,15 @@ export const ModelName = {
   ReservationChange: 'ReservationChange',
   OutboxEvent: 'OutboxEvent',
   SpaceOccupancy: 'SpaceOccupancy',
-  ReservationRequest: 'ReservationRequest'
+  ReservationRequest: 'ReservationRequest',
+  SlackWorkspaceState: 'SlackWorkspaceState',
+  SlackMemberLink: 'SlackMemberLink',
+  SlackLinkChallenge: 'SlackLinkChallenge',
+  NotificationSettings: 'NotificationSettings',
+  NotificationEventRule: 'NotificationEventRule',
+  BuildingSlackChannel: 'BuildingSlackChannel',
+  NotificationSettingEvent: 'NotificationSettingEvent',
+  MemberNotificationPref: 'MemberNotificationPref'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -795,12 +803,115 @@ export const ReservationRequestScalarFieldEnum = {
 export type ReservationRequestScalarFieldEnum = (typeof ReservationRequestScalarFieldEnum)[keyof typeof ReservationRequestScalarFieldEnum]
 
 
+export const SlackWorkspaceStateScalarFieldEnum = {
+  id: 'id',
+  status: 'status',
+  teamId: 'teamId',
+  teamName: 'teamName',
+  botUserId: 'botUserId',
+  missingScopes: 'missingScopes',
+  disconnected: 'disconnected',
+  checkedAt: 'checkedAt',
+  version: 'version'
+} as const
+
+export type SlackWorkspaceStateScalarFieldEnum = (typeof SlackWorkspaceStateScalarFieldEnum)[keyof typeof SlackWorkspaceStateScalarFieldEnum]
+
+
+export const SlackMemberLinkScalarFieldEnum = {
+  userId: 'userId',
+  slackUserId: 'slackUserId',
+  slackTeamId: 'slackTeamId',
+  linkedAt: 'linkedAt'
+} as const
+
+export type SlackMemberLinkScalarFieldEnum = (typeof SlackMemberLinkScalarFieldEnum)[keyof typeof SlackMemberLinkScalarFieldEnum]
+
+
+export const SlackLinkChallengeScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  slackUserId: 'slackUserId',
+  codeHash: 'codeHash',
+  expiresAt: 'expiresAt',
+  failedAttempts: 'failedAttempts',
+  createdAt: 'createdAt'
+} as const
+
+export type SlackLinkChallengeScalarFieldEnum = (typeof SlackLinkChallengeScalarFieldEnum)[keyof typeof SlackLinkChallengeScalarFieldEnum]
+
+
+export const NotificationSettingsScalarFieldEnum = {
+  id: 'id',
+  defaultPublicChannelId: 'defaultPublicChannelId',
+  defaultPublicChannelName: 'defaultPublicChannelName',
+  defaultPublicChannelExtShared: 'defaultPublicChannelExtShared',
+  adminChannelId: 'adminChannelId',
+  adminChannelName: 'adminChannelName',
+  adminChannelExtShared: 'adminChannelExtShared',
+  version: 'version',
+  updatedBy: 'updatedBy',
+  updatedAt: 'updatedAt'
+} as const
+
+export type NotificationSettingsScalarFieldEnum = (typeof NotificationSettingsScalarFieldEnum)[keyof typeof NotificationSettingsScalarFieldEnum]
+
+
+export const NotificationEventRuleScalarFieldEnum = {
+  event: 'event',
+  dm: 'dm',
+  publicChannel: 'publicChannel',
+  adminChannel: 'adminChannel'
+} as const
+
+export type NotificationEventRuleScalarFieldEnum = (typeof NotificationEventRuleScalarFieldEnum)[keyof typeof NotificationEventRuleScalarFieldEnum]
+
+
+export const BuildingSlackChannelScalarFieldEnum = {
+  buildingId: 'buildingId',
+  channelId: 'channelId',
+  channelName: 'channelName',
+  extShared: 'extShared',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BuildingSlackChannelScalarFieldEnum = (typeof BuildingSlackChannelScalarFieldEnum)[keyof typeof BuildingSlackChannelScalarFieldEnum]
+
+
+export const NotificationSettingEventScalarFieldEnum = {
+  id: 'id',
+  actorUserId: 'actorUserId',
+  kind: 'kind',
+  before: 'before',
+  after: 'after',
+  createdAt: 'createdAt'
+} as const
+
+export type NotificationSettingEventScalarFieldEnum = (typeof NotificationSettingEventScalarFieldEnum)[keyof typeof NotificationSettingEventScalarFieldEnum]
+
+
+export const MemberNotificationPrefScalarFieldEnum = {
+  userId: 'userId',
+  dmEnabled: 'dmEnabled',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MemberNotificationPrefScalarFieldEnum = (typeof MemberNotificationPrefScalarFieldEnum)[keyof typeof MemberNotificationPrefScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
 } as const
 
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {
@@ -817,4 +928,13 @@ export const NullsOrder = {
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 
