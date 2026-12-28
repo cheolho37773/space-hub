@@ -1,6 +1,6 @@
 # B7 설계 — 운영 전환(S1~S9) + 만료 임시 데이터 정리
 
-v0.4 (2026-12-28, Codex 계획 검수 1·2라운드와 관리자 답변 [A-3] 반영) · PM 단일 설계(D-91) · 결정 D-94 · 플랫폼 기준: `1_infra/docs/comms/space-hub.md` [A-2], `1_infra/docs/06` §2·§5·§7 T-S
+v0.5 (2026-12-28, Codex 계획 검수 1·2라운드와 관리자 답변 [A-3]·[A-4] 반영) · PM 단일 설계(D-91) · 결정 D-94 · 플랫폼 기준: `1_infra/docs/comms/space-hub.md` [A-2], `1_infra/docs/06` §2·§5·§7 T-S
 
 범위는 이 저장소 안의 코드·이미지·CI 정의까지다. 클러스터 온보딩, 비밀값 생성, 배포 태그, `main` 병합은 포함하지 않는다.
 
@@ -89,7 +89,7 @@ v0.4 (2026-12-28, Codex 계획 검수 1·2라운드와 관리자 답변 [A-3] �
 - **최초 운영자 Job:** `node dist/scripts/prod-bootstrap.js`. owner `DATABASE_URL`과 `BOOTSTRAP_EMAIL`·`BOOTSTRAP_NAME`·`BOOTSTRAP_PASSWORD`·`BOOTSTRAP_EXPIRES_AT`(1시간 이내)을 받는다.
   - 현재 DB는 임시 비밀번호에 다른 운영자가 승인한 재설정 요청을 요구한다. 첫 운영자에게는 승인할 사람이 없으므로 `bootstrapTemporary`로 구분한다. 제약은 "임시 비밀번호는 만료 시각이 있고, 재설정 요청과 `bootstrapTemporary` 중 정확히 하나를 가진다"로 바꾼다. 로그인·권한 판정(`auth.service.ts:112`, `auth-capability.ts:8`)도 함께 고친다.
   - 비밀번호를 바꾸기 전에는 변경 화면만 쓸 수 있다. 바꾸면 표시가 지워지고 MFA 등록으로 이어진다.
-  - 회원이 있거나 이미 실행했으면 거부한다. **단, 만료 전에 비밀번호를 바꾸지 못하면 아무도 로그인할 수 없으므로** `BOOTSTRAP_REISSUE=true`를 따로 둔다. `bootstrap_state.initialUserId`인 회원이 아직 `bootstrapTemporary`이고 활성 `SUPER_ADMIN`이 그 회원뿐일 때만 비밀번호를 다시 발급하고, 기존 세션을 끊고 기록을 남긴다. 승인 대기 회원이 있어도 재발급할 수 있다.
+  - 회원이 있거나 이미 실행했으면 거부한다. **단, 만료 전에 비밀번호를 바꾸지 못하면 아무도 로그인할 수 없으므로** `BOOTSTRAP_REISSUE=true`를 따로 둔다. `bootstrap_state.initialUserId`인 회원이 **비밀번호 변경과 MFA 등록을 아직 모두 마치지 않았고**(MFA를 한 번이라도 등록했으면 거부, [A-4] 2) 활성 `SUPER_ADMIN`이 그 회원뿐일 때만 비밀번호를 다시 발급하고, 기존 세션을 끊고 기록을 남긴다. 승인 대기 회원이 있어도 재발급할 수 있다.
   - 운영에서는 최초 운영자가 만들어지기 전까지 직접 가입과 Google 가입을 모두 503으로 막는다. 먼저 가입한 사람이 있으면 최초 생성이 거부되기 때문이다. 앱 계정에는 `bootstrap_state` 조회 권한만 준다.
 - **운영자 MFA 분실 Job:** `node dist/scripts/prod-mfa-recovery.js`. 현재 도구는 dev·test 대상과 로컬 파일 전달을 전제로 하므로 새로 만든다.
   - 관리자가 만든 일회용 Secret으로 대상 회원 ID(`OFFLINE_MFA_USER_ID`, 이메일은 쓰지 않음)와 `OFFLINE_MFA_GRANT`(키43)를 받는다. `MFA_*` 비밀값도 필요하다.
@@ -165,4 +165,6 @@ v0.4 (2026-12-28, Codex 계획 검수 1·2라운드와 관리자 답변 [A-3] �
 3. **B7-c** migration·readiness·최초 운영자·MFA 복구 Job·정리 작업 (S3·S4·S6·F42)
 4. **B7-d** 이미지·CI·컨테이너 시험 (S8·S9·T-S) → Codex 검수 → comms 완료 보고
 
-단계별로 PR을 나눠 `dev`에 병합한다.
+단계별로 PR을 나눠 `dev`에 병합한다. b와 c는 같은 migration을 쓰므로 한 PR로 묶는다.
+
+완료 보고([A-4])에는 다음을 넣는다: T-S 1~9 증거와 클러스터에서만 확인할 항목 구분, backend·migration·Job별 환경변수 이름 전체와 형식, port-forward 시험 때 `X-Real-IP`를 직접 넣는 방법, 최초 운영자 재발급 거부(종료 코드 3) 증거.

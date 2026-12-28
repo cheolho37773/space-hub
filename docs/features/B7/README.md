@@ -1,6 +1,6 @@
 # B7 — 운영 전환 + 만료 임시 데이터 정리
 
-상태: **B7-a 완료**(이슈 #121), B7-b 대기 · 규모 L · [설계](01_design.md) · 결정 D-94 · 인프라 소통 `1_infra/docs/comms/space-hub.md`
+상태: B7-a 완료(PR #122) · **B7-b·c 구현 중**(이슈 #123) · 규모 L · [설계](01_design.md) · 결정 D-94 · 인프라 소통 `1_infra/docs/comms/space-hub.md`
 
 ## 승인 요청 요약
 
