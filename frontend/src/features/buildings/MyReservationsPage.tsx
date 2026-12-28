@@ -78,15 +78,25 @@ export function MyReservationsPage() {
 
   return <section className="page my-reservations-page">
     <h1>내 예약</h1>
-    <p className="auth-help">내가 만들었거나 참석자로 등록된 예약입니다. 한국 시간 · Asia/Seoul</p>
+    <p className="auth-help">내가 만들었거나 참석자로 등록된 예약입니다.</p>
     {!allowed ? <p role="status">승인된 회원으로 로그인한 뒤 내 예약을 확인해 주세요.</p> : <>
-      <div className="my-reservations__tabs" role="group" aria-label="예약 구분">
-        {scopeTabs.map(tab => <Button key={tab.value} type="button" aria-pressed={scope === tab.value}
-          className={scope === tab.value ? '' : 'button--secondary'} onClick={() => select(tab.value, role)}>{tab.label}</Button>)}
-      </div>
-      <div className="my-reservations__tabs my-reservations__roles" role="group" aria-label="내 역할">
-        {roleFilters.map(filter => <Button key={filter.value} type="button" aria-pressed={role === filter.value}
-          className={role === filter.value ? '' : 'button--secondary'} onClick={() => select(scope, filter.value)}>{filter.label}</Button>)}
+      <div className="my-reservations__toolbar">
+        <div className="underline-tabs" role="group" aria-label="예약 구분">
+          {scopeTabs.map(tab => <button
+            key={tab.value}
+            type="button"
+            aria-pressed={scope === tab.value}
+            onClick={() => select(tab.value, role)}
+          >{tab.label}</button>)}
+        </div>
+        <div className="segmented" role="group" aria-label="내 역할">
+          {roleFilters.map(filter => <button
+            key={filter.value}
+            type="button"
+            aria-pressed={role === filter.value}
+            onClick={() => select(scope, filter.value)}
+          >{filter.label}</button>)}
+        </div>
       </div>
       <div aria-busy={current.busy}>
         <p className="reservation-detail-loading" role="status">{current.busy ? '내 예약 확인 중…' : ''}</p>

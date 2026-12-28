@@ -180,8 +180,6 @@ h1, h2, h3, p { margin: 0; }
 .home-introduction-icon { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 16px; background: var(--accent-soft); color: var(--accent); }
 .home-introduction h2 { margin-top: 5px; font-size: 20px; letter-spacing: -.6px; }
 .home-introduction p:last-child { margin-top: 8px; color: var(--muted); font-size: 13px; line-height: 1.7; }
-.availability-note { display: inline-flex; align-items: center; gap: 7px; padding: 7px 10px; border-radius: 6px; background: var(--warning-bg); color: var(--warning-text); font-size: 11px; font-weight: 600; white-space: nowrap; }
-.availability-note > span { width: 5px; height: 5px; border-radius: 50%; background: var(--warning-text); }
 .home-shortcuts { margin-top: 36px; }
 .shortcut-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .shortcut-card { display: flex; flex-direction: column; min-width: 0; padding: 24px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); text-decoration: none; transition: border-color .15s ease, box-shadow .15s ease; }
@@ -214,6 +212,9 @@ h1, h2, h3, p { margin: 0; }
 }
 .button:hover { background: var(--action-hover); }
 .button--secondary { background: var(--surface); color: var(--accent-deep); border-color: var(--control-border); }
+/* UI13: 목록 안의 보조 동작(전체 선택 등)은 테두리 없는 글자 버튼으로 둔다. */
+.button--ghost { min-height: 44px; padding-inline: 10px; border-color: transparent; background: transparent; color: var(--accent); font-size: 13px; }
+.button--ghost:hover { background: var(--accent-soft); }
 .button--secondary:hover { background: var(--accent-soft); }
 .button[aria-disabled="true"], .button:disabled { opacity: .7; cursor: default; }
 .refresh-icon { font-size: 1.15em; line-height: 1; }
@@ -278,6 +279,23 @@ h1, h2, h3, p { margin: 0; }
 .field label { font-size: 12px; font-weight: 650; color: var(--text-secondary); }
 .field input { min-height: 44px; min-width: 0; padding: 8px 12px; border: 1px solid var(--input-border); border-radius: 8px; color: var(--ink); background: var(--surface); }
 .field input[aria-invalid="true"] { border-color: var(--error-border); }
+
+/* UI13: select·textarea도 input과 같은 기본 모양을 쓴다. 페이지별 규칙이 뒤에서 덮어쓴다. */
+.field select, .field textarea {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--input-border);
+  border-radius: 8px;
+  color: var(--ink);
+  background: var(--surface);
+}
+.field select { text-overflow: ellipsis; }
+.field select:disabled { color: var(--muted); background: var(--canvas); }
+.field textarea { min-height: 88px; resize: vertical; }
+.field > span:first-child { font-size: 12px; font-weight: 650; color: var(--text-secondary); }
 .field-error { color: var(--error-text); }
 
 .account-navigation { display: grid; gap: 4px; min-width: 0; }
@@ -290,6 +308,9 @@ h1, h2, h3, p { margin: 0; }
 .current-user span { font-weight: 700; }
 .current-user small { color: var(--muted); font-size: 10px; }
 .auth-notice { padding: 24px 32px 0; max-width: 1280px; margin-inline: auto; }
+/* UI13: 세션 확인 화면에서 .page 안에 들어가면 여백을 두 번 주지 않고 아래 상자와 간격을 둔다. */
+.page > .auth-notice { padding: 0; margin-bottom: 16px; }
+.feedback + .feedback, .feedback + .panel, .panel + .feedback { margin-top: 16px; }
 .auth-page { max-width: 850px; }
 .eyebrow { margin: 0 0 10px !important; color: var(--accent-deep) !important; font-size: 10px; font-weight: 700; letter-spacing: .13em; }
 .auth-card { padding: 24px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
@@ -427,7 +448,6 @@ h1, h2, h3, p { margin: 0; }
   .login-page { gap: 32px; }
   .login-introduction h2 { font-size: 30px; }
   .home-introduction { grid-template-columns: auto minmax(0, 1fr); }
-  .availability-note { grid-column: 2; justify-self: start; }
   .member-page .review-layout { grid-template-columns: minmax(0, 1fr); }
   .member-page .member-search { grid-template-columns: minmax(0, 1fr); }
   .member-page .member-search .review-actions { flex-wrap: wrap; }
@@ -2116,7 +2136,7 @@ input[type="checkbox"], input[type="radio"] {
 .timetable-filters .discovery-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .timetable-legend { font-size: 12px; color: var(--text-secondary); }
 .timetable-legend > span { display: inline-flex; align-items: center; gap: 6px; }
-.timetable-legend > span::before { content: ''; width: 12px; height: 12px; border: 1px solid var(--line); border-radius: 3px; }
+.timetable-legend > span::before { content: ''; width: 14px; height: 14px; border: 1px solid var(--control-border); border-radius: 4px; }
 .legend-open::before, .legend-reserved::before { background: var(--surface); }
 .legend-reserved::before { border-left: 3px solid var(--accent) !important; }
 .legend-blocked::before { background: var(--warning-bg); }
@@ -2156,6 +2176,9 @@ input[type="checkbox"], input[type="radio"] {
 }
 
 .reservation-dialog { width: min(480px, calc(100vw - 24px)); }
+/* UI13: 확인형 대화상자는 내용 높이만큼만 차지한다. */
+.space-detail-dialog.reservation-dialog--compact { height: fit-content; }
+.reservation-dialog--compact .space-detail-dialog__layout { height: auto; max-height: calc(100dvh - 48px); }
 .reservation-fields { display: grid; gap: 16px; min-width: 0; padding: 0; border: 0; }
 .reservation-time-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .reservation-dialog textarea { width: 100%; min-height: 100px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; resize: vertical; }
@@ -2204,16 +2227,25 @@ button.timetable-event:hover, button.timetable-event:focus-visible { z-index: 3;
 .timetable-mobile-detail { width: 100%; min-height: 44px; white-space: normal; text-align: left; }
 .reservation-detail-content { display: grid; gap: 16px; overflow-wrap: anywhere; }
 .reservation-detail-content h3 { margin: 0; font-size: 22px; }
+.reservation-detail-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.reservation-detail-content h4 { margin: 0 0 8px; font-size: 14px; color: var(--text-secondary); }
+.reservation-detail-content > section { padding-top: 16px; border-top: 1px solid var(--line); }
+.reservation-detail-content > section ul { display: grid; gap: 6px; margin: 0; padding-left: 18px; }
+.reservation-detail-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.reservation-detail-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+/* UI13: 안내 문장 바로 아래 버튼이 붙지 않게 한다(오류·빈 결과 상자 공통). */
+.panel > p + .button, [role="alert"] > p + .button { margin-top: 12px; }
 .reservation-detail-content dl { display: grid; gap: 12px; margin: 0; }
 .reservation-detail-content dl > div { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; }
 .reservation-detail-content dt { color: var(--text-secondary); }
 .reservation-detail-content dd { margin: 0; }
 .reservation-detail-description { white-space: pre-wrap; }
-.reservation-detail-status { color: var(--text-secondary); }
 .reservation-detail-loading { min-height: 24px; margin: 0 0 12px; color: var(--text-secondary); }
-.reservation-detail-page { max-width: 880px; }
+/* UI13: 비어 있을 때는 자리를 차지하지 않는다(라이브 영역은 유지). */
+.reservation-detail-loading:empty { min-height: 0; margin: 0; }
+.reservation-detail-page > * { max-width: 880px; }
 .reservation-detail-page > .panel { margin-block: 24px; padding: 24px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
-.reservation-detail-dialog a, .reservation-detail-page > a { display: inline-flex; align-items: center; min-height: 44px; }
+.reservation-detail-dialog a { display: inline-flex; align-items: center; min-height: 44px; }
 @media (max-width: 640px) {
   .reservation-detail-content h3 { font-size: 19px; }
   .reservation-detail-page > .panel { padding: 16px; }
@@ -2232,9 +2264,79 @@ button.timetable-event:hover, button.timetable-event:focus-visible { z-index: 3;
 .participant-guest input { min-height: 44px; }
 .participant-guest__actions, .participant-guest__confirm { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 
-.my-reservations-page { max-width: 880px; }
-.my-reservations__tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 12px; }
-.my-reservations__tabs .button { min-height: 44px; }
+/* UI13: 다른 화면과 같은 왼쪽 기준선을 쓰고 내용 폭만 줄인다. */
+.my-reservations-page > * { max-width: 880px; }
+.my-reservations-page > p.auth-help { margin-top: 6px; }
+.my-reservations__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  margin-top: 24px;
+  border-bottom: 1px solid var(--line);
+}
+
+/* 밑줄 탭: 같은 종류의 화면 구분(기간 등) */
+.underline-tabs { display: flex; gap: 4px; margin-bottom: -1px; }
+.underline-tabs > button {
+  position: relative;
+  min-width: 64px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.underline-tabs > button:hover { color: var(--ink); }
+.underline-tabs > button[aria-pressed="true"] { color: var(--accent); font-weight: 750; }
+.underline-tabs > button[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  right: 8px;
+  bottom: 0;
+  left: 8px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--action);
+}
+.underline-tabs > button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 6px; }
+
+/* 분절형 컨트롤: 보조 필터(역할 등) */
+.segmented {
+  display: inline-flex;
+  gap: 2px;
+  margin-bottom: 8px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--neutral-soft);
+}
+.segmented > button {
+  min-height: 44px;
+  padding: 6px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.segmented > button:hover { color: var(--ink); }
+.segmented > button[aria-pressed="true"] { background: var(--surface); color: var(--accent); box-shadow: 0 1px 3px var(--shadow); }
+.segmented > button:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+@media (max-width: 640px) {
+  .my-reservations__toolbar { flex-direction: column; align-items: stretch; border-bottom: 0; }
+  .underline-tabs { border-bottom: 1px solid var(--line); }
+  .underline-tabs > button { flex: 1 1 0; }
+  .segmented { display: flex; margin-bottom: 0; }
+  .segmented > button { flex: 1 1 0; }
+}
 .my-reservations__list { display: grid; gap: 12px; margin: 16px 0; padding: 0; list-style: none; }
 .my-reservation__link { display: grid; gap: 6px; min-height: 44px; padding: 16px; border: 1px solid var(--line); border-radius: 12px;
   background: var(--surface); color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
@@ -2248,7 +2350,9 @@ button.timetable-event:hover, button.timetable-event:focus-visible { z-index: 3;
 /* B4 admin reservations and space blocks */
 .admin-page { display: grid; gap: 16px; align-content: start; }
 .admin-page > .panel, .admin-blocks, .admin-preview { padding: 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
-.admin-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; align-items: end; }
+.admin-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; align-items: end; }
+.admin-filters > * { min-width: 0; }
+.admin-filters > button[type="submit"] { grid-column: -2 / -1; min-width: 120px; }
 .admin-filters select, .admin-filters input[type="date"], .admin-filters input[type="search"], .admin-block-form select, .admin-block-form input[type="date"] { min-height: 44px; }
 .admin-filters--compact { margin-bottom: 12px; }
 .admin-check { display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--ink); }

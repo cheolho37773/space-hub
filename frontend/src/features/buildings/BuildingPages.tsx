@@ -115,7 +115,7 @@ export function BuildingForm({ building, busy, onSubmit, onCancel }: {
       id={`${id}-guide-count`}
       className="auth-help"
     >{[...fields.locationGuide.trim()].length}/1000자 · 줄바꿈과 탭을 사용할 수 있습니다.</p>
-    <p className="auth-help">시간대는 한국 표준시로 고정됩니다. 새 건물은 운영 중으로 등록됩니다. 불필요한 개인정보는 입력하지 마세요.</p>
+    <p className="auth-help">새 건물은 운영 중으로 등록됩니다. 불필요한 개인정보는 입력하지 마세요.</p>
     {attempted && error && <p
       role="alert"
       className="field-error"
@@ -207,7 +207,6 @@ export function BuildingInformation({ building, children }: {
   return <dl className="building-fields">
     <div><dt>건물명</dt><dd>{building.name}</dd></div>
     <div><dt>주소</dt><dd>{building.address || '등록된 주소가 없습니다.'}</dd></div>
-    <div><dt>시간대</dt><dd>한국 표준시</dd></div>
     {children}
   </dl>;
 }

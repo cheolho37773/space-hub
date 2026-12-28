@@ -71,7 +71,7 @@ export function AdminCancelDialog({ item, returnFocus, initialReason = '', onClo
     }
   }
 
-  return <dialog ref={dialog} className="space-detail-dialog reservation-dialog admin-dialog" aria-labelledby={`${id}-title`}
+  return <dialog ref={dialog} className="space-detail-dialog reservation-dialog reservation-dialog--compact admin-dialog" aria-labelledby={`${id}-title`}
     onCancel={event => { event.preventDefault(); if (!busyRef.current) onClose(); }}
     onKeyDown={event => {
       if (event.key !== 'Tab') return;

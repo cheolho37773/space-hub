@@ -191,7 +191,7 @@ export function ReservationDialog({ space, initialDate, initialMinute, returnFoc
                 {durations.map(value => <option key={value} value={value}>{minute + value >= 1440 ? '다음날 ' : ''}{minuteLabel(minute + value)} · {value}분</option>)}
               </select></div>
             </div>
-            <p id={`${id}-time-help`} className="auth-help">한국 시간 · {duration}분 · 30분 단위·최대 2시간{nextDay ? ` · 다음날 ${nextDate} ${minuteLabel(minute + duration)} 종료` : ''}</p>
+            <p id={`${id}-time-help`} className="auth-help">{duration}분 · 30분 단위·최대 2시간{nextDay ? ` · 다음날 ${nextDate} ${minuteLabel(minute + duration)} 종료` : ''}</p>
             <details><summary>설명 추가 · 선택</summary><div className="field"><label htmlFor={`${id}-description`}>예약 설명</label><textarea id={`${id}-description`} maxLength={1000} value={description} onChange={event => setDescription(event.target.value)} aria-describedby={`${id}-privacy${failure?.field === 'description' ? ` ${id}-error` : ''}`} aria-invalid={failure?.field === 'description'} /><p id={`${id}-privacy`} className="auth-help">민감한 상담 내용이나 불필요한 개인정보는 입력하지 마세요.</p></div></details>
             <MemberParticipantPicker selected={participants} onChange={setParticipants} guests={guests} onGuestsChange={setGuests} capacity={space.capacity} disabled={busy} />
           </fieldset>

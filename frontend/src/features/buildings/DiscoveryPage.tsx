@@ -11,6 +11,25 @@ import { discoveryError, discoveryMessage, discoveryParams, discoveryRequest, fi
 import { Button } from '../../shared/ui/Button.tsx';
 import { Input } from '../../shared/ui/Input.tsx';
 
+// UI13: 시작·종료를 같은 30분 단위 선택 상자로 맞춘다. 종료는 24:00까지 고를 수 있다.
+const halfHours = Array.from({ length: 49 }, (_, index) => `${String(Math.floor(index / 2)).padStart(2, '0')}:${index % 2 ? '30' : '00'}`);
+const startTimes = halfHours.slice(0, 48);
+const endTimes = halfHours.slice(1);
+
+function TimeSelect({ id, label, value, times, onChange }: {
+  id: string;
+  label: string;
+  value: string;
+  times: string[];
+  onChange: (value: string) => void;
+}) {
+  return <div className="field"><label htmlFor={id}>{label}</label><select id={id} value={value} onChange={event => onChange(event.target.value)}>
+    <option value="">시간 제한 없음</option>
+    {value && !times.includes(value) && <option value={value}>{value}</option>}
+    {times.map(time => <option key={time} value={time}>{time}</option>)}
+  </select></div>;
+}
+
 export function DiscoveryPage() {
   const session = useAuth();
   const [params, setParams] = useSearchParams();
@@ -146,8 +165,8 @@ export function DiscoveryPage() {
         <div className="field"><label htmlFor="discovery-type">유형</label><select id="discovery-type" value={fields.type} onChange={event => setFields({ ...fields, type: event.target.value })}><option value="">전체 유형</option>{Object.entries(spaceTypes).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></div>
         <Input label="필요 인원" type="number" min="1" max="1000" placeholder="인원 제한 없음" value={fields.capacity} onChange={event => setFields({ ...fields, capacity: event.target.value })} />
         <Input label="이용 날짜" required type="date" value={fields.date} onChange={event => setFields({ ...fields, date: event.target.value })} />
-        <Input label="시작 시간" type="time" value={fields.start} onChange={event => setFields({ ...fields, start: event.target.value })} />
-        <Input label="종료 시간" type="text" inputMode="numeric" placeholder="18:00 또는 24:00" maxLength={5} value={fields.end} onChange={event => setFields({ ...fields, end: event.target.value })} />
+        <TimeSelect id="discovery-start" label="시작 시간" value={fields.start} times={startTimes} onChange={start => setFields({ ...fields, start })} />
+        <TimeSelect id="discovery-end" label="종료 시간" value={fields.end} times={endTimes} onChange={end => setFields({ ...fields, end })} />
       </div>
       {floorCursor && <Button type="button" disabled={metadataBusy} onClick={() => void moreMetadata('floors')}>층 더 불러오기</Button>}
       <fieldset><legend>필요한 설비 · 선택한 항목 모두 포함</legend><div className="discovery-amenities">{amenities.map(row => <label key={row.id}><input type="checkbox" checked={fields.amenityIds.includes(row.id)} onChange={event => setFields({ ...fields, amenityIds: event.target.checked ? [...fields.amenityIds, row.id] : fields.amenityIds.filter(id => id !== row.id) })} />{row.name}</label>)}</div></fieldset>
@@ -156,7 +175,7 @@ export function DiscoveryPage() {
     </form>
     {metadataError && <div role="alert" className="panel"><p>{metadataError}</p><Button type="button" onClick={() => setRevision(value => value + 1)}>목록 새로고침</Button></div>}
     {page && <p className="discovery-summary">적용 조건: {Object.entries(spaceTypes).find(([key]) => key === params.get('type'))?.[1] ?? '전체 유형'} · {params.get('capacity') ? `${params.get('capacity')}명 이상` : '인원 제한 없음'} · {params.getAll('amenityIds').length}개 설비 · {params.get('start') ? `${params.get('start')}~${params.get('end')}` : '하루 중 운영하는 공간'}</p>}
-    <div className="discovery-status" role="status" aria-live="polite">{busy ? '공간 검색 중…' : page ? `현재 ${page.items.length}개 공간 · ${page.date} · 한국 시간` : !error ? '조건을 선택하고 검색해 주세요.' : ''}</div>
+    <div className="discovery-status" role="status" aria-live="polite">{busy ? '공간 검색 중…' : page ? `현재 ${page.items.length}개 공간 · ${page.date}` : !error ? '조건을 선택하고 검색해 주세요.' : ''}</div>
     {error && <div role="alert" className="panel"><p>{error}</p><Button type="button" onClick={() => void search()}>다시 검색</Button></div>}
     {page && !page.items.length && <div className="panel"><p>{page.nextCursor ? '확인한 공간 중 조건에 맞는 결과가 없습니다. 남은 공간을 더 확인할 수 있습니다.' : '조건에 맞는 공간이 없습니다. 필터를 줄이거나 다른 날짜를 선택해 주세요.'}</p></div>}
     <div className="discovery-results" aria-busy={busy}>{page?.items.map(row => <article className="panel" key={row.id}>

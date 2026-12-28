@@ -143,7 +143,7 @@ export function AdminReservationsPage() {
     <header className="page-heading">
       <div>
         <h1>예약 관리</h1>
-        <p>건물별 예약을 최소 정보로 확인하고 필요하면 운영자 취소합니다. 한국 시간 · Asia/Seoul</p>
+        <p>건물별 예약을 최소 정보로 확인하고 필요하면 운영자 취소합니다.</p>
       </div>
     </header>
     {!allowed ? <p role="status">전체 운영자만 사용할 수 있습니다.</p> : <>

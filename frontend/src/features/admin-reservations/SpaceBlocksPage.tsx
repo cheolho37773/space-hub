@@ -260,7 +260,7 @@ export function SpaceBlocksPage() {
     <header className="page-heading">
       <div>
         <h1>점검·공사 차단</h1>
-        <p>선택한 공간·시간을 예약할 수 없게 막습니다. 겹치는 예약은 목록을 확인한 뒤 함께 운영자 취소됩니다. 한국 시간 · Asia/Seoul</p>
+        <p>선택한 공간·시간을 예약할 수 없게 막습니다. 겹치는 예약은 목록을 확인한 뒤 함께 운영자 취소됩니다.</p>
       </div>
     </header>
     {!allowed ? <p role="status">전체 운영자만 사용할 수 있습니다.</p> : <>
@@ -278,7 +278,7 @@ export function SpaceBlocksPage() {
         {buildingId && active && <fieldset className="admin-spaces" disabled={busy}>
           <legend>차단할 공간 · {input.spaceIds.length}개 선택</legend>
           <div className="admin-spaces__bulk">
-            <Button type="button" className="button--secondary" onClick={() => change({ spaceIds: toggleGroup(input.spaceIds, allIds) })}
+            <Button type="button" className="button--ghost" onClick={() => change({ spaceIds: toggleGroup(input.spaceIds, allIds) })}
               disabled={allIds.length === 0}>{allIds.length > 0 && allIds.every(id => input.spaceIds.includes(id)) ? '건물 전체 해제' : '건물 전체 선택'}</Button>
           </div>
           {groups.length === 0 && <p role="status">선택할 수 있는 공간이 없습니다.</p>}
@@ -288,7 +288,7 @@ export function SpaceBlocksPage() {
             return <div key={floor.id} className="admin-floor">
               <div className="admin-floor__head">
                 <strong>{floor.name}</strong>
-                <Button type="button" className="button--secondary" aria-pressed={all}
+                <Button type="button" className="button--ghost" aria-pressed={all}
                   onClick={() => change({ spaceIds: toggleGroup(input.spaceIds, ids) })}>{all ? '층 전체 해제' : '층 전체 선택'}</Button>
               </div>
               <div className="admin-floor__spaces">

@@ -180,11 +180,11 @@ function Shell() {
               <Icon name="home" />
               <span>홈</span>
             </NavLink>
-            {canReadBuildings(auth) && <NavLink to="/timetable"><Icon name="activity" /><span>시간표</span></NavLink>}
-            {canReadBuildings(auth) && <NavLink to="/my-reservations"><Icon name="user" /><span>내 예약</span></NavLink>}
-            {canReadBuildings(auth) && <NavLink to="/spaces"><Icon name="spaces" /><span>공간 찾기</span></NavLink>}
+            {canReadBuildings(auth) && <NavLink to="/timetable"><Icon name="calendar" /><span>시간표</span></NavLink>}
+            {canReadBuildings(auth) && <NavLink to="/my-reservations"><Icon name="bookmark" /><span>내 예약</span></NavLink>}
+            {canReadBuildings(auth) && <NavLink to="/spaces"><Icon name="search" /><span>공간 찾기</span></NavLink>}
             {canReadBuildings(auth) && <NavLink to="/buildings">
-              <Icon name="spaces" />
+              <Icon name="map" />
               <span>건물 안내</span>
             </NavLink>}
           </nav>
@@ -265,6 +265,27 @@ function Home() {
           icon: 'shield',
         },
       ]
+    : canReadBuildings(auth)
+      ? [
+          {
+            to: '/timetable',
+            title: '시간표',
+            description: '건물의 공간별 점유를 보고 빈 30분 칸에서 바로 예약하세요.',
+            icon: 'calendar',
+          },
+          {
+            to: '/my-reservations',
+            title: '내 예약',
+            description: '내가 만들었거나 참석하는 예약을 확인하고 변경·취소하세요.',
+            icon: 'bookmark',
+          },
+          {
+            to: '/spaces',
+            title: '공간 찾기',
+            description: '인원·설비·시간 조건에 맞는 회의실과 상담실을 찾아보세요.',
+            icon: 'search',
+          },
+        ]
     : auth?.user
       ? [
           {
@@ -322,7 +343,6 @@ function Home() {
         <h2>좋은 협업은, 함께하는 공간에서.</h2>
         <p>회사 계정으로 가입하고 승인 상태를 확인하세요. 승인된 회원은 모든 건물을 이용할 수 있습니다.</p>
       </div>
-      <span className="availability-note"><span />예약 기능 준비 중</span>
     </section>
     <section
       className="home-shortcuts"

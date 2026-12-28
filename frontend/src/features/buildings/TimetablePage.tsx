@@ -204,7 +204,7 @@ export function TimetablePage() {
       <p className="auth-help">운영 시간·휴무·현재 등록된 점유를 조회합니다. 미래의 빈 30분 칸에서 예약할 수 있습니다.</p>
     </form>
     {metadataError && <div role="alert" className="panel"><p>{metadataError}</p><Button type="button" onClick={() => setRevision(value => value + 1)}>목록 새로고침</Button></div>}
-    <div className="discovery-status" role="status" aria-live="polite">{busy ? '시간표 조회 중…' : page ? `${page.date} · ${page.items.length}개 공간 · 한국 시간` : !error ? '조건을 선택하고 시간표를 조회해 주세요.' : ''}</div>
+    <div className="discovery-status" role="status" aria-live="polite">{busy ? '시간표 조회 중…' : page ? `${page.date} · ${page.items.length}개 공간` : !error ? '조건을 선택하고 시간표를 조회해 주세요.' : ''}</div>
     {success && <p className="panel" role="status">{success}</p>}
     {error && <div className="panel" role="alert"><p>{error}</p><Button onClick={() => void search()}>다시 조회</Button></div>}
     {page && resultKey.current === cacheKey(params) && !busy && <>

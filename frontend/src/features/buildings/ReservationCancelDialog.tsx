@@ -70,7 +70,7 @@ export function ReservationCancelDialog({ reservationId, version, title, returnF
     }
   }
 
-  return <dialog ref={dialog} className="space-detail-dialog reservation-dialog" aria-labelledby={`${id}-title`}
+  return <dialog ref={dialog} className="space-detail-dialog reservation-dialog reservation-dialog--compact" aria-labelledby={`${id}-title`}
     onCancel={event => { event.preventDefault(); if (!busyRef.current) onClose(); }}
     onKeyDown={event => {
       if (event.key !== 'Tab') return;
