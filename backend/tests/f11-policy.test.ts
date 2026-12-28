@@ -80,7 +80,7 @@ test('F11 quotas reserve missing/known identities alike, soft-limit public ident
         $queryRaw: async (_sql, ...values) => {
           const limit = Number(values[2]) - 1;
           limits.push(limit);
-          return [{ count: limit === 30 ? ipCount : identityCount }];
+          return [{ count: limit === 100 ? ipCount : identityCount }];
         },
         $executeRaw: async () => 0
       });
@@ -97,14 +97,14 @@ test('F11 quotas reserve missing/known identities alike, soft-limit public ident
     assert.equal(await throttle.reserve('missing@space-hub.invalid', '127.0.0.1', 'request'), true);
     identityCount = 4;
     assert.equal(await throttle.reserve('known@space-hub.invalid', '127.0.0.1', 'request'), false);
-    ipCount = 31;
+    ipCount = 101;
     await assert.rejects(() => throttle.reserve('known@space-hub.invalid', '127.0.0.1', 'request'), isCode('AUTH_RATE_LIMITED'));
     ipCount = 1;
     identityCount = 11;
     await assert.rejects(() => throttle.reserve(id, '127.0.0.1', 'change'), isCode('AUTH_RATE_LIMITED'));
     failed = true;
     await assert.rejects(() => throttle.reserve(id, '127.0.0.1', 'action'), isCode('SERVICE_NOT_READY'));
-    assert.ok(limits.includes(3) && limits.includes(10) && limits.includes(30));
+    assert.ok(limits.includes(3) && limits.includes(10) && limits.includes(100));
   } finally {
     await module.close();
   }

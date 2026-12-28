@@ -1,1 +1,54 @@
-{ "feature": "B7", "limit": 3, "problems": [] }
+{
+  "feature": "B7",
+  "limit": 3,
+  "problems": [
+    {
+      "problem_id": "B7a-IP-CASE",
+      "scope": "/API 대소문자로 X-Real-IP 검사 우회",
+      "attempts": [
+        {
+          "n": 1,
+          "at": "2026-12-28",
+          "result": "PM 코드 검토에서 발견"
+        },
+        {
+          "n": 2,
+          "at": "2026-12-28",
+          "result": "정확한 허용 목록으로 수정, 단위·실제 기동 통과"
+        }
+      ]
+    },
+    {
+      "problem_id": "B7a-START-DB",
+      "scope": "시작 시 DB 중단이면 프로세스 종료",
+      "attempts": [
+        {
+          "n": 1,
+          "at": "2026-12-28",
+          "result": "운영 모드 기동 시험에서 발견"
+        },
+        {
+          "n": 2,
+          "at": "2026-12-28",
+          "result": "첫 정리 실패를 무시하고 재시도하도록 수정, 통과"
+        }
+      ]
+    },
+    {
+      "problem_id": "B7a-FE-PROD-LABEL",
+      "scope": "frontend가 envLabel PROD 거부",
+      "attempts": [
+        {
+          "n": 1,
+          "at": "2026-12-28",
+          "result": "구현자 보고"
+        },
+        {
+          "n": 2,
+          "at": "2026-12-28",
+          "result": "계약 B5 v1.2와 함께 수정, 통과"
+        }
+      ]
+    }
+  ]
+}

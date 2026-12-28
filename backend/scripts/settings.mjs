@@ -2,6 +2,7 @@ import { lstatSync, readFileSync, realpathSync, existsSync, mkdirSync } from 'no
 import { dirname, resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseEnv } from 'node:util';
+import { isProduction, prodSettings } from './prod-settings.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const BACKEND = realpathSync(existsSync(join(here, '../package.json')) ? resolve(here, '..') : resolve(here, '../..'));
@@ -63,6 +64,7 @@ export function databaseUrl(target, role, password, shadow = false) {
   return validateUrl(value, target, role, shadow);
 }
 export function runtimeConfig(input) {
+  if (isProduction(input)) return prodSettings(input).runtime;
   const target = input.NODE_ENV === 'development' ? 'dev' : input.NODE_ENV === 'test' ? 'test' : undefined;
   const t = targetOf(target);
   if (input.API_HOST !== '127.0.0.1' || input.API_PORT !== t.apiPort) throw new Error('Unapproved API host/port');

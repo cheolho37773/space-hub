@@ -71,7 +71,7 @@ function ConnectionCard({ csrf, writable, onConnected }: { csrf: string; writabl
     <div className="slack-card-heading">
       <h2 id="slack-connection-title">연결 상태</h2>
       <StatusBadge tone={info.disconnected ? 'warning' : meta.tone}>{info.disconnected ? '해제됨' : meta.label}</StatusBadge>
-      {info.envLabel && <span className="slack-env" aria-label={`환경 ${info.envLabel}`}>{info.envLabel}</span>}
+      {info.envLabel && info.envLabel !== 'PROD' && <span className="slack-env" aria-label={`환경 ${info.envLabel}`}>{info.envLabel}</span>}
     </div>
     <p className="auth-help">{info.disconnected ? '운영자가 연동을 해제했습니다. 재연결하면 알림 발송을 다시 시작합니다.' : meta.help}</p>
     <dl className="application-fields">

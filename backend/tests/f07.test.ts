@@ -164,7 +164,7 @@ test('F07 atomic creation returns only receipt, hashes exact original, rolls bac
   assert.equal(calls, 3);
 });
 
-test('F07 signup throttle uses separate domains and 3/10 limits, authenticated signup never touches idle', async () => {
+test('F07 signup throttle uses separate domains and 3/30 limits, authenticated signup never touches idle', async () => {
   const counts = new Map<string, number>(), limits = new Map<string, number>();
   let writes = 0;
   const tx = {
@@ -205,10 +205,10 @@ test('F07 signup throttle uses separate domains and 3/10 limits, authenticated s
   const emailKey = tokenHash(anon.security.hmac('signup-email', `${bucket}:${base.email}`));
   const ipKey = tokenHash(anon.security.hmac('signup-ip', `${bucket}:127.0.0.1`));
   assert.equal(limits.get(emailKey), 3);
-  assert.equal(limits.get(ipKey), 10);
+  assert.equal(limits.get(ipKey), 30);
   await assert.rejects(() => auth.login(request({ ...anon.headers, Cookie: `${anon.headers.Cookie}; sh_browser_test=${'A'.repeat(43)}` }), {} as Response, { email: base.email, password: base.password }), hasCode('INVALID_CREDENTIALS'));
   assert.equal(limits.get(tokenHash(anon.security.hmac('throttle-email', `${bucket}:${base.email}`))), 5);
-  assert.equal(limits.get(tokenHash(anon.security.hmac('throttle-ip', `${bucket}:127.0.0.1`))), 100);
+  assert.equal(limits.get(tokenHash(anon.security.hmac('throttle-ip', `${bucket}:127.0.0.1`))), 300);
   const before = writes;
   await assert.rejects(() => auth.requireAnonymousSignup(request({ Origin: config.origin, Cookie: 'sh_session_test=' + 'A'.repeat(43) })), hasCode('SIGNUP_NOT_ALLOWED'));
   assert.equal(writes, before);

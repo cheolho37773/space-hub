@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { clientIp } from '../../common/http/client-ip.js';
 import { randomUUID } from 'node:crypto';
 import type { Request } from 'express';
 import { PrismaService } from '../../common/prisma/prisma.service.js';
@@ -14,7 +15,7 @@ export class SignupService {
   async signup(request: Request, body: unknown): Promise<{ status: 'PENDING'; nextAction: 'LOGIN' }> {
     await this.auth.requireAnonymousSignup(request);
     const { password, ...member } = signupInput(body);
-    await this.auth.reserveSignup(member.email, request.ip ?? request.socket.remoteAddress ?? 'unknown');
+    await this.auth.reserveSignup(member.email, clientIp(request));
     let passwordHash: string;
     try {
       passwordHash = await hashPassword(password);

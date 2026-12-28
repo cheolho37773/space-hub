@@ -1,7 +1,7 @@
 import { runtimeConfig, TARGETS, validateUrl } from '../../../scripts/settings.mjs';
 
 export type RuntimeConfig = Readonly<{
-  target: 'dev' | 'test';
+  target: 'dev' | 'test' | 'prod';
   host: string;
   port: number;
   databaseUrl: string;

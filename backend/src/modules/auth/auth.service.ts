@@ -1,4 +1,6 @@
 import { randomBytes, randomUUID } from 'node:crypto';
+import { clientIp } from '../../common/http/client-ip.js';
+import { RATE_LIMITS } from './rate-limits.js';
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { PrismaService } from '../../common/prisma/prisma.service.js';
@@ -315,14 +317,14 @@ export class AuthService {
       bucket
     );
     const keys = [
-      { key: emailKey, limit: signup ? 3 : 5 },
+      { key: emailKey, limit: signup ? RATE_LIMITS.signup.email : mfa ? RATE_LIMITS.mfa.account : RATE_LIMITS.login.account },
       {
         key: this.throttleKey(
           mfa ? 'mfa-ip' : signup ? 'signup-ip' : 'throttle-ip',
           ip,
           bucket
         ),
-        limit: signup ? 10 : 100
+        limit: signup ? RATE_LIMITS.signup.ip : mfa ? RATE_LIMITS.mfa.ip : RATE_LIMITS.login.ip
       }
     ].sort((a, b) => a.key.localeCompare(b.key));
     const blocked = await this.safe(() => this.db.$transaction(async tx => {
@@ -445,7 +447,7 @@ export class AuthService {
       throw new AuthError('VALIDATION_FAILED', 400);
 
     const context = await this.safe(() => this.browser.snapshot(request, old !== null));
-    const emailKey = await this.reserve(email, request.ip ?? request.socket.remoteAddress ?? 'unknown');
+    const emailKey = await this.reserve(email, clientIp(request));
     const rows = await this.safe(() => this.db.$queryRaw<{
       id: string;
       passwordHash: string;

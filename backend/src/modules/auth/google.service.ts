@@ -1,4 +1,6 @@
 import { randomBytes, randomUUID } from 'node:crypto';
+import { clientIp } from '../../common/http/client-ip.js';
+import { RATE_LIMITS } from './rate-limits.js';
 import { Inject, Injectable, type OnModuleInit, type OnModuleDestroy } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import type { Prisma } from '../../generated/prisma/client.js';
@@ -28,7 +30,8 @@ export class GoogleAuthService implements OnModuleInit, OnModuleDestroy {
     this.proofName = `sh_google_proof_${config.target}`; }
 
   async onModuleInit(): Promise<void> {
-    await this.auth.browser.cleanup();
+    // A database outage at startup must not stop the process: live stays up, ready reports it, and the timer retries.
+    await this.auth.browser.cleanup().catch(() => {});
     this.timer = setInterval(() => { void this.auth.browser.cleanup().catch(() => {}); }, 60000);
     this.timer.unref();
   }
@@ -44,7 +47,7 @@ export class GoogleAuthService implements OnModuleInit, OnModuleDestroy {
     }
   }
   private empty(value: unknown): void { reviewObject(value, [], []); }
-  private options() { return { httpOnly: true, sameSite: 'lax' as const, secure: false, path: '/api/auth/google' }; }
+  private options() { return { httpOnly: true, sameSite: 'lax' as const, secure: this.auth.security.config.secure, path: '/api/auth/google' }; }
   private clear(response: Response): void { response.clearCookie(this.proofName, this.options()); }
   private async anonymous(request: Request): Promise<BrowserContext> {
     await this.auth.requireAnonymousSignup(request);
@@ -81,7 +84,8 @@ export class GoogleAuthService implements OnModuleInit, OnModuleDestroy {
   async start(request: Request, response: Response, body: unknown) {
     this.enabled(); this.empty(body);
     const context = await this.anonymous(request);
-    await this.auth.browser.rate('google-start', request.ip ?? 'unknown', 10);
+    await this.auth.browser.rate('google-start-binding', context.bindingHash, RATE_LIMITS.googleStart.binding);
+    await this.auth.browser.rate('google-start', clientIp(request), RATE_LIMITS.googleStart.ip);
     const state = randomBytes(32).toString('base64url');
     const nonce = randomBytes(32).toString('base64url');
     const verifier = randomBytes(32).toString('base64url');
@@ -104,7 +108,7 @@ export class GoogleAuthService implements OnModuleInit, OnModuleDestroy {
     let success = false;
     try {
       this.enabled();
-      await this.auth.browser.rate('google-callback', request.ip ?? 'unknown', 30);
+      await this.auth.browser.rate('google-callback', clientIp(request), RATE_LIMITS.googleCallback.ip);
       const url = new URL(request.originalUrl, this.config.redirectUri);
       const params = url.searchParams;
       const keys = [...params.keys()];
@@ -150,8 +154,8 @@ export class GoogleAuthService implements OnModuleInit, OnModuleDestroy {
   async finish(request: Request, response: Response, body: unknown) {
     this.enabled(); this.empty(body);
     const context = await this.anonymous(request);
-    await this.auth.browser.rate('google-finish-ip', request.ip ?? 'unknown', 30);
-    await this.auth.browser.rate('google-finish-binding', context.bindingHash, 10);
+    await this.auth.browser.rate('google-finish-ip', clientIp(request), RATE_LIMITS.googleFinish.ip);
+    await this.auth.browser.rate('google-finish-binding', context.bindingHash, RATE_LIMITS.googleFinish.binding);
     const hash = this.proofHash(request);
     const result = await this.safe(() => this.db.$transaction(async tx => {
       const locked = await this.auth.browser.lock(tx, context.bindingHash, context.generation);
@@ -187,7 +191,7 @@ export class GoogleAuthService implements OnModuleInit, OnModuleDestroy {
       member = pendingMemberInput({ name: input.name, email: input.email, ...(department === undefined ? {} : { department }) });
     } catch { throw new AuthError('VALIDATION_FAILED', 400); }
     const context = await this.anonymous(request);
-    await this.auth.reserveSignup(member.email, request.ip ?? 'unknown');
+    await this.auth.reserveSignup(member.email, clientIp(request));
     const hash = this.proofHash(request);
     const issued = await this.safe(() => this.db.$transaction(async tx => {
       const locked = await this.auth.browser.lock(tx, context.bindingHash, context.generation);

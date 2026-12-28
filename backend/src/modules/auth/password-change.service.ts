@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { clientIp } from '../../common/http/client-ip.js';
 import type { Request, Response } from 'express';
 import { PrismaService } from '../../common/prisma/prisma.service.js';
 import { AuthService } from './auth.service.js';
@@ -23,7 +24,7 @@ export class PasswordChangeService {
     this.auth.security.origin(request);
     this.auth.security.csrf(request, initial.tokenHash);
     try {
-      await this.throttle.reserve(initial.id, request.ip ?? 'unknown', 'change');
+      await this.throttle.reserve(initial.id, clientIp(request), 'change');
       const credential = await this.db.passwordCredential.findUnique({ where: { userId: initial.id } });
       if (!credential || !await verifyPassword(input.currentPassword, credential.passwordHash)) {
         throw new AuthError('INVALID_CREDENTIALS', 401);

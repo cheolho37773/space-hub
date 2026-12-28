@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { existsSync, lstatSync, mkdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { prodSettings } from './prod-settings.mjs';
 import { BACKEND, readPrivateEnv, targetOf } from './settings.mjs';
 
 const keys = ['PHOTO_TARGET', 'PHOTO_ROOT', 'PHOTO_KEY_ID', 'PHOTO_ENCRYPTION_KEY'];
@@ -30,6 +31,7 @@ export function checkPhotoRoot(target) {
 }
 
 export function loadPhotoSettings(target, inherited = process.env) {
+  if (target === 'prod') return prodSettings(inherited).photo;
   const path = join(BACKEND, `.env.photos.${target}`);
   if (lstatSync(path).size > 2048) throw new Error('Photo settings too large');
   const config = validatePhotoSettings(readPrivateEnv(path), target, inherited);

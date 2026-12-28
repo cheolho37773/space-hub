@@ -1,6 +1,6 @@
 # B7 — 운영 전환 + 만료 임시 데이터 정리
 
-상태: **B7-a 구현 중** · 이슈 #121 · 규모 L · [설계](01_design.md) · 결정 D-94 · 인프라 소통 `1_infra/docs/comms/space-hub.md`
+상태: **B7-a 완료**(이슈 #121), B7-b 대기 · 규모 L · [설계](01_design.md) · 결정 D-94 · 인프라 소통 `1_infra/docs/comms/space-hub.md`
 
 ## 승인 요청 요약
 
@@ -32,3 +32,14 @@
 
 - 2026-12-28 사용자 "네": 위 요약 전체(★ 포함 — 요청 제한 완화, migration 1개, `@aws-sdk/client-s3`, 시험용 일회용 컨테이너). 배포·배포 태그·`main` 병합·GitHub 설정 변경은 포함하지 않는다.
 - 작업 분할 조정: readiness 코드(S3)는 필요한 행을 만드는 migration과 함께 B7-c에서 한다.
+
+## 진행 기록
+
+### B7-a 설정·인증·IP·요청 제한 (2026-12-28)
+
+- 운영 설정은 `backend/scripts/prod-settings.mjs` 한 곳에서 환경변수로만 읽고 검증한다. 오류에는 변수 이름만 남긴다.
+- HTTPS origin 고정, 모든 쿠키 Secure, `X-Real-IP` 필수(상태 확인 2개 경로 제외), 요청 제한은 `rate-limits.ts` 한 곳.
+- 시작할 때 DB가 끊겨 있어도 프로세스를 유지한다(live 200, ready 503).
+- 검증: backend 단위 223/223, frontend 255/255, 실제 DB 회귀 B5·B6(216/216) 통과. 운영 모드로 실제 프로세스를 띄워 상태 확인·IP 거부·비밀값 비노출 확인.
+- 남은 일: 운영 readiness 성공은 B7-c의 migration 뒤에 가능하다. `PHOTO_KEY_ID`는 지금 `photos-prod-v1`만 허용하므로 키 교체를 위해 B7-b에서 넓힌다. 브라우저 문맥·Google·로그인 수단 임시 데이터는 이미 1분마다 정리되고 있어 B7-c의 새 정리 대상은 세션·시도 제한·Slack 확인 코드다.
+- Codex 검수는 B7-d에서 전체 diff에 한 번 한다.

@@ -1,4 +1,6 @@
 import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
+import { clientIp } from '../../common/http/client-ip.js';
+import { RATE_LIMITS } from './rate-limits.js';
 import { Inject, Injectable } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import type { Prisma, LoginMethodOperation } from '../../generated/prisma/client.js';
@@ -71,9 +73,9 @@ export class LoginMethodService {
     actor: Actor,
     purpose: 'start' | 'apply' | 'read'
   ): Promise<void> {
-    const limit = purpose === 'read' ? 100 : 10;
-    await this.auth.browser.rate('method-' + purpose + '-user', actor.id, limit);
-    if (purpose !== 'apply') await this.auth.browser.rate('method-' + purpose + '-ip', request.ip ?? 'unknown', limit);
+    const limits: { user: number; ip?: number } = purpose === 'read' ? RATE_LIMITS.methodRead : purpose === 'start' ? RATE_LIMITS.methodStart : RATE_LIMITS.methodApply;
+    await this.auth.browser.rate('method-' + purpose + '-user', actor.id, limits.user);
+    if (purpose !== 'apply' && limits.ip !== undefined) await this.auth.browser.rate('method-' + purpose + '-ip', clientIp(request), limits.ip);
   }
 
   private options() {
@@ -359,7 +361,7 @@ export class LoginMethodService {
   async callback(request: Request, response: Response): Promise<void> {
     try {
       if (!this.config.enabled) throw new AuthError('OAUTH_NOT_CONFIGURED', 503);
-      await this.auth.browser.rate('method-callback-ip', request.ip ?? 'unknown', 30);
+      await this.auth.browser.rate('method-callback-ip', clientIp(request), RATE_LIMITS.methodCallback.ip);
       const url = new URL(request.originalUrl, this.config.redirectUri);
       const keys = [...url.searchParams.keys()];
       if (url.origin !== new URL(this.config.redirectUri).origin || url.pathname !== '/api/auth/google/callback'

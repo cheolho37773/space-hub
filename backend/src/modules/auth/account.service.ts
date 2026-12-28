@@ -1,4 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { clientIp } from '../../common/http/client-ip.js';
+import { RATE_LIMITS } from './rate-limits.js';
 import type { Request, Response } from 'express';
 import { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../common/prisma/prisma.service.js';
@@ -51,10 +53,10 @@ export class AccountService {
       this.auth.security.csrf(request, actor.tokenHash);
     }
     const purpose = write ? 'account-write' : 'account-read';
-    const limit = write ? 20 : 100;
+    const limits = write ? RATE_LIMITS.accountWrite : RATE_LIMITS.accountRead;
     await this.safe(async () => {
-      await this.auth.browser.rate(purpose + '-user', actor.id, limit);
-      await this.auth.browser.rate(purpose + '-ip', request.ip ?? 'unknown', limit);
+      await this.auth.browser.rate(purpose + '-user', actor.id, limits.user);
+      await this.auth.browser.rate(purpose + '-ip', clientIp(request), limits.ip);
     });
     return actor;
   }

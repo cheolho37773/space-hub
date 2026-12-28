@@ -1,4 +1,6 @@
 import { randomBytes } from 'node:crypto';
+import { clientIp } from '../../common/http/client-ip.js';
+import { RATE_LIMITS } from './rate-limits.js';
 import type { Request, Response } from 'express';
 import type { Prisma } from '../../generated/prisma/client.js';
 import type { PrismaService } from '../../common/prisma/prisma.service.js';
@@ -50,10 +52,10 @@ export class AuthBrowserContextService {
       const found = await this.db.authBrowserContext.findUnique({ where: { bindingHash: binding } });
       if (found && found.expiresAt.getTime() > Date.now()) return;
     }
-    await this.rate('bootstrap', request.ip ?? 'unknown', 100);
+    await this.rate('bootstrap', clientIp(request), RATE_LIMITS.browserBootstrap.ip);
     const token = randomBytes(32).toString('base64url');
     await this.db.authBrowserContext.create({ data: { bindingHash: tokenHash(token), expiresAt: new Date(Date.now() + LIFE) } });
-    response.cookie(this.name, token, { httpOnly: true, sameSite: 'lax', secure: false, path: '/api', maxAge: LIFE });
+    response.cookie(this.name, token, { httpOnly: true, sameSite: 'lax', secure: this.security.config.secure, path: '/api', maxAge: LIFE });
   }
 
   async lock(tx: Tx, hash: string, generation?: number, allowSignedIn = false): Promise<BrowserContext> {
