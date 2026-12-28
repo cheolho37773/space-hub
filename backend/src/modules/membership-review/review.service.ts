@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { clientIp } from '../../common/http/client-ip.js';
 import { Inject, Injectable } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import type { Prisma } from '../../generated/prisma/client.js';
@@ -255,7 +256,7 @@ export class MembershipReviewService {
       const anchor = await this.db.membershipReview.findUnique({ where: { id }, select: { userId: true } });
       if (!anchor) throw new AuthError('APPLICATION_NOT_FOUND', 404);
       if (anchor.userId === initialActor.id) throw new AuthError('APPLICATION_CONFLICT', 409);
-      await this.throttle.reserve(initialActor.id, request.ip ?? 'unknown', false);
+      await this.throttle.reserve(initialActor.id, clientIp(request), false);
 
       return this.db.$transaction(async tx => {
         await this.lockUsersAndSessions(tx, [initialActor.id, anchor.userId]);
@@ -324,7 +325,7 @@ export class MembershipReviewService {
       if (initialActor.role !== 'MEMBER' || initialActor.status !== 'REJECTED') {
         throw new AuthError('APPLICATION_STATE_INVALID', 409);
       }
-      await this.throttle.reserve(initialActor.id, request.ip ?? 'unknown', true);
+      await this.throttle.reserve(initialActor.id, clientIp(request), true);
 
       return this.db.$transaction(async tx => {
         await this.lockUsersAndSessions(tx, [initialActor.id]);

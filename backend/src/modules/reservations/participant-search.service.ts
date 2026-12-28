@@ -1,4 +1,6 @@
 import { Body, Controller, HttpCode, Inject, Injectable, Post, Req } from '@nestjs/common';
+import { clientIp } from '../../common/http/client-ip.js';
+import { RATE_LIMITS } from '../auth/rate-limits.js';
 import type { Request } from 'express';
 import { PrismaService } from '../../common/prisma/prisma.service.js';
 import { AuthService } from '../auth/auth.service.js';
@@ -24,8 +26,8 @@ export class ParticipantSearchService {
     authorize();
     const input = participantSearchInput(value, request.query);
     return this.gate.safe(async () => {
-      await this.auth.browser.rate('participant-search-user', initial.id, 60);
-      await this.auth.browser.rate('participant-search-ip', request.ip ?? 'unknown', 60);
+      await this.auth.browser.rate('participant-search-user', initial.id, RATE_LIMITS.participantSearch.user);
+      await this.auth.browser.rate('participant-search-ip', clientIp(request), RATE_LIMITS.participantSearch.ip);
       return this.db.$transaction(async tx => {
         await tx.$executeRaw`SET LOCAL lock_timeout='1500ms'`;
         await this.gate.actor(tx, request, initial, false, false);

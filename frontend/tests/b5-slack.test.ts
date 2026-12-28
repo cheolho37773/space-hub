@@ -25,9 +25,10 @@ const response = (status: number, body: unknown, headers: Record<string, string>
 
 test('B5 connection parser is exact-key', () => {
   assert.equal(parseConnection(connection()).status, 'CONNECTED');
+  assert.equal(parseConnection({ ...connection(), envLabel: 'PROD' }).envLabel, 'PROD');
+  assert.throws(() => parseConnection({ ...connection(), envLabel: 'STAGE' }));
   assert.throws(() => parseConnection({ ...connection(), token: 'x' }));
   assert.throws(() => parseConnection({ ...connection(), status: 'BROKEN' }));
-  assert.throws(() => parseConnection({ ...connection(), envLabel: 'PROD' }));
   assert.equal(parseConnection({ ...connection(), teamName: null, checkedAt: null, enabled: false, status: 'NOT_CONFIGURED' }).teamName, null);
 });
 

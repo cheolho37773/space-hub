@@ -6,7 +6,7 @@ import { PrismaService } from '../../common/prisma/prisma.service.js';
 import { AuthError } from '../auth/auth-security.js';
 import { BuildingService } from '../buildings/building.service.js';
 import { SlackApiError, type SlackClient } from './slack-client.js';
-import { SLACK_CLIENT, SLACK_CONFIG, type SlackConfig } from './slack-config.js';
+import { SLACK_CLIENT, SLACK_CONFIG, envPrefix, type SlackConfig } from './slack-config.js';
 import { channelIdInput, isUuid, noBody, sendFailure, SlackError, testMessageInput, TEST_MESSAGE_COOLDOWN_MS } from './slack-policy.js';
 
 export const REQUIRED_SCOPES = ['chat:write', 'im:write', 'users:read', 'users:read.email', 'channels:read', 'groups:read'];
@@ -201,7 +201,7 @@ export class SlackWorkspaceService {
       this.testSent.set(actor.id, now);
       if (this.testSent.size > 1000) for (const [key, at] of this.testSent) if (now - at >= TEST_MESSAGE_COOLDOWN_MS) this.testSent.delete(key);
       try {
-        await this.client.postMessage(channelId, `[space-hub ${this.config.envLabel ?? 'DEV'}] 연결 확인용 테스트 메시지입니다.`);
+        await this.client.postMessage(channelId, `${envPrefix(this.config.envLabel)}연결 확인용 테스트 메시지입니다.`);
       } catch (error) {
         if (error instanceof SlackApiError && error.kind === 'TOKEN_INVALID') await this.noteTokenInvalid();
         sendFailure(error);

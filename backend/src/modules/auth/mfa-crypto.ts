@@ -2,7 +2,7 @@ import { createCipheriv, createDecipheriv, createHmac, randomBytes, timingSafeEq
 import { generateSecret, generateSync, generateURI } from 'otplib';
 export const MFA_CONFIG = Symbol('MFA_CONFIG');
 export type MfaConfig = Readonly<{
-  target: 'dev' | 'test';
+  target: 'dev' | 'test' | 'prod';
   keyId: string;
   encryptionKey: string;
   recoverySecret: string

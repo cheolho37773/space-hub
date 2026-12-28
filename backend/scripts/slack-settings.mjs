@@ -1,5 +1,6 @@
 import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { prodSettings } from './prod-settings.mjs';
 import { BACKEND, readPrivateEnv, targetOf } from './settings.mjs';
 
 export const SLACK_DEFAULT_BASE = 'https://slack.com/api';
@@ -43,6 +44,7 @@ export function validateSlackSettings(values, target, inherited = {}) {
   });
 }
 export function loadSlackSettings(target, inherited = process.env) {
+  if (target === 'prod') return prodSettings(inherited).slack;
   const path = join(BACKEND, `.env.slack.${target}`);
   return validateSlackSettings(existsSync(path) ? readPrivateEnv(path) : {}, target, inherited);
 }

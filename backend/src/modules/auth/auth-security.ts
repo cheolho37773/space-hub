@@ -3,7 +3,7 @@ import { HttpException } from '@nestjs/common';
 import type { Request, Response } from 'express';
 export const AUTH_CONFIG = Symbol('AUTH_CONFIG');
 export type AuthConfig = Readonly<{
-  target: 'dev' | 'test';
+  target: 'dev' | 'test' | 'prod';
   secret: string;
   origin: string;
   secure: boolean
@@ -24,11 +24,14 @@ export class AuthSecurity {
   readonly sessionName: string;
   readonly csrfName: string;
   constructor(readonly config: AuthConfig) {
-    // This runtime supports HTTP loopback only. Never silently extend the exception.
+    // dev/test support HTTP loopback only; prod supports the single HTTPS origin with Secure cookies only.
     const url = new URL(config.origin);
-    if (!['dev', 'test'].includes(config.target) || !/^[A-Za-z0-9_-]{43}$/.test(config.secret)
-      || url.origin !== `http://127.0.0.1:${config.target === 'dev' ? '43122' : '5174'}`
-      || config.secure !== false) throw new Error('Unsupported authentication deployment');
+    const expectedOrigin = config.target === 'prod'
+      ? 'https://space-hub.jsnspace.com'
+      : `http://127.0.0.1:${config.target === 'dev' ? '43122' : '5174'}`;
+    if (!['dev', 'test', 'prod'].includes(config.target) || !/^[A-Za-z0-9_-]{43}$/.test(config.secret)
+      || url.origin !== expectedOrigin || config.origin !== expectedOrigin
+      || config.secure !== (config.target === 'prod')) throw new Error('Unsupported authentication deployment');
     this.sessionName = `sh_session_${config.target}`;
     this.csrfName = `sh_csrf_${config.target}`;
   }

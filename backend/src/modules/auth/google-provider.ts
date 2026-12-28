@@ -4,7 +4,7 @@ import { AuthError } from './auth-security.js';
 
 export const GOOGLE_CONFIG = Symbol('GOOGLE_CONFIG');
 export type GoogleConfig = Readonly<{
-  target: 'dev' | 'test'; enabled: boolean; clientId: string; clientSecret: string;
+  target: 'dev' | 'test' | 'prod'; enabled: boolean; clientId: string; clientSecret: string;
   redirectUri: string; encryptionKey: string
 }>;
 export type GoogleClaims = { sub: string; email: string | null; emailVerified: boolean; expiresAt: number };
@@ -15,8 +15,9 @@ const JWKS = 'https://www.googleapis.com/oauth2/v3/certs';
 export class GoogleOidcProvider {
   private readonly oidc: oidc.Configuration | null;
   constructor(@Inject(GOOGLE_CONFIG) readonly settings: GoogleConfig) {
-    if (!['dev', 'test'].includes(settings.target)
-      || settings.redirectUri !== `http://127.0.0.1:${settings.target === 'dev' ? '43122' : '5174'}/api/auth/google/callback`
+    const origin = settings.target === 'prod' ? 'https://space-hub.jsnspace.com' : `http://127.0.0.1:${settings.target === 'dev' ? '43122' : '5174'}`;
+    if (!['dev', 'test', 'prod'].includes(settings.target)
+      || settings.redirectUri !== `${origin}/api/auth/google/callback`
       || settings.enabled && !/^[A-Za-z0-9_-]{43}$/.test(settings.encryptionKey)) throw new Error('Unsupported Google configuration');
     this.oidc = settings.enabled ? new oidc.Configuration({
       issuer: 'https://accounts.google.com',

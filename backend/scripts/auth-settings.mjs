@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { existsSync, lstatSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { isProduction, prodSettings } from './prod-settings.mjs';
 import { BACKEND, readPrivateEnv, targetOf } from './settings.mjs';
 
 export function validateAuthSettings(values, target, inherited = {}) {
@@ -17,6 +18,7 @@ export function validateAuthSettings(values, target, inherited = {}) {
   });
 }
 export function loadAuthSettings(target, inherited = process.env) {
+  if (target === 'prod') return prodSettings(inherited).auth;
   const path = join(BACKEND, `.env.auth.${target}`);
   if (lstatSync(path).size > 1024) throw new Error('Authentication settings too large');
   const settings = validateAuthSettings(readPrivateEnv(path), target, inherited);

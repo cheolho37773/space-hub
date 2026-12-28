@@ -48,12 +48,12 @@ test('DEV03 manual config and DI cannot enable exemption outside matching dev co
   await assert.rejects(createDev03Fixture({ runtime: dev, authTarget: 'test' }));
 });
 
-test('DEV03 omitted/false keeps actual browser limiter 100 reads and 20 writes with user/IP scope', async () => {
+test('DEV03 omitted/false keeps actual browser limiter 600/6000 reads and 60/600 writes with user/IP scope', async () => {
   for (const runtime of [undefined, dev03Runtime(false)]) {
     for (const write of [false, true]) {
       const fixture = await createDev03Fixture({ runtime });
       try {
-        const limit = write ? 20 : 100;
+        const limit = write ? 60 : 600, ipLimit = write ? 600 : 6000;
         for (let i = 0; i < limit; i++) await fixture.buildings.initial(fixture.request, true, write);
         await assert.rejects(() => fixture.buildings.initial(fixture.request, true, write), error => {
           return isCode('AUTH_RATE_LIMITED')(error) && error instanceof AuthError
@@ -62,7 +62,7 @@ test('DEV03 omitted/false keeps actual browser limiter 100 reads and 20 writes w
         const stats = fixture.stats();
         const purpose = write ? 'building-write' : 'building-read';
         assert.deepEqual(stats.rateCalls[0], { purpose: purpose + '-user', identity: fixture.actor().id, limit });
-        assert.deepEqual(stats.rateCalls[1], { purpose: purpose + '-ip', identity: '127.0.0.1', limit });
+        assert.deepEqual(stats.rateCalls[1], { purpose: purpose + '-ip', identity: '127.0.0.1', limit: ipLimit });
         assert.equal(stats.counterWrites, limit * 2 + 1);
         assert.equal(stats.sessionWrites, 0);
       } finally {
@@ -76,8 +76,8 @@ test('DEV03 dev opt-in exceeds old limits with zero resource counters but other 
   const fixture = await createDev03Fixture({ runtime: dev03Runtime(true) });
   try {
     const before = fixture.actor();
-    for (let i = 0; i < 101; i++) await fixture.buildings.initial(fixture.request, true, false);
-    for (let i = 0; i < 21; i++) await fixture.buildings.initial(fixture.request, true, true);
+    for (let i = 0; i < 601; i++) await fixture.buildings.initial(fixture.request, true, false);
+    for (let i = 0; i < 61; i++) await fixture.buildings.initial(fixture.request, true, true);
     assert.deepEqual(fixture.stats(), { rateCalls: [], counterWrites: 0, sessionWrites: 0 });
     assert.deepEqual(fixture.actor(), before);
     await fixture.auth.browser.rate('unrelated-auth-boundary', before.id, 1);

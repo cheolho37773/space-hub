@@ -1,4 +1,5 @@
 import { randomInt, randomUUID, timingSafeEqual } from 'node:crypto';
+import { envPrefix } from './slack-config.js';
 import { Inject, Injectable } from '@nestjs/common';
 import type { Request } from 'express';
 import { Prisma } from '../../generated/prisma/client.js';
@@ -132,7 +133,7 @@ export class SlackLinkService {
         await this.stillReady();
         const dm = await this.workspace.client.openDm(user.id);
         await this.stillReady();
-        await this.workspace.client.postMessage(dm, `[space-hub ${this.workspace.config.envLabel ?? 'DEV'}] Slack 연결 확인 코드: ${code} (10분 안에 입력하세요)`);
+        await this.workspace.client.postMessage(dm, `${envPrefix(this.workspace.config.envLabel)}Slack 연결 확인 코드: ${code} (10분 안에 입력하세요)`);
       } catch (error) {
         await this.invalidate({ id });
         if (error instanceof SlackApiError && error.kind === 'TOKEN_INVALID') await this.workspace.noteTokenInvalid();

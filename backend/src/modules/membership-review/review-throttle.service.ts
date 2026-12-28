@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { RATE_LIMITS } from '../auth/rate-limits.js';
 import { PrismaService } from '../../common/prisma/prisma.service.js';
 import { AuthError, tokenHash } from '../auth/auth-security.js';
 import { AuthService } from '../auth/auth.service.js';
@@ -16,8 +17,8 @@ export class ReviewThrottleService {
     const expiresAt = new Date((bucket + 1) * window);
     const purposes = resubmit
       ? [
-        { domain: 'membership-resubmit-member', value: userId, limit: 3 },
-        { domain: 'membership-resubmit-ip', value: ip, limit: 30 }
+        { domain: 'membership-resubmit-member', value: userId, limit: RATE_LIMITS.membershipResubmit.member },
+        { domain: 'membership-resubmit-ip', value: ip, limit: RATE_LIMITS.membershipResubmit.ip }
       ]
       : [{ domain: 'membership-review-actor', value: userId, limit: 100 }];
     const keys = purposes.map(item => ({

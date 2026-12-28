@@ -15,7 +15,7 @@ export type Channel = { id: string; name: string; extShared: boolean };
 export type Rule = { event: NotificationEvent; dm: boolean; publicChannel: boolean; adminChannel: boolean };
 export type RuleLock = { event: NotificationEvent; field: RuleField; value: boolean; reason: LockReason };
 export type SlackConnection = {
-  enabled: boolean; status: SlackStatus; envLabel: 'TEST' | 'DEV' | null; teamName: string | null;
+  enabled: boolean; status: SlackStatus; envLabel: 'TEST' | 'DEV' | 'PROD' | null; teamName: string | null;
   missingScopes: string[]; disconnected: boolean; checkedAt: string | null;
 };
 export type ChannelLookup = { id: string; name: string; archived: boolean; isMember: boolean; extShared: boolean };
@@ -75,7 +75,7 @@ export function parseConnection(value: unknown): SlackConnection {
   const row = record(value);
   if (!exact(row, ['enabled', 'status', 'envLabel', 'teamName', 'missingScopes', 'disconnected', 'checkedAt'])
     || !bool(row.enabled) || !slackStatuses.includes(row.status as SlackStatus)
-    || !(row.envLabel === null || row.envLabel === 'TEST' || row.envLabel === 'DEV')
+    || !(row.envLabel === null || row.envLabel === 'TEST' || row.envLabel === 'DEV' || row.envLabel === 'PROD')
     || !(row.teamName === null || typeof row.teamName === 'string')
     || !Array.isArray(row.missingScopes) || !row.missingScopes.every(isText) || !bool(row.disconnected)
     || !(row.checkedAt === null || isTime(row.checkedAt))) throw new Error('Invalid Slack status');

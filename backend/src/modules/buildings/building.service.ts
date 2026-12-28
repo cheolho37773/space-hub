@@ -1,4 +1,6 @@
 import { randomUUID } from 'node:crypto';
+import { clientIp } from '../../common/http/client-ip.js';
+import { RATE_LIMITS } from '../auth/rate-limits.js';
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import type { Request } from 'express';
 import { Prisma } from '../../generated/prisma/client.js';
@@ -121,10 +123,10 @@ export class BuildingService {
     }
     if (this.disableResourceRateLimit) return actor;
     const purpose = write ? 'building-write' : 'building-read';
-    const limit = write ? 20 : 100;
+    const limits = write ? RATE_LIMITS.resourceWrite : RATE_LIMITS.resourceRead;
     await this.safe(async () => {
-      await this.auth.browser.rate(purpose + '-user', actor.id, limit);
-      await this.auth.browser.rate(purpose + '-ip', request.ip ?? 'unknown', limit);
+      await this.auth.browser.rate(purpose + '-user', actor.id, limits.user);
+      await this.auth.browser.rate(purpose + '-ip', clientIp(request), limits.ip);
     });
     return actor;
   }

@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { existsSync, lstatSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { prodSettings } from './prod-settings.mjs';
 import { BACKEND, readPrivateEnv, targetOf } from './settings.mjs';
 const keys = ['MFA_TARGET', 'MFA_KEY_ID', 'MFA_ENCRYPTION_KEY', 'MFA_RECOVERY_SECRET'];
 export function validateMfaSettings(values, target, inherited = {}) {
@@ -20,6 +21,7 @@ export function validateMfaSettings(values, target, inherited = {}) {
   });
 }
 export function loadMfaSettings(target, inherited = process.env) {
+  if (target === 'prod') return prodSettings(inherited).mfa;
   const path = join(BACKEND, `.env.mfa.${target}`);
   if (lstatSync(path).size > 2048) throw new Error('MFA settings too large');
   const config = validateMfaSettings(readPrivateEnv(path), target, inherited), values = readPrivateEnv(path);

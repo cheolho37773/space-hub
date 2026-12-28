@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { prodSettings } from './prod-settings.mjs';
 import { BACKEND, readPrivateEnv, targetOf } from './settings.mjs';
 
 export function validateGoogleSettings(values, target, inherited = {}) {
@@ -25,6 +26,7 @@ export function validateGoogleSettings(values, target, inherited = {}) {
   });
 }
 export function loadGoogleSettings(target, inherited = process.env) {
+  if (target === 'prod') return prodSettings(inherited).google;
   const path = join(BACKEND, `.env.google.${target}`);
   return validateGoogleSettings(existsSync(path) ? readPrivateEnv(path) : {}, target, inherited);
 }

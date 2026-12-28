@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { RATE_LIMITS } from './rate-limits.js';
 import { PrismaService } from '../../common/prisma/prisma.service.js';
 import { AuthService } from './auth.service.js';
 import { AuthError, tokenHash } from './auth-security.js';
@@ -14,8 +15,8 @@ export class PasswordResetThrottleService {
     const bucket = Math.floor(Date.now() / 900000);
     const expiresAt = new Date((bucket + 1) * 900000);
     const entries = [
-      { name: 'identity', value: identity, limit: purpose === 'request' ? 3 : 10, soft: purpose === 'request' },
-      { name: 'ip', value: ip, limit: 30, soft: false }
+      { name: 'identity', value: identity, limit: purpose === 'request' ? RATE_LIMITS.passwordReset.requestIdentity : RATE_LIMITS.passwordReset.actionIdentity, soft: purpose === 'request' },
+      { name: 'ip', value: ip, limit: RATE_LIMITS.passwordReset.ip, soft: false }
     ].map(item => ({
       ...item,
       key: tokenHash(this.auth.security.hmac('password-reset-' + purpose + '-' + item.name, `${bucket}:${item.value}`))

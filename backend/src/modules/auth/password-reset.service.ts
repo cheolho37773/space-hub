@@ -1,4 +1,5 @@
 import { randomBytes, randomUUID } from 'node:crypto';
+import { clientIp } from '../../common/http/client-ip.js';
 import { performance } from 'node:perf_hooks';
 import { setTimeout as delay } from 'node:timers/promises';
 import { Inject, Injectable } from '@nestjs/common';
@@ -176,7 +177,7 @@ export class PasswordResetService {
     await this.auth.publicCsrf(request);
     const started = performance.now();
     const result = await this.safe<{ accepted: true }>(async () => {
-      const withinBudget = await this.throttle.reserve(email, request.ip ?? 'unknown', 'request');
+      const withinBudget = await this.throttle.reserve(email, clientIp(request), 'request');
       if (!withinBudget) return { accepted: true };
       await this.db.$transaction(async tx => {
         const target = await tx.user.findUnique({ where: { email }, select: { id: true } });
@@ -285,7 +286,7 @@ export class PasswordResetService {
       const anchor = await this.db.passwordResetRequest.findUnique({ where: { id }, select: { userId: true } });
       if (!anchor) throw new AuthError('RESET_REQUEST_NOT_FOUND', 404);
       if (anchor.userId === initial.id) throw new AuthError('SELF_RESET_FORBIDDEN', 409);
-      await this.throttle.reserve(initial.id, request.ip ?? 'unknown', 'action');
+      await this.throttle.reserve(initial.id, clientIp(request), 'action');
       const temporaryPassword = action === 'REJECT' ? undefined : randomBytes(24).toString('base64url');
       const passwordHash = temporaryPassword === undefined ? undefined : await hashPassword(temporaryPassword);
       const result = await this.db.$transaction(async tx => {

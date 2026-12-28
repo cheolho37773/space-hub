@@ -1,4 +1,4 @@
-# B5 Slack 연결·수신 설정 API 계약 v1.1
+# B5 Slack 연결·수신 설정 API 계약 v1.2
 
 2026-12-28 · 승인 [B5 README](../features/B5/README.md). 배경·DB·화면은 [B5 설계](../features/B5/01_design.md)를 따른다. 응답 형태는 이 문서가 기준이다.
 
@@ -43,7 +43,7 @@ type RuleLock = { event: NotificationEvent; field: 'dm' | 'publicChannel' | 'adm
 ```
 
 - `enabled`: env의 `SLACK_ENABLED` 값이다.
-- `envLabel`: `"TEST"`, `"DEV"` 또는 null이다.
+- `envLabel`: `"TEST"`, `"DEV"`, `"PROD"` 또는 null이다.
 - `teamName`·`checkedAt`: 확인한 적이 없으면 null이다.
 - `enabled=false`이면 `status`는 `NOT_CONFIGURED`다.
 
@@ -169,3 +169,4 @@ type RuleLock = { event: NotificationEvent; field: 'dm' | 'publicChannel' | 'adm
   - 설정 저장: Slack이 연결 정상이면 바꾸지 않은 채널도 다시 확인한다. 연결되지 않았거나 해제 상태면 바꾸지 않은 채널은 확인하지 않고 저장한다. 이미 외부 공유로 확인하고 저장한 채널은 다시 확인을 요구하지 않는다.
   - 연결 시작의 60초 제한은 코드 5회 실패, 연결 해제, DM 발송 실패 뒤에도 유지된다. 무효가 된 확인은 `pending: null`이다.
   - 채널 확인 중 Slack에 닿지 않으면 503 `SERVICE_NOT_READY`다. 오류 부가 필드는 `error.details`에 담는다.
+- v1.2 운영 전환 B7-a(2026-12-28). `envLabel`에 `PROD`를 추가한다. PROD면 테스트 메시지·확인 코드·알림 앞의 환경 표시를 붙이지 않고, 화면에도 환경 배지를 보이지 않는다.

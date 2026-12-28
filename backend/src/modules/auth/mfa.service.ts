@@ -1,4 +1,5 @@
 import { randomBytes, randomUUID } from 'node:crypto';
+import { clientIp } from '../../common/http/client-ip.js';
 import { Inject, Injectable } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import QRCode from 'qrcode';
@@ -114,7 +115,7 @@ data: {
       ? response.locals.requestId
       : randomUUID();
     try {
-      const key = reserve ? await this.auth.reserveMfa(actor.id, request.ip ?? request.socket.remoteAddress ?? 'unknown') : null;
+      const key = reserve ? await this.auth.reserveMfa(actor.id, clientIp(request)) : null;
       const result = await this.db.$transaction(async tx => {
         const current = await this.auth.actorInTransaction(tx, actor.tokenHash);
         admin(current);

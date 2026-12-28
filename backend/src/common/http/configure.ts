@@ -6,6 +6,7 @@ import type { NextFunction, Request, Response } from 'express';
 import type { ValidationError } from 'class-validator';
 import helmet from 'helmet';
 import { ErrorFilter } from './error.filter.js';
+import { CLIENT_IP_INVALID, markClientIp, verifyRealIp } from './client-ip.js';
 
 export type RequestLog = Readonly<{
   timestamp: string;
@@ -24,7 +25,8 @@ function safeValidationDetails(errors: ValidationError[]): { field: string; code
     code,
   }))).slice(0, 20);
 }
-export function configureHttp(app: NestExpressApplication, sink: LogSink = jsonLog): void {
+export type HttpOptions = Readonly<{ production?: boolean }>;
+export function configureHttp(app: NestExpressApplication, sink: LogSink = jsonLog, options: HttpOptions = {}): void {
   const express = app.getHttpAdapter().getInstance();
   express.disable('x-powered-by');
   express.set('trust proxy', false);
@@ -77,6 +79,24 @@ export function configureHttp(app: NestExpressApplication, sink: LogSink = jsonL
     });
     next();
   });
+  if (options.production) {
+    // Behind the ingress only: everything except the health probes needs exactly one valid X-Real-IP.
+    // Express routes ignore case, so the exemption is an exact allow list instead of an '/api' prefix check.
+    app.use((request: Request, response: Response, next: NextFunction) => {
+      if (['/api/health/live', '/api/health/ready'].includes(request.path)) return next();
+      const ip = verifyRealIp(request);
+      if (!ip) {
+        response.locals.errorCode = CLIENT_IP_INVALID;
+        response.status(400).json({
+          error: { code: CLIENT_IP_INVALID, message: 'Client address could not be determined' },
+          requestId: response.locals.requestId
+        });
+        return;
+      }
+      markClientIp(request, ip);
+      next();
+    });
+  }
   app.use(helmet());
   app.useBodyParser('json', {
     limit: '64kb',

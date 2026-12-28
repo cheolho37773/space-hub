@@ -274,7 +274,7 @@ export class NotificationDeliveryService implements OnApplicationBootstrap, OnAp
       ? { count: await this.db.outboxEvent.count({ where: { batchId: outbox.batchId, kind: 'RESERVATION_CANCELLED' } }), building: reservation.space.floor.building.name }
       : null;
     const text = buildMessage({
-      event, route, label: this.config.envLabel, origin: this.auth.origin,
+      event, route, label: this.config.envLabel === 'PROD' ? null : this.config.envLabel, origin: this.auth.origin,
       reservation: reservation ? {
         id: reservation.id, title: reservation.title, visibility: reservation.visibility, spaceType: reservation.space.type,
         cancelReason: reservation.cancelReason, startAt: reservation.startAt, endAt: reservation.endAt,
