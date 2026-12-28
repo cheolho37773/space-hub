@@ -125,6 +125,7 @@ v0.5 (2026-12-28, Codex 계획 검수 1·2라운드와 관리자 답변 [A-3]·[
 | `PHOTO_READ_KEYS` | 비밀 | 키 교체 때만. `keyId:키43` 목록 |
 | `SLACK_ENABLED`, `SLACK_ENV_LABEL`, `SLACK_TEAM_ID` | env | `true`·`false`, `PROD`, `T…` |
 | `SLACK_BOT_TOKEN` | 비밀 | `xoxb-…` |
+| `RETENTION_CLEANUP_ENABLED` | env | `true`·`false`(기본). Q-19 확정 전에는 넣지 않는다 |
 | `BOOTSTRAP_*`, `OFFLINE_MFA_*` | 1회용 비밀 | 해당 Job에만. backend에 넣지 않음. 실행 후 삭제 |
 | `DATABASE_URL`, `S3_*`, `PORT` | 차트 주입 | 직접 넣지 않음 |
 

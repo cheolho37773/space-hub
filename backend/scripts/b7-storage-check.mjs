@@ -8,31 +8,17 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync
 import { join } from 'node:path';
 import pg from 'pg';
 import { BACKEND, toolEnvironment } from './settings.mjs';
+import { PG_NAME, PG_PORT, databaseUrl, docker, hex, pause, startPostgres, until } from './b7-docker-support.mjs';
 import { PrismaService } from '../dist/src/common/prisma/prisma.service.js';
 import { S3PhotoObjectStore, S3PhotoStorageService } from '../dist/src/modules/buildings/photo-s3-storage.service.js';
 
-const PG_NAME = 'space-hub-b7-pg';
 const GARAGE_NAME = 'space-hub-b7-garage';
-const PG_PORT = 25432;
 const S3_PORT = 13900;
-const hex = bytes => randomBytes(bytes).toString('hex');
 const work = mkdtempSync(join(BACKEND, '.cache', 'b7-check-'));
 const results = [];
 const note = (name, detail = '') => { results.push(name); console.log(JSON.stringify({ check: name, result: 'PASS', ...(detail ? { detail } : {}) })); };
 
-function docker(args, input) {
-  return execFileSync('docker', args, { encoding: 'utf8', input, stdio: ['pipe', 'pipe', 'pipe'], timeout: 120000 });
-}
 const garage = (...args) => docker(['exec', GARAGE_NAME, '/garage', ...args]).replace(/^.*\bINFO\b.*$/gm, '');
-const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
-async function until(label, check, tries = 60) {
-  for (let index = 0; index < tries; index++) {
-    try { if (await check()) return; } catch { /* retry */ }
-    await pause(1000);
-  }
-  throw new Error(`TIMEOUT_${label}`);
-}
-
 function cleanup() {
   for (const name of [PG_NAME, GARAGE_NAME]) {
     try { docker(['rm', '-f', '-v', name]); } catch { /* absent */ }
@@ -45,27 +31,8 @@ let prisma;
 
 async function main() {
   // --- PostgreSQL with the platform chart's roles (schema=app, appDefaultGrants=false, readRole=false)
-  docker(['run', '-d', '--name', PG_NAME, '-p', `127.0.0.1:${PG_PORT}:5432`, '--tmpfs', '/var/lib/postgresql',
-    '-e', 'POSTGRES_DB=space_hub', '-e', `POSTGRES_PASSWORD=${secrets.superPw}`, 'postgres:18.7']);
-  await until('PG', () => docker(['exec', PG_NAME, 'pg_isready', '-h', '127.0.0.1', '-U', 'postgres', '-d', 'space_hub']).includes('accepting'), 90);
-  await pause(2000);
-  docker(['exec', '-i', PG_NAME, 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'postgres', '-d', 'space_hub'], `
-    CREATE ROLE space_hub_owner LOGIN PASSWORD '${secrets.ownerPw}' CONNECTION LIMIT 5;
-    ALTER ROLE space_hub_owner SET lock_timeout = '10s';
-    ALTER ROLE space_hub_owner SET statement_timeout = '5min';
-    CREATE ROLE space_hub_app LOGIN PASSWORD '${secrets.appPw}' CONNECTION LIMIT 20;
-    ALTER DATABASE space_hub OWNER TO space_hub_owner;
-    REVOKE ALL ON DATABASE space_hub FROM PUBLIC;
-    GRANT CONNECT ON DATABASE space_hub TO space_hub_owner, space_hub_app;
-    ALTER SCHEMA public OWNER TO space_hub_owner;
-    REVOKE CREATE ON SCHEMA public FROM PUBLIC;
-    GRANT USAGE ON SCHEMA public TO space_hub_app;
-    CREATE SCHEMA "app" AUTHORIZATION space_hub_owner;
-    REVOKE ALL ON SCHEMA "app" FROM PUBLIC;
-    GRANT USAGE ON SCHEMA "app" TO space_hub_app;
-    ALTER DEFAULT PRIVILEGES FOR ROLE space_hub_owner REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
-  `);
-  const url = (user, password) => `postgresql://${user}:${password}@127.0.0.1:${PG_PORT}/space_hub?schema=app`;
+  await startPostgres(secrets);
+  const url = (user, password) => databaseUrl(user, password);
   const ownerUrl = url('space_hub_owner', secrets.ownerPw);
   const appUrl = url('space_hub_app', secrets.appPw);
   const migrate = spawnSync(join(BACKEND, 'node_modules/.bin/prisma'), ['migrate', 'deploy'], {

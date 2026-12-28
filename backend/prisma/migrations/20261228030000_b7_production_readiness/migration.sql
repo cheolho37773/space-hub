@@ -31,3 +31,10 @@ ALTER TABLE app.offline_mfa_recovery_requests ADD CONSTRAINT offline_mfa_recover
 -- S3 photo storage: PUT is attempted once per object id, after this timestamp is committed.
 ALTER TABLE app.photo_storage_objects ADD COLUMN "publishStartedAt" TIMESTAMPTZ(3);
 GRANT UPDATE("publishStartedAt") ON app.photo_storage_objects TO space_hub_app;
+
+-- A re-issued first-administrator password is audited separately from the original bootstrap.
+ALTER TABLE app.member_security_events DROP CONSTRAINT member_security_event_reason;
+ALTER TABLE app.member_security_events ADD CONSTRAINT member_security_event_reason CHECK (
+  (kind = 'MEMBER_CREATED' AND "reasonCode" IN ('SIGNUP_PENDING_APPROVAL', 'DIRECT_SIGNUP_LOCAL_V1') AND "nextStatus" = 'PENDING') OR
+  (kind = 'BOOTSTRAP_COMPLETED' AND "reasonCode" IN ('OFFLINE_INITIAL_ADMIN', 'OFFLINE_INITIAL_ADMIN_REISSUE') AND "nextStatus" = 'ACTIVE')
+);

@@ -18,10 +18,14 @@ import { configureHttp } from './common/http/configure.js';
 async function bootstrap(): Promise<void> {
   const config = readRuntimeConfig(process.env);
   const production = config.target === 'prod';
+  // Off unless explicitly enabled (retention for sessions is still undecided, Q-19).
+  const flag = process.env.RETENTION_CLEANUP_ENABLED;
+  if (flag !== undefined && flag !== 'true' && flag !== 'false') throw Object.assign(new Error('Invalid retention setting'), { variables: ['RETENTION_CLEANUP_ENABLED'] });
+  const retention = flag === 'true';
   // Prod reads only environment variables.
   const module = production
-    ? AppModule.register(config, loadAuthSettings('prod') as AuthConfig, loadMfaSettings('prod') as MfaConfig, loadGoogleSettings('prod') as GoogleConfig, loadPhotoSettings('prod') as PhotoConfig, loadSlackSettings('prod') as SlackConfig)
-    : AppModule.register(config, undefined, undefined, undefined, loadPhotoSettings(config.target) as PhotoConfig);
+    ? AppModule.register(config, loadAuthSettings('prod') as AuthConfig, loadMfaSettings('prod') as MfaConfig, loadGoogleSettings('prod') as GoogleConfig, loadPhotoSettings('prod') as PhotoConfig, loadSlackSettings('prod') as SlackConfig, undefined, retention)
+    : AppModule.register(config, undefined, undefined, undefined, loadPhotoSettings(config.target) as PhotoConfig, undefined, undefined, retention);
   const app = await NestFactory.create<NestExpressApplication>(module, {
     bodyParser: false,
     logger: false,

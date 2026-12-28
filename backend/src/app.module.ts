@@ -37,6 +37,7 @@ import { DEFAULT_NOTIFICATION_WORKER, NOTIFICATION_WORKER, NotificationDeliveryS
 import { DeliverySummaryController, DeliverySummaryService } from './modules/notifications/delivery-summary.service.js';
 import { Module, type DynamicModule } from '@nestjs/common';
 import { APP_CONFIG, type RuntimeConfig } from './common/config/runtime.js';
+import { RetentionCleanupService, RETENTION_CLEANUP_ENABLED } from './modules/maintenance/retention-cleanup.service.js';
 import { PrismaService } from './common/prisma/prisma.service.js';
 import { MembersService } from './modules/members/members.service.js';
 import { PasswordCredentialsService } from './modules/auth/password-credentials.service.js';
@@ -69,7 +70,7 @@ import { PasswordResetThrottleService } from './modules/auth/password-reset-thro
 
 @Module({})
 export class AppModule {
-  static register(config: RuntimeConfig, authConfig: AuthConfig = loadAuthSettings(config.target) as AuthConfig, mfaConfig: MfaConfig = loadMfaSettings(config.target) as MfaConfig, googleConfig: GoogleConfig = loadGoogleSettings(config.target) as GoogleConfig, photoConfig: PhotoConfig = DISABLED_PHOTOS, slackConfig: SlackConfig = loadSlackSettings(config.target) as SlackConfig, notificationWorker: NotificationWorkerConfig = DEFAULT_NOTIFICATION_WORKER): DynamicModule {
+  static register(config: RuntimeConfig, authConfig: AuthConfig = loadAuthSettings(config.target) as AuthConfig, mfaConfig: MfaConfig = loadMfaSettings(config.target) as MfaConfig, googleConfig: GoogleConfig = loadGoogleSettings(config.target) as GoogleConfig, photoConfig: PhotoConfig = DISABLED_PHOTOS, slackConfig: SlackConfig = loadSlackSettings(config.target) as SlackConfig, notificationWorker: NotificationWorkerConfig = DEFAULT_NOTIFICATION_WORKER, retentionCleanup = false): DynamicModule {
     return {
       module: AppModule,
       controllers: [
@@ -140,6 +141,8 @@ export class AppModule {
         PhotoUploadGuard,
         PhotoMultipartInterceptor,
         { provide: PHOTO_CONFIG, useValue: photoConfig },
+        { provide: RETENTION_CLEANUP_ENABLED, useValue: retentionCleanup },
+        RetentionCleanupService,
         SpaceService,
         DeletionService,
         ActivationService,

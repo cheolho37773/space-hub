@@ -328,7 +328,7 @@ export class PasswordResetService {
         if (passwordHash !== undefined) {
           await tx.passwordCredential.update({
             where: { userId: row.userId },
-            data: { passwordHash, changedAt: now, mustChangePassword: true, temporaryExpiresAt: expiresAt, resetRequestId: id },
+            data: { passwordHash, changedAt: now, mustChangePassword: true, temporaryExpiresAt: expiresAt, resetRequestId: id, bootstrapTemporary: false },
             select: { userId: true }
           });
           await tx.session.updateMany({ where: { userId: row.userId, revokedAt: null }, data: { revokedAt: now } });

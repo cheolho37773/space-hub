@@ -36,7 +36,7 @@ type Claimed = { id: string; leaseUntil: Date };
 type Rules = Partial<Record<NotificationEvent, RuleSet>>;
 type EventRow = {
   id: string; kind: string; version: number; reservationId: string | null; reviewId: string | null;
-  addedMemberIds: string[]; removedMemberIds: string[]; notifyChanged: boolean; batchId: string | null; stale: boolean;
+  addedMemberIds: string[]; removedMemberIds: string[]; notifyChanged: boolean; batchId: string | null; stale: boolean; now: Date;
 };
 const sleep = (ms: number) => new Promise<void>(done => setTimeout(done, ms));
 
@@ -111,7 +111,7 @@ export class NotificationDeliveryService implements OnApplicationBootstrap, OnAp
       const found = await this.db.$transaction(async tx => {
         const rows = await tx.$queryRaw<EventRow[]>(Prisma.sql`
           SELECT id,kind,version,"reservationId","reviewId","addedMemberIds"::text[] AS "addedMemberIds",
-            "removedMemberIds"::text[] AS "removedMemberIds","notifyChanged","batchId",
+            "removedMemberIds"::text[] AS "removedMemberIds","notifyChanged","batchId",clock_timestamp() AS now,
             ("createdAt" < clock_timestamp() - make_interval(hours => ${STALE_HOURS}::int)) AS stale
           FROM app.outbox_events WHERE state='PENDING' ${this.eventScope(Prisma.sql`id`)}
           ORDER BY "createdAt",id LIMIT 1 FOR UPDATE SKIP LOCKED
@@ -120,7 +120,8 @@ export class NotificationDeliveryService implements OnApplicationBootstrap, OnAp
         if (!row) return false;
         const rows2 = !discard && !row.stale ? await this.plan(tx, row) : [];
         if (rows2.length) {
-          await tx.notificationDelivery.createMany({ data: rows2.map(item => ({ id: randomUUID(), eventId: row.id, ...item })), skipDuplicates: true });
+          // Due time comes from the database clock that claim() compares with; the client default would follow the host clock.
+          await tx.notificationDelivery.createMany({ data: rows2.map(item => ({ id: randomUUID(), eventId: row.id, nextAttemptAt: row.now, ...item })), skipDuplicates: true });
         }
         await tx.outboxEvent.updateMany({ where: { id: row.id, state: 'PENDING' }, data: { state: rows2.length ? 'EXPANDED' : 'SKIPPED' } });
         return true;
