@@ -19,7 +19,7 @@ Evidence (originals, not committed): `.cache/runs/B7/` — `workflow-gate.log`, 
 
 Observation (not a defect): once cleanup fails 5 times in a row (also when the cause is a database outage, not S3), uploads answer 503 until the next 60 s probe succeeds (`photo-s3-storage.service.ts:251-282`). Fine for the design; worth knowing for the cluster DB-restart test.
 
-### T-S evidence (this repository) 
+### T-S evidence (this repository)
 
 | T-S | Evidence | Result |
 | --- | --- | --- |

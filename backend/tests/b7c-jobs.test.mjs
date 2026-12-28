@@ -20,7 +20,7 @@ test('B7c owner URL must match the platform values exactly', () => {
   assert.equal(ownerDatabaseConfig({ DATABASE_URL: url() }).user, 'space_hub_owner');
   assert.equal(ownerDatabaseConfig({ DATABASE_URL: url().replace('postgresql:', 'postgres:') }).database, 'space_hub');
   for (const bad of [url('space_hub_app'), url().replace('space-hub-postgres', '127.0.0.1'), url().replace(':5432', ':5433'),
-    url().replace('/space_hub', '/other'), url('space_hub_owner', '&x=1'), url().replace('schema=app', 'schema=public'), '', 'not a url']) {
+    url().replace('/space_hub', '/other'), url('space_hub_owner', '&x=1'), url().replace('schema=app', 'schema=public'), url().replace('SYNTHETIC-pw-1', 'bad%zz'), url('bad%zz'), '', 'not a url']) {
     assert.throws(() => ownerDatabaseConfig({ DATABASE_URL: bad }), error => error instanceof JobExit && error.exitCode === 2);
   }
 });

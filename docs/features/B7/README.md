@@ -1,6 +1,6 @@
 # B7 — 운영 전환 + 만료 임시 데이터 정리
 
-상태: B7-a 완료(PR #122) · B7-b·c 완료(PR #124) · **B7-d 진행 중**(이슈 #125) · 규모 L · [설계](01_design.md) · 결정 D-94 · 인프라 소통 `1_infra/docs/comms/space-hub.md`
+상태: B7-a 완료(PR #122) · B7-b·c 완료(PR #124) · B7-d 완료(이슈 #125) · **배포 대기** · 규모 L · [통합 요약](07_integration_summary.md) · [설계](01_design.md) · 결정 D-94 · 인프라 소통 `1_infra/docs/comms/space-hub.md`
 
 ## 승인 요청 요약
 
@@ -60,3 +60,4 @@
 - backend·frontend 이미지, 루트 `.dockerignore`, CI의 `images` 검사와 태그 전용 `deploy` job을 추가했다. 태그는 만들지 않았다.
 - 이미지로만 드러난 결함 2건을 고쳤다. migration Job이 폴더를 못 찾던 문제와, 잠긴 S3 인증 객체 때문에 사진 저장이 항상 실패하던 문제다.
 - 플랫폼 조건을 재현한 T-S1~T-S9 시험 53/53, 이미지 검사 10/10, backend 단위 247/247. 근거와 클러스터에서만 확인할 항목은 `qa/reports/B7/runs.md`에 있다.
+- Codex 1라운드(B7 전체): P0·P1·P2 0, P3 1 수정.
