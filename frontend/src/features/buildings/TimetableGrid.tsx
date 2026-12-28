@@ -27,7 +27,10 @@ export function TimetableGrid({ page, queryKey, scrollNode, scrollMemory, onSpac
     const node = scroll.current;
     if (!node) return;
     const saved = scrollMemory.current;
-    node.scrollTop = saved?.key === queryKey ? saved.top : today ? Math.max(0, minute - 120) : 0;
+    // UI15: 처음에는 가장 이른 운영 시작 30분 전부터 보여준다(오늘은 지금 2시간 전과 비교해 늦은 쪽).
+    const opens = page.items.flatMap(row => row.operatingIntervals.map(range => (Date.parse(range.startAt) - dayStart(page.date)) / 60000));
+    const firstOpen = opens.length ? Math.max(0, Math.min(...opens) - 30) : 0;
+    node.scrollTop = saved?.key === queryKey ? saved.top : today ? Math.max(firstOpen, minute - 120) : firstOpen;
     node.scrollLeft = saved?.key === queryKey ? saved.left : 0;
     remember(node);
     return () => { if (node.isConnected) remember(node); };
@@ -35,8 +38,10 @@ export function TimetableGrid({ page, queryKey, scrollNode, scrollMemory, onSpac
   const row = page.items.find(row => row.space.id === mobileSpace) ?? page.items[0];
   function open(event: MouseEvent<HTMLButtonElement>, space: DiscoverySpace) { slotHint.dismiss(); onSpace(space, event.currentTarget); }
   return <>
-    <div className="timetable-legend" aria-label="예약 현황 범례"><span className="legend-open">예약 가능</span><span className="legend-reserved">예약됨</span><span className="legend-blocked">점검·공사</span><span className="legend-outside">운영 시간 외</span></div>
-    <p className="auth-help">빈 30분 칸을 누르면 예약 창이 열립니다.</p>
+    <div className="timetable-legend-row">
+      <div className="timetable-legend" aria-label="예약 현황 범례"><span className="legend-open">예약 가능</span><span className="legend-reserved">예약됨</span><span className="legend-blocked">점검·공사</span><span className="legend-outside">운영 시간 외</span></div>
+      <p className="auth-help">빈 30분 칸을 누르면 예약 창이 열립니다.</p>
+    </div>
     <div className="timetable-desktop timetable-scroll" ref={scroll} onScroll={event => remember(event.currentTarget)} onPointerLeave={slotHint.dismiss} onKeyDown={event => { if (event.key === 'Escape') slotHint.dismiss(); }} role="region" aria-label="공간별 예약 현황" tabIndex={0}>
       <table className="timetable-table" style={{ minWidth: 64 + page.items.length * 220 }}>
         <caption className="sr-only">{page.date} 공간별 예약 현황</caption>
@@ -83,7 +88,7 @@ export function TimetableGrid({ page, queryKey, scrollNode, scrollMemory, onSpac
           ? <button type="button" className="button button--secondary timetable-mobile-detail" aria-haspopup="dialog" onClick={event => { slotHint.dismiss(); onReservation(range.reservationId!, event.currentTarget); }}>{kindNames[range.kind]} · {intervalLabel(range, page.date)} · 상세 보기</button>
           : <>{kindNames[range.kind]} · {intervalLabel(range, page.date)}</>}</li>)}</ul> : <p>등록된 예약이 없습니다.</p>}
         <h3>예약 가능 시간</h3>{row.unoccupiedIntervals.length ? <ul>{row.unoccupiedIntervals.map((range, i) => <li key={i}>{intervalLabel(range, page.date)}</li>)}</ul> : <p>운영 시간 내 예약 가능한 시간이 없습니다.</p>}
-        {onReserve && <div className="timetable-mobile-reserve"><h3>이 시간 예약</h3>{freeSlots(row, page.date, clock).map(minute => <button key={minute} type="button" className="button button--secondary" aria-haspopup="dialog" onClick={event => { if (freeSlots(row, page.date, Date.now()).includes(minute)) onReserve(row.space, minute, event.currentTarget); }}>{minuteLabel(minute)} 이 시간 예약</button>)}</div>}
+        {onReserve && <div className="timetable-mobile-reserve"><h3>시간을 눌러 예약</h3>{freeSlots(row, page.date, clock).map(minute => <button key={minute} type="button" className="button button--secondary" aria-haspopup="dialog" aria-label={`${minuteLabel(minute)} 이 시간 예약`} onClick={event => { if (freeSlots(row, page.date, Date.now()).includes(minute)) onReserve(row.space, minute, event.currentTarget); }}>{minuteLabel(minute)}</button>)}</div>}
         <h3>운영 시간 외</h3><ul>{outsideRanges(row.operatingIntervals, page.date).map((range, i) => <li key={i}>{intervalLabel(range, page.date)}</li>)}</ul>
       </article>}
     </div>
