@@ -4,7 +4,7 @@
 
 React · TypeScript · NestJS · PostgreSQL · Prisma
 
-> **개발 중** · 인증·회원 승인, 건물·층·공간 관리, 사진, 운영 시간·휴무를 구현했습니다. 공간 탐색·예약·변경·취소, 운영자 예약 관리와 점검 차단, Slack 알림까지 구현하고 자동 검증을 마쳤습니다. 실제 Slack 워크스페이스 확인이 남아 있으며 개발계 배포가 다음 단계입니다.
+> **출시 준비 중** · 가입 승인부터 공간 예약·변경·취소, 운영자 예약 관리, 점검 차단, Slack 알림까지 구현했습니다. 운영 환경을 본뜬 컨테이너에서 검증했으며, 아직 배포 전입니다. 실제 Google·Slack 연결은 배포 단계에서 확인합니다.
 
 [주요 기능](#주요-기능) · [설계와 문제 해결](#설계와-문제-해결) · [로컬 실행](#로컬-실행) · [로드맵](#로드맵) · [상세 문서](docs/README.md)
 
@@ -97,9 +97,10 @@ React · TypeScript · NestJS · PostgreSQL · Prisma
 | Backend | Node.js, NestJS, REST API, 도메인 모듈을 나눈 모듈형 모놀리식 |
 | 데이터 | PostgreSQL, Prisma, Prisma Migrate와 PostgreSQL 전용 SQL |
 | 로컬 환경 | Docker PostgreSQL 한 개, IntelliJ 또는 CLI에서 API·웹 실행 |
+| 운영 구성 | Kubernetes, NGINX, S3 호환 저장소(Garage), 태그 기반 배포 워크플로(배포 전) |
 | 검증 | 단위·서비스 검사, 실제 PostgreSQL/API 검사, 격리 브라우저 검사, 사용자 수동 수용 |
 
-현재 로컬 개발 구조입니다. 웹은 상대 경로 `/api`로 API를 호출합니다.
+로컬 개발 구조입니다. 웹은 상대 경로 `/api`로 API를 호출합니다.
 
 ```mermaid
 flowchart LR
@@ -107,6 +108,19 @@ flowchart LR
     Web -->|개발 프록시 /api| API["NestJS API"]
     API -->|Prisma · SQL| DB[(PostgreSQL)]
     API --> Photos["비공개 암호화 사진 저장소"]
+```
+
+운영에서는 같은 이미지로 API와 DB 변경 작업을 따로 실행합니다. 두 이미지 모두 일반 사용자 권한과 읽기 전용 파일 시스템으로 동작합니다.
+
+```mermaid
+flowchart LR
+    Browser["브라우저"] --> Edge["Cloudflare · NGINX"]
+    Edge -->|/api| API["NestJS API"]
+    Edge -->|그 외| Web["정적 웹 · nginx"]
+    API --> DB[(PostgreSQL)]
+    API -->|암호화한 사진| S3["Garage S3"]
+    API -->|알림 발송| Slack["Slack"]
+    Job["DB 변경 작업"] --> DB
 ```
 
 ```text
@@ -235,7 +249,9 @@ IntelliJ에서도 backend/frontend의 `package.json`에 있는 같은 스크립�
 | 점검·공사 차단·운영자 예약 관리 | F32·F33 구현·자동 검증 완료(2026-12-27), 사용자 수용 대기 |
 | Slack 연결·알림 | F35~F38 구현·자동 검증 완료(2026-12-28), 실제 Slack·사용자 수용 대기 |
 | 시작 전 리마인더·발송 이력 화면 | 고도화로 보류 |
-| 개발계 전체 Docker 배포·초기 출시 통합 검증 | 예정 |
+| 운영 전환(이미지·CI·사진 저장소·운영 설정) | B7 구현·자동 검증 완료(2026-12-28) |
+| 초기 출시 통합 검증 | B8 진행 중 |
+| 운영 배포·실제 Google/Slack 확인 | 예정 |
 
 예약 정책은 **30분 단위·최대2시간·한국 날짜 기준 오늘~30일 뒤 시작·단건 즉시 확정**입니다. 서버 정책과 DB 공유 점유 제약으로 검사하며, 자정 넘김은 양쪽 날짜 운영 정책을 확인합니다. [전체 구현 체크리스트](docs/11-implementation-checklist.md)
 
@@ -244,4 +260,4 @@ IntelliJ에서도 backend/frontend의 `package.json`에 있는 같은 스크립�
 - [서비스 기획](docs/01-product-plan.md) · [기술 아키텍처](docs/06-technical-architecture.md)
 - [API 계약 목록](docs/contracts/) · [Prisma 데이터 모델](backend/prisma/schema.prisma)
 - [제품·기술 결정 기록](docs/08-decisions-and-open-questions.md)
-- [상세 문서 목차](docs/README.md)
+- [운영자 안내서](docs/operator-guide.md) · [상세 문서 목차](docs/README.md)
