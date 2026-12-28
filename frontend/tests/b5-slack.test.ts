@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { AuthError } from '../src/features/auth/session.ts';
 import {
-  accountMode, applyLocks, buildBody, isDirty, isVersionConflict, lookupProblem, notificationEvents, parseAccount, parseConnection,
+  markExternal, accountMode, applyLocks, buildBody, isDirty, isVersionConflict, lookupProblem, notificationEvents, parseAccount, parseConnection,
   parseLookup, parseSettings, slackMessage, slackRequest, testTargetReady, toDraft, toggleRule, unconfirmedExternal,
   type NotificationSettings,
 } from '../src/features/slack/slack.ts';
@@ -136,4 +136,14 @@ test('B5 messages: every contract error code has Korean text', () => {
   assert.match(slackMessage(new AuthError(409, 'NOTIFICATION_SETTINGS_VERSION_CONFLICT')), /다시 불러/);
   assert.match(slackMessage(new AuthError(401, 'UNAUTHENTICATED')), /로그인/);
   assert.match(slackMessage(new Error('boom')), /Slack/);
+});
+
+test('B5 kept channel reported as external gets a confirmation again; rate limit shows wait', () => {
+  const parsed = parseSettings(settings({ defaultPublicChannel: { id: 'C1111AAA', name: 'pub', extShared: false } }));
+  const draft = markExternal(toDraft(parsed), 'C1111AAA');
+  assert.equal(draft.defaultPublicChannel?.extShared, true);
+  assert.deepEqual(unconfirmedExternal(draft).map(channel => channel.id), ['C1111AAA']);
+  assert.equal(buildBody(parsed, { ...draft, confirmedExternal: ['C1111AAA'] }).allowExternalChannelIds[0], 'C1111AAA');
+  const limited = new AuthError(429, 'SLACK_LINK_RATE_LIMITED', 45);
+  assert.match(slackMessage(limited), /1분에 1회.*45초/);
 });

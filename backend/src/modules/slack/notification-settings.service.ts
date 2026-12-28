@@ -66,8 +66,22 @@ export class NotificationSettingsService {
     return [...new Set(ids.filter((id): id is string => id !== null))];
   }
 
-  private async verifyChannels(input: SettingsInput, ids: string[]): Promise<Map<string, SlackChannelInfo>> {
+  // Retained channel ids and whether they were stored as externally shared. Rechecked only while Slack is usable.
+  private retainedIds(input: SettingsInput, current: { defaultPublicChannelId: string | null; defaultPublicChannelExtShared: boolean; adminChannelId: string | null; adminChannelExtShared: boolean }, stored: Map<string, { channelId: string; extShared: boolean }>): Map<string, boolean> {
+    const retained = new Map<string, boolean>();
+    const note = (id: string | null, was: boolean) => { if (id !== null) retained.set(id, (retained.get(id) ?? true) && was); };
+    if (input.defaultPublicChannelId === current.defaultPublicChannelId) note(input.defaultPublicChannelId, current.defaultPublicChannelExtShared);
+    if (input.adminChannelId === current.adminChannelId) note(input.adminChannelId, current.adminChannelExtShared);
+    for (const row of input.buildingChannels) {
+      const was = stored.get(row.buildingId);
+      if (was && was.channelId === row.channelId) note(row.channelId, was.extShared);
+    }
+    return retained;
+  }
+
+  private async verifyChannels(input: SettingsInput, changed: string[], retained: Map<string, boolean>, live: boolean): Promise<Map<string, SlackChannelInfo>> {
     const infos = new Map<string, SlackChannelInfo>();
+    const ids = [...new Set([...changed, ...(live ? [...retained.keys()] : [])])];
     if (!ids.length) return infos;
     await this.workspace.requireReady();
     for (const id of ids) {
@@ -80,7 +94,9 @@ export class NotificationSettingsService {
       }
       if (info.archived) throw new SlackError('SLACK_CHANNEL_INVALID', 400, { channelId: id, problem: 'ARCHIVED' });
       if (!info.isMember) throw new SlackError('SLACK_CHANNEL_INVALID', 400, { channelId: id, problem: 'NOT_MEMBER' });
-      if (info.extShared && !input.allowExternalChannelIds.includes(id)) throw new SlackError('SLACK_CHANNEL_EXTERNAL_CONFIRM_REQUIRED', 400, { channelId: id });
+      // A retained channel already confirmed as external does not need confirming again; one that turned external does.
+      const confirmed = !changed.includes(id) && retained.get(id) === true;
+      if (info.extShared && !confirmed && !input.allowExternalChannelIds.includes(id)) throw new SlackError('SLACK_CHANNEL_EXTERNAL_CONFIRM_REQUIRED', 400, { channelId: id });
       infos.set(id, info);
     }
     return infos;
@@ -95,7 +111,11 @@ export class NotificationSettingsService {
       await this.activeBuildings(this.db, input.buildingChannels.map(row => row.buildingId));
       const storedRows = await this.db.buildingSlackChannel.findMany({ where: { buildingId: { in: input.buildingChannels.map(row => row.buildingId) } } });
       const stored = new Map(storedRows.map(row => [row.buildingId, row.channelId]));
-      const infos = await this.verifyChannels(input, this.changedIds(input, current, stored));
+      const changed = this.changedIds(input, current, stored);
+      const retained = this.retainedIds(input, current, new Map(storedRows.map(row => [row.buildingId, { channelId: row.channelId, extShared: row.extShared }])));
+      for (const id of changed) retained.delete(id);
+      const live = this.workspace.available(await this.workspace.state());
+      const infos = await this.verifyChannels(input, changed, retained, live);
       return this.db.$transaction(async tx => {
         await tx.$executeRaw`SET LOCAL lock_timeout='1500ms'`;
         const actor = await this.gate.actor(tx, request, initial, true, true);
@@ -105,8 +125,8 @@ export class NotificationSettingsService {
         const before = await this.view(tx);
         const row = await tx.notificationSettings.findUniqueOrThrow({ where: { id: 1 } });
         const named = (id: string | null, keep: { id: string | null; name: string | null; extShared: boolean }) => {
-          if (id === keep.id) return keep;
           const info = id ? infos.get(id) : undefined;
+          if (id === keep.id && !info) return keep;
           return { id, name: info?.name ?? null, extShared: info?.extShared ?? false };
         };
         const pub = named(input.defaultPublicChannelId, { id: row.defaultPublicChannelId, name: row.defaultPublicChannelName, extShared: row.defaultPublicChannelExtShared });
@@ -130,8 +150,8 @@ export class NotificationSettingsService {
             await tx.buildingSlackChannel.deleteMany({ where: { buildingId: row.buildingId } });
             continue;
           }
-          if (keptBuildings.get(row.buildingId) === row.channelId) continue;
           const info = infos.get(row.channelId);
+          if (keptBuildings.get(row.buildingId) === row.channelId && !info) continue;
           if (!info) throw new AuthError('NOTIFICATION_SETTINGS_VERSION_CONFLICT', 409);
           await tx.buildingSlackChannel.upsert({
             where: { buildingId: row.buildingId },

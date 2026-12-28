@@ -83,10 +83,11 @@ function memoryDb(initial = {}) {
     slackMemberLink: {
       findUnique: async ({ where }) => where.userId ? links.get(where.userId) ?? null : [...links.values()].find(row => row.slackUserId === where.slackUserId) ?? null,
       create: async ({ data }) => { links.set(data.userId, { ...data, linkedAt: new Date() }); },
-      deleteMany: async ({ where }) => { links.delete(where.userId); }
+      deleteMany: async ({ where }) => { db.order.push('delete-link'); links.delete(where.userId); }
     },
     slackLinkChallenge: {
       findUnique: async ({ where }) => challenges.get(where.userId) ?? null,
+      updateMany: async ({ where, data }) => { for (const row of challenges.values()) if (where.id === row.id || where.userId === row.userId) Object.assign(row, data); },
       deleteMany: async ({ where }) => { for (const [key, row] of challenges) if (where.userId === key || where.id === row.id) challenges.delete(key); },
       delete: async ({ where }) => { challenges.delete(where.userId); },
       create: async ({ data }) => { challenges.set(data.userId, { failedAttempts: 0, createdAt: new Date(), ...data }); },
@@ -97,7 +98,8 @@ function memoryDb(initial = {}) {
       upsert: async ({ create, update, where }) => { prefs.set(where.userId, prefs.has(where.userId) ? { ...prefs.get(where.userId), ...update } : create); }
     },
     user: { findUnique: async () => ({ status: 'ACTIVE' }) },
-    $queryRaw: async () => [],
+    order: [],
+    $queryRaw: async sql => { db.order.push(String(sql.join?.('?') ?? sql).includes('FOR UPDATE') ? 'lock' : 'raw'); return []; },
     $transaction: async work => work(db)
   };
   return db;
@@ -200,7 +202,9 @@ test('B5 link: start gating errors', async () => {
   await rejects(linked.service.start(req, {}), 'SLACK_ALREADY_LINKED', 409);
   const failing = linkHarness({ client: fakeClient({ openDm: async () => { throw new SlackApiError('NOT_IN_CHANNEL'); } }) });
   await assert.rejects(failing.service.start(req, {}), error => error.code === 'SLACK_SEND_FAILED' && error.getStatus() === 502 && error.details.reason === 'NOT_IN_CHANNEL');
-  assert.equal(failing.db.challenges.size, 0);
+  assert.equal(failing.db.challenges.get('user-1').failedAttempts, 5);
+  assert.equal((await failing.service.get(req)).pending, null);
+  await rejects(failing.service.start(req, {}), 'SLACK_LINK_RATE_LIMITED', 429);
 });
 
 test('B5 link: code flow, wrong codes lock out, restart invalidates, 60s cooldown, no code in view', async () => {
@@ -312,10 +316,68 @@ test('B5 settings save: only changed channel ids are checked; changing one while
   assert.equal(blocked.row.version, 1);
   const h = settingsHarness({ status: 'CONNECTED' });
   const view = await h.service.update(req, h.same({ adminChannelId: 'C0NEWADM1' }));
-  assert.deepEqual(h.calls.filter(call => call[0] === 'info'), [['info', 'C0NEWADM1']]);
+  // Connected: the changed id and the retained ids are all read from Slack again.
+  assert.deepEqual(h.calls.filter(call => call[0] === 'info').map(call => call[1]).sort(), ['C0BUILD12', 'C0NEWADM1', 'C0PUBLIC1']);
   assert.deepEqual(view.adminChannel, { id: 'C0NEWADM1', name: 'new', extShared: false });
-  assert.deepEqual(view.defaultPublicChannel, { id: 'C0PUBLIC1', name: 'pub', extShared: true });
+  assert.deepEqual(view.defaultPublicChannel, { id: 'C0PUBLIC1', name: 'new', extShared: false });
   await h.service.update(req, h.same({ version: 2, adminChannelId: 'C0NEWADM1', buildingChannels: [{ buildingId: h.building.id, channelId: 'C0OTHER12' }] }));
-  assert.deepEqual(h.calls.filter(call => call[0] === 'info'), [['info', 'C0NEWADM1'], ['info', 'C0OTHER12']]);
   assert.equal(h.buildingRows.get(h.building.id).channelId, 'C0OTHER12');
+});
+
+test('B5 R01: connected save rechecks retained channels; newly external needs confirm, already confirmed does not', async () => {
+  const h = settingsHarness({ status: 'CONNECTED' });
+  h.row.defaultPublicChannelExtShared = false;
+  const external = async id => { h.calls.push(['info', id]); return { id, name: 'ext', archived: false, isMember: true, extShared: true }; };
+  const workspaceClient = h.service.workspace.client;
+  workspaceClient.conversationInfo = id => id === 'C0PUBLIC1' ? external(id) : Promise.resolve({ id, name: 'plain', archived: false, isMember: true, extShared: false });
+  await assert.rejects(h.service.update(req, h.same()), error => error.code === 'SLACK_CHANNEL_EXTERNAL_CONFIRM_REQUIRED' && error.details.channelId === 'C0PUBLIC1');
+  assert.equal(h.row.version, 1);
+  const view = await h.service.update(req, h.same({ allowExternalChannelIds: ['C0PUBLIC1'] }));
+  assert.deepEqual(view.defaultPublicChannel, { id: 'C0PUBLIC1', name: 'ext', extShared: true });
+  assert.equal(view.adminChannel.name, 'plain');
+  // Already stored as external: a retained save does not ask again.
+  await h.service.update(req, h.same({ version: 2 }));
+  assert.equal(h.row.version, 3);
+  workspaceClient.conversationInfo = async () => { throw new SlackApiError('CHANNEL_NOT_FOUND'); };
+  await assert.rejects(h.service.update(req, h.same({ version: 3 })), error => error.code === 'SLACK_CHANNEL_INVALID' && error.details.problem === 'NOT_FOUND');
+});
+
+test('B5 R02: unlink takes the member row lock before deleting the link', async () => {
+  const h = linkHarness();
+  h.db.links.set('user-1', { userId: 'user-1', slackUserId: 'U0BBBB1234', linkedAt: new Date() });
+  await h.service.unlink(req);
+  const order = h.db.order;
+  assert.ok(order.indexOf('lock') >= 0 && order.indexOf('lock') < order.indexOf('delete-link'));
+});
+
+test('B5 R03: disconnect between staged Slack calls stops the flow before DM', async () => {
+  const h = linkHarness();
+  let opened = 0;
+  h.client.lookupByEmail = async () => { h.db.state.disconnected = true; return { id: 'U0AAAA1234', teamId: 'T0123ABC', deleted: false, bot: false, guest: false }; };
+  h.client.openDm = async () => { opened += 1; return 'D1'; };
+  await rejects(h.service.start(req, {}), 'SLACK_NOT_READY', 409);
+  assert.equal(opened, 0);
+  assert.equal(h.client.sent.length, 0);
+  const g = linkHarness();
+  g.client.openDm = async () => { g.db.state.disconnected = true; return 'D1'; };
+  await rejects(g.service.start(req, {}), 'SLACK_NOT_READY', 409);
+  assert.equal(g.client.sent.length, 0);
+  assert.equal(g.db.challenges.get('user-1').failedAttempts, 5);
+});
+
+test('B5 R04: five wrong codes, unlink and failed DM keep the 60s start limit', async () => {
+  const h = linkHarness();
+  await h.service.start(req, {});
+  const bad = lastCode(h.client) === '000000' ? '000001' : '000000';
+  for (let i = 0; i < 5; i += 1) await assert.rejects(h.service.confirm(req, { code: bad }));
+  assert.equal((await h.service.get(req)).pending, null);
+  await rejects(h.service.confirm(req, { code: bad }), 'SLACK_LINK_NOT_PENDING', 409);
+  await assert.rejects(h.service.start(req, {}), error => error.code === 'SLACK_LINK_RATE_LIMITED' && error.getStatus() === 429);
+  const u = linkHarness();
+  await u.service.start(req, {});
+  await u.service.unlink(req);
+  assert.equal((await u.service.get(req)).pending, null);
+  await assert.rejects(u.service.start(req, {}), error => error.code === 'SLACK_LINK_RATE_LIMITED');
+  u.db.challenges.get('user-1').createdAt = new Date(Date.now() - 61000);
+  assert.ok((await u.service.start(req, {})).expiresAt);
 });

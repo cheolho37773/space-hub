@@ -9,7 +9,7 @@ import {
   buildBody, channelIdPattern, checkConnection, disconnectSlack, eventLabels, fieldLabels, findLock, isDirty, isVersionConflict,
   loadConnection, loadSettings, lookupChannel, lookupProblem, lockReasonLabels, notificationEvents, reconnectSlack, ruleFields,
   saveSettings, sendTest, slackMessage, statusLabels, testTargetReady, toDraft, toggleRule, unconfirmedExternal, externalChannels,
-  type Channel, type NotificationSettings, type SettingsDraft, type SlackConnection, type TestTarget,
+  markExternal, SlackError, type Channel, type NotificationSettings, type SettingsDraft, type SlackConnection, type TestTarget,
 } from './slack.ts';
 
 type Load<T> = { state: 'loading' } | { state: 'error'; message: string } | { state: 'ready'; value: T };
@@ -93,13 +93,14 @@ function ConnectionCard({ csrf, writable, onConnected }: { csrf: string; writabl
   </section>;
 }
 
-function ChannelPicker({ label, help, value, disabled, csrf, confirmed, onChange, onConfirm, clearLabel = '지정 해제' }: {
+function ChannelPicker({ label, help, value, disabled, csrf, confirmed, problem, onChange, onConfirm, clearLabel = '지정 해제' }: {
   label: string;
   help: string;
   value: Channel | null;
   disabled: boolean;
   csrf: string;
   confirmed: boolean;
+  problem?: string;
   onChange: (channel: Channel | null) => void;
   onConfirm: (id: string, confirmed: boolean) => void;
   clearLabel?: string;
@@ -139,6 +140,7 @@ function ChannelPicker({ label, help, value, disabled, csrf, confirmed, onChange
     <p className="slack-channel-current">
       {value ? <><strong>#{value.name}</strong> <span className="slack-id">{value.id}</span></> : '지정되지 않음'}
     </p>
+    {problem && <p role="alert" className="field-error">{problem}</p>}
     {value?.extShared && <div className="slack-external" role="note">
       <p><strong>외부 공유 채널</strong> 다른 조직 사람이 볼 수 있는 채널입니다. 예약 제목·회원 이름 등이 외부에 보일 수 있습니다.</p>
       <label className="slack-check">
@@ -274,6 +276,7 @@ function Settings({ csrf, writable, connected }: { csrf: string; writable: boole
   const [conflict, setConflict] = useState(false);
   const [done, setDone] = useState('');
   const [testing, setTesting] = useState(false);
+  const [invalid, setInvalid] = useState<Record<string, string>>({});
   const [revision, setRevision] = useState(0);
 
   const reload = useCallback(() => setRevision(value => value + 1), []);
@@ -315,7 +318,7 @@ function Settings({ csrf, writable, connected }: { csrf: string; writable: boole
   const pendingExternal = unconfirmedExternal(draft);
   const disabled = !writable || saving;
   const canSave = dirty && pendingExternal.length === 0 && !disabled && !conflict;
-  const update = (patch: Partial<SettingsDraft>) => { setDraft({ ...draft, ...patch }); setDone(''); setMessage(''); };
+  const update = (patch: Partial<SettingsDraft>) => { setDraft({ ...draft, ...patch }); setDone(''); setMessage(''); setInvalid({}); };
   const confirm = (id: string, on: boolean) => update({
     confirmedExternal: on ? [...new Set([...draft.confirmedExternal, id])] : draft.confirmedExternal.filter(value => value !== id),
   });
@@ -332,6 +335,13 @@ function Settings({ csrf, writable, connected }: { csrf: string; writable: boole
       setDone('알림 설정을 저장했습니다.');
     } catch (failure) {
       setMessage(slackMessage(failure));
+      const flagged = failure instanceof SlackError && typeof failure.details.channelId === 'string' ? failure.details.channelId : null;
+      if (flagged && failure instanceof SlackError && failure.code === 'SLACK_CHANNEL_EXTERNAL_CONFIRM_REQUIRED') {
+        setDraft(markExternal(draft, flagged));
+      }
+      if (flagged && failure instanceof SlackError && failure.code === 'SLACK_CHANNEL_INVALID') {
+        setInvalid({ [flagged]: slackMessage(failure) });
+      }
       if (isVersionConflict(failure)) {
         setConflict(true);
       }
@@ -356,6 +366,7 @@ function Settings({ csrf, writable, connected }: { csrf: string; writable: boole
         disabled={disabled}
         csrf={csrf}
         confirmed={!!draft.defaultPublicChannel && draft.confirmedExternal.includes(draft.defaultPublicChannel.id)}
+        problem={draft.defaultPublicChannel ? invalid[draft.defaultPublicChannel.id] : undefined}
         onChange={channel => update({ defaultPublicChannel: channel })}
         onConfirm={confirm}
       />
@@ -366,6 +377,7 @@ function Settings({ csrf, writable, connected }: { csrf: string; writable: boole
         disabled={disabled}
         csrf={csrf}
         confirmed={!!draft.adminChannel && draft.confirmedExternal.includes(draft.adminChannel.id)}
+        problem={draft.adminChannel ? invalid[draft.adminChannel.id] : undefined}
         onChange={channel => update({ adminChannel: channel })}
         onConfirm={confirm}
       />
@@ -382,6 +394,7 @@ function Settings({ csrf, writable, connected }: { csrf: string; writable: boole
             disabled={disabled}
             csrf={csrf}
             confirmed={!!current && draft.confirmedExternal.includes(current.id)}
+            problem={current ? invalid[current.id] : undefined}
             onChange={channel => update({ buildingChannels: { ...draft.buildingChannels, [item.buildingId]: channel } })}
             onConfirm={confirm}
             clearLabel="기본 채널 사용"

@@ -247,6 +247,17 @@ export function externalChannels(draft: SettingsDraft): Channel[] {
   for (const channel of all) if (channel?.extShared) seen.set(channel.id, channel);
   return [...seen.values()];
 }
+/** The server may report a kept channel as externally shared after it was saved; show the warning and require confirmation again. */
+export function markExternal(draft: SettingsDraft, id: string): SettingsDraft {
+  const mark = (channel: Channel | null) => channel && channel.id === id ? { ...channel, extShared: true } : channel;
+  return {
+    ...draft,
+    defaultPublicChannel: mark(draft.defaultPublicChannel),
+    adminChannel: mark(draft.adminChannel),
+    buildingChannels: Object.fromEntries(Object.entries(draft.buildingChannels).map(([key, channel]) => [key, mark(channel)])),
+    confirmedExternal: draft.confirmedExternal.filter(value => value !== id),
+  };
+}
 export const unconfirmedExternal = (draft: SettingsDraft) => externalChannels(draft).filter(channel => !draft.confirmedExternal.includes(channel.id));
 export function buildBody(settings: NotificationSettings, draft: SettingsDraft): SettingsBody {
   return {
@@ -309,7 +320,7 @@ const slackMessages: Record<string, string> = {
   SLACK_USER_NOT_FOUND: '서비스 이메일로 Slack 계정을 찾지 못했습니다. Slack 회원 ID를 직접 입력해 주세요.',
   SLACK_USER_NOT_ELIGIBLE: '이 Slack 계정은 연결할 수 없습니다. 게스트·봇·삭제된 계정이거나 다른 워크스페이스 계정입니다.',
   SLACK_USER_TAKEN: '이미 다른 회원이 연결한 Slack 계정입니다.',
-  SLACK_LINK_RATE_LIMITED: '연결 시작은 1분에 1회만 할 수 있습니다. 잠시 후 다시 시도해 주세요.',
+  SLACK_LINK_RATE_LIMITED: '연결을 너무 자주 시도했습니다. 코드 요청·연결 해제 뒤에는 1분에 1회만 시작할 수 있습니다.',
   SLACK_LINK_NOT_PENDING: '진행 중인 연결이 없습니다. 연결을 다시 시작해 주세요.',
   SLACK_LINK_CODE_EXPIRED: '코드가 만료되었습니다. 연결을 다시 시작해 주세요.',
   SLACK_LINK_CODE_INVALID: '코드가 올바르지 않습니다.',

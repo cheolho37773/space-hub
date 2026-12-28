@@ -23,16 +23,24 @@ export function createFakeSlack() {
   const state = {
     requests: [], posts: [], authHeaders: new Set(),
     auth: { mode: 'ok', team: TEAM, name: 'qa-b5-team', scopes: ['chat:write', 'im:write', 'users:read', 'users:read.email', 'channels:read', 'groups:read'] },
-    channels: new Map(), usersByEmail: new Map(), usersById: new Map(), postError: null, openError: null
+    userDelay: 0, channels: new Map(), usersByEmail: new Map(), usersById: new Map(), postError: null, openError: null
   };
   const server = http.createServer((req, res) => {
     let raw = '';
     req.on('data', c => { raw += c; });
     req.on('end', () => {
+      const ext = /^\/__qa\/ext\?id=(\w+)&on=([01])$/.exec(req.url);
+      if (ext) { const c = state.channels.get(ext[1]); if (c) c.is_ext_shared = ext[2] === '1'; res.writeHead(200); return res.end('{}'); }
       if (req.url === '/__qa/posts') { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify(state.posts)); }
       const method = req.url.replace(/^\//, '').split('?')[0];
       const params = Object.fromEntries(new URLSearchParams(raw));
       state.requests.push({ method, params, at: Date.now() });
+      if (state.userDelay && method.startsWith('users.')) { const d = state.userDelay; state.userDelay = 0; return setTimeout(() => handle(req, res, method, params), d); }
+      handle(req, res, method, params);
+    });
+  });
+  function handle(req, res, method, params) {
+    {
       state.authHeaders.add(req.headers.authorization ?? '');
       const send = (body, status = 200, headers = {}) => { res.writeHead(status, { 'content-type': 'application/json', ...headers }); res.end(JSON.stringify(body)); };
       const fail = error => send({ ok: false, error });
@@ -61,8 +69,8 @@ export function createFakeSlack() {
         return send({ ok: true });
       }
       return fail('unknown_method');
-    });
-  });
+    }
+  }
   return {
     state,
     async listen(port = 0) { await new Promise(r => server.listen(port, '127.0.0.1', r)); return `http://127.0.0.1:${server.address().port}`; },

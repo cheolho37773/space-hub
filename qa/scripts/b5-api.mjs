@@ -46,7 +46,8 @@ try {
   su('UQAB5GUEST', m5.u.email, { is_restricted: true });
   su('UQAB5BOTUS', null, { is_bot: true }); su('UQAB5DELET', null, { deleted: true }); su('UQAB5OTHER', null, { team_id: 'TOTHERTEAM' });
   su('UQAB5FREE1', null); su('UQAB5RACE1', null); su('UQAB5RACE2', null); su('UQAB5M0006', m6.u.email); su('UQAB5M0007', m7.u.email); su('UQAB5M0008', m8.u.email);
-  su('UQAB5PEND1', pendU.email);
+  su('UQAB5PEND1', pendU.email); su('UQAB5R02AA', null); su('UQAB5R03AA', null);
+  const m10 = await mk('m10'), m11 = await mk('m11');
 
   // ---------------- A. auth / permission / csrf ----------------
   const adminCalls = [['GET', '/api/admin/slack/status'], ['POST', '/api/admin/slack/check', {}], ['POST', '/api/admin/slack/disconnect', {}], ['POST', '/api/admin/slack/reconnect', {}],
@@ -226,6 +227,32 @@ try {
   slack.state.auth.mode = 'ok'; await R(A, '/api/admin/slack/check', 'POST');
   eq('C connected again', (await R(A, '/api/admin/slack/status')).body.status, 'CONNECTED');
 
+  // ---- R01: retained channel turning external
+  g1 = (await R(A, '/api/admin/notification-settings')).body;
+  const keepB = [{ buildingId: bldg.id, channelId: 'CQAB5BLD01' }];
+  slack.state.channels.get('CQAB5PUB01').is_ext_shared = true;
+  r = await put(baseBody(g1, { buildingChannels: keepB }));
+  eq('R01 retained channel turned external needs confirm', [r.status, code(r), r.body?.error?.details?.channelId], [400, 'SLACK_CHANNEL_EXTERNAL_CONFIRM_REQUIRED', 'CQAB5PUB01']);
+  eq('R01 rejected save keeps version', (await R(A, '/api/admin/notification-settings')).body.version, g1.version);
+  r = await put(baseBody(g1, { buildingChannels: keepB, allowExternalChannelIds: ['CQAB5PUB01'] }));
+  eq('R01 save after confirm stores extShared', [r.status, r.body?.defaultPublicChannel?.extShared], [200, true]); g1 = r.body;
+  r = await put(baseBody(g1, { buildingChannels: keepB }));
+  eq('R01 already-confirmed channel not asked again', [r.status, r.body?.defaultPublicChannel?.extShared], [200, true]); g1 = r.body;
+  slack.state.channels.get('CQAB5BLD01').is_ext_shared = true;
+  r = await put(baseBody(g1, { buildingChannels: keepB }));
+  eq('R01 retained building channel turned external needs confirm', [r.status, code(r), r.body?.error?.details?.channelId], [400, 'SLACK_CHANNEL_EXTERNAL_CONFIRM_REQUIRED', 'CQAB5BLD01']);
+  r = await put(baseBody(g1, { buildingChannels: keepB, allowExternalChannelIds: ['CQAB5BLD01'] }));
+  eq('R01 building channel stored external after confirm', [r.status, r.body?.buildingChannels.find(x => x.buildingId === bldg.id)?.channel?.extShared], [200, true]); g1 = r.body;
+  await R(A, '/api/admin/slack/disconnect', 'POST');
+  const nR1 = slack.state.requests.length;
+  r = await put(baseBody(g1, { buildingChannels: keepB }));
+  eq('R01 disconnected retained external save 200', r.status, 200); g1 = r.body;
+  eq('R01 disconnected: 0 Slack calls', slack.state.requests.length, nR1);
+  await R(A, '/api/admin/slack/reconnect', 'POST');
+  slack.state.channels.get('CQAB5PUB01').is_ext_shared = false; slack.state.channels.get('CQAB5BLD01').is_ext_shared = false;
+  r = await put(baseBody(g1, { buildingChannels: keepB }));
+  eq('R01 external removed -> stored non-external', [r.status, r.body?.defaultPublicChannel?.extShared, r.body?.buildingChannels.find(x => x.buildingId === bldg.id)?.channel?.extShared], [200, false, false]);
+
   // ---------------- D. test message ----------------
   slack.state.posts.length = 0;
   r = await R(A, '/api/admin/slack/test-message', 'POST', { target: 'DEFAULT_PUBLIC' });
@@ -304,9 +331,13 @@ try {
   eq('E correct code after 5 failures rejected', [r.status, code(r)], [409, 'SLACK_LINK_NOT_PENDING']);
   eq('E pending cleared', (await get(m1.s)).body.pending, null);
   eq('E not linked after lockout', (await get(m1.s)).body.link, null);
-  // new start works (no challenge left)
+  // R04: the invalid row is kept (not deleted) so the 60s start limit still counts; previously the row was deleted and the limit vanished
   r = await start(m1.s);
-  eq('E restart after lockout', r.status, 200);
+  eq('R04 restart <60s after 5 failures 429', [r.status, code(r), typeof r.body?.error?.details?.retryAfter], [429, 'SLACK_LINK_RATE_LIMITED', 'number']);
+  eq('R04 invalid row kept, pending null', [(await h.client.query('SELECT "failedAttempts" f FROM app.slack_link_challenges WHERE "userId"=$1', [m1.u.id])).rows[0]?.f, (await get(m1.s)).body.pending], [5, null]);
+  await h.client.query(`UPDATE app.slack_link_challenges SET "createdAt"=now()-interval '2 minutes' WHERE "userId"=$1`, [m1.u.id]);
+  r = await start(m1.s);
+  eq('E restart after lockout (after cooldown)', r.status, 200);
   const c1b = slack.lastCode('UQAB5M0001');
   // expiry
   await h.client.query(`UPDATE app.slack_link_challenges SET "expiresAt"=now()-interval '1 second' WHERE "userId"=$1`, [m1.u.id]);
@@ -347,6 +378,9 @@ try {
   eq('E DM failure 502', [r.status, code(r), typeof r.body?.error?.details?.reason], [502, 'SLACK_SEND_FAILED', 'string']);
   eq('E DM failure leaves no pending', (await get(m6.s)).body.pending, null);
   slack.state.openError = null;
+  r = await start(m6.s);
+  eq('R04 restart <60s after DM failure 429', [r.status, code(r)], [429, 'SLACK_LINK_RATE_LIMITED']);
+  eq('R04 pending null after DM failure restart', (await get(m6.s)).body.pending, null);
   // race: same free slack user for two members
   await start(m7.s, { slackUserId: 'UQAB5RACE1' }); const cr7 = slack.lastCode('UQAB5RACE1');
   await start(m8.s, { slackUserId: 'UQAB5RACE1' });  // second challenge for same Slack user (no link yet)
@@ -355,12 +389,40 @@ try {
   eq('E race: one 200 one 409 TAKEN', [k7.status, k8.status].sort(), [200, 409]);
   check('E race loser code', [k7, k8].some(x => x.status === 409 && code(x) === 'SLACK_USER_TAKEN'));
   eq('E race: single link row', (await h.client.query(`SELECT count(*)::int c FROM app.slack_member_links WHERE "slackUserId"='UQAB5RACE1'`)).rows[0].c, 1);
+  // R02: confirm + unlink concurrent; confirm queues first on the member row lock, unlink second -> unlink must finish last
+  r = await start(m10.s, { slackUserId: 'UQAB5R02AA' });
+  const cR2 = slack.lastCode('UQAB5R02AA');
+  await h.client.query('BEGIN');
+  await h.client.query('SELECT id FROM app.users WHERE id=$1 FOR UPDATE', [m10.u.id]);
+  const pConfirm = confirm(m10.s, cR2);
+  await delay(500);
+  const pUnlink = R(m10.s, '/api/account/slack/link', 'DELETE');
+  await delay(500);
+  await h.client.query('COMMIT');
+  const [kc, ku] = await Promise.all([pConfirm, pUnlink]);
+  eq('R02 confirm ok then unlink ok', [kc.status, ku.status, ku.body?.link], [200, 200, null]);
+  eq('R02 no link remains after unlink-last', [(await h.client.query('SELECT count(*)::int c FROM app.slack_member_links WHERE "userId"=$1', [m10.u.id])).rows[0].c, (await get(m10.s)).body.link], [0, null]);
+  // R03: user lookup is slow; disconnect meanwhile -> no DM, no code, 409 SLACK_NOT_READY
+  const dm0 = slack.state.posts.length, open0 = slack.state.requests.filter(q => q.method === 'conversations.open').length;
+  slack.state.userDelay = 1500;
+  const pStart = start(m11.s, { slackUserId: 'UQAB5R03AA' });
+  await delay(400);
+  await R(A, '/api/admin/slack/disconnect', 'POST');
+  r = await pStart;
+  eq('R03 start during disconnect 409 SLACK_NOT_READY', [r.status, code(r)], [409, 'SLACK_NOT_READY']);
+  eq('R03 no DM posted, no conversations.open', [slack.state.posts.length, slack.state.requests.filter(q => q.method === 'conversations.open').length], [dm0, open0]);
+  await R(A, '/api/admin/slack/reconnect', 'POST');
+  eq('R03 no pending after aborted start', (await get(m11.s)).body.pending, null);
+  eq('R03 reconnected', (await R(A, '/api/admin/slack/status')).body.status, 'CONNECTED');
   // unlink
   r = await R(m1.s, '/api/account/slack/link', 'DELETE');
   eq('E unlink', [r.status, r.body.link], [200, null]);
   eq('E unlink idempotent', (await R(m1.s, '/api/account/slack/link', 'DELETE')).status, 200);
   await start(m4.s); r = await R(m4.s, '/api/account/slack/link', 'DELETE');
   eq('E unlink clears pending', [r.status, r.body.pending], [200, null]);
+  eq('R04 restart <60s after unlink 429', [(await start(m4.s)).status], [429]);
+  eq('R04 unlink then old code NOT_PENDING', [(await confirm(m4.s, slack.lastCode('UQAB5M0004'))).body?.error?.code], ['SLACK_LINK_NOT_PENDING']);
+  eq('R04 pending null after unlink+429', (await get(m4.s)).body.pending, null);
   // prefs
   r = await R(m2.s, '/api/account/notification-prefs', 'PUT', { dmEnabled: false });
   eq('E prefs off', [r.status, r.body.dmEnabled, r.body.mandatoryEvents], [200, false, ['ADMIN_CANCELLED', 'BLOCK_IMPACT']]);
@@ -416,7 +478,7 @@ try {
   mkdirSync(RUN_DIR, { recursive: true });
   const failed = results.filter(x => !x.ok);
   const out = { total: results.length, pass: results.length - failed.length, fail: failed.length, fatal, cleanupProblems: cleanup, failed, all: results.map(x => (x.ok ? 'PASS ' : 'FAIL ') + x.name) };
-  writeFileSync(join(RUN_DIR, 'api-1.json'), JSON.stringify(out, null, 2));
+  writeFileSync(join(RUN_DIR, `api-${process.argv[2] ?? '1'}.json`), JSON.stringify(out, null, 2));
   console.log(JSON.stringify({ total: out.total, pass: out.pass, fail: out.fail, fatal, cleanupProblems: cleanup, failed: failed.slice(0, 12) }, null, 1));
   process.exitCode = fatal || failed.length ? 1 : 0;
 }

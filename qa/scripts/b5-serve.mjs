@@ -23,6 +23,12 @@ const pending = await h.createUser('pending', 'PENDING');
 const bldg = await h.createBuilding('browser-bldg', await h.createSession(admin));
 slack.addChannel('CQAB5PUB01', 'qa-b5-public'); slack.addChannel('CQAB5ADM01', 'qa-b5-admin');
 slack.addUser('UQAB5BRWS1', member.email);
+const member2 = await h.createUser('member2');
+slack.addUser('UQAB5BRWS2', null);
+import('node:http').then(({ default: http }) => http.createServer(async (req, res) => {
+  if (req.url === '/backdate') await h.client.query(`UPDATE app.slack_link_challenges SET "createdAt"=now()-interval '2 minutes' WHERE "userId"=ANY($1::uuid[])`, [h.owned.userIds]);
+  res.writeHead(200); res.end('{}');
+}).listen(43198, '127.0.0.1'));
 writeFileSync(join(RUN_DIR, 'serve.json'), JSON.stringify({ ready: true, base: h.baseUrl, slackBase: base, namespace: h.namespace, buildingId: bldg.id, buildingName: `${h.namespace} browser-bldg`,
-  admin: await h.createSession(admin), member: await h.createSession(member), pending: await h.createSession(pending) }), { mode: 0o600 });
+  admin: await h.createSession(admin), member: await h.createSession(member), member2: await h.createSession(member2), pending: await h.createSession(pending) }), { mode: 0o600 });
 console.log(JSON.stringify({ event: 'B5_SERVE_READY', namespace: h.namespace }));

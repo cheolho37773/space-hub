@@ -33,6 +33,86 @@
           "result": "PASS (boundary 재확인)"
         }
       ]
+    },
+    {
+      "problem_id": "B5-R01",
+      "scope": "유지된 채널 재확인",
+      "attempts": [
+        {
+          "n": 1,
+          "at": "2026-12-28",
+          "result": "Codex r1 P2 수용"
+        },
+        {
+          "n": 2,
+          "at": "2026-12-28",
+          "result": "PASS (수정 후 QA 회차 2)"
+        }
+      ]
+    },
+    {
+      "problem_id": "B5-R02",
+      "scope": "unlink·confirm 직렬화",
+      "attempts": [
+        {
+          "n": 1,
+          "at": "2026-12-28",
+          "result": "Codex r1 P2 수용"
+        },
+        {
+          "n": 2,
+          "at": "2026-12-28",
+          "result": "PASS (수정 후 QA 회차 2)"
+        }
+      ]
+    },
+    {
+      "problem_id": "B5-R03",
+      "scope": "해제 뒤 진행 중 start의 Slack 호출",
+      "attempts": [
+        {
+          "n": 1,
+          "at": "2026-12-28",
+          "result": "Codex r1 P2 수용"
+        },
+        {
+          "n": 2,
+          "at": "2026-12-28",
+          "result": "PASS (수정 후 QA 회차 2)"
+        }
+      ]
+    },
+    {
+      "problem_id": "B5-R04",
+      "scope": "무효화 뒤 60초 제한 유지",
+      "attempts": [
+        {
+          "n": 1,
+          "at": "2026-12-28",
+          "result": "Codex r1 P2 수용"
+        },
+        {
+          "n": 2,
+          "at": "2026-12-28",
+          "result": "PASS (수정 후 QA 회차 2)"
+        }
+      ]
+    },
+    {
+      "problem_id": "B5-R05",
+      "scope": "코드 다시 받기의 직접 입력 ID 유지",
+      "attempts": [
+        {
+          "n": 1,
+          "at": "2026-12-28",
+          "result": "Codex r1 P2 수용"
+        },
+        {
+          "n": 2,
+          "at": "2026-12-28",
+          "result": "PASS (수정 후 QA 회차 2)"
+        }
+      ]
     }
   ]
 }

@@ -1,4 +1,4 @@
-# B5 Slack 연결·수신 설정 API 계약 v1.0
+# B5 Slack 연결·수신 설정 API 계약 v1.1
 
 2026-12-28 · 승인 [B5 README](../features/B5/README.md). 배경·DB·화면은 [B5 설계](../features/B5/01_design.md)를 따른다. 응답 형태는 이 문서가 기준이다.
 
@@ -165,3 +165,7 @@ type RuleLock = { event: NotificationEvent; field: 'dm' | 'publicChannel' | 'adm
 ## 변경 이력
 
 - v1.0 최초 확정(2026-12-28).
+- v1.1 Codex P2 후속(2026-12-28). 승인된 범위 안의 세부 조정이다.
+  - 설정 저장: Slack이 연결 정상이면 바꾸지 않은 채널도 다시 확인한다. 연결되지 않았거나 해제 상태면 바꾸지 않은 채널은 확인하지 않고 저장한다. 이미 외부 공유로 확인하고 저장한 채널은 다시 확인을 요구하지 않는다.
+  - 연결 시작의 60초 제한은 코드 5회 실패, 연결 해제, DM 발송 실패 뒤에도 유지된다. 무효가 된 확인은 `pending: null`이다.
+  - 채널 확인 중 Slack에 닿지 않으면 503 `SERVICE_NOT_READY`다. 오류 부가 필드는 `error.details`에 담는다.

@@ -60,6 +60,20 @@ try {
   note('persisted after reload', await wait(() => document.body.innerText.includes('#qa-b5-public') && document.body.innerText.includes('#qa-b5-admin')), (await text()).slice(0, 400));
   note('test send dialog opens', await clickText('테스트 발송'));
   await delay(400); await shot('admin-4-test-dialog.png');
+  // ---- R01 UI: retained channel turns external
+  await fetch(man.slackBase + '/__qa/ext?id=CQAB5PUB01&on=1');
+  await browser.send('Page.reload'); await delay(2000);
+  await wait(() => document.body.innerText.includes('#qa-b5-public'));
+  note('R01 toggle a rule to make dirty', await wait(() => { const c = document.querySelector('input[aria-label="예약 생성 운영자 채널"]:not(:disabled)'); if (!c) return false; c.click(); return true; }));
+  note('R01 save click', await clickText('설정 저장'));
+  note('R01 external warning + confirm required', await wait(() => document.body.innerText.includes('외부 공유 채널') && !![...document.querySelectorAll('button')].find(b => b.innerText.trim() === '설정 저장')?.disabled), (await text()).slice(300, 1200));
+  await shot('admin-5-external-warning.png');
+  note('R01 error message shown', (await text()).includes('외부'));
+  await js(() => document.querySelector('.slack-external input[type=checkbox]').click());
+  note('R01 save enabled after confirm', await wait(() => ![...document.querySelectorAll('button')].find(b => b.innerText.trim() === '설정 저장')?.disabled));
+  note('R01 save after confirm ok', await clickText('설정 저장') && await wait(() => document.body.innerText.includes('알림 설정을 저장했습니다')), (await text()).slice(-400));
+  await shot('admin-6-external-saved.png');
+  await fetch(man.slackBase + '/__qa/ext?id=CQAB5PUB01&on=0');
   // ---- member
   await go('/account', 'member');
   note('account page Slack section', await wait(() => document.body.innerText.includes('Slack 알림') && document.body.innerText.includes('Slack 계정 연결')), (await text()).slice(0, 400));
@@ -83,6 +97,34 @@ try {
   note('DM toggle off persisted', await wait(() => !document.querySelector('.slack-toggle input')?.checked) );
   await browser.send('Page.reload');
   note('DM off after reload', await wait(() => document.querySelector('.slack-toggle input') && !document.querySelector('.slack-toggle input').checked));
+  // ---- R05: manual Slack ID, resend keeps it, reload then re-enter
+  const postsNow = async () => (await fetch(man.slackBase + '/__qa/posts')).json();
+  const grow = async n => { for (let i = 0; i < 80; i++) { const p = await postsNow(); if (p.length > n) return p; await delay(100); } return postsNow(); };
+  const backdate = () => fetch('http://127.0.0.1:43198/backdate');
+  await go('/account', 'member2');
+  note('R05 section idle', await wait(() => document.body.innerText.includes('Slack 계정 연결')));
+  note('R05 connect by email fails -> manual form', await clickText('Slack 계정 연결') && await wait(() => !!document.querySelector('form[aria-label="Slack 회원 ID 직접 입력"]')), (await text()).slice(0, 500));
+  await typeInto('form[aria-label="Slack 회원 ID 직접 입력"] input', 'UQAB5BRWS2');
+  note('R05 start with manual ID', await clickText('이 ID로 연결 시작') && await wait(() => document.body.innerText.includes('6자리 코드')));
+  const posts1 = await (await fetch(man.slackBase + '/__qa/posts')).json();
+  const n1 = posts1.length;
+  await backdate();
+  note('R05 resend (no input) succeeds', await clickText('코드 다시 받기') && await wait(() => document.body.innerText.includes('남은 시도 5회')), (await text()).slice(0, 700));
+  const posts2 = await grow(n1);
+  note('R05 resend DM went to same manual Slack ID', posts2.length === n1 + 1 && posts2.at(-1).channel === 'DQAB5BRWS2', { n1, n2len: posts2.length, last: posts2.at(-1).channel });
+  note('R05 no error on resend', !(await js(() => !!document.querySelector('[role=alert]'))));
+  await shot('member-4-resend.png');
+  await browser.send('Page.reload'); await delay(2000);
+  note('R05 after reload code form still pending', await wait(() => document.body.innerText.includes('6자리 코드')));
+  note('R05 resend ID input present and empty', await js(() => { const i = document.querySelector('input[placeholder="U0123ABCD"]'); return !!i && i.value === ''; }));
+  await js(() => { const d = document.querySelector('.slack-code details'); d.open = true; });
+  await typeInto('.slack-code input[placeholder="U0123ABCD"]', 'UQAB5BRWS2');
+  await backdate();
+  const n2 = (await (await fetch(man.slackBase + '/__qa/posts')).json()).length;
+  note('R05 resend with re-entered ID succeeds', await clickText('코드 다시 받기') && await wait(() => document.body.innerText.includes('남은 시도 5회')), (await text()).slice(0, 700));
+  const posts3 = await grow(n2);
+  note('R05 re-entered ID DM sent', posts3.length === n2 + 1 && posts3.at(-1).channel === 'DQAB5BRWS2', { n2, n3len: posts3.length });
+  await shot('member-5-resend-after-reload.png');
   // ---- pending member
   await go('/account', 'pending');
   const ptxt = await wait(() => document.body.innerText.length > 50) && await text();

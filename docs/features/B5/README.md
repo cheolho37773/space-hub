@@ -1,6 +1,6 @@
 # B5 — F35 Slack 연결 + F36 회원 Slack 연결 + F37 수신 대상·채널 설정
 
-상태: **구현 중** · 이슈 #117 · 브랜치 `feat/117-b5-slack-settings` (기준 origin/dev 4372381) · 규모 L(새 테이블·운영자 MFA·외부 API), 설계는 PM 단일 파일(D-91) · [설계](01_design.md) · [요구](00_requirements.json) · [테스트 Slack 준비](../../slack-test-setup.md)
+상태: **구현·검증 완료**(실제 Slack 확인 대기) · 이슈 #117 · 브랜치 `feat/117-b5-slack-settings` (기준 origin/dev 4372381) · 규모 L(새 테이블·운영자 MFA·외부 API), 설계는 PM 단일 파일(D-91) · [설계](01_design.md) · [요구](00_requirements.json) · [테스트 Slack 준비](../../slack-test-setup.md)
 
 ## 승인 요청 요약
 

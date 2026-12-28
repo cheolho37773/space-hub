@@ -22,6 +22,7 @@ export function SlackAccountSection() {
   const [code, setCode] = useState('');
   const [manual, setManual] = useState(false);
   const [userId, setUserId] = useState('');
+  const [usedId, setUsedId] = useState<string | null>(null);
   const [confirmRemove, setConfirmRemove] = useState(false);
 
   useEffect(() => {
@@ -56,6 +57,8 @@ export function SlackAccountSection() {
 
   const start = (slackUserId: string | null) => run(async () => {
     const pending = await startLink(slackUserId, csrf);
+    setUsedId(slackUserId);
+    setUserId('');
     setCode('');
     setManual(false);
     return view.state === 'ready' ? { ...view.data, pending } : null;
@@ -169,11 +172,33 @@ export function SlackAccountSection() {
           onChange={event => setCode(normalizeCode(event.target.value))}
         />
       </div>
+      <details>
+        <summary>Slack 회원 ID로 받기</summary>
+        <div className="field">
+          <label htmlFor={`${id}-resend`}>Slack 회원 ID (선택)</label>
+          <input
+            id={`${id}-resend`}
+            value={userId}
+            maxLength={32}
+            autoComplete="off"
+            spellCheck={false}
+            placeholder={usedId ?? 'U0123ABCD'}
+            disabled={busy}
+            aria-invalid={userId !== '' && !idValid ? true : undefined}
+            onChange={event => setUserId(event.target.value)}
+          />
+        </div>
+        <p className="auth-help">{usedId ? '입력하지 않으면 처음 입력한 Slack 회원 ID로 다시 보냅니다.' : '입력하지 않으면 서비스 이메일로 Slack 계정을 찾습니다.'} 회원 ID는 Slack 프로필의 더보기 메뉴에서 복사할 수 있습니다.</p>
+      </details>
       <p className="auth-help">코드는 {stamp(data.pending.expiresAt)}까지 유효합니다. 남은 시도 {data.pending.remainingAttempts}회.</p>
       {message && <p role="alert" className="field-error">{message}</p>}
       <div className="review-actions">
         <Button type="submit" disabled={busy || !codePattern.test(code)}>{busy ? '확인 중…' : '코드 확인'}</Button>
-        <Button className="button--secondary" disabled={busy} onClick={() => { void start(null); }}>코드 다시 받기</Button>
+        <Button
+          className="button--secondary"
+          disabled={busy || (userId !== '' && !idValid)}
+          onClick={() => { void start(idValid ? normalizeSlackUserId(userId) : usedId); }}
+        >코드 다시 받기</Button>
         <Button className="button--secondary" disabled={busy} onClick={() => { setCode(''); void run(() => removeLink(csrf)); }}>연결 취소</Button>
       </div>
     </form>}

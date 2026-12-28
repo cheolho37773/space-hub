@@ -53,7 +53,7 @@ export class SlackLinkService {
     const link = await this.db.slackMemberLink.findUnique({ where: { userId: actor.id } });
     const challenge = await this.db.slackLinkChallenge.findUnique({ where: { userId: actor.id } });
     const pref = await this.db.memberNotificationPref.findUnique({ where: { userId: actor.id } });
-    const pending = challenge && challenge.expiresAt.getTime() > Date.now()
+    const pending = challenge && challenge.failedAttempts < LINK_MAX_FAILURES && challenge.expiresAt.getTime() > Date.now()
       ? { expiresAt: challenge.expiresAt.toISOString(), remainingAttempts: Math.max(0, LINK_MAX_FAILURES - challenge.failedAttempts) }
       : null;
     return {
@@ -75,6 +75,16 @@ export class SlackLinkService {
     return this.safe(() => this.view(actor));
   }
 
+  // Disconnect must stop in-flight link flows: availability is re-read right before each Slack call.
+  private async stillReady(): Promise<void> {
+    if (!this.workspace.available(await this.workspace.state())) throw new SlackError('SLACK_NOT_READY', 409);
+  }
+
+  // An invalid row is kept (not deleted) so the 60 second start limit still counts from its createdAt.
+  private async invalidate(where: { id?: string; userId?: string }): Promise<void> {
+    await this.db.slackLinkChallenge.updateMany({ where, data: { failedAttempts: LINK_MAX_FAILURES } });
+  }
+
   private eligible(user: SlackUserInfo | null): SlackUserInfo {
     if (!user) throw new SlackError('SLACK_USER_NOT_FOUND', 404);
     if (user.deleted || user.bot || user.guest || user.teamId !== this.workspace.config.teamId) throw new SlackError('SLACK_USER_NOT_ELIGIBLE', 400);
@@ -93,6 +103,7 @@ export class SlackLinkService {
       if (previous) this.cooldown(previous.createdAt);
       let user: SlackUserInfo;
       try {
+        await this.stillReady();
         user = this.eligible(input.slackUserId
           ? await this.workspace.client.userInfo(input.slackUserId)
           : await this.workspace.client.lookupByEmail(actor.email));
@@ -118,10 +129,12 @@ export class SlackLinkService {
         });
       }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted, timeout: 5000 });
       try {
+        await this.stillReady();
         const dm = await this.workspace.client.openDm(user.id);
+        await this.stillReady();
         await this.workspace.client.postMessage(dm, `[space-hub ${this.workspace.config.envLabel ?? 'DEV'}] Slack 연결 확인 코드: ${code} (10분 안에 입력하세요)`);
       } catch (error) {
-        await this.db.slackLinkChallenge.deleteMany({ where: { id } });
+        await this.invalidate({ id });
         if (error instanceof SlackApiError && error.kind === 'TOKEN_INVALID') await this.workspace.noteTokenInvalid();
         sendFailure(error);
       }
@@ -146,15 +159,14 @@ export class SlackLinkService {
         const user = await tx.user.findUnique({ where: { id: actor.id }, select: { status: true } });
         if (user?.status !== 'ACTIVE') return { kind: 'NOT_APPROVED' as const };
         const challenge = await tx.slackLinkChallenge.findUnique({ where: { userId: actor.id } });
-        if (!challenge) return { kind: 'NOT_PENDING' as const };
+        if (!challenge || challenge.failedAttempts >= LINK_MAX_FAILURES) return { kind: 'NOT_PENDING' as const };
         if (challenge.expiresAt.getTime() <= Date.now()) {
           await tx.slackLinkChallenge.delete({ where: { userId: actor.id } });
           return { kind: 'EXPIRED' as const };
         }
         if (!safeEqual(challenge.codeHash, this.codeHash(actor.id, challenge.id, code))) {
           const failed = challenge.failedAttempts + 1;
-          if (failed >= LINK_MAX_FAILURES) await tx.slackLinkChallenge.delete({ where: { userId: actor.id } });
-          else await tx.slackLinkChallenge.update({ where: { userId: actor.id }, data: { failedAttempts: failed } });
+          await tx.slackLinkChallenge.update({ where: { userId: actor.id }, data: { failedAttempts: failed } });
           return { kind: 'INVALID' as const, remainingAttempts: Math.max(0, LINK_MAX_FAILURES - failed) };
         }
         await tx.slackLinkChallenge.delete({ where: { userId: actor.id } });
@@ -178,8 +190,9 @@ export class SlackLinkService {
     noBody(request);
     return this.safe(async () => {
       await this.db.$transaction(async tx => {
+        await tx.$queryRaw`SELECT id FROM app.users WHERE id=${actor.id}::uuid FOR UPDATE`;
         await tx.slackMemberLink.deleteMany({ where: { userId: actor.id } });
-        await tx.slackLinkChallenge.deleteMany({ where: { userId: actor.id } });
+        await tx.slackLinkChallenge.updateMany({ where: { userId: actor.id }, data: { failedAttempts: LINK_MAX_FAILURES } });
       }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted, timeout: 5000 });
       return this.view(actor);
     });
