@@ -15,11 +15,22 @@ import { TimetableGrid, type TimetableScrollMemory } from './TimetableGrid.tsx';
 import { Button } from '../../shared/ui/Button.tsx';
 import { Input } from '../../shared/ui/Input.tsx';
 
+// UI15: 결과 위 날짜 제목. 서울 기준 날짜 문자열을 요일과 함께 보여준다.
+const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
+function dateHeading(date: string) {
+  const [year, month, day] = date.split('-').map(Number);
+  const weekday = weekdays[new Date(Date.UTC(year, month - 1, day)).getUTCDay()];
+  return `${year}. ${String(month).padStart(2, '0')}. ${String(day).padStart(2, '0')}. (${weekday})`;
+}
+
 export function TimetablePage() {
   const session = useAuth();
   const [params, setParams] = useSearchParams();
   const buildingId = params.get('buildingId') ?? '';
   const [fields, setFields] = useState(() => filtersFrom(params));
+  const advancedCount = (fields.type ? 1 : 0) + (fields.capacity ? 1 : 0) + fields.amenityIds.length;
+  // 처음 열 때 적용된 상세 조건이 있으면 펼친다. 이후 열림 상태는 사용자가 정한다.
+  const [advancedOpen] = useState(() => advancedCount > 0);
   const [buildings, setBuildings] = useState<Building[]>([]);
   const [buildingCursor, setBuildingCursor] = useState<string | null>(null);
   const [floors, setFloors] = useState<Floor[]>([]);
@@ -178,12 +189,8 @@ export function TimetablePage() {
         </ol>
       </div>
     </header>
-    <div className="timetable-date-actions">
-      <Button className="button--secondary" onClick={() => moveDate(-1)} disabled={!buildingId || busy}>이전 날짜</Button>
-      <Button className="button--secondary" onClick={() => moveDate('today')} disabled={!buildingId || busy}>오늘</Button>
-      <Button className="button--secondary" onClick={() => moveDate(1)} disabled={!buildingId || busy}>다음 날짜</Button>
-    </div>
     <form className="panel auth-form discovery-form timetable-filters" onSubmit={submit} aria-label="예약 현황 조건">
+      <div className="timetable-main-fields">
       <div className="field">
         <label htmlFor="discovery-building">건물</label>
         <select id="discovery-building" required value={buildingId} onChange={event => { const next = new URLSearchParams(); if (event.target.value) next.set('buildingId', event.target.value); setParams(next); }}>
@@ -192,28 +199,38 @@ export function TimetablePage() {
           {buildings.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}
         </select>
       </div>
-      {buildingCursor && <Button type="button" disabled={metadataBusy} onClick={() => void moreMetadata('buildings')}>건물 더 불러오기</Button>}
-      <div className="discovery-grid">
         <div className="field"><label htmlFor="discovery-floor">층</label><select id="discovery-floor" value={fields.floorId} onChange={event => setFields({ ...fields, floorId: event.target.value })} disabled={!buildingId}>
           <option value="">모든 층</option>
           {fields.floorId && !floors.some(row => row.id === fields.floorId) && <option value={fields.floorId}>선택한 층</option>}
           {floors.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}
         </select></div>
-        <div className="field"><label htmlFor="discovery-type">유형</label><select id="discovery-type" value={fields.type} onChange={event => setFields({ ...fields, type: event.target.value })}><option value="">전체 유형</option>{Object.entries(spaceTypes).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></div>
-        <Input label="필요 인원" type="number" min="1" max="1000" placeholder="인원 제한 없음" value={fields.capacity} onChange={event => setFields({ ...fields, capacity: event.target.value })} />
         <Input label="이용 날짜" required type="date" value={fields.date} onChange={event => setFields({ ...fields, date: event.target.value })} />
       </div>
+      {buildingCursor && <Button type="button" disabled={metadataBusy} onClick={() => void moreMetadata('buildings')}>건물 더 불러오기</Button>}
       {floorCursor && <Button type="button" disabled={metadataBusy} onClick={() => void moreMetadata('floors')}>층 더 불러오기</Button>}
-      <fieldset><legend>필요한 설비 · 선택한 항목 모두 포함</legend><div className="discovery-amenities">{amenities.map(row => <label key={row.id}><input type="checkbox" checked={fields.amenityIds.includes(row.id)} onChange={event => setFields({ ...fields, amenityIds: event.target.checked ? [...fields.amenityIds, row.id] : fields.amenityIds.filter(id => id !== row.id) })} />{row.name}</label>)}</div></fieldset>
+      <details className="timetable-more" open={advancedOpen}>
+        <summary>상세 조건 · 유형·인원·설비{advancedCount ? ` (${advancedCount}개 적용)` : ''}</summary>
+        <div className="discovery-grid">
+        <div className="field"><label htmlFor="discovery-type">유형</label><select id="discovery-type" value={fields.type} onChange={event => setFields({ ...fields, type: event.target.value })}><option value="">전체 유형</option>{Object.entries(spaceTypes).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></div>
+        <Input label="필요 인원" type="number" min="1" max="1000" placeholder="인원 제한 없음" value={fields.capacity} onChange={event => setFields({ ...fields, capacity: event.target.value })} />
+        </div>
+        <fieldset><legend>필요한 설비 · 선택한 항목 모두 포함</legend><div className="discovery-amenities">{amenities.map(row => <label key={row.id}><input type="checkbox" checked={fields.amenityIds.includes(row.id)} onChange={event => setFields({ ...fields, amenityIds: event.target.checked ? [...fields.amenityIds, row.id] : fields.amenityIds.filter(id => id !== row.id) })} />{row.name}</label>)}</div></fieldset>
+      </details>
       <div className="discovery-actions"><Button type="submit" disabled={!buildingId || busy}>현황 보기</Button><Button type="button" className="button--secondary" onClick={reset}>필터 초기화</Button></div>
-      <p className="auth-help">건물과 날짜를 고르고 현황 보기를 누르세요. 운영 시간·휴무와 현재 예약·점검이 함께 표시됩니다.</p>
     </form>
     {metadataError && <div role="alert" className="panel"><p>{metadataError}</p><Button type="button" onClick={() => setRevision(value => value + 1)}>목록 새로고침</Button></div>}
-    <div className="discovery-status" role="status" aria-live="polite">{busy ? '예약 현황 확인 중…' : page ? `${page.date} · ${page.items.length}개 공간` : !error ? '건물과 날짜를 고르고 현황 보기를 눌러 주세요.' : ''}</div>
+    <div className="timetable-toolbar">
+      <div className="timetable-date-actions" role="group" aria-label="날짜 이동">
+        <Button className="button--secondary" onClick={() => moveDate(-1)} disabled={!buildingId || busy} aria-label="이전 날짜">‹ 이전</Button>
+        <Button className="button--secondary" onClick={() => moveDate('today')} disabled={!buildingId || busy}>오늘</Button>
+        <Button className="button--secondary" onClick={() => moveDate(1)} disabled={!buildingId || busy} aria-label="다음 날짜">다음 ›</Button>
+      </div>
+      <div className="discovery-status timetable-status" role="status" aria-live="polite">{busy ? '예약 현황 확인 중…' : page ? <><strong>{dateHeading(page.date)}</strong> · {page.items.length}개 공간</> : !error ? '건물과 날짜를 고르고 현황 보기를 눌러 주세요.' : ''}</div>
+      {page && resultKey.current === cacheKey(params) && !busy && <span className="timetable-asof"><time dateTime={page.asOf}>{new Date(page.asOf).toLocaleTimeString('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit' })}</time> 기준</span>}
+    </div>
     {success && <p className="panel" role="status">{success}</p>}
     {error && <div className="panel" role="alert"><p>{error}</p><Button onClick={() => void search()}>다시 조회</Button></div>}
     {page && resultKey.current === cacheKey(params) && !busy && <>
-      <p className="auth-help"><time dateTime={page.asOf}>{new Date(page.asOf).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })}</time> 기준</p>
       {page.items.length ? <TimetableGrid page={page} queryKey={resultKey.current} scrollNode={scrollNode} scrollMemory={scrollMemory} onReservation={(id, trigger) => { setSelected(null); setReservationDetail({ id, trigger, scope: reservationDetailScope }); }} onReserve={(space, minute, trigger) => setReservation({ space, date: page.date, minute, trigger })} onSpace={(space, trigger) => { detailTrigger.current = trigger; setSelected(space); }} /> : <div className="panel"><p>조건에 맞는 운영 중 공간이 없습니다. 필터를 줄이거나 다른 건물을 선택해 주세요.</p></div>}
       {page.nextCursor && <Button disabled={busy} onClick={() => void search(true)}>다음 공간 더 보기</Button>}
     </>}
