@@ -260,7 +260,7 @@ export function OperatingHours({ target, admin = false, onChanged }: {
     <section className="operating-closure-section" aria-labelledby={`${id}-date-title`}>
       <h4 id={`${id}-date-title`}>{admin ? '휴무 관리' : '날짜별 운영 안내'}</h4>
       <form className="operating-date" onSubmit={event => { event.preventDefault(); void controller.load(date); }}>
-        <Input label="조회 날짜 (한국 시간)" type="date" required value={date} disabled={disabled}
+        <Input label="조회 날짜" type="date" required value={date} disabled={disabled}
           onChange={event => setDate(event.target.value)} />
         <Button type="submit" className="button--secondary" disabled={disabled}>조회</Button>
       </form>
@@ -303,7 +303,7 @@ export function OperatingHours({ target, admin = false, onChanged }: {
     </section>
     <details className="operating-details operating-help">
       <summary>이용 안내</summary>
-      <p className="auth-help">한국 표준시(Asia/Seoul) 기준입니다. 운영 시간·휴무만 안내하며 예약·점검 충돌은 별도로 확인해야 합니다. 공휴일은 자동 반영되지 않습니다.</p>
+      <p className="auth-help">운영 시간·휴무만 안내하며 예약·점검 충돌은 별도로 확인해야 합니다. 공휴일은 자동 반영되지 않습니다.</p>
       {admin && <p className="auth-help">새 휴무는 오늘부터 366일 이내에 등록할 수 있습니다. 과거 휴무는 날짜를 조회해 해제할 수 있습니다.</p>}
       {target.scope === 'SPACE' && <p className="auth-help">건물·층·공간의 운영 시간이 겹치는 구간을 적용하며, 상위 휴무를 하위 설정으로 열 수 없습니다.</p>}
     </details>

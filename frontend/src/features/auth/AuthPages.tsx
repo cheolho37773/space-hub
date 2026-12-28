@@ -263,11 +263,11 @@ export function AuthNavigation() {
       <span>건물 관리</span>
     </NavLink>
     <NavLink to="/admin/reservations">
-      <Icon name="activity" />
+      <Icon name="list" />
       <span>예약 관리</span>
     </NavLink>
     <NavLink to="/admin/space-blocks">
-      <Icon name="shield" />
+      <Icon name="wrench" />
       <span>점검·공사 차단</span>
     </NavLink>
     <NavLink to="/admin/members">
@@ -275,7 +275,7 @@ export function AuthNavigation() {
       <span>회원 관리</span>
     </NavLink>
     <NavLink to="/admin/password-reset-requests">
-      <Icon name="shield" />
+      <Icon name="key" />
       <span>비밀번호 초기화 요청</span>
     </NavLink>
   </nav> : null;

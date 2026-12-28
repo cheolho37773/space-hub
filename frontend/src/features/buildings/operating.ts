@@ -370,7 +370,7 @@ export class OperatingController {
       return;
     }
     if (!validOperatingDate(date)) {
-      this.update({ message: '실재하는 한국 날짜를 선택해 주세요.' });
+      this.update({ message: '올바른 날짜를 선택해 주세요.' });
       return;
     }
     const run = this.begin();

@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { AuthError } from '../auth/session.ts';
 import { Button } from '../../shared/ui/Button.tsx';
+import { StatusBadge } from '../../shared/ui/Feedback.tsx';
 import { canReadBuildings } from './buildings.ts';
 import { spaceTypes } from './spaces.ts';
 import { detailDateTime, detailMessage, ReservationDetailRequest, type ReservationDetail } from './reservation-detail.ts';
@@ -12,8 +13,10 @@ import { ReservationCancelDialog } from './ReservationCancelDialog.tsx';
 
 export function ReservationDetailContent({ detail }: { detail: ReservationDetail }) {
   return <div className="reservation-detail-content">
-    <h3>{detail.title || '제목 없음'}</h3>
-    <p className="reservation-detail-status">{detail.status === 'CONFIRMED' ? '확정된 예약' : '취소된 예약'}</p>
+    <div className="reservation-detail-heading">
+      <h3>{detail.title || '제목 없음'}</h3>
+      <StatusBadge tone={detail.status === 'CONFIRMED' ? 'success' : 'error'}>{detail.status === 'CONFIRMED' ? '확정된 예약' : '취소된 예약'}</StatusBadge>
+    </div>
     <dl>
       <div><dt>공간</dt><dd>{detail.space.name} · {spaceTypes[detail.space.type]}</dd></div>
       <div><dt>위치</dt><dd>{detail.space.buildingName} · {detail.space.floorName}</dd></div>
@@ -21,7 +24,6 @@ export function ReservationDetailContent({ detail }: { detail: ReservationDetail
       <div><dt>종료</dt><dd><time dateTime={detail.endAt}>{detailDateTime(detail.endAt)}</time></dd></div>
       <div><dt>예약자</dt><dd>{detail.organizer.name}</dd></div>
     </dl>
-    <p className="auth-help">한국 시간 · Asia/Seoul</p>
     {detail.access === 'FULL' && statusNote(detail) && <p className="panel" role="note">{statusNote(detail)}</p>}
     {detail.access === 'FULL' && detail.cancelledAt && <p role="note">취소 시각 · <time dateTime={detail.cancelledAt}>{detailDateTime(detail.cancelledAt)}</time>{detail.cancelSource === 'ADMIN' || detail.cancelSource === 'BLOCK' ? <><br />{detail.cancelSource === 'BLOCK' ? '점검·공사로 취소' : '운영자 취소'}{detail.cancelReason ? <> · 사유 · <span className="reservation-detail-description">{detail.cancelReason}</span></> : null}</>
       : 'cancelReason' in detail && detail.cancelReason ? <><br />취소 사유 · <span className="reservation-detail-description">{detail.cancelReason}</span></> : null}</p>}
@@ -156,6 +158,9 @@ export function ReservationDetailPage() {
   return <section className="page reservation-detail-page">
     <h1>예약 상세</h1>
     <div className="panel"><ReservationDetailReader reservationId={reservationId} /></div>
-    <Link to="/timetable">시간표로 이동</Link>
+    <div className="reservation-detail-links">
+      <Link className="button button--secondary" to="/my-reservations">내 예약 목록</Link>
+      <Link className="button button--secondary" to="/timetable">시간표로 이동</Link>
+    </div>
   </section>;
 }

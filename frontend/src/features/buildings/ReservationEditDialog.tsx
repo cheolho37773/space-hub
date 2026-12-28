@@ -231,7 +231,7 @@ export function ReservationEditDialog({ detail, returnFocus, fallbackFocus, onCl
               {[...known.current.values()].map(item => <option key={item.id} value={item.id}>{item.floorName} · {item.name} · {spaceTypes[item.type]} · 최대 {item.capacity}명</option>)}
             </select></div>
             <p className="auth-help">{detail.space.buildingName}의 모든 층 공간으로 옮길 수 있습니다. 다른 건물은 취소 후 새로 예약해 주세요. 새 공간 기준으로 운영 시간·정원·충돌을 다시 검사합니다.</p>
-            {space?.type === 'MEETING_ROOM' && <label className="field"><span><input type="checkbox" checked={publicSummary} onChange={event => setPublicSummary(event.target.checked)} /> 제목과 예약자 이름을 승인된 모든 회원에게 공개</span></label>}
+            {space?.type === 'MEETING_ROOM' && <label className="admin-check"><input type="checkbox" checked={publicSummary} onChange={event => setPublicSummary(event.target.checked)} /><span>제목과 예약자 이름을 승인된 모든 회원에게 공개</span></label>}
             {consultation && <p className="auth-help" role="note">상담실 예약은 비공개입니다.</p>}
             <div className="field"><label htmlFor={`${id}-name`}>예약 제목</label><input ref={titleInput} id={`${id}-name`} required maxLength={100} value={title} onChange={event => setTitle(event.target.value)} aria-invalid={failure?.field === 'title'} aria-describedby={failure?.field === 'title' ? `${id}-error` : undefined} /></div>
             <Input label="예약 날짜" type="date" required min={todaySeoul()} max={addDays(todaySeoul(), 30)} value={date} onChange={event => { if (/^\d{4}-\d{2}-\d{2}$/.test(event.target.value)) setDate(event.target.value); }} />
@@ -245,7 +245,7 @@ export function ReservationEditDialog({ detail, returnFocus, fallbackFocus, onCl
                 {durations.map(value => <option key={value} value={value}>{minute + value >= 1440 ? '다음날 ' : ''}{minuteLabel(minute + value)} · {value}분</option>)}
               </select></div>
             </div>
-            <p id={`${id}-time-help`} className="auth-help">한국 시간 · {duration}분 · 30분 단위·최대 2시간{nextDay ? ` · 다음날 ${nextDate} ${minuteLabel(minute + duration)} 종료` : ''}</p>
+            <p id={`${id}-time-help`} className="auth-help">{duration}분 · 30분 단위·최대 2시간{nextDay ? ` · 다음날 ${nextDate} ${minuteLabel(minute + duration)} 종료` : ''}</p>
             <div className="field"><label htmlFor={`${id}-description`}>예약 설명 · 선택</label><textarea id={`${id}-description`} maxLength={1000} value={description} onChange={event => setDescription(event.target.value)} aria-invalid={failure?.field === 'description'} aria-describedby={failure?.field === 'description' ? `${id}-error` : undefined} /></div>
             <p className="auth-help">예약자(본인)는 항상 참석자에 포함되며 제거할 수 없습니다.</p>
             {space && <MemberParticipantPicker selected={participants} onChange={setParticipants} guests={guests} onGuestsChange={setGuests} capacity={space.capacity} disabled={busy} />}

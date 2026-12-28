@@ -36,7 +36,7 @@ export function TimetableGrid({ page, queryKey, scrollNode, scrollMemory, onSpac
   function open(event: MouseEvent<HTMLButtonElement>, space: DiscoverySpace) { slotHint.dismiss(); onSpace(space, event.currentTarget); }
   return <>
     <div className="timetable-legend" aria-label="시간표 범례"><span className="legend-open">미점유</span><span className="legend-reserved">예약됨</span><span className="legend-blocked">점검·공사</span><span className="legend-outside">운영 시간 외</span></div>
-    <p className="auth-help">한국 시간 · 미래의 빈 30분 칸을 선택해 예약하세요. 조회 이후 점유는 달라질 수 있습니다.</p>
+    <p className="auth-help">미래의 빈 30분 칸을 선택해 예약하세요.</p>
     <div className="timetable-desktop timetable-scroll" ref={scroll} onScroll={event => remember(event.currentTarget)} onPointerLeave={slotHint.dismiss} onKeyDown={event => { if (event.key === 'Escape') slotHint.dismiss(); }} role="region" aria-label="공간별 일간 시간표" tabIndex={0}>
       <table className="timetable-table" style={{ minWidth: 64 + page.items.length * 220 }}>
         <caption className="sr-only">{page.date} 공간별 운영 및 점유 시간표</caption>

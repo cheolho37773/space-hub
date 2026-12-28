@@ -23,7 +23,7 @@ test('workspace shell exposes a labelled collapsible navigation and home links o
     for (const path of ['/login', '/signup', '/status']) {
       assert.ok(markup.includes(`href="${path}"`));
     }
-    assert.match(markup, /예약 기능 준비 중/);
+    assert.doesNotMatch(markup, /예약 기능 준비 중/);
     assert.doesNotMatch(markup, /href="\/(reservations|spaces|buildings|admin)|총 예약|floor-plan/);
     assert.match(markup, /<svg[^>]*aria-hidden="true"[^>]*focusable="false"/);
   } finally {
