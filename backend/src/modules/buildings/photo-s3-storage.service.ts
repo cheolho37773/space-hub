@@ -46,8 +46,9 @@ export class S3PhotoObjectStore implements PhotoObjectStore {
       requestChecksumCalculation: 'WHEN_REQUIRED' as const,
       responseChecksumValidation: 'WHEN_REQUIRED' as const
     };
-    this.writer = new S3Client({ ...common, credentials: config.writer });
-    this.reader = new S3Client({ ...common, credentials: config.reader });
+    // The SDK writes onto the credentials object, and the production settings are frozen: hand it copies.
+    this.writer = new S3Client({ ...common, credentials: { ...config.writer } });
+    this.reader = new S3Client({ ...common, credentials: { ...config.reader } });
   }
 
   async put(key: string, body: Buffer, signal: AbortSignal): Promise<void> {

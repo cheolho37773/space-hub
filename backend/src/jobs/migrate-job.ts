@@ -8,7 +8,9 @@ export type Spawn = (command: string, args: string[], options: SpawnOptions) => 
 
 const MIGRATION_NAME = /\b(\d{14}_[a-z0-9_]+)\b/;
 // Fixed Prisma error numbers (P3009 and similar) are safe to print; the message text is not.
-const PRISMA_CODE = /\b(P\d{4})\b/;
+const PRISMA_CODE = /(?<![A-Z0-9])(P\d{4})(?!\d)/;
+// Colour codes end in a letter that would hide the word boundary before a code or name.
+const ANSI = /\u001b\[[0-9;]*[A-Za-z]/g;
 
 // Minimal environment: Prisma writes only under /tmp and never reaches the network.
 export function migrationEnvironment(env: JobEnv): NodeJS.ProcessEnv {
@@ -26,12 +28,14 @@ export function migrationEnvironment(env: JobEnv): NodeJS.ProcessEnv {
     NPM_CONFIG_CACHE: '/tmp/.npm',
     CHECKPOINT_DISABLE: '1',
     PRISMA_HIDE_UPDATE_MESSAGE: '1',
-    NO_UPDATE_NOTIFIER: '1'
+    NO_UPDATE_NOTIFIER: '1',
+    NO_COLOR: '1'
   };
 }
 
+// Compiled to dist/src/jobs, so the directory with package.json, prisma.config.ts and prisma/ is three levels up.
 export function backendRoot(): string {
-  return join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+  return join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 }
 
 function prismaCli(root: string): string {
@@ -64,7 +68,7 @@ export async function runMigrate(
       const lines = buffer.split('\n');
       buffer = lines.pop() ?? '';
       for (const line of lines) {
-        const name = MIGRATION_NAME.exec(line)?.[1];
+        const name = MIGRATION_NAME.exec(line.replace(ANSI, ''))?.[1];
         if (name && !names.includes(name)) names.push(name);
       }
     };
@@ -72,7 +76,7 @@ export async function runMigrate(
     // stderr may echo connection details or SQL: only the error number and migration names are kept.
     let errors = '';
     child.stderr?.on('data', (chunk: Buffer) => {
-      errors = (errors + chunk.toString('utf8')).slice(-65536);
+      errors = (errors + chunk.toString('utf8')).slice(-65536).replace(ANSI, '');
       prismaCode = PRISMA_CODE.exec(errors)?.[1] ?? prismaCode;
       for (const match of errors.matchAll(new RegExp(MIGRATION_NAME, 'g'))) failed.add(match[1]!);
     });

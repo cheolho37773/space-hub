@@ -1,7 +1,7 @@
 # space-hub minimal CI (PLAN-048 D9-c)
 # Required check for PRs into dev/main: dependency install from lockfiles, typecheck, build,
 # and DB-free unit tests (CI01 #95). Real-DB/local-env tests stay local-only.
-# No secrets are used. No automatic retries.
+# Checks use no secrets and no automatic retries. Only the tag-gated deploy job receives the deploy bot key.
 
 name: ci
 
@@ -10,6 +10,8 @@ on:
     branches: [dev, main]
   push:
     branches: [dev, main]
+    # Release tags run every check first; only then may the deploy job start (B7 design 6).
+    tags: ['v*.*.*']
 
 permissions:
   contents: read
@@ -67,3 +69,46 @@ jobs:
       - name: Unit tests (frontend)
         if: matrix.role == 'frontend'
         run: pnpm test
+
+  images:
+    name: images
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.22.2
+
+      - name: Deploy job may only run for release tags
+        run: node --test qa/scripts/b7-workflow-gate.test.mjs
+
+      # Build only. Images are pushed by the platform workflow for a release tag, never here.
+      - name: Build backend image
+        run: docker build -f backend/Dockerfile -t space-hub-backend:ci .
+
+      - name: Build frontend image
+        run: docker build -f frontend/Dockerfile -t space-hub-frontend:ci .
+
+      # Disposable containers and random credentials: empty DB -> migration Job -> ready, users, files, read-only root.
+      - name: Check images under platform conditions
+        run: node qa/scripts/b7-image-check.mjs --backend space-hub-backend:ci --frontend space-hub-frontend:ci
+
+  deploy:
+    name: deploy
+    # Pull requests and branch pushes never deploy, even when every check passes.
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [verify, images]
+    permissions:
+      contents: read
+      packages: write
+    uses: cheolho37773/infra/.github/workflows/deploy-mono.yml@4027e63449ac0598a4bfff406f25becad827e6a2
+    with:
+      service: space-hub
+      backend-dockerfile: backend/Dockerfile
+      frontend-dockerfile: frontend/Dockerfile
+    secrets:
+      deploy-bot-private-key: ${{ secrets.DEPLOY_BOT_PRIVATE_KEY }}

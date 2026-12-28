@@ -17,14 +17,17 @@ export const OWNER_DATABASE = Object.freeze({ host: 'space-hub-postgres', port: 
 // The owner URL must match the platform values exactly; nothing from it is ever printed.
 export function ownerDatabaseConfig(env: JobEnv): pg.ClientConfig {
   let url: URL;
+  let user: string;
+  let password: string;
   try {
     url = new URL(env.DATABASE_URL ?? '');
+    user = decodeURIComponent(url.username);
+    password = decodeURIComponent(url.password);
   } catch {
     throw new JobExit(2, 'DATABASE_URL_INVALID');
   }
-  const password = decodeURIComponent(url.password);
   if (!['postgres:', 'postgresql:'].includes(url.protocol) || url.hostname !== OWNER_DATABASE.host || url.port !== OWNER_DATABASE.port
-    || decodeURIComponent(url.username) !== OWNER_DATABASE.user || url.pathname !== `/${OWNER_DATABASE.database}`
+    || user !== OWNER_DATABASE.user || url.pathname !== `/${OWNER_DATABASE.database}`
     || url.hash || url.searchParams.size !== 1 || url.searchParams.get('schema') !== 'app'
     || !password || /REPLACE_|CHANGE_ME|[\r\n\0]/i.test(password)) throw new JobExit(2, 'DATABASE_URL_INVALID');
   return {
