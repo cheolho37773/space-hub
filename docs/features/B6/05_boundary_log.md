@@ -1,0 +1,11 @@
+# B6 경계 검증 로그
+
+기준: `docs/contracts/B6-notification-delivery-api.md` v1.0 → `docs/features/B6/01_design.md` 3·4·8절. 회차 1/3, 브랜치 `feat/119-b6-slack-delivery`(미커밋 작업본). 코드 대조와 기존 로그 확인만 했고 실제 HTTP·DB·브라우저 실행은 하지 않았다.
+
+| 시각(KST) | 경계(엔드포인트 ↔ 훅/화면) | 패턴(#: 결과) | 판정 | 근거 파일:줄 | 조치 대상 |
+| --- | --- | --- | --- | --- | --- |
+| 2026-12-28 14:33 | GET /api/admin/slack/delivery-summary ↔ slack.ts loadDeliverySummary·parseDeliverySummary / SlackAdminPage DeliveryCard | 1 OK(7개 키 정확 일치), 2 OK, 3 OK, 4 **문구 불일치**(대기 3상태 합산은 OK), 5 OK, 6 N/A, 7 OK(lastSentAt null), 8 OK(SUPER_ADMIN, 수신자·예약·채널 없음), 9 OK(401·403·429·503·400), 10 OK(GET, same-origin, no-store), 11 OK(ISO → Asia/Seoul), 12 OK(count 내림차순·reason 오름차순, 빈 배열), 13 N/A(읽기 전용) | FIX | `frontend/src/features/slack/slack.ts:167` RATE_LIMITED 조치 문구 "자동으로 다시 시도합니다". `failures`는 계약상 최종 FAILED만이고(`delivery-summary.service.ts:37-39`) 5회를 다 쓴 건은 재시도하지 않는다(`notification-policy.ts` retryOutcome) | b6-frontend: 자동 재시도 약속을 빼고 "여러 번 다시 시도했지만 보내지 못했습니다" 취지로 수정 |
+| 2026-12-28 14:33 | 실패 이유 9개: 계약 ↔ REASONS·SlackFailure ↔ failureReasons·failureHelp | 1 N/A, 2 OK, 3 N/A, 4 OK(9개 값 동일, 모르는 값·null은 OTHER), 5~13 N/A | PASS | `delivery-summary.service.ts:7`, `slack-client.ts:3-4`, `slack.ts:155-172` | - |
+| 2026-12-28 14:33 | 메시지 링크 ↔ App.tsx 라우트 | 1·2 N/A, 3 OK(/reservations/:id → :411, /admin/reservations → :417, /admin/slack → :419, /admin/membership-applications → :464), 4~7 N/A, 8 OK(제외 회원·공용 채널 차단 요약은 링크 없음, 채널에 제목·인명·사유 없음), 9·10 N/A, 11 OK(Asia/Seoul, 시간대 표기 없음), 12·13 N/A | PASS | `notification-message.ts` buildMessage, `frontend/src/app/App.tsx:411-465` | - |
+| 2026-12-28 14:33 | 기존 예약·가입 API 응답 ↔ 기존 화면(회귀, git diff) | 1 OK, 2 OK, 3 OK, 4 OK, 5 OK, 6 OK, 7 OK, 8 OK, 9 OK, 10 OK, 11 OK, 12 OK, 13 OK(version 증가 방식 동일): 응답 객체·select·입력 검증·오류 매핑 변경 없음. 바뀐 것은 같은 트랜잭션의 Outbox 쓰기와 차단 groupId 생성 시점뿐 | PASS | `reservation.service.ts:100`, `reservation-edit.service.ts:135-139·180`, `admin-reservation.service.ts:26-32`, `space-block.service.ts:114-115`, `pending-member.ts:82`, `review.service.ts:302` | - |
+| 2026-12-28 14:33 | GET /api/admin/slack/delivery-summary ↔ slack.ts failureHelp (FIX 재확인) | 4 OK(자동 재시도 약속 제거, 최종 FAILED 의미와 일치), 나머지 패턴은 위 판정 유지(문구만 변경) | PASS | `frontend/src/features/slack/slack.ts:167`, `.cache/runs/B6/fe-b5-slack2.log`(12건 통과)·`fe-typecheck2.log` | - |

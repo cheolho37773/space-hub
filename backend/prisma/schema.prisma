@@ -82,6 +82,7 @@ model User {
   reservationParticipants ReservationParticipant[]
   reservationChanges ReservationChange[]
   slackLink SlackMemberLink?
+  notificationDeliveries NotificationDelivery[]
   slackChallenge SlackLinkChallenge?
   notificationPref MemberNotificationPref?
   spaceBlocks SpaceBlock[] @relation("SpaceBlockCreatedBy")
@@ -265,6 +266,7 @@ model MembershipReview {
   applicant User @relation("MembershipApplicant", fields: [userId], references: [id], onDelete: Restrict)
   reviewer User? @relation("MembershipReviewer", fields: [reviewerId], references: [id], onDelete: Restrict)
   events MembershipReviewEvent[]
+  outboxEvents OutboxEvent[]
 
   @@unique([userId, round])
   @@unique([id, userId, round])
@@ -831,14 +833,48 @@ model ReservationChange {
 
 model OutboxEvent {
   id String @id @default(uuid()) @db.Uuid
-  reservationId String @db.Uuid
+  reservationId String? @db.Uuid
+  reviewId String? @db.Uuid
   version Int @default(1)
   kind String @default("RESERVATION_CREATED") @db.VarChar(32)
   state String @default("PENDING") @db.VarChar(16)
+  addedMemberIds String[] @db.Uuid @default([])
+  removedMemberIds String[] @db.Uuid @default([])
+  notifyChanged Boolean @default(false)
+  batchId String? @db.Uuid
   createdAt DateTime @default(now()) @db.Timestamptz(3)
-  reservation Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  reservation Reservation? @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  review MembershipReview? @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  deliveries NotificationDelivery[]
   @@unique([reservationId, version, kind])
+  @@unique([reviewId, version, kind])
+  @@index([state, createdAt], map: "outbox_events_state_created_idx")
   @@map("outbox_events")
+  @@schema("app")
+}
+
+model NotificationDelivery {
+  id String @id @default(uuid()) @db.Uuid
+  eventId String @db.Uuid
+  event String @db.VarChar(32)
+  route String @db.VarChar(8)
+  recipientUserId String? @db.Uuid
+  channelId String? @db.VarChar(32)
+  dedupeKey String @unique @db.VarChar(160)
+  state String @default("PENDING") @db.VarChar(16)
+  attempts Int @default(0)
+  nextAttemptAt DateTime @default(now()) @db.Timestamptz(3)
+  leaseUntil DateTime? @db.Timestamptz(3)
+  reasonCode String? @db.VarChar(24)
+  sentAt DateTime? @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  outbox OutboxEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  recipient User? @relation(fields: [recipientUserId], references: [id], onDelete: Cascade)
+
+  @@index([state, nextAttemptAt], map: "notification_deliveries_due_idx")
+  @@index([createdAt], map: "notification_deliveries_created_idx")
+  @@index([eventId], map: "notification_deliveries_event_idx")
+  @@map("notification_deliveries")
   @@schema("app")
 }
 

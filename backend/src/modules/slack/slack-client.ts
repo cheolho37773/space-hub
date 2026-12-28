@@ -136,6 +136,6 @@ export class HttpSlackClient implements SlackClient {
   }
 
   async postMessage(channelId: string, message: string): Promise<void> {
-    await this.call('chat.postMessage', { channel: channelId, text: message });
+    await this.call('chat.postMessage', { channel: channelId, text: message, unfurl_links: 'false', unfurl_media: 'false' });
   }
 }

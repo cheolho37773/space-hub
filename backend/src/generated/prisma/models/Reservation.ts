@@ -812,10 +812,12 @@ export type ReservationCreateNestedOneWithoutOutboxEventsInput = {
   connect?: Prisma.ReservationWhereUniqueInput
 }
 
-export type ReservationUpdateOneRequiredWithoutOutboxEventsNestedInput = {
+export type ReservationUpdateOneWithoutOutboxEventsNestedInput = {
   create?: Prisma.XOR<Prisma.ReservationCreateWithoutOutboxEventsInput, Prisma.ReservationUncheckedCreateWithoutOutboxEventsInput>
   connectOrCreate?: Prisma.ReservationCreateOrConnectWithoutOutboxEventsInput
   upsert?: Prisma.ReservationUpsertWithoutOutboxEventsInput
+  disconnect?: Prisma.ReservationWhereInput | boolean
+  delete?: Prisma.ReservationWhereInput | boolean
   connect?: Prisma.ReservationWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.ReservationUpdateToOneWithWhereWithoutOutboxEventsInput, Prisma.ReservationUpdateWithoutOutboxEventsInput>, Prisma.ReservationUncheckedUpdateWithoutOutboxEventsInput>
 }

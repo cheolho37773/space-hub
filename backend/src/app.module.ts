@@ -32,6 +32,8 @@ import { SlackWorkspaceService } from './modules/slack/slack-workspace.service.j
 import { NotificationSettingsService } from './modules/slack/notification-settings.service.js';
 import { SlackLinkService } from './modules/slack/slack-link.service.js';
 import { AccountSlackController, AdminNotificationSettingsController, AdminSlackController } from './modules/slack/slack.controller.js';
+import { DEFAULT_NOTIFICATION_WORKER, NOTIFICATION_WORKER, NotificationDeliveryService, type NotificationWorkerConfig } from './modules/notifications/notification-delivery.service.js';
+import { DeliverySummaryController, DeliverySummaryService } from './modules/notifications/delivery-summary.service.js';
 import { Module, type DynamicModule } from '@nestjs/common';
 import { APP_CONFIG, type RuntimeConfig } from './common/config/runtime.js';
 import { PrismaService } from './common/prisma/prisma.service.js';
@@ -66,11 +68,12 @@ import { PasswordResetThrottleService } from './modules/auth/password-reset-thro
 
 @Module({})
 export class AppModule {
-  static register(config: RuntimeConfig, authConfig: AuthConfig = loadAuthSettings(config.target) as AuthConfig, mfaConfig: MfaConfig = loadMfaSettings(config.target) as MfaConfig, googleConfig: GoogleConfig = loadGoogleSettings(config.target) as GoogleConfig, photoConfig: PhotoConfig = DISABLED_PHOTOS, slackConfig: SlackConfig = loadSlackSettings(config.target) as SlackConfig): DynamicModule {
+  static register(config: RuntimeConfig, authConfig: AuthConfig = loadAuthSettings(config.target) as AuthConfig, mfaConfig: MfaConfig = loadMfaSettings(config.target) as MfaConfig, googleConfig: GoogleConfig = loadGoogleSettings(config.target) as GoogleConfig, photoConfig: PhotoConfig = DISABLED_PHOTOS, slackConfig: SlackConfig = loadSlackSettings(config.target) as SlackConfig, notificationWorker: NotificationWorkerConfig = DEFAULT_NOTIFICATION_WORKER): DynamicModule {
     return {
       module: AppModule,
       controllers: [
         AdminSlackController,
+        DeliverySummaryController,
         AdminNotificationSettingsController,
         AccountSlackController,
         ReservationController,
@@ -112,6 +115,9 @@ export class AppModule {
         SlackWorkspaceService,
         NotificationSettingsService,
         SlackLinkService,
+        { provide: NOTIFICATION_WORKER, useValue: notificationWorker },
+        NotificationDeliveryService,
+        DeliverySummaryService,
         ReservationService,
         ReservationEditService,
         AdminReservationService,

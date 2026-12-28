@@ -1,4 +1,6 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
+import { Prisma } from '../../generated/prisma/client.js';
+import { NOTIFICATION_WORKER, type NotificationWorkerConfig } from '../notifications/notification-config.js';
 import type { Request } from 'express';
 import { PrismaService } from '../../common/prisma/prisma.service.js';
 import { AuthError } from '../auth/auth-security.js';
@@ -9,7 +11,7 @@ import { channelIdInput, isUuid, noBody, sendFailure, SlackError, testMessageInp
 
 export const REQUIRED_SCOPES = ['chat:write', 'im:write', 'users:read', 'users:read.email', 'channels:read', 'groups:read'];
 type StateRow = {
-  status: string; teamName: string | null; missingScopes: string[]; disconnected: boolean; checkedAt: Date | null;
+  status: string; teamName: string | null; missingScopes: string[]; disconnected: boolean; checkedAt: Date | null; version: number;
 };
 
 @Injectable()
@@ -20,7 +22,8 @@ export class SlackWorkspaceService {
     @Inject(PrismaService) private readonly db: PrismaService,
     @Inject(BuildingService) private readonly gate: BuildingService,
     @Inject(SLACK_CONFIG) readonly config: SlackConfig,
-    @Inject(SLACK_CLIENT) readonly client: SlackClient
+    @Inject(SLACK_CLIENT) readonly client: SlackClient,
+    @Optional() @Inject(NOTIFICATION_WORKER) private readonly scope?: NotificationWorkerConfig
   ) { }
 
   async state(): Promise<StateRow> {
@@ -106,11 +109,28 @@ export class SlackWorkspaceService {
     });
   }
 
+  // Queued notifications are dropped (never sent later) when Slack is disconnected or reconnected.
+  // Only this worker's event ids are touched when a QA scope is set.
+  private async discardQueued(tx: Prisma.TransactionClient): Promise<void> {
+    const ids = this.scope?.eventIds ? [...this.scope.eventIds] : null;
+    const outbox = ids ? Prisma.sql`AND id = ANY(${ids}::uuid[])` : Prisma.empty;
+    const deliveries = ids ? Prisma.sql`AND "eventId" = ANY(${ids}::uuid[])` : Prisma.empty;
+    await tx.$executeRaw(Prisma.sql`UPDATE app.outbox_events SET state='SKIPPED' WHERE state='PENDING' ${outbox}`);
+    // In-flight (PROCESSING) rows are closed too: their lease then fails to renew, so nothing is posted and no retry returns.
+    await tx.$executeRaw(Prisma.sql`
+      UPDATE app.notification_deliveries SET state='SKIPPED',"reasonCode"='SLACK_DISCONNECTED',"leaseUntil"=NULL
+      WHERE state IN ('PENDING','RETRY_WAIT','PROCESSING') ${deliveries}
+    `);
+  }
+
   async disconnect(request: Request) {
     await this.gate.initial(request, true, true);
     noBody(request);
     return this.gate.safe(async () => {
-      await this.db.slackWorkspaceState.upsert({ where: { id: 1 }, create: { id: 1, disconnected: true }, update: { disconnected: true, version: { increment: 1 } } });
+      await this.db.$transaction(async tx => {
+        await tx.slackWorkspaceState.upsert({ where: { id: 1 }, create: { id: 1, disconnected: true }, update: { disconnected: true, version: { increment: 1 } } });
+        await this.discardQueued(tx);
+      }, { timeout: 10000 });
       return this.view(await this.state());
     });
   }
@@ -119,7 +139,13 @@ export class SlackWorkspaceService {
     await this.gate.initial(request, true, true);
     noBody(request);
     return this.gate.safe(async () => {
-      await this.db.slackWorkspaceState.upsert({ where: { id: 1 }, create: { id: 1 }, update: { disconnected: false, version: { increment: 1 } } });
+      await this.db.$transaction(async tx => {
+        // Same lock order as disconnect: state row, then outbox, then deliveries. Only a real disconnected state clears the queue.
+        await tx.slackWorkspaceState.upsert({ where: { id: 1 }, create: { id: 1 }, update: {} });
+        const locked = (await tx.$queryRaw<{ disconnected: boolean }[]>`SELECT disconnected FROM app.slack_workspace_state WHERE id=1 FOR UPDATE`)[0];
+        if (locked?.disconnected) await this.discardQueued(tx);
+        await tx.slackWorkspaceState.upsert({ where: { id: 1 }, create: { id: 1 }, update: { disconnected: false, version: { increment: 1 } } });
+      }, { timeout: 10000 });
       return this.runCheck();
     });
   }

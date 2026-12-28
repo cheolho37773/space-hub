@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { AuthError } from '../src/features/auth/session.ts';
 import {
   markExternal, accountMode, applyLocks, buildBody, isDirty, isVersionConflict, lookupProblem, notificationEvents, parseAccount, parseConnection,
-  parseLookup, parseSettings, slackMessage, slackRequest, testTargetReady, toDraft, toggleRule, unconfirmedExternal,
+  parseLookup, parseDeliverySummary, failureReasons, failureHelp, parseSettings, slackMessage, slackRequest, testTargetReady, toDraft, toggleRule, unconfirmedExternal,
   type NotificationSettings,
 } from '../src/features/slack/slack.ts';
 
@@ -146,4 +146,15 @@ test('B5 kept channel reported as external gets a confirmation again; rate limit
   assert.equal(buildBody(parsed, { ...draft, confirmedExternal: ['C1111AAA'] }).allowExternalChannelIds[0], 'C1111AAA');
   const limited = new AuthError(429, 'SLACK_LINK_RATE_LIMITED', 45);
   assert.match(slackMessage(limited), /1분에 1회.*45초/);
+});
+
+test('B6 delivery summary parser is exact-key and covers every reason', () => {
+  const summary = { since: '2026-12-27T01:00:00.000Z', sent: 1, waiting: 0, failed: 2, skipped: 3, failures: [{ reason: 'NOT_IN_CHANNEL', count: 2 }], lastSentAt: null };
+  assert.equal(parseDeliverySummary(summary).failures[0].count, 2);
+  assert.throws(() => parseDeliverySummary({ ...summary, extra: 1 }));
+  assert.throws(() => parseDeliverySummary({ ...summary, failed: -1 }));
+  assert.throws(() => parseDeliverySummary({ ...summary, failures: [{ reason: 'NOPE', count: 1 }] }));
+  assert.throws(() => parseDeliverySummary({ ...summary, failures: [{ reason: 'OTHER', count: 1, to: 'x' }] }));
+  assert.equal(failureReasons.length, 9);
+  for (const reason of failureReasons) assert.ok(failureHelp[reason].action.length > 0);
 });

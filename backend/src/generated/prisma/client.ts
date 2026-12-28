@@ -267,6 +267,11 @@ export type ReservationChange = Prisma.ReservationChangeModel
  */
 export type OutboxEvent = Prisma.OutboxEventModel
 /**
+ * Model NotificationDelivery
+ * 
+ */
+export type NotificationDelivery = Prisma.NotificationDeliveryModel
+/**
  * Model SpaceOccupancy
  * 
  */

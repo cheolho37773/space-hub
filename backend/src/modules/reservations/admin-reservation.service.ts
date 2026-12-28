@@ -11,6 +11,7 @@ import {
   ADMIN_ITEM_SELECT, ADMIN_PAGE_SIZE, adminCancelInput, adminCanCancel, adminCursorEncode, adminListQuery, adminReservationItem, upcomingCountQuery
 } from './admin-reservation-policy.js';
 import { noQuery } from './reservation-edit-policy.js';
+import { enqueueReservationEvent } from '../notifications/outbox-writer.js';
 import { reservationDatabaseError } from './reservation.service.js';
 
 type Locked = { id: string; spaceId: string; status: string; version: number; endAt: Date; cancelledAt: Date | null; cancelSource: string | null; cancelledById: string | null };
@@ -22,13 +23,13 @@ export async function databaseClock(tx: Prisma.TransactionClient): Promise<Date>
 }
 // Shared by operator cancel and block creation: status, history and outbox change together; occupancy is released by trigger.
 export async function cancelByOperator(
-  tx: Prisma.TransactionClient, id: string, actorId: string, now: Date, reason: string, source: 'ADMIN' | 'BLOCK'
+  tx: Prisma.TransactionClient, id: string, actorId: string, now: Date, reason: string, source: 'ADMIN' | 'BLOCK', batchId?: string
 ) {
   const updated = await tx.reservation.update({ where: { id }, data: {
     status: 'CANCELLED', cancelledAt: now, cancelledById: actorId, cancelReason: reason, cancelSource: source, version: { increment: 1 }
   } });
   await tx.reservationChange.create({ data: { id: randomUUID(), reservationId: id, actorId, action: 'CANCELLED', version: updated.version } });
-  await tx.outboxEvent.create({ data: { id: randomUUID(), reservationId: id, kind: 'RESERVATION_CANCELLED', version: updated.version } });
+  await enqueueReservationEvent(tx, { reservationId: id, kind: 'RESERVATION_CANCELLED', version: updated.version, batchId });
   return updated;
 }
 
