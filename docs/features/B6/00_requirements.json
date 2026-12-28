@@ -1,0 +1,21 @@
+{
+  "feature": "B6",
+  "scope": "F38 가입·예약 이벤트 Slack 알림 발송, 유한 자동 재시도, 실패 상태 기록과 요약 표시",
+  "out_of_scope": ["시작 전 리마인더(F39 보류)", "발송 이력 목록·수동 재시도(F40 보류)", "이메일 등 다른 채널", "Slack 안의 버튼·명령어"],
+  "team": {
+    "size": "L",
+    "reason": "기존 outbox 테이블 변경, 작업 선점·재시도 동시성, 외부 전송과 개인정보. D-91에 따라 PM 단일 설계 파일로 진행한다.",
+    "roles": ["backend-impl", "frontend-impl", "boundary-verifier", "test-suite"]
+  },
+  "open_questions": [],
+  "items": [
+    { "id": "B6-01", "category": "db", "description": "outbox_events 확장, notification_deliveries 추가, 기존 PENDING 행을 SKIPPED로 전환", "ac_refs": ["F38"], "test_steps": ["적용 후 기존 PENDING 0건, 행 수 유지", "앱 계정 최소 권한 확인"], "passes": false },
+    { "id": "B6-02", "category": "backend", "description": "가입 신청·심사, 참석자 추가·제외, 점검 묶음을 업무 트랜잭션 안에서 Outbox에 저장", "ac_refs": ["AC-N04", "AC-N11"], "test_steps": ["롤백 시 이벤트 없음", "변경 시 추가·제외 명단 정확"], "passes": false },
+    { "id": "B6-03", "category": "backend", "description": "규칙·건물 채널·개인 설정에 따른 수신자 전개와 중복 제거", "ac_refs": ["AC-N01", "AC-N02", "AC-N03", "AC-N06", "D-93"], "test_steps": ["설정 조합별 경로", "건물 채널 우선·기본 채널 대체", "예약자이자 참석자 DM 1건", "직접 입력·미연결 회원 미발송", "필수 DM은 DM 끔에도 발송", "점검 취소는 채널 요약 1건"], "passes": false },
+    { "id": "B6-04", "category": "backend", "description": "공개 범위에 맞는 메시지 생성과 이스케이프", "ac_refs": ["AC-N10"], "test_steps": ["채널에 제목·인명·사유 없음", "비공개·상담실 DM에 제목 없음", "제목의 <!channel> 무력화"], "passes": false },
+    { "id": "B6-05", "category": "backend", "description": "작업 선점·잠금 회수·유한 재시도·발송 직전 재확인", "ac_refs": ["AC-N07", "AC-N08", "AC-N09"], "test_steps": ["처리기 2개 동시 실행 시 1회 발송", "중단 후 회수", "5xx 최대 5회", "429 대기", "토큰·채널 오류 즉시 실패", "취소·24시간 경과 건너뜀"], "passes": false },
+    { "id": "B6-06", "category": "backend", "description": "운영자용 24시간 발송 요약 API와 최종 실패 묶음 알림", "ac_refs": ["AC-N08"], "test_steps": ["일반 회원 403", "수신자 정보 없음", "실패 알림이 반복되지 않음"], "passes": false },
+    { "id": "B6-07", "category": "frontend", "description": "Slack 알림 설정 화면의 발송 상태 카드", "ac_refs": ["AC-N08"], "test_steps": ["로딩·0건·실패·오류 상태"], "passes": false },
+    { "id": "B6-08", "category": "qa", "description": "실제 DB·가짜 Slack 통합, 브라우저 1회, 실제 Slack 확인 1회", "ac_refs": ["F38"], "test_steps": ["통합 통과", "브라우저 통과", "실제 테스트 워크스페이스 전달 확인"], "passes": false }
+  ]
+}
