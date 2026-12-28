@@ -38,6 +38,13 @@ const prodEnv = (extra: Record<string, string | undefined> = {}): NodeJS.Process
   GOOGLE_FLOW_ENCRYPTION_KEY: key('D'),
   PHOTO_KEY_ID: 'photos-prod-v1',
   PHOTO_ENCRYPTION_KEY: key('E'),
+  S3_ENDPOINT: 'http://garage.storage.svc.cluster.local:3900',
+  S3_REGION: 'garage',
+  S3_BUCKET: 'space-hub-media',
+  S3_RW_ACCESS_KEY_ID: 'GKsynthetic0000rw',
+  S3_RW_SECRET_ACCESS_KEY: 'synthetic-rw-secret-value-0001',
+  S3_RO_ACCESS_KEY_ID: 'GKsynthetic0000ro',
+  S3_RO_SECRET_ACCESS_KEY: 'synthetic-ro-secret-value-0002',
   SLACK_ENABLED: 'false',
   SLACK_ENV_LABEL: 'PROD',
   ...extra
@@ -59,7 +66,7 @@ test('B7a prod settings: valid environment builds every config from env only', (
   assert.deepEqual([all.auth.origin, all.auth.secure], ['https://space-hub.jsnspace.com', true]);
   assert.equal(all.google.redirectUri, 'https://space-hub.jsnspace.com/api/auth/google/callback');
   assert.equal(all.slack.envLabel, 'PROD');
-  assert.deepEqual(all.photo, { enabled: false });
+  assert.deepEqual([all.photo.enabled, all.photo.target, all.photo.keyId, all.photo.s3.bucket], [true, 'prod', 'photos-prod-v1', 'space-hub-media']);
   assert.equal(prodSettings(prodEnv({ DATABASE_URL: DB.replace('postgresql:', 'postgres:') })).runtime.target, 'prod');
   // Individual loaders take the prod path without opening any .env*/.private file.
   const env = prodEnv();
@@ -103,6 +110,14 @@ test('B7a prod settings: each rejection names only the variable, never a value',
     [{ PHOTO_KEY_ID: 'photos-dev-v1' }, 'PHOTO_KEY_ID'],
     [{ PHOTO_ENCRYPTION_KEY: key('A') }, 'PHOTO_ENCRYPTION_KEY'],
     [{ PHOTO_READ_KEYS: 'bad' }, 'PHOTO_READ_KEYS'],
+    [{ PHOTO_READ_KEYS: `photos-prod-v1:${key('F')}` }, 'PHOTO_READ_KEYS'],
+    [{ PHOTO_READ_KEYS: `photos-prod-v0:${key('E')}` }, 'PHOTO_READ_KEYS'],
+    [{ PHOTO_READ_KEYS: `photos-prod-v0:${key('F')},photos-prod-v0:${key('G')}` }, 'PHOTO_READ_KEYS'],
+    [{ PHOTO_READ_KEYS: `photos-prod-v0:${key('F')},photos-prod-v2:${key('F')}` }, 'PHOTO_READ_KEYS'],
+    [{ S3_ENDPOINT: 'http://127.0.0.1:3900' }, 'S3_ENDPOINT'],
+    [{ S3_BUCKET: 'other' }, 'S3_BUCKET'],
+    [{ S3_RO_ACCESS_KEY_ID: undefined }, 'S3_RO_ACCESS_KEY_ID'],
+    [{ S3_RO_SECRET_ACCESS_KEY: 'synthetic-rw-secret-value-0001' }, 'S3_RO_SECRET_ACCESS_KEY'],
     [{ SLACK_ENV_LABEL: 'DEV' }, 'SLACK_ENV_LABEL'],
     [{ SLACK_ENABLED: 'true' }, 'SLACK_BOT_TOKEN'],
     [{ SLACK_API_BASE: 'http://127.0.0.1:9' }, 'SLACK_API_BASE']

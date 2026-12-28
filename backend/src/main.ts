@@ -18,7 +18,7 @@ import { configureHttp } from './common/http/configure.js';
 async function bootstrap(): Promise<void> {
   const config = readRuntimeConfig(process.env);
   const production = config.target === 'prod';
-  // Prod reads only environment variables; photo storage stays disabled until B7-b.
+  // Prod reads only environment variables.
   const module = production
     ? AppModule.register(config, loadAuthSettings('prod') as AuthConfig, loadMfaSettings('prod') as MfaConfig, loadGoogleSettings('prod') as GoogleConfig, loadPhotoSettings('prod') as PhotoConfig, loadSlackSettings('prod') as SlackConfig)
     : AppModule.register(config, undefined, undefined, undefined, loadPhotoSettings(config.target) as PhotoConfig);

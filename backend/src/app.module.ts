@@ -9,6 +9,7 @@ import { TimetableController, TimetableService } from './modules/reservations/ti
 import { DiscoveryController, DiscoveryService } from './modules/buildings/discovery.service.js';
 import { AdminPhotoController, MemberPhotoController, PhotoUploadGuard, PhotoMultipartInterceptor } from './modules/buildings/photo.controller.js';
 import { PhotoService } from './modules/buildings/photo.service.js';
+import { S3PhotoStorageService, S3PhotoObjectStore } from './modules/buildings/photo-s3-storage.service.js';
 import { PhotoStorageService, PHOTO_CONFIG, DISABLED_PHOTOS, type PhotoConfig } from './modules/buildings/photo-storage.service.js';
 import { AccountService } from './modules/auth/account.service.js';
 import { BuildingService } from './modules/buildings/building.service.js';
@@ -129,7 +130,13 @@ export class AppModule {
         DiscoveryService,
         OperatingService,
         PhotoService,
-        PhotoStorageService,
+        {
+          provide: PhotoStorageService,
+          inject: [PrismaService, PHOTO_CONFIG],
+          useFactory: (db: PrismaService, config: PhotoConfig) => config.enabled && config.target === 'prod'
+            ? new S3PhotoStorageService(db, config, new S3PhotoObjectStore(config.s3))
+            : new PhotoStorageService(db, config)
+        },
         PhotoUploadGuard,
         PhotoMultipartInterceptor,
         { provide: PHOTO_CONFIG, useValue: photoConfig },

@@ -103,6 +103,7 @@ model PasswordCredential {
   mustChangePassword Boolean @default(false)
   temporaryExpiresAt DateTime? @db.Timestamptz(3)
   resetRequestId String? @db.Uuid
+  bootstrapTemporary Boolean @default(false)
   user User @relation(fields: [userId], references: [id], onDelete: Restrict)
   resetRequest PasswordResetRequest? @relation("CurrentResetCredential", fields: [resetRequestId, userId], references: [id, userId], onDelete: Restrict)
   @@unique([resetRequestId, userId])
@@ -734,6 +735,7 @@ model PhotoStorageObject {
   retryAt DateTime @default(now()) @db.Timestamptz(3)
   lastErrorCode String? @db.VarChar(32)
   createdAt DateTime @default(now()) @db.Timestamptz(3)
+  publishStartedAt DateTime? @db.Timestamptz(3)
   photo SpacePhoto?
 
   @@index([state, retryAt, leaseUntil], map: "photo_storage_cleanup_idx")

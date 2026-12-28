@@ -156,7 +156,8 @@ export const PasswordCredentialScalarFieldEnum = {
   changedAt: 'changedAt',
   mustChangePassword: 'mustChangePassword',
   temporaryExpiresAt: 'temporaryExpiresAt',
-  resetRequestId: 'resetRequestId'
+  resetRequestId: 'resetRequestId',
+  bootstrapTemporary: 'bootstrapTemporary'
 } as const
 
 export type PasswordCredentialScalarFieldEnum = (typeof PasswordCredentialScalarFieldEnum)[keyof typeof PasswordCredentialScalarFieldEnum]
@@ -694,7 +695,8 @@ export const PhotoStorageObjectScalarFieldEnum = {
   attempts: 'attempts',
   retryAt: 'retryAt',
   lastErrorCode: 'lastErrorCode',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  publishStartedAt: 'publishStartedAt'
 } as const
 
 export type PhotoStorageObjectScalarFieldEnum = (typeof PhotoStorageObjectScalarFieldEnum)[keyof typeof PhotoStorageObjectScalarFieldEnum]
