@@ -7,6 +7,7 @@ import { AuthService, type Actor } from '../auth/auth.service.js';
 import { AuthError, tokenHash } from '../auth/auth-security.js';
 import { validMfa } from '../auth/mfa-freshness.js';
 import { createPendingReview } from '../members/pending-member.js';
+import { enqueueMembershipEvent } from '../notifications/outbox-writer.js';
 import { ReviewThrottleService } from './review-throttle.service.js';
 import {
   rejectionReason,
@@ -298,6 +299,7 @@ export class MembershipReviewService {
           },
           select: { id: true }
         });
+        await enqueueMembershipEvent(tx, id, 'MEMBERSHIP_DECIDED', 2);
         await tx.session.updateMany({
           where: { userId: anchor.userId, revokedAt: null },
           data: { revokedAt: now }

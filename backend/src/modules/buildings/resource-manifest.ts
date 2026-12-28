@@ -49,7 +49,10 @@ export async function resourceManifest(
   const reservationParticipants = await tx.reservationParticipant.findMany({ where: { reservationId: { in: reservationIds } }, orderBy: { id: 'asc' } });
   const spaceOccupancies = await tx.spaceOccupancy.findMany({ where: { spaceId: { in: spaceIds } }, orderBy: { id: 'asc' } });
   const reservationChanges = await tx.reservationChange.findMany({ where: { reservationId: { in: reservationIds } }, orderBy: { id: 'asc' } });
-  const outboxEvents = await tx.outboxEvent.findMany({ where: { reservationId: { in: reservationIds } }, orderBy: { id: 'asc' } });
+  const outboxEvents = await tx.outboxEvent.findMany({
+    // Only immutable columns: the worker changes state while a deletion preview is open.
+    where: { reservationId: { in: reservationIds } }, select: { id: true, reservationId: true, version: true, kind: true, createdAt: true }, orderBy: { id: 'asc' }
+  });
   const target = space ? { id: space.id, name: '', version: space.version } : floor ?? parent;
   if (space) {
     const named = await tx.space.findUniqueOrThrow({ where: { id: space.id }, select: { name: true } });

@@ -7,7 +7,7 @@ import { Button, LinkButton } from '../../shared/ui/Button.tsx';
 import { Feedback, StatusBadge } from '../../shared/ui/Feedback.tsx';
 import {
   buildBody, channelIdPattern, checkConnection, disconnectSlack, eventLabels, fieldLabels, findLock, isDirty, isVersionConflict,
-  loadConnection, loadSettings, lookupChannel, lookupProblem, lockReasonLabels, notificationEvents, reconnectSlack, ruleFields,
+  loadConnection, loadDeliverySummary, failureHelp, type DeliverySummary, loadSettings, lookupChannel, lookupProblem, lockReasonLabels, notificationEvents, reconnectSlack, ruleFields,
   saveSettings, sendTest, slackMessage, statusLabels, testTargetReady, toDraft, toggleRule, unconfirmedExternal, externalChannels,
   markExternal, SlackError, type Channel, type NotificationSettings, type SettingsDraft, type SlackConnection, type TestTarget,
 } from './slack.ts';
@@ -91,6 +91,63 @@ function ConnectionCard({ csrf, writable, onConnected }: { csrf: string; writabl
         : info.enabled && <Button className="button--danger" disabled={busy || !writable} onClick={() => { void run(disconnectSlack); }}>연결 해제</Button>}
     </div>
   </section>;
+}
+
+function DeliveryCard() {
+  const session = useAuth();
+  const [view, setView] = useState<Load<DeliverySummary>>({ state: 'loading' });
+  const [revision, setRevision] = useState(0);
+
+  useEffect(() => {
+    const request = new AbortController();
+    setView(previous => previous.state === 'ready' ? previous : { state: 'loading' });
+    loadDeliverySummary(request.signal).then(
+      value => { if (!request.signal.aborted) setView({ state: 'ready', value }); },
+      async failure => {
+        if (request.signal.aborted) return;
+        setView({ state: 'error', message: slackMessage(failure) });
+        if (isSessionProblem(failure)) await session.controller.refresh(true);
+      },
+    );
+    return () => request.abort();
+  }, [revision]);
+
+  const refresh = () => setRevision(value => value + 1);
+  const loading = view.state === 'loading';
+  return <section className="panel slack-card" aria-labelledby="slack-delivery-title" aria-busy={loading}>
+    <div className="slack-card-heading">
+      <h2 id="slack-delivery-title">발송 상태</h2>
+      <Button className="button--secondary" disabled={loading} onClick={refresh}>{loading ? '확인 중…' : '새로 확인'}</Button>
+    </div>
+    <p className="auth-help">최근 24시간 동안 만들어진 알림의 처리 결과입니다. 자동으로 갱신되지 않으니 필요하면 새로 확인해 주세요.</p>
+    {view.state === 'loading' && <p role="status">발송 상태를 불러오고 있습니다…</p>}
+    {view.state === 'error' && <p role="alert" className="field-error">{view.message}</p>}
+    {view.state === 'ready' && <DeliveryBody summary={view.value} />}
+  </section>;
+}
+
+function DeliveryBody({ summary }: { summary: DeliverySummary }) {
+  const total = summary.sent + summary.waiting + summary.failed + summary.skipped;
+  if (total === 0) return <p className="auth-help">최근 24시간 동안 만들어진 알림이 없습니다.</p>;
+  return <>
+    <dl className="application-fields">
+      <div><dt>발송</dt><dd>{summary.sent}건</dd></div>
+      <div><dt>대기</dt><dd>{summary.waiting}건</dd></div>
+      <div><dt>실패</dt><dd>{summary.failed}건</dd></div>
+      <div><dt>건너뜀</dt><dd>{summary.skipped}건</dd></div>
+      <div><dt>마지막 발송</dt><dd>{summary.lastSentAt ? stamp(summary.lastSentAt) : '최근 24시간 발송 없음'}</dd></div>
+    </dl>
+    {summary.failures.length > 0 && <div role="note">
+      <h3>실패 이유와 조치</h3>
+      <ul>
+        {summary.failures.map(item => <li key={item.reason}>
+          <strong>{failureHelp[item.reason].label} {item.count}건</strong>
+          <p className="auth-help">{failureHelp[item.reason].action}</p>
+        </li>)}
+      </ul>
+    </div>}
+    {summary.skipped > 0 && <p className="auth-help">건너뜀은 오류가 아닐 수 있습니다. Slack을 연결하지 않았거나 개인 DM을 끈 회원, 받을 채널이 없는 알림은 보내지 않고 건너뜁니다.</p>}
+  </>;
 }
 
 function ChannelPicker({ label, help, value, disabled, csrf, confirmed, problem, onChange, onConfirm, clearLabel = '지정 해제' }: {
@@ -497,6 +554,7 @@ export function SlackAdminPage(): ReactNode {
       <LinkButton to="/security/mfa">계정 보안으로 이동</LinkButton>
     </Feedback>}
     <ConnectionCard csrf={csrf} writable={fresh} onConnected={setConnected} />
+    <DeliveryCard />
     <Settings csrf={csrf} writable={fresh} connected={connected} />
   </div>;
 }

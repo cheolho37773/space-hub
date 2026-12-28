@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { Prisma } from '../../generated/prisma/client.js';
+import { enqueueMembershipEvent } from '../notifications/outbox-writer.js';
 
 // Explicit allowlist: never include credentials or internal event relations.
 export const PUBLIC_MEMBER_SELECT = Object.freeze({
@@ -78,5 +79,6 @@ export async function createPendingReview(
     select: { id: true }
   });
 
+  await enqueueMembershipEvent(tx, review.id, 'MEMBERSHIP_SUBMITTED', review.version);
   return review;
 }

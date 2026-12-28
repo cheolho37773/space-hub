@@ -61,10 +61,11 @@ test('F08 pending creation includes credential/member audit/review1/submission a
     passwordCredential: { create: async () => { calls.push('credential'); } },
     memberSecurityEvent: { create: async () => { calls.push('member-event'); } },
     membershipReview: { create: async (query: { data: Record<string, unknown> }) => { calls.push('review'); submitted = query.data; return { id: reviewId, round: 1, version: 1 }; } },
-    membershipReviewEvent: { create: async (query: { data: Record<string, unknown> }) => { calls.push('review-event'); assert.equal(query.data.kind, 'SUBMITTED'); assert.equal(query.data.actorId, null); } }
+    membershipReviewEvent: { create: async (query: { data: Record<string, unknown> }) => { calls.push('review-event'); assert.equal(query.data.kind, 'SUBMITTED'); assert.equal(query.data.actorId, null); } },
+    outboxEvent: { create: async (query: { data: Record<string, unknown> }) => { calls.push('outbox'); assert.equal(query.data.kind, 'MEMBERSHIP_SUBMITTED'); } }
   };
   await createPendingMemberWithinTransaction(tx as never, { email: 'synthetic@space-hub.invalid', name: 'Synthetic' }, 'DIRECT_SIGNUP_LOCAL_V1', 'private-phc', actorId);
-  assert.deepEqual(calls, ['user', 'credential', 'member-event', 'review', 'review-event']);
+  assert.deepEqual(calls, ['user', 'credential', 'member-event', 'review', 'review-event', 'outbox']);
   assert.equal(submitted!.round, 1);
   assert.equal(submitted!.status, 'PENDING');
   assert.equal(submitted!.source, 'DIRECT_SIGNUP');
@@ -103,6 +104,7 @@ test('F08 decisions: sorted User/auth/Session/Review locks, tx freshness, OCC an
     },
     user: { update: async (query: { data: { status: string } }) => { state.row.applicant.status = query.data.status; } },
     membershipReviewEvent: { create: async () => { if (failedAudit) throw new Error('PRIVATE_DB_SENTINEL'); state.events++; } },
+    outboxEvent: { create: async (query: { data: Record<string, unknown> }) => { assert.equal(query.data.kind, 'MEMBERSHIP_DECIDED'); } },
     session: { updateMany: async () => { state.revoked = true; } }
   };
   const db = {

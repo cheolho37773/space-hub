@@ -111,8 +111,8 @@ export class SpaceBlockService {
         }
         const current = (await this.conflictIds(tx, input, BLOCK_MAX_CONFLICTS + 1)).map(row => row.id);
         if (!sameIdSet(current, reviewed)) throw new AuthError('BLOCK_CONFLICTS_CHANGED', 409);
-        for (const id of current) await cancelByOperator(tx, id, actor.id, now, reason, 'BLOCK');
         const groupId = randomUUID();
+        for (const id of current) await cancelByOperator(tx, id, actor.id, now, reason, 'BLOCK', groupId);
         const blocks = input.spaceIds.map(spaceId => ({ id: randomUUID(), spaceId }));
         await tx.spaceBlock.createMany({ data: blocks.map(block => ({
           id: block.id, spaceId: block.spaceId, createdById: actor.id, startAt: input.startAt, endAt: input.endAt, reason, groupId

@@ -8,6 +8,7 @@ import { AuthError } from '../auth/auth-security.js';
 import { reviewUuid } from '../membership-review/review-policy.js';
 import { BuildingService } from '../buildings/building.service.js';
 import { loadOperatingSnapshot } from '../buildings/operating.service.js';
+import { changeSummary, enqueueReservationEvent } from '../notifications/outbox-writer.js';
 import { reservationDates, reservationVisibility, validateReservation } from './reservation-policy.js';
 import {
   cancelInput, mergeReservation, noQuery, patchReplacesGuests, patchReplacesMembers, reservationEditable, reservationPatch, sameReservation
@@ -131,7 +132,11 @@ export class ReservationEditService {
           }
         }
         await tx.reservationChange.create({ data: { id: randomUUID(), reservationId: id, actorId: initial.id, action: 'UPDATED', version: updated.version } });
-        await tx.outboxEvent.create({ data: { id: randomUUID(), reservationId: id, kind: 'RESERVATION_UPDATED', version: updated.version } });
+        const summary = changeSummary(
+          { spaceId: row.spaceId, startAt: row.startAt, endAt: row.endAt, title: current.title ?? null, memberIds: current.memberIds },
+          { spaceId, startAt: input.startAt, endAt: input.endAt, title: input.title, memberIds: patchReplacesMembers(patch) ? input.memberParticipantIds ?? [] : current.memberIds }
+        );
+        await enqueueReservationEvent(tx, { reservationId: id, kind: 'RESERVATION_UPDATED', version: updated.version, ...summary });
         // Exclusion waits may cross authentication/time boundaries; roll everything back if so.
         await this.gate.actor(tx, request, initial, false, false);
         authorizeBrowser();
@@ -172,7 +177,7 @@ export class ReservationEditService {
           status: 'CANCELLED', cancelledAt: now, cancelledById: initial.id, cancelReason: input.reason, cancelSource: 'SELF', version: { increment: 1 }
         } });
         await tx.reservationChange.create({ data: { id: randomUUID(), reservationId: id, actorId: initial.id, action: 'CANCELLED', version: updated.version } });
-        await tx.outboxEvent.create({ data: { id: randomUUID(), reservationId: id, kind: 'RESERVATION_CANCELLED', version: updated.version } });
+        await enqueueReservationEvent(tx, { reservationId: id, kind: 'RESERVATION_CANCELLED', version: updated.version });
         await this.gate.actor(tx, request, initial, false, false);
         authorizeBrowser();
         return { reservationId: id, status: 'CANCELLED' as const, version: updated.version, cancelledAt: updated.cancelledAt?.toISOString() ?? null };

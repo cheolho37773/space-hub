@@ -96,6 +96,7 @@ export const ModelName = {
   ReservationParticipant: 'ReservationParticipant',
   ReservationChange: 'ReservationChange',
   OutboxEvent: 'OutboxEvent',
+  NotificationDelivery: 'NotificationDelivery',
   SpaceOccupancy: 'SpaceOccupancy',
   ReservationRequest: 'ReservationRequest',
   SlackWorkspaceState: 'SlackWorkspaceState',
@@ -768,13 +769,38 @@ export type ReservationChangeScalarFieldEnum = (typeof ReservationChangeScalarFi
 export const OutboxEventScalarFieldEnum = {
   id: 'id',
   reservationId: 'reservationId',
+  reviewId: 'reviewId',
   version: 'version',
   kind: 'kind',
   state: 'state',
+  addedMemberIds: 'addedMemberIds',
+  removedMemberIds: 'removedMemberIds',
+  notifyChanged: 'notifyChanged',
+  batchId: 'batchId',
   createdAt: 'createdAt'
 } as const
 
 export type OutboxEventScalarFieldEnum = (typeof OutboxEventScalarFieldEnum)[keyof typeof OutboxEventScalarFieldEnum]
+
+
+export const NotificationDeliveryScalarFieldEnum = {
+  id: 'id',
+  eventId: 'eventId',
+  event: 'event',
+  route: 'route',
+  recipientUserId: 'recipientUserId',
+  channelId: 'channelId',
+  dedupeKey: 'dedupeKey',
+  state: 'state',
+  attempts: 'attempts',
+  nextAttemptAt: 'nextAttemptAt',
+  leaseUntil: 'leaseUntil',
+  reasonCode: 'reasonCode',
+  sentAt: 'sentAt',
+  createdAt: 'createdAt'
+} as const
+
+export type NotificationDeliveryScalarFieldEnum = (typeof NotificationDeliveryScalarFieldEnum)[keyof typeof NotificationDeliveryScalarFieldEnum]
 
 
 export const SpaceOccupancyScalarFieldEnum = {

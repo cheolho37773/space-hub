@@ -127,7 +127,7 @@ export function verifyRestored(a, b) {
 }
 
 // ---- harness -------------------------------------------------------------------------------------
-export async function createHarness({ port = 0, enabled = true, slackBase, label = 'main' } = {}) {
+export async function createHarness({ port = 0, enabled = true, slackBase, label = 'main', prefix = 'qa-b5-', worker = { eventIds: [], timer: false } } = {}) {
   const { Test } = require('@nestjs/testing');
   const { AppModule } = await imp('dist/src/app.module.js');
   const { AuthSecurity, tokenHash } = await imp('dist/src/modules/auth/auth-security.js');
@@ -142,7 +142,7 @@ export async function createHarness({ port = 0, enabled = true, slackBase, label
   const { validateSlackSettings } = await imp('scripts/slack-settings.mjs');
 
   const client = await openF22Database();
-  const namespace = 'qa-b5-' + randomUUID().slice(0, 8);
+  const namespace = prefix + randomUUID().slice(0, 8);
   const authConfig = { target: 'dev', secret: randomBytes(32).toString('base64url'), origin: ORIGIN, secure: false };
   const mfaConfig = { target: 'dev', keyId: 'local-dev-v1', encryptionKey: randomBytes(32).toString('base64url'), recoverySecret: randomBytes(32).toString('base64url') };
   const security = new AuthSecurity(authConfig);
@@ -200,7 +200,7 @@ export async function createHarness({ port = 0, enabled = true, slackBase, label
 
   const module = await Test.createTestingModule({ imports: [AppModule.register(
     readRuntimeConfig({ ...loadTargetEnv('app', 'dev'), DEV_DISABLE_RESOURCE_RATE_LIMIT: 'true', DEV_MFA_SESSION_FRESHNESS: 'false' }), authConfig, mfaConfig,
-    { target: 'dev', enabled: false, clientId: '', clientSecret: '', redirectUri: ORIGIN + '/api/auth/google/callback', encryptionKey: '' }, undefined, slackConfig
+    { target: 'dev', enabled: false, clientId: '', clientSecret: '', redirectUri: ORIGIN + '/api/auth/google/callback', encryptionKey: '' }, undefined, slackConfig, worker
   )] }).overrideProvider(GoogleAuthService).useValue({}).overrideProvider(PhotoStorageService).useValue({ cleanupBatch: async () => {} }).compile();
   app = module.createNestApplication({ bodyParser: false, logger: false, forceCloseConnections: true });
   configureHttp(app, () => {});
@@ -247,7 +247,7 @@ export async function createHarness({ port = 0, enabled = true, slackBase, label
     await client.end().catch(() => {});
     return { problems, after };
   }
-  return { client, namespace, owned, users, slackConfig, get baseUrl() { return baseUrl; }, createUser, createSession, request, createBuilding, close, security };
+  return { client, namespace, owned, app, module, users, slackConfig, get baseUrl() { return baseUrl; }, createUser, createSession, request, createBuilding, close, security };
 }
 
 async function snapshotAfter(client) {

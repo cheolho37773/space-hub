@@ -152,6 +152,39 @@ export function parseAccount(value: unknown): AccountSlack {
   return { available: row.available as boolean, eligible: row.eligible as boolean, link, pending: parsePending(row.pending), dmEnabled: row.dmEnabled as boolean, mandatoryEvents: row.mandatoryEvents as NotificationEvent[] };
 }
 
+export const failureReasons = [
+  'TOKEN_INVALID', 'SCOPE_MISSING', 'UNREACHABLE', 'RATE_LIMITED', 'CHANNEL_NOT_FOUND', 'NOT_IN_CHANNEL', 'ARCHIVED', 'USER_NOT_FOUND', 'OTHER',
+] as const;
+export type FailureReason = typeof failureReasons[number];
+export type DeliverySummary = {
+  since: string; sent: number; waiting: number; failed: number; skipped: number;
+  failures: { reason: FailureReason; count: number }[]; lastSentAt: string | null;
+};
+export const failureHelp: Record<FailureReason, { label: string; action: string }> = {
+  TOKEN_INVALID: { label: '앱 토큰 오류', action: '서버의 Slack 앱 토큰이 올바른지 확인하고, 연결 상태에서 다시 확인해 주세요.' },
+  SCOPE_MISSING: { label: '앱 권한 부족', action: 'Slack 앱에 필요한 권한을 추가하고 앱을 다시 설치한 뒤 연결 상태를 다시 확인해 주세요.' },
+  UNREACHABLE: { label: 'Slack 연결 불가', action: 'Slack 서비스나 네트워크 상태를 확인해 주세요. 잠시 후 다시 확인해도 계속되면 운영 담당자에게 알려 주세요.' },
+  RATE_LIMITED: { label: '요청 한도 초과', action: '짧은 시간에 알림이 몰려 여러 번 다시 시도했지만 보내지 못했습니다. 계속되면 알림 규칙을 줄여 주세요.' },
+  CHANNEL_NOT_FOUND: { label: '채널 없음', action: '지정한 채널 ID가 맞는지 확인하고 채널을 다시 저장해 주세요.' },
+  NOT_IN_CHANNEL: { label: '앱이 채널에 없음', action: 'Slack에서 해당 채널에 앱을 초대해 주세요.' },
+  ARCHIVED: { label: '보관된 채널', action: '보관된 채널입니다. 다른 채널을 지정해 주세요.' },
+  USER_NOT_FOUND: { label: 'Slack 사용자 없음', action: '회원의 Slack 계정이 삭제되었거나 바뀌었습니다. 회원이 Slack 연결을 해제한 뒤 다시 연결해야 합니다.' },
+  OTHER: { label: '기타 오류', action: '원인을 알 수 없는 실패입니다. 연결 상태를 다시 확인하고, 계속되면 운영 담당자에게 알려 주세요.' },
+};
+const count = (value: unknown) => Number.isSafeInteger(value) && Number(value) >= 0;
+export function parseDeliverySummary(value: unknown): DeliverySummary {
+  const row = record(value);
+  if (!exact(row, ['since', 'sent', 'waiting', 'failed', 'skipped', 'failures', 'lastSentAt']) || !isTime(row.since)
+    || !count(row.sent) || !count(row.waiting) || !count(row.failed) || !count(row.skipped)
+    || !(row.lastSentAt === null || isTime(row.lastSentAt)) || !Array.isArray(row.failures)) throw new Error('Invalid delivery summary');
+  const failures = row.failures.map(item => {
+    const entry = record(item);
+    if (!exact(entry, ['reason', 'count']) || !failureReasons.includes(entry.reason as FailureReason) || !count(entry.count)) throw new Error('Invalid failure reason');
+    return entry as { reason: FailureReason; count: number };
+  });
+  return { ...row, failures } as DeliverySummary;
+}
+
 /** Error whose extra fields (remainingAttempts, channelId, problem, reason, retryAfter) are kept for messages. */
 export class SlackError extends AuthError {
   readonly details: Record<string, unknown>;
@@ -202,6 +235,7 @@ export const saveSettings = async (body: SettingsBody, csrf: string) => parseSet
 export const sendTest = async (target: TestTarget, buildingId: string | null, csrf: string) => parseSent(await post(
   '/api/admin/slack/test-message', csrf, target === 'BUILDING' ? { target, buildingId } : { target },
 ));
+export const loadDeliverySummary = async (signal?: AbortSignal) => parseDeliverySummary(await slackRequest('/api/admin/slack/delivery-summary', { signal }));
 export const loadAccountSlack = async (signal?: AbortSignal) => parseAccount(await slackRequest('/api/account/slack', { signal }));
 export const startLink = async (slackUserId: string | null, csrf: string) => parsePendingStart(await post(
   '/api/account/slack/link/start', csrf, slackUserId ? { slackUserId } : {},

@@ -442,6 +442,7 @@ export const ModelName = {
   ReservationParticipant: 'ReservationParticipant',
   ReservationChange: 'ReservationChange',
   OutboxEvent: 'OutboxEvent',
+  NotificationDelivery: 'NotificationDelivery',
   SpaceOccupancy: 'SpaceOccupancy',
   ReservationRequest: 'ReservationRequest',
   SlackWorkspaceState: 'SlackWorkspaceState',
@@ -467,7 +468,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "foundationProbe" | "user" | "passwordCredential" | "memberSecurityEvent" | "bootstrapState" | "session" | "authThrottle" | "mfaFactor" | "mfaEnrollment" | "mfaRecoveryCode" | "offlineMfaRecoveryRequest" | "mfaSecurityEvent" | "membershipReview" | "membershipReviewEvent" | "memberStatusEvent" | "memberRoleEvent" | "passwordResetRequest" | "passwordResetEvent" | "providerIdentity" | "authBrowserContext" | "googleAuthFlow" | "googleSignupProof" | "loginMethodOperation" | "loginMethodFlow" | "loginMethodEvent" | "accountEvent" | "building" | "buildingEvent" | "floor" | "floorEvent" | "space" | "operatingPolicy" | "operatingWindow" | "operatingClosure" | "operatingPolicyEvent" | "amenity" | "spaceAmenity" | "spaceEvent" | "spacePhoto" | "photoStorageObject" | "reservation" | "spaceBlock" | "reservationParticipant" | "reservationChange" | "outboxEvent" | "spaceOccupancy" | "reservationRequest" | "slackWorkspaceState" | "slackMemberLink" | "slackLinkChallenge" | "notificationSettings" | "notificationEventRule" | "buildingSlackChannel" | "notificationSettingEvent" | "memberNotificationPref"
+    modelProps: "foundationProbe" | "user" | "passwordCredential" | "memberSecurityEvent" | "bootstrapState" | "session" | "authThrottle" | "mfaFactor" | "mfaEnrollment" | "mfaRecoveryCode" | "offlineMfaRecoveryRequest" | "mfaSecurityEvent" | "membershipReview" | "membershipReviewEvent" | "memberStatusEvent" | "memberRoleEvent" | "passwordResetRequest" | "passwordResetEvent" | "providerIdentity" | "authBrowserContext" | "googleAuthFlow" | "googleSignupProof" | "loginMethodOperation" | "loginMethodFlow" | "loginMethodEvent" | "accountEvent" | "building" | "buildingEvent" | "floor" | "floorEvent" | "space" | "operatingPolicy" | "operatingWindow" | "operatingClosure" | "operatingPolicyEvent" | "amenity" | "spaceAmenity" | "spaceEvent" | "spacePhoto" | "photoStorageObject" | "reservation" | "spaceBlock" | "reservationParticipant" | "reservationChange" | "outboxEvent" | "notificationDelivery" | "spaceOccupancy" | "reservationRequest" | "slackWorkspaceState" | "slackMemberLink" | "slackLinkChallenge" | "notificationSettings" | "notificationEventRule" | "buildingSlackChannel" | "notificationSettingEvent" | "memberNotificationPref"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3801,6 +3802,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    NotificationDelivery: {
+      payload: Prisma.$NotificationDeliveryPayload<ExtArgs>
+      fields: Prisma.NotificationDeliveryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.NotificationDeliveryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationDeliveryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.NotificationDeliveryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationDeliveryPayload>
+        }
+        findFirst: {
+          args: Prisma.NotificationDeliveryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationDeliveryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.NotificationDeliveryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationDeliveryPayload>
+        }
+        findMany: {
+          args: Prisma.NotificationDeliveryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationDeliveryPayload>[]
+        }
+        create: {
+          args: Prisma.NotificationDeliveryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationDeliveryPayload>
+        }
+        createMany: {
+          args: Prisma.NotificationDeliveryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.NotificationDeliveryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationDeliveryPayload>[]
+        }
+        delete: {
+          args: Prisma.NotificationDeliveryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationDeliveryPayload>
+        }
+        update: {
+          args: Prisma.NotificationDeliveryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationDeliveryPayload>
+        }
+        deleteMany: {
+          args: Prisma.NotificationDeliveryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.NotificationDeliveryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.NotificationDeliveryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationDeliveryPayload>[]
+        }
+        upsert: {
+          args: Prisma.NotificationDeliveryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationDeliveryPayload>
+        }
+        aggregate: {
+          args: Prisma.NotificationDeliveryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateNotificationDelivery>
+        }
+        groupBy: {
+          args: Prisma.NotificationDeliveryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NotificationDeliveryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.NotificationDeliveryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NotificationDeliveryCountAggregateOutputType> | number
+        }
+      }
+    }
     SpaceOccupancy: {
       payload: Prisma.$SpaceOccupancyPayload<ExtArgs>
       fields: Prisma.SpaceOccupancyFieldRefs
@@ -5224,13 +5299,38 @@ export type ReservationChangeScalarFieldEnum = (typeof ReservationChangeScalarFi
 export const OutboxEventScalarFieldEnum = {
   id: 'id',
   reservationId: 'reservationId',
+  reviewId: 'reviewId',
   version: 'version',
   kind: 'kind',
   state: 'state',
+  addedMemberIds: 'addedMemberIds',
+  removedMemberIds: 'removedMemberIds',
+  notifyChanged: 'notifyChanged',
+  batchId: 'batchId',
   createdAt: 'createdAt'
 } as const
 
 export type OutboxEventScalarFieldEnum = (typeof OutboxEventScalarFieldEnum)[keyof typeof OutboxEventScalarFieldEnum]
+
+
+export const NotificationDeliveryScalarFieldEnum = {
+  id: 'id',
+  eventId: 'eventId',
+  event: 'event',
+  route: 'route',
+  recipientUserId: 'recipientUserId',
+  channelId: 'channelId',
+  dedupeKey: 'dedupeKey',
+  state: 'state',
+  attempts: 'attempts',
+  nextAttemptAt: 'nextAttemptAt',
+  leaseUntil: 'leaseUntil',
+  reasonCode: 'reasonCode',
+  sentAt: 'sentAt',
+  createdAt: 'createdAt'
+} as const
+
+export type NotificationDeliveryScalarFieldEnum = (typeof NotificationDeliveryScalarFieldEnum)[keyof typeof NotificationDeliveryScalarFieldEnum]
 
 
 export const SpaceOccupancyScalarFieldEnum = {
@@ -5715,6 +5815,7 @@ export type GlobalOmitConfig = {
   reservationParticipant?: Prisma.ReservationParticipantOmit
   reservationChange?: Prisma.ReservationChangeOmit
   outboxEvent?: Prisma.OutboxEventOmit
+  notificationDelivery?: Prisma.NotificationDeliveryOmit
   spaceOccupancy?: Prisma.SpaceOccupancyOmit
   reservationRequest?: Prisma.ReservationRequestOmit
   slackWorkspaceState?: Prisma.SlackWorkspaceStateOmit

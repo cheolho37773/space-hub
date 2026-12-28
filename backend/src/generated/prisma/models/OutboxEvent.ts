@@ -37,27 +37,38 @@ export type OutboxEventSumAggregateOutputType = {
 export type OutboxEventMinAggregateOutputType = {
   id: string | null
   reservationId: string | null
+  reviewId: string | null
   version: number | null
   kind: string | null
   state: string | null
+  notifyChanged: boolean | null
+  batchId: string | null
   createdAt: Date | null
 }
 
 export type OutboxEventMaxAggregateOutputType = {
   id: string | null
   reservationId: string | null
+  reviewId: string | null
   version: number | null
   kind: string | null
   state: string | null
+  notifyChanged: boolean | null
+  batchId: string | null
   createdAt: Date | null
 }
 
 export type OutboxEventCountAggregateOutputType = {
   id: number
   reservationId: number
+  reviewId: number
   version: number
   kind: number
   state: number
+  addedMemberIds: number
+  removedMemberIds: number
+  notifyChanged: number
+  batchId: number
   createdAt: number
   _all: number
 }
@@ -74,27 +85,38 @@ export type OutboxEventSumAggregateInputType = {
 export type OutboxEventMinAggregateInputType = {
   id?: true
   reservationId?: true
+  reviewId?: true
   version?: true
   kind?: true
   state?: true
+  notifyChanged?: true
+  batchId?: true
   createdAt?: true
 }
 
 export type OutboxEventMaxAggregateInputType = {
   id?: true
   reservationId?: true
+  reviewId?: true
   version?: true
   kind?: true
   state?: true
+  notifyChanged?: true
+  batchId?: true
   createdAt?: true
 }
 
 export type OutboxEventCountAggregateInputType = {
   id?: true
   reservationId?: true
+  reviewId?: true
   version?: true
   kind?: true
   state?: true
+  addedMemberIds?: true
+  removedMemberIds?: true
+  notifyChanged?: true
+  batchId?: true
   createdAt?: true
   _all?: true
 }
@@ -187,10 +209,15 @@ export type OutboxEventGroupByArgs<ExtArgs extends runtime.Types.Extensions.Inte
 
 export type OutboxEventGroupByOutputType = {
   id: string
-  reservationId: string
+  reservationId: string | null
+  reviewId: string | null
   version: number
   kind: string
   state: string
+  addedMemberIds: string[]
+  removedMemberIds: string[]
+  notifyChanged: boolean
+  batchId: string | null
   createdAt: Date
   _count: OutboxEventCountAggregateOutputType | null
   _avg: OutboxEventAvgAggregateOutputType | null
@@ -219,44 +246,71 @@ export type OutboxEventWhereInput = {
   OR?: Prisma.OutboxEventWhereInput[]
   NOT?: Prisma.OutboxEventWhereInput | Prisma.OutboxEventWhereInput[]
   id?: Prisma.UuidFilter<"OutboxEvent"> | string
-  reservationId?: Prisma.UuidFilter<"OutboxEvent"> | string
+  reservationId?: Prisma.UuidNullableFilter<"OutboxEvent"> | string | null
+  reviewId?: Prisma.UuidNullableFilter<"OutboxEvent"> | string | null
   version?: Prisma.IntFilter<"OutboxEvent"> | number
   kind?: Prisma.StringFilter<"OutboxEvent"> | string
   state?: Prisma.StringFilter<"OutboxEvent"> | string
+  addedMemberIds?: Prisma.StringNullableListFilter<"OutboxEvent">
+  removedMemberIds?: Prisma.StringNullableListFilter<"OutboxEvent">
+  notifyChanged?: Prisma.BoolFilter<"OutboxEvent"> | boolean
+  batchId?: Prisma.UuidNullableFilter<"OutboxEvent"> | string | null
   createdAt?: Prisma.DateTimeFilter<"OutboxEvent"> | Date | string
-  reservation?: Prisma.XOR<Prisma.ReservationScalarRelationFilter, Prisma.ReservationWhereInput>
+  reservation?: Prisma.XOR<Prisma.ReservationNullableScalarRelationFilter, Prisma.ReservationWhereInput> | null
+  review?: Prisma.XOR<Prisma.MembershipReviewNullableScalarRelationFilter, Prisma.MembershipReviewWhereInput> | null
+  deliveries?: Prisma.NotificationDeliveryListRelationFilter
 }
 
 export type OutboxEventOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  reservationId?: Prisma.SortOrder
+  reservationId?: Prisma.SortOrderInput | Prisma.SortOrder
+  reviewId?: Prisma.SortOrderInput | Prisma.SortOrder
   version?: Prisma.SortOrder
   kind?: Prisma.SortOrder
   state?: Prisma.SortOrder
+  addedMemberIds?: Prisma.SortOrder
+  removedMemberIds?: Prisma.SortOrder
+  notifyChanged?: Prisma.SortOrder
+  batchId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   reservation?: Prisma.ReservationOrderByWithRelationInput
+  review?: Prisma.MembershipReviewOrderByWithRelationInput
+  deliveries?: Prisma.NotificationDeliveryOrderByRelationAggregateInput
 }
 
 export type OutboxEventWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   reservationId_version_kind?: Prisma.OutboxEventReservationIdVersionKindCompoundUniqueInput
+  reviewId_version_kind?: Prisma.OutboxEventReviewIdVersionKindCompoundUniqueInput
   AND?: Prisma.OutboxEventWhereInput | Prisma.OutboxEventWhereInput[]
   OR?: Prisma.OutboxEventWhereInput[]
   NOT?: Prisma.OutboxEventWhereInput | Prisma.OutboxEventWhereInput[]
-  reservationId?: Prisma.UuidFilter<"OutboxEvent"> | string
+  reservationId?: Prisma.UuidNullableFilter<"OutboxEvent"> | string | null
+  reviewId?: Prisma.UuidNullableFilter<"OutboxEvent"> | string | null
   version?: Prisma.IntFilter<"OutboxEvent"> | number
   kind?: Prisma.StringFilter<"OutboxEvent"> | string
   state?: Prisma.StringFilter<"OutboxEvent"> | string
+  addedMemberIds?: Prisma.StringNullableListFilter<"OutboxEvent">
+  removedMemberIds?: Prisma.StringNullableListFilter<"OutboxEvent">
+  notifyChanged?: Prisma.BoolFilter<"OutboxEvent"> | boolean
+  batchId?: Prisma.UuidNullableFilter<"OutboxEvent"> | string | null
   createdAt?: Prisma.DateTimeFilter<"OutboxEvent"> | Date | string
-  reservation?: Prisma.XOR<Prisma.ReservationScalarRelationFilter, Prisma.ReservationWhereInput>
-}, "id" | "reservationId_version_kind">
+  reservation?: Prisma.XOR<Prisma.ReservationNullableScalarRelationFilter, Prisma.ReservationWhereInput> | null
+  review?: Prisma.XOR<Prisma.MembershipReviewNullableScalarRelationFilter, Prisma.MembershipReviewWhereInput> | null
+  deliveries?: Prisma.NotificationDeliveryListRelationFilter
+}, "id" | "reservationId_version_kind" | "reviewId_version_kind">
 
 export type OutboxEventOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  reservationId?: Prisma.SortOrder
+  reservationId?: Prisma.SortOrderInput | Prisma.SortOrder
+  reviewId?: Prisma.SortOrderInput | Prisma.SortOrder
   version?: Prisma.SortOrder
   kind?: Prisma.SortOrder
   state?: Prisma.SortOrder
+  addedMemberIds?: Prisma.SortOrder
+  removedMemberIds?: Prisma.SortOrder
+  notifyChanged?: Prisma.SortOrder
+  batchId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.OutboxEventCountOrderByAggregateInput
   _avg?: Prisma.OutboxEventAvgOrderByAggregateInput
@@ -270,10 +324,15 @@ export type OutboxEventScalarWhereWithAggregatesInput = {
   OR?: Prisma.OutboxEventScalarWhereWithAggregatesInput[]
   NOT?: Prisma.OutboxEventScalarWhereWithAggregatesInput | Prisma.OutboxEventScalarWhereWithAggregatesInput[]
   id?: Prisma.UuidWithAggregatesFilter<"OutboxEvent"> | string
-  reservationId?: Prisma.UuidWithAggregatesFilter<"OutboxEvent"> | string
+  reservationId?: Prisma.UuidNullableWithAggregatesFilter<"OutboxEvent"> | string | null
+  reviewId?: Prisma.UuidNullableWithAggregatesFilter<"OutboxEvent"> | string | null
   version?: Prisma.IntWithAggregatesFilter<"OutboxEvent"> | number
   kind?: Prisma.StringWithAggregatesFilter<"OutboxEvent"> | string
   state?: Prisma.StringWithAggregatesFilter<"OutboxEvent"> | string
+  addedMemberIds?: Prisma.StringNullableListFilter<"OutboxEvent">
+  removedMemberIds?: Prisma.StringNullableListFilter<"OutboxEvent">
+  notifyChanged?: Prisma.BoolWithAggregatesFilter<"OutboxEvent"> | boolean
+  batchId?: Prisma.UuidNullableWithAggregatesFilter<"OutboxEvent"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"OutboxEvent"> | Date | string
 }
 
@@ -282,17 +341,29 @@ export type OutboxEventCreateInput = {
   version?: number
   kind?: string
   state?: string
+  addedMemberIds?: Prisma.OutboxEventCreateaddedMemberIdsInput | string[]
+  removedMemberIds?: Prisma.OutboxEventCreateremovedMemberIdsInput | string[]
+  notifyChanged?: boolean
+  batchId?: string | null
   createdAt?: Date | string
-  reservation: Prisma.ReservationCreateNestedOneWithoutOutboxEventsInput
+  reservation?: Prisma.ReservationCreateNestedOneWithoutOutboxEventsInput
+  review?: Prisma.MembershipReviewCreateNestedOneWithoutOutboxEventsInput
+  deliveries?: Prisma.NotificationDeliveryCreateNestedManyWithoutOutboxInput
 }
 
 export type OutboxEventUncheckedCreateInput = {
   id?: string
-  reservationId: string
+  reservationId?: string | null
+  reviewId?: string | null
   version?: number
   kind?: string
   state?: string
+  addedMemberIds?: Prisma.OutboxEventCreateaddedMemberIdsInput | string[]
+  removedMemberIds?: Prisma.OutboxEventCreateremovedMemberIdsInput | string[]
+  notifyChanged?: boolean
+  batchId?: string | null
   createdAt?: Date | string
+  deliveries?: Prisma.NotificationDeliveryUncheckedCreateNestedManyWithoutOutboxInput
 }
 
 export type OutboxEventUpdateInput = {
@@ -300,25 +371,42 @@ export type OutboxEventUpdateInput = {
   version?: Prisma.IntFieldUpdateOperationsInput | number
   kind?: Prisma.StringFieldUpdateOperationsInput | string
   state?: Prisma.StringFieldUpdateOperationsInput | string
+  addedMemberIds?: Prisma.OutboxEventUpdateaddedMemberIdsInput | string[]
+  removedMemberIds?: Prisma.OutboxEventUpdateremovedMemberIdsInput | string[]
+  notifyChanged?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  batchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  reservation?: Prisma.ReservationUpdateOneRequiredWithoutOutboxEventsNestedInput
+  reservation?: Prisma.ReservationUpdateOneWithoutOutboxEventsNestedInput
+  review?: Prisma.MembershipReviewUpdateOneWithoutOutboxEventsNestedInput
+  deliveries?: Prisma.NotificationDeliveryUpdateManyWithoutOutboxNestedInput
 }
 
 export type OutboxEventUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  reservationId?: Prisma.StringFieldUpdateOperationsInput | string
+  reservationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   kind?: Prisma.StringFieldUpdateOperationsInput | string
   state?: Prisma.StringFieldUpdateOperationsInput | string
+  addedMemberIds?: Prisma.OutboxEventUpdateaddedMemberIdsInput | string[]
+  removedMemberIds?: Prisma.OutboxEventUpdateremovedMemberIdsInput | string[]
+  notifyChanged?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  batchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deliveries?: Prisma.NotificationDeliveryUncheckedUpdateManyWithoutOutboxNestedInput
 }
 
 export type OutboxEventCreateManyInput = {
   id?: string
-  reservationId: string
+  reservationId?: string | null
+  reviewId?: string | null
   version?: number
   kind?: string
   state?: string
+  addedMemberIds?: Prisma.OutboxEventCreateaddedMemberIdsInput | string[]
+  removedMemberIds?: Prisma.OutboxEventCreateremovedMemberIdsInput | string[]
+  notifyChanged?: boolean
+  batchId?: string | null
   createdAt?: Date | string
 }
 
@@ -327,15 +415,24 @@ export type OutboxEventUpdateManyMutationInput = {
   version?: Prisma.IntFieldUpdateOperationsInput | number
   kind?: Prisma.StringFieldUpdateOperationsInput | string
   state?: Prisma.StringFieldUpdateOperationsInput | string
+  addedMemberIds?: Prisma.OutboxEventUpdateaddedMemberIdsInput | string[]
+  removedMemberIds?: Prisma.OutboxEventUpdateremovedMemberIdsInput | string[]
+  notifyChanged?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  batchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type OutboxEventUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  reservationId?: Prisma.StringFieldUpdateOperationsInput | string
+  reservationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   kind?: Prisma.StringFieldUpdateOperationsInput | string
   state?: Prisma.StringFieldUpdateOperationsInput | string
+  addedMemberIds?: Prisma.OutboxEventUpdateaddedMemberIdsInput | string[]
+  removedMemberIds?: Prisma.OutboxEventUpdateremovedMemberIdsInput | string[]
+  notifyChanged?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  batchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -355,12 +452,23 @@ export type OutboxEventReservationIdVersionKindCompoundUniqueInput = {
   kind: string
 }
 
+export type OutboxEventReviewIdVersionKindCompoundUniqueInput = {
+  reviewId: string
+  version: number
+  kind: string
+}
+
 export type OutboxEventCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   reservationId?: Prisma.SortOrder
+  reviewId?: Prisma.SortOrder
   version?: Prisma.SortOrder
   kind?: Prisma.SortOrder
   state?: Prisma.SortOrder
+  addedMemberIds?: Prisma.SortOrder
+  removedMemberIds?: Prisma.SortOrder
+  notifyChanged?: Prisma.SortOrder
+  batchId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -371,23 +479,76 @@ export type OutboxEventAvgOrderByAggregateInput = {
 export type OutboxEventMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   reservationId?: Prisma.SortOrder
+  reviewId?: Prisma.SortOrder
   version?: Prisma.SortOrder
   kind?: Prisma.SortOrder
   state?: Prisma.SortOrder
+  notifyChanged?: Prisma.SortOrder
+  batchId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
 export type OutboxEventMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   reservationId?: Prisma.SortOrder
+  reviewId?: Prisma.SortOrder
   version?: Prisma.SortOrder
   kind?: Prisma.SortOrder
   state?: Prisma.SortOrder
+  notifyChanged?: Prisma.SortOrder
+  batchId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
 export type OutboxEventSumOrderByAggregateInput = {
   version?: Prisma.SortOrder
+}
+
+export type OutboxEventScalarRelationFilter = {
+  is?: Prisma.OutboxEventWhereInput
+  isNot?: Prisma.OutboxEventWhereInput
+}
+
+export type OutboxEventCreateNestedManyWithoutReviewInput = {
+  create?: Prisma.XOR<Prisma.OutboxEventCreateWithoutReviewInput, Prisma.OutboxEventUncheckedCreateWithoutReviewInput> | Prisma.OutboxEventCreateWithoutReviewInput[] | Prisma.OutboxEventUncheckedCreateWithoutReviewInput[]
+  connectOrCreate?: Prisma.OutboxEventCreateOrConnectWithoutReviewInput | Prisma.OutboxEventCreateOrConnectWithoutReviewInput[]
+  createMany?: Prisma.OutboxEventCreateManyReviewInputEnvelope
+  connect?: Prisma.OutboxEventWhereUniqueInput | Prisma.OutboxEventWhereUniqueInput[]
+}
+
+export type OutboxEventUncheckedCreateNestedManyWithoutReviewInput = {
+  create?: Prisma.XOR<Prisma.OutboxEventCreateWithoutReviewInput, Prisma.OutboxEventUncheckedCreateWithoutReviewInput> | Prisma.OutboxEventCreateWithoutReviewInput[] | Prisma.OutboxEventUncheckedCreateWithoutReviewInput[]
+  connectOrCreate?: Prisma.OutboxEventCreateOrConnectWithoutReviewInput | Prisma.OutboxEventCreateOrConnectWithoutReviewInput[]
+  createMany?: Prisma.OutboxEventCreateManyReviewInputEnvelope
+  connect?: Prisma.OutboxEventWhereUniqueInput | Prisma.OutboxEventWhereUniqueInput[]
+}
+
+export type OutboxEventUpdateManyWithoutReviewNestedInput = {
+  create?: Prisma.XOR<Prisma.OutboxEventCreateWithoutReviewInput, Prisma.OutboxEventUncheckedCreateWithoutReviewInput> | Prisma.OutboxEventCreateWithoutReviewInput[] | Prisma.OutboxEventUncheckedCreateWithoutReviewInput[]
+  connectOrCreate?: Prisma.OutboxEventCreateOrConnectWithoutReviewInput | Prisma.OutboxEventCreateOrConnectWithoutReviewInput[]
+  upsert?: Prisma.OutboxEventUpsertWithWhereUniqueWithoutReviewInput | Prisma.OutboxEventUpsertWithWhereUniqueWithoutReviewInput[]
+  createMany?: Prisma.OutboxEventCreateManyReviewInputEnvelope
+  set?: Prisma.OutboxEventWhereUniqueInput | Prisma.OutboxEventWhereUniqueInput[]
+  disconnect?: Prisma.OutboxEventWhereUniqueInput | Prisma.OutboxEventWhereUniqueInput[]
+  delete?: Prisma.OutboxEventWhereUniqueInput | Prisma.OutboxEventWhereUniqueInput[]
+  connect?: Prisma.OutboxEventWhereUniqueInput | Prisma.OutboxEventWhereUniqueInput[]
+  update?: Prisma.OutboxEventUpdateWithWhereUniqueWithoutReviewInput | Prisma.OutboxEventUpdateWithWhereUniqueWithoutReviewInput[]
+  updateMany?: Prisma.OutboxEventUpdateManyWithWhereWithoutReviewInput | Prisma.OutboxEventUpdateManyWithWhereWithoutReviewInput[]
+  deleteMany?: Prisma.OutboxEventScalarWhereInput | Prisma.OutboxEventScalarWhereInput[]
+}
+
+export type OutboxEventUncheckedUpdateManyWithoutReviewNestedInput = {
+  create?: Prisma.XOR<Prisma.OutboxEventCreateWithoutReviewInput, Prisma.OutboxEventUncheckedCreateWithoutReviewInput> | Prisma.OutboxEventCreateWithoutReviewInput[] | Prisma.OutboxEventUncheckedCreateWithoutReviewInput[]
+  connectOrCreate?: Prisma.OutboxEventCreateOrConnectWithoutReviewInput | Prisma.OutboxEventCreateOrConnectWithoutReviewInput[]
+  upsert?: Prisma.OutboxEventUpsertWithWhereUniqueWithoutReviewInput | Prisma.OutboxEventUpsertWithWhereUniqueWithoutReviewInput[]
+  createMany?: Prisma.OutboxEventCreateManyReviewInputEnvelope
+  set?: Prisma.OutboxEventWhereUniqueInput | Prisma.OutboxEventWhereUniqueInput[]
+  disconnect?: Prisma.OutboxEventWhereUniqueInput | Prisma.OutboxEventWhereUniqueInput[]
+  delete?: Prisma.OutboxEventWhereUniqueInput | Prisma.OutboxEventWhereUniqueInput[]
+  connect?: Prisma.OutboxEventWhereUniqueInput | Prisma.OutboxEventWhereUniqueInput[]
+  update?: Prisma.OutboxEventUpdateWithWhereUniqueWithoutReviewInput | Prisma.OutboxEventUpdateWithWhereUniqueWithoutReviewInput[]
+  updateMany?: Prisma.OutboxEventUpdateManyWithWhereWithoutReviewInput | Prisma.OutboxEventUpdateManyWithWhereWithoutReviewInput[]
+  deleteMany?: Prisma.OutboxEventScalarWhereInput | Prisma.OutboxEventScalarWhereInput[]
 }
 
 export type OutboxEventCreateNestedManyWithoutReservationInput = {
@@ -432,20 +593,135 @@ export type OutboxEventUncheckedUpdateManyWithoutReservationNestedInput = {
   deleteMany?: Prisma.OutboxEventScalarWhereInput | Prisma.OutboxEventScalarWhereInput[]
 }
 
+export type OutboxEventCreateaddedMemberIdsInput = {
+  set: string[]
+}
+
+export type OutboxEventCreateremovedMemberIdsInput = {
+  set: string[]
+}
+
+export type OutboxEventUpdateaddedMemberIdsInput = {
+  set?: string[]
+  push?: string | string[]
+}
+
+export type OutboxEventUpdateremovedMemberIdsInput = {
+  set?: string[]
+  push?: string | string[]
+}
+
+export type OutboxEventCreateNestedOneWithoutDeliveriesInput = {
+  create?: Prisma.XOR<Prisma.OutboxEventCreateWithoutDeliveriesInput, Prisma.OutboxEventUncheckedCreateWithoutDeliveriesInput>
+  connectOrCreate?: Prisma.OutboxEventCreateOrConnectWithoutDeliveriesInput
+  connect?: Prisma.OutboxEventWhereUniqueInput
+}
+
+export type OutboxEventUpdateOneRequiredWithoutDeliveriesNestedInput = {
+  create?: Prisma.XOR<Prisma.OutboxEventCreateWithoutDeliveriesInput, Prisma.OutboxEventUncheckedCreateWithoutDeliveriesInput>
+  connectOrCreate?: Prisma.OutboxEventCreateOrConnectWithoutDeliveriesInput
+  upsert?: Prisma.OutboxEventUpsertWithoutDeliveriesInput
+  connect?: Prisma.OutboxEventWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OutboxEventUpdateToOneWithWhereWithoutDeliveriesInput, Prisma.OutboxEventUpdateWithoutDeliveriesInput>, Prisma.OutboxEventUncheckedUpdateWithoutDeliveriesInput>
+}
+
+export type OutboxEventCreateWithoutReviewInput = {
+  id?: string
+  version?: number
+  kind?: string
+  state?: string
+  addedMemberIds?: Prisma.OutboxEventCreateaddedMemberIdsInput | string[]
+  removedMemberIds?: Prisma.OutboxEventCreateremovedMemberIdsInput | string[]
+  notifyChanged?: boolean
+  batchId?: string | null
+  createdAt?: Date | string
+  reservation?: Prisma.ReservationCreateNestedOneWithoutOutboxEventsInput
+  deliveries?: Prisma.NotificationDeliveryCreateNestedManyWithoutOutboxInput
+}
+
+export type OutboxEventUncheckedCreateWithoutReviewInput = {
+  id?: string
+  reservationId?: string | null
+  version?: number
+  kind?: string
+  state?: string
+  addedMemberIds?: Prisma.OutboxEventCreateaddedMemberIdsInput | string[]
+  removedMemberIds?: Prisma.OutboxEventCreateremovedMemberIdsInput | string[]
+  notifyChanged?: boolean
+  batchId?: string | null
+  createdAt?: Date | string
+  deliveries?: Prisma.NotificationDeliveryUncheckedCreateNestedManyWithoutOutboxInput
+}
+
+export type OutboxEventCreateOrConnectWithoutReviewInput = {
+  where: Prisma.OutboxEventWhereUniqueInput
+  create: Prisma.XOR<Prisma.OutboxEventCreateWithoutReviewInput, Prisma.OutboxEventUncheckedCreateWithoutReviewInput>
+}
+
+export type OutboxEventCreateManyReviewInputEnvelope = {
+  data: Prisma.OutboxEventCreateManyReviewInput | Prisma.OutboxEventCreateManyReviewInput[]
+  skipDuplicates?: boolean
+}
+
+export type OutboxEventUpsertWithWhereUniqueWithoutReviewInput = {
+  where: Prisma.OutboxEventWhereUniqueInput
+  update: Prisma.XOR<Prisma.OutboxEventUpdateWithoutReviewInput, Prisma.OutboxEventUncheckedUpdateWithoutReviewInput>
+  create: Prisma.XOR<Prisma.OutboxEventCreateWithoutReviewInput, Prisma.OutboxEventUncheckedCreateWithoutReviewInput>
+}
+
+export type OutboxEventUpdateWithWhereUniqueWithoutReviewInput = {
+  where: Prisma.OutboxEventWhereUniqueInput
+  data: Prisma.XOR<Prisma.OutboxEventUpdateWithoutReviewInput, Prisma.OutboxEventUncheckedUpdateWithoutReviewInput>
+}
+
+export type OutboxEventUpdateManyWithWhereWithoutReviewInput = {
+  where: Prisma.OutboxEventScalarWhereInput
+  data: Prisma.XOR<Prisma.OutboxEventUpdateManyMutationInput, Prisma.OutboxEventUncheckedUpdateManyWithoutReviewInput>
+}
+
+export type OutboxEventScalarWhereInput = {
+  AND?: Prisma.OutboxEventScalarWhereInput | Prisma.OutboxEventScalarWhereInput[]
+  OR?: Prisma.OutboxEventScalarWhereInput[]
+  NOT?: Prisma.OutboxEventScalarWhereInput | Prisma.OutboxEventScalarWhereInput[]
+  id?: Prisma.UuidFilter<"OutboxEvent"> | string
+  reservationId?: Prisma.UuidNullableFilter<"OutboxEvent"> | string | null
+  reviewId?: Prisma.UuidNullableFilter<"OutboxEvent"> | string | null
+  version?: Prisma.IntFilter<"OutboxEvent"> | number
+  kind?: Prisma.StringFilter<"OutboxEvent"> | string
+  state?: Prisma.StringFilter<"OutboxEvent"> | string
+  addedMemberIds?: Prisma.StringNullableListFilter<"OutboxEvent">
+  removedMemberIds?: Prisma.StringNullableListFilter<"OutboxEvent">
+  notifyChanged?: Prisma.BoolFilter<"OutboxEvent"> | boolean
+  batchId?: Prisma.UuidNullableFilter<"OutboxEvent"> | string | null
+  createdAt?: Prisma.DateTimeFilter<"OutboxEvent"> | Date | string
+}
+
 export type OutboxEventCreateWithoutReservationInput = {
   id?: string
   version?: number
   kind?: string
   state?: string
+  addedMemberIds?: Prisma.OutboxEventCreateaddedMemberIdsInput | string[]
+  removedMemberIds?: Prisma.OutboxEventCreateremovedMemberIdsInput | string[]
+  notifyChanged?: boolean
+  batchId?: string | null
   createdAt?: Date | string
+  review?: Prisma.MembershipReviewCreateNestedOneWithoutOutboxEventsInput
+  deliveries?: Prisma.NotificationDeliveryCreateNestedManyWithoutOutboxInput
 }
 
 export type OutboxEventUncheckedCreateWithoutReservationInput = {
   id?: string
+  reviewId?: string | null
   version?: number
   kind?: string
   state?: string
+  addedMemberIds?: Prisma.OutboxEventCreateaddedMemberIdsInput | string[]
+  removedMemberIds?: Prisma.OutboxEventCreateremovedMemberIdsInput | string[]
+  notifyChanged?: boolean
+  batchId?: string | null
   createdAt?: Date | string
+  deliveries?: Prisma.NotificationDeliveryUncheckedCreateNestedManyWithoutOutboxInput
 }
 
 export type OutboxEventCreateOrConnectWithoutReservationInput = {
@@ -474,23 +750,142 @@ export type OutboxEventUpdateManyWithWhereWithoutReservationInput = {
   data: Prisma.XOR<Prisma.OutboxEventUpdateManyMutationInput, Prisma.OutboxEventUncheckedUpdateManyWithoutReservationInput>
 }
 
-export type OutboxEventScalarWhereInput = {
-  AND?: Prisma.OutboxEventScalarWhereInput | Prisma.OutboxEventScalarWhereInput[]
-  OR?: Prisma.OutboxEventScalarWhereInput[]
-  NOT?: Prisma.OutboxEventScalarWhereInput | Prisma.OutboxEventScalarWhereInput[]
-  id?: Prisma.UuidFilter<"OutboxEvent"> | string
-  reservationId?: Prisma.UuidFilter<"OutboxEvent"> | string
-  version?: Prisma.IntFilter<"OutboxEvent"> | number
-  kind?: Prisma.StringFilter<"OutboxEvent"> | string
-  state?: Prisma.StringFilter<"OutboxEvent"> | string
-  createdAt?: Prisma.DateTimeFilter<"OutboxEvent"> | Date | string
-}
-
-export type OutboxEventCreateManyReservationInput = {
+export type OutboxEventCreateWithoutDeliveriesInput = {
   id?: string
   version?: number
   kind?: string
   state?: string
+  addedMemberIds?: Prisma.OutboxEventCreateaddedMemberIdsInput | string[]
+  removedMemberIds?: Prisma.OutboxEventCreateremovedMemberIdsInput | string[]
+  notifyChanged?: boolean
+  batchId?: string | null
+  createdAt?: Date | string
+  reservation?: Prisma.ReservationCreateNestedOneWithoutOutboxEventsInput
+  review?: Prisma.MembershipReviewCreateNestedOneWithoutOutboxEventsInput
+}
+
+export type OutboxEventUncheckedCreateWithoutDeliveriesInput = {
+  id?: string
+  reservationId?: string | null
+  reviewId?: string | null
+  version?: number
+  kind?: string
+  state?: string
+  addedMemberIds?: Prisma.OutboxEventCreateaddedMemberIdsInput | string[]
+  removedMemberIds?: Prisma.OutboxEventCreateremovedMemberIdsInput | string[]
+  notifyChanged?: boolean
+  batchId?: string | null
+  createdAt?: Date | string
+}
+
+export type OutboxEventCreateOrConnectWithoutDeliveriesInput = {
+  where: Prisma.OutboxEventWhereUniqueInput
+  create: Prisma.XOR<Prisma.OutboxEventCreateWithoutDeliveriesInput, Prisma.OutboxEventUncheckedCreateWithoutDeliveriesInput>
+}
+
+export type OutboxEventUpsertWithoutDeliveriesInput = {
+  update: Prisma.XOR<Prisma.OutboxEventUpdateWithoutDeliveriesInput, Prisma.OutboxEventUncheckedUpdateWithoutDeliveriesInput>
+  create: Prisma.XOR<Prisma.OutboxEventCreateWithoutDeliveriesInput, Prisma.OutboxEventUncheckedCreateWithoutDeliveriesInput>
+  where?: Prisma.OutboxEventWhereInput
+}
+
+export type OutboxEventUpdateToOneWithWhereWithoutDeliveriesInput = {
+  where?: Prisma.OutboxEventWhereInput
+  data: Prisma.XOR<Prisma.OutboxEventUpdateWithoutDeliveriesInput, Prisma.OutboxEventUncheckedUpdateWithoutDeliveriesInput>
+}
+
+export type OutboxEventUpdateWithoutDeliveriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  state?: Prisma.StringFieldUpdateOperationsInput | string
+  addedMemberIds?: Prisma.OutboxEventUpdateaddedMemberIdsInput | string[]
+  removedMemberIds?: Prisma.OutboxEventUpdateremovedMemberIdsInput | string[]
+  notifyChanged?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  batchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reservation?: Prisma.ReservationUpdateOneWithoutOutboxEventsNestedInput
+  review?: Prisma.MembershipReviewUpdateOneWithoutOutboxEventsNestedInput
+}
+
+export type OutboxEventUncheckedUpdateWithoutDeliveriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  reservationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  state?: Prisma.StringFieldUpdateOperationsInput | string
+  addedMemberIds?: Prisma.OutboxEventUpdateaddedMemberIdsInput | string[]
+  removedMemberIds?: Prisma.OutboxEventUpdateremovedMemberIdsInput | string[]
+  notifyChanged?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  batchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type OutboxEventCreateManyReviewInput = {
+  id?: string
+  reservationId?: string | null
+  version?: number
+  kind?: string
+  state?: string
+  addedMemberIds?: Prisma.OutboxEventCreateaddedMemberIdsInput | string[]
+  removedMemberIds?: Prisma.OutboxEventCreateremovedMemberIdsInput | string[]
+  notifyChanged?: boolean
+  batchId?: string | null
+  createdAt?: Date | string
+}
+
+export type OutboxEventUpdateWithoutReviewInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  state?: Prisma.StringFieldUpdateOperationsInput | string
+  addedMemberIds?: Prisma.OutboxEventUpdateaddedMemberIdsInput | string[]
+  removedMemberIds?: Prisma.OutboxEventUpdateremovedMemberIdsInput | string[]
+  notifyChanged?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  batchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reservation?: Prisma.ReservationUpdateOneWithoutOutboxEventsNestedInput
+  deliveries?: Prisma.NotificationDeliveryUpdateManyWithoutOutboxNestedInput
+}
+
+export type OutboxEventUncheckedUpdateWithoutReviewInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  reservationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  state?: Prisma.StringFieldUpdateOperationsInput | string
+  addedMemberIds?: Prisma.OutboxEventUpdateaddedMemberIdsInput | string[]
+  removedMemberIds?: Prisma.OutboxEventUpdateremovedMemberIdsInput | string[]
+  notifyChanged?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  batchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deliveries?: Prisma.NotificationDeliveryUncheckedUpdateManyWithoutOutboxNestedInput
+}
+
+export type OutboxEventUncheckedUpdateManyWithoutReviewInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  reservationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  state?: Prisma.StringFieldUpdateOperationsInput | string
+  addedMemberIds?: Prisma.OutboxEventUpdateaddedMemberIdsInput | string[]
+  removedMemberIds?: Prisma.OutboxEventUpdateremovedMemberIdsInput | string[]
+  notifyChanged?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  batchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type OutboxEventCreateManyReservationInput = {
+  id?: string
+  reviewId?: string | null
+  version?: number
+  kind?: string
+  state?: string
+  addedMemberIds?: Prisma.OutboxEventCreateaddedMemberIdsInput | string[]
+  removedMemberIds?: Prisma.OutboxEventCreateremovedMemberIdsInput | string[]
+  notifyChanged?: boolean
+  batchId?: string | null
   createdAt?: Date | string
 }
 
@@ -499,88 +894,171 @@ export type OutboxEventUpdateWithoutReservationInput = {
   version?: Prisma.IntFieldUpdateOperationsInput | number
   kind?: Prisma.StringFieldUpdateOperationsInput | string
   state?: Prisma.StringFieldUpdateOperationsInput | string
+  addedMemberIds?: Prisma.OutboxEventUpdateaddedMemberIdsInput | string[]
+  removedMemberIds?: Prisma.OutboxEventUpdateremovedMemberIdsInput | string[]
+  notifyChanged?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  batchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  review?: Prisma.MembershipReviewUpdateOneWithoutOutboxEventsNestedInput
+  deliveries?: Prisma.NotificationDeliveryUpdateManyWithoutOutboxNestedInput
 }
 
 export type OutboxEventUncheckedUpdateWithoutReservationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  reviewId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   kind?: Prisma.StringFieldUpdateOperationsInput | string
   state?: Prisma.StringFieldUpdateOperationsInput | string
+  addedMemberIds?: Prisma.OutboxEventUpdateaddedMemberIdsInput | string[]
+  removedMemberIds?: Prisma.OutboxEventUpdateremovedMemberIdsInput | string[]
+  notifyChanged?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  batchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deliveries?: Prisma.NotificationDeliveryUncheckedUpdateManyWithoutOutboxNestedInput
 }
 
 export type OutboxEventUncheckedUpdateManyWithoutReservationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  reviewId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   kind?: Prisma.StringFieldUpdateOperationsInput | string
   state?: Prisma.StringFieldUpdateOperationsInput | string
+  addedMemberIds?: Prisma.OutboxEventUpdateaddedMemberIdsInput | string[]
+  removedMemberIds?: Prisma.OutboxEventUpdateremovedMemberIdsInput | string[]
+  notifyChanged?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  batchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+
+/**
+ * Count Type OutboxEventCountOutputType
+ */
+
+export type OutboxEventCountOutputType = {
+  deliveries: number
+}
+
+export type OutboxEventCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  deliveries?: boolean | OutboxEventCountOutputTypeCountDeliveriesArgs
+}
+
+/**
+ * OutboxEventCountOutputType without action
+ */
+export type OutboxEventCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the OutboxEventCountOutputType
+   */
+  select?: Prisma.OutboxEventCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * OutboxEventCountOutputType without action
+ */
+export type OutboxEventCountOutputTypeCountDeliveriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.NotificationDeliveryWhereInput
+}
 
 
 export type OutboxEventSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   reservationId?: boolean
+  reviewId?: boolean
   version?: boolean
   kind?: boolean
   state?: boolean
+  addedMemberIds?: boolean
+  removedMemberIds?: boolean
+  notifyChanged?: boolean
+  batchId?: boolean
   createdAt?: boolean
-  reservation?: boolean | Prisma.ReservationDefaultArgs<ExtArgs>
+  reservation?: boolean | Prisma.OutboxEvent$reservationArgs<ExtArgs>
+  review?: boolean | Prisma.OutboxEvent$reviewArgs<ExtArgs>
+  deliveries?: boolean | Prisma.OutboxEvent$deliveriesArgs<ExtArgs>
+  _count?: boolean | Prisma.OutboxEventCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["outboxEvent"]>
 
 export type OutboxEventSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   reservationId?: boolean
+  reviewId?: boolean
   version?: boolean
   kind?: boolean
   state?: boolean
+  addedMemberIds?: boolean
+  removedMemberIds?: boolean
+  notifyChanged?: boolean
+  batchId?: boolean
   createdAt?: boolean
-  reservation?: boolean | Prisma.ReservationDefaultArgs<ExtArgs>
+  reservation?: boolean | Prisma.OutboxEvent$reservationArgs<ExtArgs>
+  review?: boolean | Prisma.OutboxEvent$reviewArgs<ExtArgs>
 }, ExtArgs["result"]["outboxEvent"]>
 
 export type OutboxEventSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   reservationId?: boolean
+  reviewId?: boolean
   version?: boolean
   kind?: boolean
   state?: boolean
+  addedMemberIds?: boolean
+  removedMemberIds?: boolean
+  notifyChanged?: boolean
+  batchId?: boolean
   createdAt?: boolean
-  reservation?: boolean | Prisma.ReservationDefaultArgs<ExtArgs>
+  reservation?: boolean | Prisma.OutboxEvent$reservationArgs<ExtArgs>
+  review?: boolean | Prisma.OutboxEvent$reviewArgs<ExtArgs>
 }, ExtArgs["result"]["outboxEvent"]>
 
 export type OutboxEventSelectScalar = {
   id?: boolean
   reservationId?: boolean
+  reviewId?: boolean
   version?: boolean
   kind?: boolean
   state?: boolean
+  addedMemberIds?: boolean
+  removedMemberIds?: boolean
+  notifyChanged?: boolean
+  batchId?: boolean
   createdAt?: boolean
 }
 
-export type OutboxEventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "reservationId" | "version" | "kind" | "state" | "createdAt", ExtArgs["result"]["outboxEvent"]>
+export type OutboxEventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "reservationId" | "reviewId" | "version" | "kind" | "state" | "addedMemberIds" | "removedMemberIds" | "notifyChanged" | "batchId" | "createdAt", ExtArgs["result"]["outboxEvent"]>
 export type OutboxEventInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  reservation?: boolean | Prisma.ReservationDefaultArgs<ExtArgs>
+  reservation?: boolean | Prisma.OutboxEvent$reservationArgs<ExtArgs>
+  review?: boolean | Prisma.OutboxEvent$reviewArgs<ExtArgs>
+  deliveries?: boolean | Prisma.OutboxEvent$deliveriesArgs<ExtArgs>
+  _count?: boolean | Prisma.OutboxEventCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type OutboxEventIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  reservation?: boolean | Prisma.ReservationDefaultArgs<ExtArgs>
+  reservation?: boolean | Prisma.OutboxEvent$reservationArgs<ExtArgs>
+  review?: boolean | Prisma.OutboxEvent$reviewArgs<ExtArgs>
 }
 export type OutboxEventIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  reservation?: boolean | Prisma.ReservationDefaultArgs<ExtArgs>
+  reservation?: boolean | Prisma.OutboxEvent$reservationArgs<ExtArgs>
+  review?: boolean | Prisma.OutboxEvent$reviewArgs<ExtArgs>
 }
 
 export type $OutboxEventPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "OutboxEvent"
   objects: {
-    reservation: Prisma.$ReservationPayload<ExtArgs>
+    reservation: Prisma.$ReservationPayload<ExtArgs> | null
+    review: Prisma.$MembershipReviewPayload<ExtArgs> | null
+    deliveries: Prisma.$NotificationDeliveryPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    reservationId: string
+    reservationId: string | null
+    reviewId: string | null
     version: number
     kind: string
     state: string
+    addedMemberIds: string[]
+    removedMemberIds: string[]
+    notifyChanged: boolean
+    batchId: string | null
     createdAt: Date
   }, ExtArgs["result"]["outboxEvent"]>
   composites: {}
@@ -976,7 +1454,9 @@ readonly fields: OutboxEventFieldRefs;
  */
 export interface Prisma__OutboxEventClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  reservation<T extends Prisma.ReservationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ReservationDefaultArgs<ExtArgs>>): Prisma.Prisma__ReservationClient<runtime.Types.Result.GetResult<Prisma.$ReservationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  reservation<T extends Prisma.OutboxEvent$reservationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OutboxEvent$reservationArgs<ExtArgs>>): Prisma.Prisma__ReservationClient<runtime.Types.Result.GetResult<Prisma.$ReservationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  review<T extends Prisma.OutboxEvent$reviewArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OutboxEvent$reviewArgs<ExtArgs>>): Prisma.Prisma__MembershipReviewClient<runtime.Types.Result.GetResult<Prisma.$MembershipReviewPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  deliveries<T extends Prisma.OutboxEvent$deliveriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OutboxEvent$deliveriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationDeliveryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1008,9 +1488,14 @@ export interface Prisma__OutboxEventClient<T, Null = never, ExtArgs extends runt
 export interface OutboxEventFieldRefs {
   readonly id: Prisma.FieldRef<"OutboxEvent", 'String'>
   readonly reservationId: Prisma.FieldRef<"OutboxEvent", 'String'>
+  readonly reviewId: Prisma.FieldRef<"OutboxEvent", 'String'>
   readonly version: Prisma.FieldRef<"OutboxEvent", 'Int'>
   readonly kind: Prisma.FieldRef<"OutboxEvent", 'String'>
   readonly state: Prisma.FieldRef<"OutboxEvent", 'String'>
+  readonly addedMemberIds: Prisma.FieldRef<"OutboxEvent", 'String[]'>
+  readonly removedMemberIds: Prisma.FieldRef<"OutboxEvent", 'String[]'>
+  readonly notifyChanged: Prisma.FieldRef<"OutboxEvent", 'Boolean'>
+  readonly batchId: Prisma.FieldRef<"OutboxEvent", 'String'>
   readonly createdAt: Prisma.FieldRef<"OutboxEvent", 'DateTime'>
 }
     
@@ -1235,7 +1720,7 @@ export type OutboxEventCreateArgs<ExtArgs extends runtime.Types.Extensions.Inter
   /**
    * The data needed to create a OutboxEvent.
    */
-  data: Prisma.XOR<Prisma.OutboxEventCreateInput, Prisma.OutboxEventUncheckedCreateInput>
+  data?: Prisma.XOR<Prisma.OutboxEventCreateInput, Prisma.OutboxEventUncheckedCreateInput>
 }
 
 /**
@@ -1410,6 +1895,68 @@ export type OutboxEventDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.I
    * Limit how many OutboxEvents to delete.
    */
   limit?: number
+}
+
+/**
+ * OutboxEvent.reservation
+ */
+export type OutboxEvent$reservationArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Reservation
+   */
+  select?: Prisma.ReservationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Reservation
+   */
+  omit?: Prisma.ReservationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReservationInclude<ExtArgs> | null
+  where?: Prisma.ReservationWhereInput
+}
+
+/**
+ * OutboxEvent.review
+ */
+export type OutboxEvent$reviewArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MembershipReview
+   */
+  select?: Prisma.MembershipReviewSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MembershipReview
+   */
+  omit?: Prisma.MembershipReviewOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MembershipReviewInclude<ExtArgs> | null
+  where?: Prisma.MembershipReviewWhereInput
+}
+
+/**
+ * OutboxEvent.deliveries
+ */
+export type OutboxEvent$deliveriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the NotificationDelivery
+   */
+  select?: Prisma.NotificationDeliverySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the NotificationDelivery
+   */
+  omit?: Prisma.NotificationDeliveryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.NotificationDeliveryInclude<ExtArgs> | null
+  where?: Prisma.NotificationDeliveryWhereInput
+  orderBy?: Prisma.NotificationDeliveryOrderByWithRelationInput | Prisma.NotificationDeliveryOrderByWithRelationInput[]
+  cursor?: Prisma.NotificationDeliveryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.NotificationDeliveryScalarFieldEnum | Prisma.NotificationDeliveryScalarFieldEnum[]
 }
 
 /**

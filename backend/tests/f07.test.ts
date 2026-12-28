@@ -119,7 +119,8 @@ test('F07 atomic creation returns only receipt, hashes exact original, rolls bac
             }
           },
           membershipReview: { create: async () => ({ id: 'review', round: 1, version: 1 }) },
-          membershipReviewEvent: { create: async () => ({ id: 'review-event' }) }
+          membershipReviewEvent: { create: async () => ({ id: 'review-event' }) },
+          outboxEvent: { create: async () => ({ id: 'outbox' }) }
         });
       } catch (error) {
         Object.assign(state, before);
@@ -238,7 +239,8 @@ test('F07 HTTP contract: 201 no cookie, fixed policy/notice/409/503, parser/no-s
       }
     },
     membershipReview: { create: async () => ({ id: 'review', round: 1, version: 1 }) },
-    membershipReviewEvent: { create: async () => ({ id: 'review-event' }) }
+    membershipReviewEvent: { create: async () => ({ id: 'review-event' }) },
+    outboxEvent: { create: async () => ({ id: 'outbox' }) }
   };
   const module = await Test.createTestingModule({ imports: [AppModule.register(syntheticConfig(), config, syntheticMfaConfig())] }).overrideProvider(PrismaService).useValue(withBrowserCleanup({ isReady: async () => true, $transaction: async (work: (tx: unknown) => unknown) => work(tx) })).compile();
   const app = module.createNestApplication<NestExpressApplication>({

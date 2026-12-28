@@ -8,6 +8,7 @@ import { AuthError } from '../auth/auth-security.js';
 import { reviewUuid } from '../membership-review/review-policy.js';
 import { BuildingService } from '../buildings/building.service.js';
 import { loadOperatingSnapshot } from '../buildings/operating.service.js';
+import { enqueueReservationEvent } from '../notifications/outbox-writer.js';
 import { reservationDates, reservationFingerprint, reservationInput, reservationKey, reservationVisibility, validateReservation } from './reservation-policy.js';
 
 type ResultRow = { id: string; spaceId: string; startAt: Date; endAt: Date; version: number };
@@ -96,7 +97,7 @@ export class ReservationService {
           })) });
         }
         await tx.reservationChange.create({ data: { id: randomUUID(), reservationId: row.id, actorId: initial.id } });
-        await tx.outboxEvent.create({ data: { id: randomUUID(), reservationId: row.id } });
+        await enqueueReservationEvent(tx, { reservationId: row.id, kind: 'RESERVATION_CREATED' });
         await tx.reservationRequest.create({ data: { id: randomUUID(), sessionId: session.id, key, fingerprint, reservationId: row.id, warnings } });
         // Exclusion/unique waits may cross authentication/time boundaries; rollback all writes if so.
         await this.gate.actor(tx, request, initial, false, false);
