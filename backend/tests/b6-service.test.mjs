@@ -2,10 +2,11 @@ import 'reflect-metadata';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { AuthError } from '../dist/src/modules/auth/auth-security.js';
-import { planDeliveries, retryOutcome, skipReason, workspaceGate, raisesFailureNotice, RETRY_DELAY_SECONDS } from '../dist/src/modules/notifications/notification-policy.js';
+import { rosterAtEvent, planDeliveries, retryOutcome, skipReason, workspaceGate, raisesFailureNotice, RETRY_DELAY_SECONDS } from '../dist/src/modules/notifications/notification-policy.js';
 import { buildMessage, escapeSlack, formatPeriod } from '../dist/src/modules/notifications/notification-message.js';
 import { changeSummary } from '../dist/src/modules/notifications/outbox-writer.js';
 import { NotificationDeliveryService, DEFAULT_NOTIFICATION_WORKER } from '../dist/src/modules/notifications/notification-delivery.service.js';
+import { SlackWorkspaceService } from '../dist/src/modules/slack/slack-workspace.service.js';
 import { DeliverySummaryService, failureList, summaryNoQuery } from '../dist/src/modules/notifications/delivery-summary.service.js';
 
 const U1 = '11111111-1111-4111-8111-111111111111', U2 = '22222222-2222-4222-8222-222222222222', U3 = '33333333-3333-4333-8333-333333333333';
@@ -275,4 +276,150 @@ test('B6 worker: deliveries are claimed one at a time', async () => {
   await worker(DEFAULT_NOTIFICATION_WORKER, queries).runOnce();
   const claim = queries.find(query => query.sql.includes('WITH due AS'));
   assert.ok(claim.values.includes(1));
+});
+
+test('B6 roster: plan uses the roster as of the event, undoing later adds and removes newest first', () => {
+  // v2 added U3, v3 removed U2, v4 added U2 back and removed U3; current roster is [U1, U2].
+  const later = [
+    { version: 3, addedMemberIds: [], removedMemberIds: [U2] },
+    { version: 4, addedMemberIds: [U2], removedMemberIds: [U3] },
+    { version: 2, addedMemberIds: [U3], removedMemberIds: [] }
+  ];
+  assert.deepEqual(rosterAtEvent([U1, U2], later).sort(), [U1, U2].sort());
+  assert.deepEqual(rosterAtEvent([U1, U2], later.filter(event => event.version >= 3)).sort(), [U1, U2, U3].sort());
+  assert.deepEqual(rosterAtEvent([U1, U2], later.filter(event => event.version === 4)).sort(), [U1, U3].sort());
+  assert.deepEqual(rosterAtEvent([U1], []), [U1]);
+});
+
+function dmHarness(onOpenDm) {
+  const posts = [];
+  const world = {
+    reservation: {
+      id: 'r1', status: 'CONFIRMED', title: '공개 회의', visibility: 'PUBLIC', startAt: new Date(Date.now() + 3600000), endAt: new Date(Date.now() + 7200000),
+      cancelReason: null, organizerId: U1,
+      space: { name: 'A', type: 'MEETING_ROOM', floor: { name: '3층', buildingId: 'b1', building: { name: '본관' } } },
+      participants: [{ memberId: U1 }, { memberId: U2 }]
+    },
+    user: { status: 'ACTIVE', slackLink: { slackUserId: 'U0AAAAAAA', slackTeamId: 'T1' }, notificationPref: { dmEnabled: true } }
+  };
+  const db = {
+    $queryRaw: async query => {
+      const sql = Array.isArray(query) ? query.join('') : query.sql;
+      if (sql.includes('clock_timestamp() AS now')) return [{ now: new Date() }];
+      if (sql.includes('RETURNING "leaseUntil"')) return [{ leaseUntil: new Date(Date.now() + 60000) }];
+      return [];
+    },
+    notificationEventRule: { findMany: async () => [{ event: 'RESERVATION_CREATED', dm: true, publicChannel: false, adminChannel: false }] },
+    notificationSettings: { findUnique: async () => ({ adminChannelId: null, defaultPublicChannelId: null }) },
+    reservation: { findUnique: async () => world.reservation },
+    buildingSlackChannel: { findUnique: async () => null },
+    user: { findUnique: async () => world.user },
+    outboxEvent: { count: async () => 0 }
+  };
+  const workspace = {
+    state: async () => ({ status: 'CONNECTED', disconnected: false, version: 1 }),
+    client: { openDm: async id => { onOpenDm(world, id); return 'D1'; }, postMessage: async (channel, text) => { posts.push(text); } }, noteTokenInvalid: async () => { }
+  };
+  const delivery = {
+    id: U1, event: 'RESERVATION_CREATED', route: 'DM', recipientUserId: U2, channelId: null, attempts: 1,
+    outbox: { reservationId: 'r1', version: 1, batchId: null, createdAt: new Date() }
+  };
+  const service = new NotificationDeliveryService(db, workspace, { enabled: true, teamId: 'T1', envLabel: null }, { origin: 'http://x' }, DEFAULT_NOTIFICATION_WORKER);
+  return { service, delivery, posts, run: () => service.decide(delivery, { id: U1, leaseUntil: new Date() }) };
+}
+test('B6 recheck: facts changed while opening the DM are applied to the message or stop the send', async () => {
+  const stable = dmHarness(() => { });
+  assert.deepEqual(await stable.run(), { state: 'SENT' });
+  assert.match(stable.posts[0], /제목: 공개 회의/);
+  // The reservation became private during openDm: the title is no longer sent.
+  const privateNow = dmHarness(world => { world.reservation.visibility = 'PRIVATE'; });
+  assert.deepEqual(await privateNow.run(), { state: 'SENT' });
+  assert.ok(!privateNow.posts[0].includes('제목'));
+  const removed = dmHarness(world => { world.reservation.participants = [{ memberId: U1 }]; });
+  assert.deepEqual(await removed.run(), { state: 'SKIPPED', reason: 'NOT_PARTICIPANT' });
+  const dmOff = dmHarness(world => { world.user.notificationPref = { dmEnabled: false }; });
+  assert.deepEqual(await dmOff.run(), { state: 'SKIPPED', reason: 'DM_OFF' });
+  const unlinked = dmHarness(world => { world.user.slackLink = null; });
+  assert.deepEqual(await unlinked.run(), { state: 'SKIPPED', reason: 'NOT_LINKED' });
+  const relinked = dmHarness(world => { world.user.slackLink = { slackUserId: 'U0BBBBBBB', slackTeamId: 'T1' }; });
+  assert.deepEqual(await relinked.run(), { state: 'SKIPPED', reason: 'NOT_LINKED' });
+  const cancelled = dmHarness(world => { world.reservation.status = 'CANCELLED'; });
+  assert.deepEqual(await cancelled.run(), { state: 'SKIPPED', reason: 'RESERVATION_CLOSED' });
+  for (const harness of [removed, dmOff, unlinked, relinked, cancelled]) assert.equal(harness.posts.length, 0);
+});
+test('B6 recheck: a workspace disconnect during openDm stops the post', async () => {
+  const run = dmHarness(() => { });
+  let reads = 0;
+  run.service.workspace.state = async () => ({ status: 'CONNECTED', disconnected: ++reads > 2, version: 1 });
+  assert.deepEqual(await run.run(), { state: 'SKIPPED', reason: 'SLACK_DISCONNECTED' });
+  assert.equal(run.posts.length, 0);
+});
+
+function workspaceWithQueries(scope) {
+  const sqls = [];
+  const state = { id: 1, status: 'CONNECTED', teamName: null, missingScopes: [], disconnected: false, checkedAt: null, version: 1 };
+  const db = {
+    slackWorkspaceState: { upsert: async ({ update }) => { Object.assign(state, update.disconnected === undefined ? {} : { disconnected: update.disconnected }); sqls.push('state:' + state.disconnected); return state; } },
+    $executeRaw: async query => { sqls.push(query.sql.replace(/\s+/g, ' ').trim()); return 0; },
+    $queryRaw: async () => { sqls.push('lock'); return [{ disconnected: state.disconnected }]; },
+    $transaction: async work => work(db)
+  };
+  const gate = { initial: async () => ({ id: U1 }), safe: work => work() };
+  const config = { target: 'dev', enabled: false, botToken: '', teamId: 'T1', envLabel: null, apiBase: 'x' };
+  return { service: new SlackWorkspaceService(db, gate, config, {}, scope), sqls, state };
+}
+test('B6 disconnect and reconnect clear queued notifications in the same transaction, scoped to QA ids', async () => {
+  const open = workspaceWithQueries(undefined);
+  await open.service.disconnect({ body: {} });
+  assert.match(open.sqls[0], /state:true/);
+  assert.ok(open.sqls[1].includes("UPDATE app.outbox_events SET state='SKIPPED' WHERE state='PENDING'") && !open.sqls[1].includes('ANY'));
+  assert.ok(open.sqls[2].includes("state IN ('PENDING','RETRY_WAIT','PROCESSING')") && open.sqls[2].includes('SLACK_DISCONNECTED'));
+  assert.ok(open.sqls[2].includes("'PROCESSING'"));
+  const reopen = workspaceWithQueries(undefined);
+  reopen.state.disconnected = true;
+  await reopen.service.reconnect({ body: {} });
+  // State row is locked first, queued rows are cleared (in-flight included), then the flag is released.
+  assert.deepEqual(reopen.sqls.slice(0, 2), ['state:true', 'lock']);
+  assert.ok(reopen.sqls[2].includes('app.outbox_events') && reopen.sqls[3].includes('app.notification_deliveries') && reopen.sqls[3].includes("'PROCESSING'"));
+  assert.equal(reopen.sqls[4], 'state:false');
+  // Reconnecting while already connected keeps queued notifications.
+  const connected = workspaceWithQueries(undefined);
+  await connected.service.reconnect({ body: {} });
+  assert.ok(!connected.sqls.some(sql => sql.includes('app.outbox_events') || sql.includes('app.notification_deliveries')));
+  const scoped = workspaceWithQueries({ eventIds: [EV], timer: false });
+  await scoped.service.disconnect({ body: {} });
+  assert.ok(scoped.sqls[1].includes('ANY') && scoped.sqls[2].includes('ANY'));
+});
+
+test('B6 settle: results need the claimed lease; a closed (disconnect-cleared) delivery is never rewritten to RETRY_WAIT', async () => {
+  const statements = [];
+  let cleared = false;
+  const db = {
+    $transaction: async work => work({
+      $queryRaw: async query => {
+        statements.push(query.sql);
+        // The lease-conditional UPDATE matches nothing once the row was cleared to SKIPPED.
+        return cleared ? [] : [{ id: U1, event: 'RESERVATION_CREATED' }];
+      },
+      $executeRaw: async () => 0
+    })
+  };
+  const service = new NotificationDeliveryService(db, { state: async () => ({}), client: {} }, { enabled: true, teamId: 'T1', envLabel: null }, { origin: 'http://x' }, DEFAULT_NOTIFICATION_WORKER);
+  await service.settle({ id: U1, leaseUntil: new Date() }, { state: 'RETRY_WAIT', reason: 'UNREACHABLE', delaySeconds: 30 });
+  assert.equal(statements.length, 1);
+  assert.match(statements[0], /state='PROCESSING' AND "leaseUntil"=/);
+  assert.ok(!statements[0].includes('slack_workspace_state'));
+  cleared = true;
+  await service.settle({ id: U1, leaseUntil: new Date() }, { state: 'RETRY_WAIT', reason: 'UNREACHABLE', delaySeconds: 30 });
+  assert.equal(statements.length, 2);
+});
+test('B6 renew: a delivery cleared to SKIPPED while processing cannot be posted', async () => {
+  const run = dmHarness(() => { });
+  run.service.db.$queryRaw = async query => {
+    const sql = Array.isArray(query) ? query.join('') : query.sql;
+    if (sql.includes('clock_timestamp() AS now')) return [{ now: new Date() }];
+    return [];
+  };
+  assert.deepEqual(await run.run(), { state: 'LOST' });
+  assert.equal(run.posts.length, 0);
 });

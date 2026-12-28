@@ -76,6 +76,9 @@ function memoryDb(initial = {}) {
   const links = new Map(), challenges = new Map(), prefs = new Map();
   const db = {
     state, links, challenges, prefs,
+    $transaction: async work => work(db),
+    $executeRaw: async () => 0,
+    $queryRaw: async () => [{ disconnected: state.disconnected }],
     slackWorkspaceState: {
       upsert: async ({ create, update }) => { Object.assign(state, update.version ? { ...update, version: state.version + 1 } : update); void create; return state; },
       updateMany: async ({ data }) => { Object.assign(state, { ...data, version: state.version + 1 }); return { count: 1 }; }

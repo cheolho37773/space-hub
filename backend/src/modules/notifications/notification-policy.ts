@@ -102,6 +102,16 @@ export function planDeliveries(input: PlanInput): PlannedDelivery[] {
   return out;
 }
 
+// Roster as of an event: undo the later events' additions and removals, newest first.
+export function rosterAtEvent(current: string[], later: { version: number; addedMemberIds: string[]; removedMemberIds: string[] }[]): string[] {
+  const roster = new Set(current.map(id => id.toLowerCase()));
+  for (const event of [...later].sort((a, b) => b.version - a.version)) {
+    for (const id of event.addedMemberIds) roster.delete(id.toLowerCase());
+    for (const id of event.removedMemberIds) roster.add(id.toLowerCase());
+  }
+  return [...roster];
+}
+
 export type WorkspaceGate = { action: 'SEND' } | { action: 'SKIP'; reason: string } | { action: 'FAIL'; reason: SlackFailure };
 export function workspaceGate(enabled: boolean, disconnected: boolean, status: string): WorkspaceGate {
   if (!enabled) return { action: 'SKIP', reason: 'SLACK_DISABLED' };

@@ -6,17 +6,15 @@ import { AUTH_CONFIG, type AuthConfig } from '../auth/auth-security.js';
 import { SlackApiError } from '../slack/slack-client.js';
 import { SLACK_CONFIG, type SlackConfig } from '../slack/slack-config.js';
 import { NOTIFICATION_EVENTS, type NotificationEvent } from '../slack/slack-policy.js';
+import { DEFAULT_NOTIFICATION_WORKER, NOTIFICATION_WORKER, type NotificationWorkerConfig } from './notification-config.js';
 import { SlackWorkspaceService } from '../slack/slack-workspace.service.js';
 import { buildMessage } from './notification-message.js';
 import {
-  LEASE_SECONDS, STALE_HOURS, planDeliveries, raisesFailureNotice, retryOutcome, skipReason, workspaceGate,
+  LEASE_SECONDS, STALE_HOURS, planDeliveries, raisesFailureNotice, retryOutcome, rosterAtEvent, skipReason, workspaceGate,
   type OutboxKind, type RuleSet
 } from './notification-policy.js';
 
-export const NOTIFICATION_WORKER = Symbol('NOTIFICATION_WORKER');
-// eventIds limits the worker to those outbox events (QA isolation on the shared database); null means every event.
-export type NotificationWorkerConfig = Readonly<{ eventIds: readonly string[] | null; timer: boolean }>;
-export const DEFAULT_NOTIFICATION_WORKER: NotificationWorkerConfig = Object.freeze({ eventIds: null, timer: true });
+export { DEFAULT_NOTIFICATION_WORKER, NOTIFICATION_WORKER, type NotificationWorkerConfig };
 
 const TICK_MS = 5000;
 const EXPAND_LIMIT = 50;
@@ -33,6 +31,7 @@ type Outcome =
   | { state: 'RETRY_WAIT'; reason: string; delaySeconds: number }
   | { state: 'FAILED'; reason: string };
 type DeliveryRow = Prisma.NotificationDeliveryGetPayload<{ include: { outbox: true } }>;
+type Prepared = { outcome: Outcome } | { text: string; channelId: string | null; slackUserId: string | null };
 type Claimed = { id: string; leaseUntil: Date };
 type Rules = Partial<Record<NotificationEvent, RuleSet>>;
 type EventRow = {
@@ -158,7 +157,12 @@ export class NotificationDeliveryService implements OnApplicationBootstrap, OnAp
       const building = await tx.buildingSlackChannel.findUnique({ where: { buildingId: reservation.space.floor.buildingId } });
       base.organizerId = reservation.organizerId;
       base.cancelSource = reservation.cancelSource;
-      base.memberIds = reservation.participants.map(item => item.memberId).filter((id): id is string => id !== null);
+      const current = reservation.participants.map(item => item.memberId).filter((id): id is string => id !== null);
+      const later = await tx.outboxEvent.findMany({
+        where: { reservationId: row.reservationId, kind: 'RESERVATION_UPDATED', version: { gt: row.version } },
+        select: { version: true, addedMemberIds: true, removedMemberIds: true }
+      });
+      base.memberIds = rosterAtEvent(current, later);
       base.publicChannelId = building?.channelId ?? base.publicChannelId;
     } else if (row.reviewId) {
       base.reviewUserId = (await tx.membershipReview.findUnique({ where: { id: row.reviewId }, select: { userId: true } }))?.userId ?? null;
@@ -216,9 +220,8 @@ export class NotificationDeliveryService implements OnApplicationBootstrap, OnAp
     await this.settle(item, outcome);
   }
 
-  private async decide(delivery: DeliveryRow, item: Claimed): Promise<Outcome> {
-    const early = await this.recheck();
-    if (early) return early;
+  // Reads every current fact and applies the skip rules; used again right before posting.
+  private async prepare(delivery: DeliveryRow): Promise<Prepared> {
     const event = delivery.event as NotificationEvent;
     const route = delivery.route as 'DM' | 'PUBLIC' | 'ADMIN';
     const [clock] = await this.db.$queryRaw<{ now: Date }[]>`SELECT clock_timestamp() AS now`;
@@ -232,7 +235,7 @@ export class NotificationDeliveryService implements OnApplicationBootstrap, OnAp
       space: { select: { name: true, type: true, floor: { select: { name: true, buildingId: true, building: { select: { name: true } } } } } },
       participants: { where: { kind: 'MEMBER' }, select: { memberId: true } }
     } }) : null;
-    if (outbox.reservationId && event !== 'DELIVERY_FAILED' && !reservation) return { state: 'SKIPPED', reason: 'RESERVATION_CLOSED' };
+    if (outbox.reservationId && event !== 'DELIVERY_FAILED' && !reservation) return { outcome: { state: 'SKIPPED', reason: 'RESERVATION_CLOSED' } };
 
     let currentChannelId: string | null = null;
     if (route === 'ADMIN') currentChannelId = settings?.adminChannelId ?? null;
@@ -265,7 +268,7 @@ export class NotificationDeliveryService implements OnApplicationBootstrap, OnAp
       reservation: reservation ? { status: reservation.status, endsAtMs: reservation.endAt.getTime() } : null,
       nowMs, recipientIsParticipant: isParticipant, superseded
     });
-    if (reason) return { state: 'SKIPPED', reason };
+    if (reason) return { outcome: { state: 'SKIPPED', reason } };
 
     const summary = event === 'BLOCK_IMPACT' && route !== 'DM' && outbox.batchId && reservation
       ? { count: await this.db.outboxEvent.count({ where: { batchId: outbox.batchId, kind: 'RESERVATION_CANCELLED' } }), building: reservation.space.floor.building.name }
@@ -280,21 +283,36 @@ export class NotificationDeliveryService implements OnApplicationBootstrap, OnAp
       blockSummary: summary
     });
 
+    return { text, channelId: currentChannelId, slackUserId: recipient?.slackUserId ?? null };
+  }
+
+  private async decide(delivery: DeliveryRow, item: Claimed): Promise<Outcome> {
+    const route = delivery.route as 'DM' | 'PUBLIC' | 'ADMIN';
+    const early = await this.recheck();
+    if (early) return early;
+    const first = await this.prepare(delivery);
+    if ('outcome' in first) return first.outcome;
+
     // The Slack calls are made outside any database transaction.
-    let target = currentChannelId;
+    let target = first.channelId;
     if (route === 'DM') {
-      if (!recipient?.slackUserId) return { state: 'SKIPPED', reason: 'NOT_LINKED' };
+      if (!first.slackUserId) return { state: 'SKIPPED', reason: 'NOT_LINKED' };
       const stop = await this.recheck();
       if (stop) return stop;
-      target = await this.workspace.client.openDm(recipient.slackUserId);
+      target = await this.workspace.client.openDm(first.slackUserId);
     }
     if (!target) return { state: 'SKIPPED', reason: 'CHANNEL_CHANGED' };
     await this.pace(target);
-    // Latest workspace state and our own lease are confirmed immediately before posting.
+    // Slack calls and the pacing wait take time: reservation, member, link, settings and rules are read again.
+    const last = await this.prepare(delivery);
+    if ('outcome' in last) return last.outcome;
+    if (route === 'DM' ? last.slackUserId !== first.slackUserId : last.channelId !== first.channelId) {
+      return { state: 'SKIPPED', reason: route === 'DM' ? 'NOT_LINKED' : 'CHANNEL_CHANGED' };
+    }
     const stop = await this.recheck();
     if (stop) return stop;
     if (!await this.renew(item)) return { state: 'LOST' };
-    await this.workspace.client.postMessage(target, text);
+    await this.workspace.client.postMessage(target, last.text);
     return { state: 'SENT' };
   }
 
@@ -330,8 +348,9 @@ export class NotificationDeliveryService implements OnApplicationBootstrap, OnAp
   // ---- recording -------------------------------------------------------------------------------------------------
 
   // The result is written only while this worker still holds the lease it claimed.
-  private async settle(item: Claimed, outcome: Exclude<Outcome, { state: 'LOST' }>): Promise<void> {
+  private async settle(item: Claimed, planned: Exclude<Outcome, { state: 'LOST' }>): Promise<void> {
     await this.db.$transaction(async tx => {
+      const outcome = planned;
       const delay = outcome.state === 'RETRY_WAIT' ? outcome.delaySeconds : 0;
       const rows = await tx.$queryRaw<{ id: string; event: string }[]>(Prisma.sql`
         UPDATE app.notification_deliveries SET state=${outcome.state},"leaseUntil"=NULL,
