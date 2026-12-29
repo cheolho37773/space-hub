@@ -1,0 +1,40 @@
+{
+  "feature": "B8",
+  "limit": 3,
+  "problems": [
+    {
+      "id": "S2-01/S2-02",
+      "title": "띄어쓰기 없는 90자 이상 이름이 화면을 가로로 넘침(/admin/slack, /spaces)",
+      "attempts": [
+        {
+          "n": 1,
+          "date": "2026-12-29",
+          "result": "발견(화면 점검)"
+        },
+        {
+          "n": 2,
+          "date": "2026-12-29",
+          "result": "줄바꿈 CSS 수정 f45ccbe, 1440·390·라이트·다크 재확인 통과"
+        }
+      ],
+      "status": "해결"
+    },
+    {
+      "id": "S2-06/S2-07",
+      "title": "같은 유형이 추가 점검 화면에서 발견(/admin/members 확정 문구, /admin/space-blocks 공간 선택)",
+      "attempts": [
+        {
+          "n": 1,
+          "date": "2026-12-29",
+          "result": "발견(추가 점검)"
+        },
+        {
+          "n": 2,
+          "date": "2026-12-29",
+          "result": "줄바꿈 CSS 수정 d0d07e1, 1440·390·라이트·다크 재확인 통과"
+        }
+      ],
+      "status": "해결"
+    }
+  ]
+}
