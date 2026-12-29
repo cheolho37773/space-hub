@@ -1,0 +1,16 @@
+{
+  "attempt": 1,
+  "stage": "auth-change-clears-modal",
+  "status": "PASS",
+  "observations": [
+    "native modal, complete readonly detail, internal click retained",
+    "Tab/Shift+Tab contained, internal scroll, header visible, focus/filters/results restored",
+    "Escape and actual backdrop close, reopen, search not repeated",
+    "actual theme button + root background, 390px modal bounds/no overflow",
+    "real session rejection unmounts modal and restores body"
+  ],
+  "errors": [],
+  "apiForwarded": 0,
+  "databaseWrites": 0,
+  "date": "2026-12-03T12:27:08.856Z"
+}

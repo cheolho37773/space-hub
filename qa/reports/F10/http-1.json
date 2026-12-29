@@ -1,0 +1,28 @@
+{
+  "scope": "independent-http",
+  "attempt": 1,
+  "timestamp": "2026-11-19T08:58:00.150Z",
+  "retry": 0,
+  "results": [
+    {
+      "name": "actual-role-input-privacy-unsupported-flags-and-access",
+      "result": "PASS"
+    },
+    {
+      "name": "role-history-is-readonly-and-only-its-audit-payload",
+      "result": "PASS"
+    },
+    {
+      "name": "real-user-lock-wait-role-change-rechecks-freshness-and-actor",
+      "result": "PASS"
+    },
+    {
+      "name": "role-quota-concurrent-100-boundary-isolated-from-status-search-login",
+      "result": "PASS"
+    },
+    {
+      "name": "own-fixtures-cleaned-baselines-preserved",
+      "result": "PASS"
+    }
+  ]
+}

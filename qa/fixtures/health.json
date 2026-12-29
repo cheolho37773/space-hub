@@ -1,0 +1,5 @@
+{
+  "live": { "path": "/api/health/live", "status": 200, "body": { "status": "ok" } },
+  "ready": { "path": "/api/health/ready", "status": 200, "body": { "status": "ready" } },
+  "unknown": { "path": "/api/qa-f04-unregistered-sentinel", "status": 404, "code": "NOT_FOUND" }
+}

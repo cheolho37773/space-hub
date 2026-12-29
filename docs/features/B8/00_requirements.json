@@ -1,0 +1,80 @@
+{
+  "feature": "B8",
+  "scope": "출시 전 통합 검증, 결함 수정, 운영자 안내서",
+  "out_of_scope": [
+    "배포·태그·main 병합",
+    "새 기능",
+    "실제 Google·Slack 연결",
+    "개인정보 정책 확정",
+    "백업 복원(플랫폼)"
+  ],
+  "team": {
+    "size": "M",
+    "reason": "구현 없이 검증과 결함 수정",
+    "roles": [
+      "test-suite"
+    ]
+  },
+  "open_questions": [],
+  "items": [
+    {
+      "id": "B8-01",
+      "category": "qa",
+      "description": "핵심 흐름을 실제 화면으로 끝까지 수행한다",
+      "test_steps": [
+        "운영자 생성부터 예약·취소·알림까지 1회 수행",
+        "DB 결과 대조"
+      ],
+      "passes": true
+    },
+    {
+      "id": "B8-02",
+      "category": "qa",
+      "description": "권한·비공개 정보·세션·위조 요청·비밀값 노출을 서버에 직접 요청해 확인한다",
+      "test_steps": [
+        "AC-S01~S10, S13 항목별 요청",
+        "로그·번들·응답 검색",
+        "동시 예약 요청"
+      ],
+      "passes": true
+    },
+    {
+      "id": "B8-03",
+      "category": "qa",
+      "description": "전체 화면을 1440·390, 라이트·다크로 확인한다",
+      "test_steps": [
+        "화면별 4가지 캡처와 자동 검사",
+        "키보드 이동 확인"
+      ],
+      "passes": true
+    },
+    {
+      "id": "B8-04",
+      "category": "qa",
+      "description": "B1~B7의 미검증 항목을 닫는다",
+      "test_steps": [
+        "README 표의 항목별 확인"
+      ],
+      "passes": true
+    },
+    {
+      "id": "B8-05",
+      "category": "qa",
+      "description": "[제외: 2026-12-29 사용자 지시, 미실행] 예약 5만 건에서 주요 조회를 측정한다",
+      "test_steps": [
+        "응답 시간 측정",
+        "실행 계획 확인"
+      ],
+      "passes": false
+    },
+    {
+      "id": "B8-06",
+      "category": "qa",
+      "description": "README, 운영자 안내서, 출시 판정표를 작성한다",
+      "test_steps": [
+        "실제 화면·코드와 대조"
+      ],
+      "passes": true
+    }
+  ]
+}

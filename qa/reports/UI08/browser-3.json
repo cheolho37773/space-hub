@@ -1,0 +1,32 @@
+{
+  "feature": "UI08",
+  "attempt": 3,
+  "startedAt": "2026-12-02T12:28:49.860Z",
+  "finishedAt": "2026-12-02T12:28:50.938Z",
+  "result": "PASS",
+  "scope": "isolated-synthetic-api-browser",
+  "retries": 0,
+  "apiForwarded": 0,
+  "realApi": false,
+  "captures": [
+    {
+      "path": "qa/artifacts/UI08/member-floor-details.png"
+    }
+  ],
+  "observations": [
+    {
+      "pointerOpenCloseAndEnter": "REUSED browser-2.json",
+      "capture": "REUSED"
+    },
+    {
+      "pointerOpenClose": true,
+      "nativeEnterSpace": true,
+      "publicFieldsOnly": true,
+      "adminActions": 0,
+      "apiForwarded": 0,
+      "writes": 0
+    }
+  ],
+  "failures": [],
+  "cancelled": 0
+}

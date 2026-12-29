@@ -1,0 +1,355 @@
+{
+  "feature": "UI03",
+  "scope": "capture",
+  "attempt": 3,
+  "timestamp": "2026-11-26T08:06:48.357Z",
+  "result": "PASS",
+  "retry": 0,
+  "results": [
+    {
+      "scope": "capture",
+      "result": "PASS"
+    }
+  ],
+  "observations": [
+    {
+      "frameNavigation": {
+        "sameOrigin": true,
+        "adminRoute": true,
+        "loginRoute": false
+      }
+    },
+    {
+      "v13BasicGeometry": 1440,
+      "geometry": {
+        "width": 1440,
+        "height": 1100,
+        "scrollX": 0,
+        "scrollY": 220,
+        "card": {
+          "left": 744.1875,
+          "top": 318.3125,
+          "right": 1383,
+          "bottom": 781.6875,
+          "width": 638.8125,
+          "height": 463.375
+        },
+        "listCount": 1,
+        "labels": [
+          "건물명",
+          "주소",
+          "시간대",
+          "위치 안내",
+          "등록 시각",
+          "최근 수정"
+        ],
+        "directRows": true,
+        "valuesMatch": true,
+        "gaps": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "styles": [
+          {
+            "paddingTop": "12px",
+            "paddingBottom": "12px",
+            "borderBottomWidth": "1px",
+            "borderBottomStyle": "solid",
+            "gap": "12px"
+          },
+          {
+            "paddingTop": "12px",
+            "paddingBottom": "12px",
+            "borderBottomWidth": "1px",
+            "borderBottomStyle": "solid",
+            "gap": "12px"
+          },
+          {
+            "paddingTop": "12px",
+            "paddingBottom": "12px",
+            "borderBottomWidth": "1px",
+            "borderBottomStyle": "solid",
+            "gap": "12px"
+          },
+          {
+            "paddingTop": "12px",
+            "paddingBottom": "12px",
+            "borderBottomWidth": "1px",
+            "borderBottomStyle": "solid",
+            "gap": "12px"
+          },
+          {
+            "paddingTop": "12px",
+            "paddingBottom": "12px",
+            "borderBottomWidth": "1px",
+            "borderBottomStyle": "solid",
+            "gap": "12px"
+          },
+          {
+            "paddingTop": "12px",
+            "paddingBottom": "12px",
+            "borderBottomWidth": "1px",
+            "borderBottomStyle": "solid",
+            "gap": "12px"
+          }
+        ],
+        "rowRects": [
+          {
+            "left": 763.1875,
+            "top": 377.3125,
+            "right": 1364,
+            "bottom": 423.3125,
+            "width": 600.8125,
+            "height": 46
+          },
+          {
+            "left": 763.1875,
+            "top": 423.3125,
+            "right": 1364,
+            "bottom": 469.3125,
+            "width": 600.8125,
+            "height": 46
+          },
+          {
+            "left": 763.1875,
+            "top": 469.3125,
+            "right": 1364,
+            "bottom": 515.3125,
+            "width": 600.8125,
+            "height": 46
+          },
+          {
+            "left": 763.1875,
+            "top": 515.3125,
+            "right": 1364,
+            "bottom": 590.6875,
+            "width": 600.8125,
+            "height": 75.375
+          },
+          {
+            "left": 763.1875,
+            "top": 590.6875,
+            "right": 1364,
+            "bottom": 636.6875,
+            "width": 600.8125,
+            "height": 46
+          },
+          {
+            "left": 763.1875,
+            "top": 636.6875,
+            "right": 1364,
+            "bottom": 682.6875,
+            "width": 600.8125,
+            "height": 46
+          }
+        ],
+        "guidePlain": true,
+        "guideWhiteSpace": "pre-wrap",
+        "lineBreakPreserved": true,
+        "emptyAddress": true,
+        "emptyGuide": true,
+        "editEnabled": true,
+        "editRect": {
+          "left": 763.1875,
+          "top": 718.6875,
+          "right": 871.3125,
+          "bottom": 762.6875,
+          "width": 108.125,
+          "height": 44
+        },
+        "theme": "light",
+        "noOverflow": true,
+        "cardInside": true,
+        "mobileStacked": true,
+        "skipLinkOverlapsCard": false
+      }
+    },
+    {
+      "frameNavigation": {
+        "sameOrigin": true,
+        "adminRoute": true,
+        "loginRoute": false
+      }
+    },
+    {
+      "v13BasicGeometry": 360,
+      "geometry": {
+        "width": 360,
+        "height": 1100,
+        "scrollX": 0,
+        "scrollY": 912,
+        "card": {
+          "left": 41,
+          "top": 258.359375,
+          "right": 319,
+          "bottom": 841.546875,
+          "width": 278,
+          "height": 583.1875
+        },
+        "listCount": 1,
+        "labels": [
+          "건물명",
+          "주소",
+          "시간대",
+          "위치 안내",
+          "등록 시각",
+          "최근 수정"
+        ],
+        "directRows": true,
+        "valuesMatch": true,
+        "gaps": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "styles": [
+          {
+            "paddingTop": "12px",
+            "paddingBottom": "12px",
+            "borderBottomWidth": "1px",
+            "borderBottomStyle": "solid",
+            "gap": "6px"
+          },
+          {
+            "paddingTop": "12px",
+            "paddingBottom": "12px",
+            "borderBottomWidth": "1px",
+            "borderBottomStyle": "solid",
+            "gap": "6px"
+          },
+          {
+            "paddingTop": "12px",
+            "paddingBottom": "12px",
+            "borderBottomWidth": "1px",
+            "borderBottomStyle": "solid",
+            "gap": "6px"
+          },
+          {
+            "paddingTop": "12px",
+            "paddingBottom": "12px",
+            "borderBottomWidth": "1px",
+            "borderBottomStyle": "solid",
+            "gap": "6px"
+          },
+          {
+            "paddingTop": "12px",
+            "paddingBottom": "12px",
+            "borderBottomWidth": "1px",
+            "borderBottomStyle": "solid",
+            "gap": "6px"
+          },
+          {
+            "paddingTop": "12px",
+            "paddingBottom": "12px",
+            "borderBottomWidth": "1px",
+            "borderBottomStyle": "solid",
+            "gap": "6px"
+          }
+        ],
+        "rowRects": [
+          {
+            "left": 56,
+            "top": 313.359375,
+            "right": 304,
+            "bottom": 384.859375,
+            "width": 248,
+            "height": 71.5
+          },
+          {
+            "left": 56,
+            "top": 384.859375,
+            "right": 304,
+            "bottom": 456.359375,
+            "width": 248,
+            "height": 71.5
+          },
+          {
+            "left": 56,
+            "top": 456.359375,
+            "right": 304,
+            "bottom": 527.859375,
+            "width": 248,
+            "height": 71.5
+          },
+          {
+            "left": 56,
+            "top": 527.859375,
+            "right": 304,
+            "bottom": 603.546875,
+            "width": 248,
+            "height": 75.6875
+          },
+          {
+            "left": 56,
+            "top": 603.546875,
+            "right": 304,
+            "bottom": 675.046875,
+            "width": 248,
+            "height": 71.5
+          },
+          {
+            "left": 56,
+            "top": 675.046875,
+            "right": 304,
+            "bottom": 746.546875,
+            "width": 248,
+            "height": 71.5
+          }
+        ],
+        "guidePlain": true,
+        "guideWhiteSpace": "pre-wrap",
+        "lineBreakPreserved": true,
+        "emptyAddress": true,
+        "emptyGuide": true,
+        "editEnabled": true,
+        "editRect": {
+          "left": 56,
+          "top": 782.546875,
+          "right": 164.125,
+          "bottom": 826.546875,
+          "width": 108.125,
+          "height": 44
+        },
+        "theme": "dark",
+        "noOverflow": true,
+        "cardInside": true,
+        "mobileStacked": true,
+        "skipLinkOverlapsCard": false
+      }
+    },
+    {
+      "v13VisualOnly": true,
+      "confirmationPosts": 0,
+      "previewPosts": 0,
+      "deletes": 0,
+      "originalFunctionalScopesReused": true,
+      "ownedOrigin5175": true
+    }
+  ],
+  "captures": [
+    {
+      "file": "v13-basic-3-1440-light.png",
+      "syntheticOnly": true,
+      "emailMasked": true,
+      "tokenAndSecretsAbsent": true,
+      "viewportOnly": true
+    },
+    {
+      "file": "v13-basic-3-360-dark.png",
+      "syntheticOnly": true,
+      "emailMasked": true,
+      "tokenAndSecretsAbsent": true,
+      "viewportOnly": true
+    }
+  ],
+  "blocked": 0,
+  "fixtureFault": false,
+  "realApiWrites": 0,
+  "realDatabase": false,
+  "remoteGoogle": false
+}

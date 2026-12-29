@@ -1,0 +1,165 @@
+{
+  "scope": "browser-real",
+  "attempt": 1,
+  "timestamp": "2026-11-19T07:15:58.804Z",
+  "retry": 0,
+  "screenshots": 0,
+  "har": 0,
+  "clipboardAccess": 0,
+  "observations": {
+    "cookieMetadataNamePathDomainAndCountCorrect": true
+  },
+  "results": [
+    {
+      "name": "actual-chrome-search-active-member-and-two-old-sessions",
+      "result": "PASS"
+    },
+    {
+      "name": "wait-suspend-committed-and-history-ready",
+      "phase": "suspend-member",
+      "result": "FAIL",
+      "reason": "Browser condition timed out",
+      "diagnostics": [
+        {
+          "route": "/admin/members",
+          "currentUser": true,
+          "authUncertain": false,
+          "fields": [
+            {
+              "name": "q",
+              "disabled": false
+            },
+            {
+              "name": "",
+              "disabled": false
+            },
+            {
+              "name": "",
+              "disabled": false
+            },
+            {
+              "name": "reason",
+              "disabled": false
+            }
+          ],
+          "listCount": 1,
+          "hasMemberDetail": true,
+          "responses": [
+            {
+              "kind": "auth",
+              "route": "auth-session",
+              "method": "GET",
+              "status": 200
+            },
+            {
+              "kind": "admin-review",
+              "route": "other",
+              "method": "POST",
+              "status": 200
+            },
+            {
+              "kind": "admin-review",
+              "route": "other",
+              "method": "POST",
+              "status": 200
+            },
+            {
+              "kind": "admin-review",
+              "route": "other",
+              "method": "GET",
+              "status": 200
+            },
+            {
+              "kind": "admin-review",
+              "route": "other",
+              "method": "GET",
+              "status": 200
+            },
+            {
+              "kind": "admin-review",
+              "route": "other",
+              "method": "POST",
+              "status": 200
+            },
+            {
+              "kind": "admin-review",
+              "route": "other",
+              "method": "GET",
+              "status": 200
+            },
+            {
+              "kind": "admin-review",
+              "route": "other",
+              "method": "GET",
+              "status": 200
+            }
+          ]
+        },
+        {
+          "route": "/login",
+          "currentUser": false,
+          "authUncertain": false,
+          "fields": [
+            {
+              "name": "email",
+              "disabled": false
+            },
+            {
+              "name": "password",
+              "disabled": false
+            }
+          ],
+          "listCount": 0,
+          "hasMemberDetail": false,
+          "responses": [
+            {
+              "kind": "auth",
+              "route": "auth-session",
+              "method": "GET",
+              "status": 200
+            },
+            {
+              "kind": "auth",
+              "route": "auth-login",
+              "method": "POST",
+              "status": 200
+            },
+            {
+              "kind": "auth",
+              "route": "auth-session",
+              "method": "GET",
+              "status": 200
+            }
+          ]
+        },
+        {
+          "route": "/",
+          "currentUser": true,
+          "authUncertain": false,
+          "fields": [],
+          "listCount": 0,
+          "hasMemberDetail": false,
+          "responses": [
+            {
+              "kind": "auth",
+              "route": "auth-session",
+              "method": "GET",
+              "status": 200
+            },
+            {
+              "kind": "auth",
+              "route": "auth-login",
+              "method": "POST",
+              "status": 200
+            }
+          ]
+        }
+      ],
+      "values": "hidden"
+    },
+    {
+      "name": "own-fixtures-cleaned-baselines-preserved-profiles-removed",
+      "result": "PASS"
+    }
+  ]
+}

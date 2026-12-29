@@ -1,0 +1,26 @@
+{
+  "attempt": 1,
+  "stage": "deletion-preview-stale-token-and-space-floor-building-cascade",
+  "observations": [
+    {
+      "name": "real-DB-status-clipping-free-time-and-private-projection",
+      "result": "PASS"
+    },
+    {
+      "name": "auth-active-parents-and-signed-space-pages",
+      "result": "PASS"
+    },
+    {
+      "name": "closure-retains-occupied-but-removes-free-and-cap-fails-closed",
+      "result": "PASS"
+    },
+    {
+      "name": "deletion-preview-stale-token-and-space-floor-building-cascade",
+      "result": "PASS"
+    }
+  ],
+  "passed": true,
+  "cleanup": true,
+  "status": "PASS",
+  "date": "2026-12-04T02:17:19.046Z"
+}

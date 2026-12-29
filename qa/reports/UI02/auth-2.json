@@ -1,0 +1,29 @@
+{
+  "feature": "UI02",
+  "scope": "auth",
+  "captureOnly": false,
+  "authTail": true,
+  "attempt": 2,
+  "timestamp": "2026-11-25T00:25:42.393Z",
+  "result": "PASS",
+  "retry": 0,
+  "observations": [
+    {
+      "authResponse": "logout",
+      "status": 401
+    },
+    {
+      "priorMatrixAnd204And503Reused": true,
+      "bootstrapAndLogoutBusyCheckedThisAttempt": false,
+      "logout401UncertainPrivateInfoHidden": true,
+      "differentAccountPopupReset": true,
+      "themePreserved": true
+    }
+  ],
+  "captures": [],
+  "blocked": 0,
+  "fixtureFault": false,
+  "realApiWrites": 0,
+  "remoteGoogle": false,
+  "realDatabase": false
+}

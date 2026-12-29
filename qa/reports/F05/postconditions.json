@@ -1,0 +1,1 @@
+{"event":"F05_QA_RESULT","command":"postconditions","target":"test","result":{"adminCorrect":true,"eventCorrect":true,"credentialCorrect":true,"repeatRejected":true,"changedAdminStillRejected":true,"statePreserved":true,"values":"hidden"}}

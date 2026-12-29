@@ -1,0 +1,169 @@
+{
+  "feature": "F11",
+  "scope": "native-browser-synthetic-api",
+  "attempt": 7,
+  "retry": 0,
+  "timestamp": "2026-11-23T03:08:42.533Z",
+  "lastCheckpointOnly": true,
+  "results": [
+    {
+      "name": "button-로그아웃",
+      "result": "FAIL",
+      "category": "BROWSER_OR_FIXTURE",
+      "values": "hidden"
+    }
+  ],
+  "observations": [
+    {
+      "name": "issued-detail-prerequisite-via-approval",
+      "approvalPostCount": 1,
+      "initialSecretNeverRevealed": true,
+      "initialSecretClosed": true,
+      "nativeFilterUsed": false
+    },
+    {
+      "name": "reissue-pointer-down",
+      "uniqueButton": true,
+      "enabled": true,
+      "selectedDetail": true,
+      "focused": true
+    },
+    {
+      "name": "reissue-pointer-result",
+      "trustedClick": true,
+      "singleClick": true,
+      "selectedDetail": true,
+      "reissueForm": true
+    },
+    {
+      "name": "safe-failure-classification",
+      "kind": "WAIT_TIMEOUT",
+      "method": null,
+      "functions": [
+        "wait",
+        "button",
+        "scenario"
+      ]
+    },
+    {
+      "name": "target-input-at-failure",
+      "field": "reason",
+      "exists": true,
+      "unique": true,
+      "visible": true,
+      "enabled": false,
+      "labelsOne": true,
+      "textarea": true,
+      "focused": false,
+      "decisionForm": true,
+      "approvalForm": false,
+      "reissueForm": true,
+      "formBusy": true
+    },
+    {
+      "name": "safe-ui-readiness-at-failure",
+      "filterIssued": false,
+      "filterEnabled": false,
+      "hasRequestRow": true,
+      "hasCurrentUser": true,
+      "hasLoginForm": false,
+      "selectedIndex": 0,
+      "filterFocused": false,
+      "changeCount": null,
+      "trustedChange": false,
+      "reissueTrustedClick": true,
+      "reissueSingleClick": true,
+      "selectedDetail": true,
+      "reissueForm": true
+    }
+  ],
+  "inputDiagnostics": [
+    {
+      "field": "reason",
+      "stage": "PRESENCE",
+      "passed": true
+    },
+    {
+      "field": "reason",
+      "stage": "VISIBLE_ENABLED",
+      "passed": true
+    },
+    {
+      "field": "reason",
+      "stage": "LABEL",
+      "passed": true,
+      "exists": true,
+      "unique": true,
+      "visible": true,
+      "enabled": true,
+      "labelsOne": true,
+      "textarea": true,
+      "focused": false,
+      "decisionForm": true,
+      "approvalForm": true,
+      "reissueForm": false,
+      "formBusy": false
+    },
+    {
+      "field": "reason",
+      "stage": "FOCUS_SELECT",
+      "passed": true,
+      "focused": true,
+      "selectionCoversValue": true
+    },
+    {
+      "field": "reason",
+      "stage": "CDP_INSERT",
+      "passed": true,
+      "valueMatches": true
+    },
+    {
+      "field": "reason",
+      "stage": "PRESENCE",
+      "passed": true
+    },
+    {
+      "field": "reason",
+      "stage": "VISIBLE_ENABLED",
+      "passed": true
+    },
+    {
+      "field": "reason",
+      "stage": "LABEL",
+      "passed": true,
+      "exists": true,
+      "unique": true,
+      "visible": true,
+      "enabled": true,
+      "labelsOne": true,
+      "textarea": true,
+      "focused": false,
+      "decisionForm": true,
+      "approvalForm": false,
+      "reissueForm": true,
+      "formBusy": false
+    },
+    {
+      "field": "reason",
+      "stage": "FOCUS_SELECT",
+      "passed": true,
+      "focused": true,
+      "selectionCoversValue": true
+    },
+    {
+      "field": "reason",
+      "stage": "CDP_INSERT",
+      "passed": true,
+      "valueMatches": true
+    }
+  ],
+  "realDatabase": false,
+  "realApiWrites": 0,
+  "rawSecretsInArtifacts": false,
+  "captures": [],
+  "searchStatuses": [
+    "PENDING"
+  ],
+  "blockedRequests": 0,
+  "interceptionFaults": []
+}

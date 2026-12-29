@@ -1,0 +1,188 @@
+{
+  "feature": "UI06",
+  "attempt": 1,
+  "startedAt": "2026-12-02T08:40:48.676Z",
+  "finishedAt": "2026-12-02T08:40:51.152Z",
+  "result": "FAIL",
+  "scope": "compact-operating-hours",
+  "retries": 0,
+  "apiForwarded": 0,
+  "realApi": false,
+  "captures": [
+    {
+      "path": "qa/artifacts/UI06/compact-building-light-1440.png",
+      "noOverflow": true,
+      "inputsLabeled": true
+    },
+    {
+      "path": "qa/artifacts/UI06/compact-space-dark-360.png",
+      "noOverflow": true,
+      "inputsLabeled": true
+    }
+  ],
+  "observations": [],
+  "failures": [
+    {
+      "stage": "policy-ready",
+      "flow": "prepare",
+      "diagnostics": {
+        "focused": true,
+        "editors": 0,
+        "events": [
+          {
+            "type": "focus",
+            "key": null,
+            "tag": null,
+            "button": null
+          },
+          {
+            "type": "focus",
+            "key": null,
+            "tag": null,
+            "button": null
+          },
+          {
+            "type": "focus",
+            "key": null,
+            "tag": "BUTTON",
+            "button": "합성 운영 시간 건물합성 주소 · 실제 장소 아님"
+          },
+          {
+            "type": "click",
+            "key": null,
+            "tag": "SPAN",
+            "button": null
+          },
+          {
+            "type": "blur",
+            "key": null,
+            "tag": "BUTTON",
+            "button": "합성 운영 시간 건물합성 주소 · 실제 장소 아님"
+          },
+          {
+            "type": "focus",
+            "key": null,
+            "tag": "BUTTON",
+            "button": "공간"
+          },
+          {
+            "type": "click",
+            "key": null,
+            "tag": "BUTTON",
+            "button": "공간"
+          },
+          {
+            "type": "blur",
+            "key": null,
+            "tag": "BUTTON",
+            "button": "공간"
+          },
+          {
+            "type": "focus",
+            "key": null,
+            "tag": "BUTTON",
+            "button": "합성 공간 1회의실 · 정원 1000명+"
+          },
+          {
+            "type": "click",
+            "key": null,
+            "tag": "SPAN",
+            "button": null
+          },
+          {
+            "type": "blur",
+            "key": null,
+            "tag": "BUTTON",
+            "button": "합성 공간 1회의실 · 정원 1000명+"
+          },
+          {
+            "type": "focus",
+            "key": null,
+            "tag": "SUMMARY",
+            "button": null
+          },
+          {
+            "type": "keydown",
+            "key": "Enter",
+            "tag": "SUMMARY",
+            "button": null
+          },
+          {
+            "type": "click",
+            "key": null,
+            "tag": "SUMMARY",
+            "button": null
+          },
+          {
+            "type": "keyup",
+            "key": "Enter",
+            "tag": "SUMMARY",
+            "button": null
+          },
+          {
+            "type": "blur",
+            "key": null,
+            "tag": "SUMMARY",
+            "button": null
+          },
+          {
+            "type": "focus",
+            "key": null,
+            "tag": "BUTTON",
+            "button": "다음"
+          },
+          {
+            "type": "click",
+            "key": null,
+            "tag": "BUTTON",
+            "button": "다음"
+          },
+          {
+            "type": "blur",
+            "key": null,
+            "tag": "BUTTON",
+            "button": "다음"
+          },
+          {
+            "type": "focus",
+            "key": null,
+            "tag": "BUTTON",
+            "button": "휴무 목록 다시 확인"
+          },
+          {
+            "type": "click",
+            "key": null,
+            "tag": "BUTTON",
+            "button": "휴무 목록 다시 확인"
+          },
+          {
+            "type": "blur",
+            "key": null,
+            "tag": "BUTTON",
+            "button": "휴무 목록 다시 확인"
+          }
+        ],
+        "buttons": [
+          {
+            "text": "조회",
+            "disabled": false,
+            "visible": true
+          },
+          {
+            "text": "이전",
+            "disabled": true,
+            "visible": true
+          },
+          {
+            "text": "다음",
+            "disabled": true,
+            "visible": true
+          }
+        ],
+        "alerts": []
+      },
+      "classification": "ASSERTION"
+    }
+  ],
+  "cancelled": 2
+}

@@ -1,0 +1,87 @@
+{
+  "scope": "F02-HTTP-blackbox",
+  "startedAt": "2026-11-17T01:58:39.267Z",
+  "finishedAt": "2026-11-17T01:58:39.361Z",
+  "baseURL": "http://127.0.0.1:3001",
+  "fixturesChecked": 2,
+  "passed": true,
+  "results": [
+    {
+      "name": "live-and-security-headers",
+      "result": "passed",
+      "status": 200,
+      "requestId": "27dc6312-de60-4d42-9482-402b90a83e71",
+      "elapsedMs": 22
+    },
+    {
+      "name": "ready-real-database",
+      "result": "passed",
+      "status": 200,
+      "requestId": "e81f80ea-cc8e-4339-a76b-4327223a32fb",
+      "elapsedMs": 57
+    },
+    {
+      "name": "unknown-route-safe-error",
+      "result": "passed",
+      "status": 404,
+      "requestId": "a18c9fe5-289a-4796-a400-5774c185d1a4",
+      "elapsedMs": 2
+    },
+    {
+      "name": "invalid-json-safe-error",
+      "result": "passed",
+      "status": 400,
+      "requestId": "a14bd7ad-6737-4e4f-aa0b-1f412ec94931",
+      "elapsedMs": 5
+    },
+    {
+      "name": "json-at-32KiB",
+      "result": "passed",
+      "status": 404,
+      "requestId": "728be460-9898-47af-9897-1058b2592b65",
+      "elapsedMs": 1
+    },
+    {
+      "name": "json-over-32KiB",
+      "result": "passed",
+      "status": 413,
+      "requestId": "d9de3a8b-d1f1-4198-a24c-b369b012e1e0",
+      "elapsedMs": 1
+    },
+    {
+      "name": "unapproved-origin-preflight",
+      "result": "passed",
+      "status": 404,
+      "requestId": "23c66607-8164-4fd0-9acd-4435c71cb4bc",
+      "elapsedMs": 1
+    },
+    {
+      "name": "test-fixture-absent-get",
+      "result": "passed",
+      "status": 404,
+      "requestId": "4541a1c6-75f9-46a6-8e8c-b6be34851d09",
+      "elapsedMs": 1
+    },
+    {
+      "name": "test-fixture-absent-post",
+      "result": "passed",
+      "status": 404,
+      "requestId": "fe1f6ab5-de3f-4bad-8968-8dc51692e6f5",
+      "elapsedMs": 1
+    },
+    {
+      "name": "test-fixture-absent-get",
+      "result": "passed",
+      "status": 404,
+      "requestId": "90d87730-18cb-42be-88a3-0cfa45c7b162",
+      "elapsedMs": 1
+    },
+    {
+      "name": "test-fixture-absent-post",
+      "result": "passed",
+      "status": 404,
+      "requestId": "ada8c2f3-8bb2-4b24-a286-0884569217de",
+      "elapsedMs": 1
+    }
+  ]
+}

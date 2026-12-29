@@ -1,0 +1,70 @@
+{
+  "scope": "F11-UI-FILTER",
+  "attempt": 1,
+  "retry": 0,
+  "timestamp": "2026-11-23T03:32:15.786Z",
+  "results": [
+    {
+      "name": "filter-style-alignment-mobile-and-refresh",
+      "result": "PASS"
+    }
+  ],
+  "measurements": [
+    {
+      "width": 1440,
+      "requestedWidth": 1440,
+      "overflow": false,
+      "selectHeight": 44,
+      "radius": "8px",
+      "borderWidth": "1px",
+      "borderStyle": "solid",
+      "borderColor": "rgb(138, 145, 162)",
+      "toolbarFlex": true,
+      "bottomsDifference": 0,
+      "horizontal": true,
+      "selectInBounds": true,
+      "buttonInBounds": true,
+      "selectLabelOne": true,
+      "filterPending": true,
+      "enabled": true
+    },
+    {
+      "width": 360,
+      "requestedWidth": 360,
+      "overflow": false,
+      "selectHeight": 44,
+      "radius": "8px",
+      "borderWidth": "1px",
+      "borderStyle": "solid",
+      "borderColor": "rgb(138, 145, 162)",
+      "toolbarFlex": true,
+      "bottomsDifference": 0,
+      "horizontal": true,
+      "selectInBounds": true,
+      "buttonInBounds": true,
+      "selectLabelOne": true,
+      "filterPending": true,
+      "enabled": true
+    }
+  ],
+  "captures": [
+    {
+      "file": "filter-1440.png",
+      "syntheticEmptyData": true,
+      "emailHidden": true,
+      "secretFieldsAbsent": true
+    },
+    {
+      "file": "filter-360.png",
+      "syntheticEmptyData": true,
+      "emailHidden": true,
+      "secretFieldsAbsent": true
+    }
+  ],
+  "syntheticSearchPosts": 2,
+  "realApiWrites": 0,
+  "realDatabase": false,
+  "nativeSelectKeyboardVerified": false,
+  "blockedRequests": 0,
+  "syntheticApiFault": false
+}

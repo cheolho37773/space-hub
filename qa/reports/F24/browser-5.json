@@ -1,0 +1,23 @@
+{
+  "attempt": 5,
+  "stage": "today-position",
+  "status": "PASS",
+  "observations": [
+    {
+      "target": 726,
+      "actual": 726
+    },
+    "same query remount preserves inner scroll position",
+    "explicit Today action returns to current time",
+    {
+      "reused": [
+        "browser-1.json calendar geometry",
+        "browser-2.json date/error/page/mobile/theme"
+      ]
+    }
+  ],
+  "errors": [],
+  "apiForwarded": 0,
+  "databaseWrites": 0,
+  "date": "2026-12-04T02:41:05.804Z"
+}

@@ -1,0 +1,88 @@
+{
+  "stage": "A-representative-only",
+  "attempt": 4,
+  "timestamp": "2026-11-20T05:10:58.046Z",
+  "retry": 0,
+  "syntheticApiFixture": true,
+  "databaseAccess": 0,
+  "backendFixtureImports": 0,
+  "realAuthIntegrationClaim": false,
+  "results": [
+    {
+      "name": "a4-role-history-auto-refresh",
+      "result": "PASS"
+    }
+  ],
+  "measurements": [],
+  "captures": [
+    {
+      "file": "a4-members-history-role-loaded-1440.png",
+      "syntheticApiFixture": true,
+      "signedInEmailSuppressed": true,
+      "detailRegionOnly": false,
+      "maxHeight": 2600
+    }
+  ],
+  "unexpectedApi": [],
+  "mutationAttempts": [],
+  "apiReads": [
+    {
+      "kind": "auth-session"
+    },
+    {
+      "kind": "detail"
+    },
+    {
+      "kind": "status-history"
+    },
+    {
+      "kind": "role-history"
+    },
+    {
+      "kind": "role-history"
+    },
+    {
+      "kind": "role-history"
+    }
+  ],
+  "roleChecks": [
+    {
+      "phase": "loading",
+      "request": 1,
+      "cached": false,
+      "duplicateRequests": 0
+    },
+    {
+      "phase": "synthetic-503",
+      "requests": 1,
+      "automaticRetry": 0,
+      "mistakenEmpty": false
+    },
+    {
+      "phase": "loading",
+      "request": 2,
+      "cached": false,
+      "duplicateRequests": 0
+    },
+    {
+      "phase": "manual-refresh-data",
+      "requests": 2,
+      "recordCount": 1,
+      "errorCleared": true,
+      "sameTabRequests": 0
+    },
+    {
+      "phase": "loading",
+      "request": 3,
+      "cached": true,
+      "duplicateRequests": 0
+    },
+    {
+      "phase": "reentry-latest-empty",
+      "requests": 3,
+      "retainedWhileLoading": true,
+      "recordCount": 0
+    }
+  ],
+  "externalRequests": false
+}

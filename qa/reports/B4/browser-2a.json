@@ -1,0 +1,128 @@
+{
+  "attempt": "2a",
+  "passed": true,
+  "viewport": "1440x900 light",
+  "observations": [
+    {
+      "step": "space choices",
+      "labels": [
+        "F22 room",
+        "F22 second room",
+        "Other floor room"
+      ]
+    },
+    {
+      "step": "closed-today space is in the choice list",
+      "space": "Other floor room",
+      "result": "PASS"
+    },
+    {
+      "step": "3-space group block created (DB: 3 ACTIVE, one groupId)",
+      "result": "PASS"
+    },
+    {
+      "step": "group release -> 3 RELEASED",
+      "summaryText": [
+        "건물 전체 해제",
+        "층 전체 해제",
+        "층 전체 해제",
+        "해제됨",
+        "해제 결과 · 성공 3건 · 실패 0건",
+        "해제"
+      ],
+      "result": "PASS"
+    },
+    {
+      "step": "reopen closure",
+      "status": 200
+    },
+    {
+      "step": "seeded; target on page 2",
+      "title": "B4R2-32",
+      "page1": 30,
+      "page2": 3
+    },
+    {
+      "step": "version conflict -> neutral message",
+      "alertText": "다른 곳에서 예약이 변경되었습니다. 새로 불러온 뒤 다시 확인해 주세요. 입력한 사유는 유지됩니다.",
+      "result": "PASS"
+    },
+    {
+      "step": "reopen same reservation -> reason restored",
+      "restored": "B4 사유 복원 확인 문구",
+      "result": "PASS"
+    }
+  ],
+  "proxied": [
+    {
+      "method": "GET",
+      "path": "/api/admin/space-blocks",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/space-blocks/preview",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/space-blocks",
+      "status": 201
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/space-blocks",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/space-blocks",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/space-blocks/:id/release",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/space-blocks/:id/release",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/space-blocks/:id/release",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/space-blocks",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/reservations",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/reservations",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/reservations/:id/cancel",
+      "status": 409
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/reservations",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/reservations",
+      "status": 200
+    }
+  ]
+}

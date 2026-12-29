@@ -1,0 +1,46 @@
+{
+  "feature": "F11",
+  "scope": "native-browser-synthetic-api",
+  "attempt": 5,
+  "retry": 0,
+  "timestamp": "2026-11-23T02:03:27.185Z",
+  "lastCheckpointOnly": true,
+  "results": [
+    {
+      "name": "input-reason",
+      "result": "FAIL",
+      "category": "BROWSER_OR_FIXTURE",
+      "values": "hidden"
+    }
+  ],
+  "observations": [
+    {
+      "name": "issued-detail-prerequisite-via-approval",
+      "approvalPostCount": 1,
+      "initialSecretNeverRevealed": true,
+      "initialSecretClosed": true,
+      "nativeFilterUsed": false
+    },
+    {
+      "name": "safe-ui-readiness-at-failure",
+      "filterIssued": false,
+      "filterEnabled": true,
+      "hasRequestRow": true,
+      "hasCurrentUser": true,
+      "hasLoginForm": false,
+      "selectedIndex": 0,
+      "filterFocused": false,
+      "changeCount": null,
+      "trustedChange": false
+    }
+  ],
+  "realDatabase": false,
+  "realApiWrites": 0,
+  "rawSecretsInArtifacts": false,
+  "captures": [],
+  "searchStatuses": [
+    "PENDING"
+  ],
+  "blockedRequests": 0,
+  "interceptionFaults": []
+}

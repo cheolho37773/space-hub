@@ -1,0 +1,28 @@
+{
+  "scope": "browser-edges",
+  "attempt": 3,
+  "timestamp": "2026-11-19T06:17:45.637Z",
+  "retry": 0,
+  "screenshots": 0,
+  "har": 0,
+  "clipboardAccess": 0,
+  "observations": {
+    "cookieMetadataNamePathDomainAndCountCorrect": true,
+    "actualNetworkCancellation": true,
+    "logout204AndAnonymousSessionReadyBeforeCookieCheck": true,
+    "cookieZeroAfterConfirmedLogout": true,
+    "cookieOneAndOwnRecordForNewAccount": true,
+    "lateResponseDisposition": "FULFILL_COMMAND_REJECTED_AFTER_OBSERVED_CANCELLATION",
+    "otherAccountOwnViewNoOldDetailOrPersistentStorage": true
+  },
+  "results": [
+    {
+      "name": "account-change-cancels-late-detail-and-clears-private-view",
+      "result": "PASS"
+    },
+    {
+      "name": "own-fixtures-cleaned-baseline-preserved-profiles-removed",
+      "result": "PASS"
+    }
+  ]
+}

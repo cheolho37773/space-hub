@@ -1,0 +1,86 @@
+{
+  "feature": "F16",
+  "scope": "all-ui",
+  "attempt": 1,
+  "timestamp": "2026-11-24T05:54:09.503Z",
+  "retry": 0,
+  "results": [
+    {
+      "name": "workflow",
+      "result": "PASS"
+    },
+    {
+      "name": "errors",
+      "result": "PASS"
+    },
+    {
+      "name": "late",
+      "result": "PASS"
+    }
+  ],
+  "observations": [
+    {
+      "layout": {
+        "width": 1440,
+        "overflow": false,
+        "topDifference": 0,
+        "stacked": false
+      }
+    },
+    {
+      "layout": {
+        "width": 360,
+        "overflow": false,
+        "topDifference": 431.1875,
+        "stacked": true
+      }
+    },
+    {
+      "keyboardEnterOpenedProfile": true,
+      "exactPatchReadonlySessionRefresh": true,
+      "deleteNoBody204": true,
+      "confirmationHeadingFocused": true,
+      "serverRevokedCountShown": true
+    },
+    {
+      "currentOutsidePageNotInvented": true,
+      "emptyAndReadFailureDistinct": true,
+      "conflictAndUncertainNoAutomaticRetry": true,
+      "staleAdminReadOnly": true,
+      "googleOnlyPasswordLinkAbsent": true,
+      "limitedAndRecoveryStaticPrivacyNoAccountApi": true
+    },
+    {
+      "actualCancel": true,
+      "lateDisposition": "REJECTED_AFTER_CANCEL"
+    },
+    {
+      "actualCancel": true,
+      "lateDisposition": "REJECTED_AFTER_CANCEL"
+    },
+    {
+      "logout204AndAnonymousReady": true,
+      "actualProfileAndSessionsCancel": true,
+      "newAccountOldNameAndEditorAbsent": true,
+      "storageEmpty": true
+    }
+  ],
+  "captures": [
+    {
+      "file": "account-1440.png",
+      "syntheticData": true,
+      "emailHidden": true,
+      "credentialFieldsAbsent": true
+    },
+    {
+      "file": "account-360.png",
+      "syntheticData": true,
+      "emailHidden": true,
+      "credentialFieldsAbsent": true
+    }
+  ],
+  "blocked": 0,
+  "fixtureFault": false,
+  "realApiWrites": 0,
+  "remoteGoogle": false
+}

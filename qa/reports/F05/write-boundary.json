@@ -1,0 +1,15 @@
+{
+  "event": "F05_QA_WRITE_BOUNDARY",
+  "files": 28,
+  "changedBackendFiles": [],
+  "qaSyntheticFixturesRemaining": 0,
+  "evidenceWrittenUtc": {
+    "snapshot.json": "2026-11-17T08:27:23.978647+00:00",
+    "members.json": "2026-11-17T08:27:43.603576+00:00",
+    "rollback.json": "2026-11-17T08:27:39.377581+00:00",
+    "postconditions.json": "2026-11-17T08:28:01.344172+00:00",
+    "backend-manifest-before.json": "2026-11-17T08:27:17.796272+00:00",
+    "race.json": "2026-11-17T08:27:58.242985+00:00",
+    "boundaries.tap": "2026-11-17T08:29:25.657131+00:00"
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "feature": "F15",
+  "scope": "actors",
+  "attempt": 1,
+  "timestamp": "2026-11-23T08:38:33.703Z",
+  "retry": 0,
+  "results": [
+    {
+      "group": "actors",
+      "result": "PASS"
+    },
+    {
+      "group": "actors",
+      "result": "CLEANUP_BASELINE_PASS"
+    }
+  ],
+  "observations": [
+    {
+      "group": "actors",
+      "stage": "legacy-budget-before",
+      "resetAt": "2026-11-23T08:45:00.000Z",
+      "start": {
+        "count": 0,
+        "remaining": 10,
+        "limit": 10
+      },
+      "callback": {
+        "count": 0,
+        "remaining": 30,
+        "limit": 30
+      },
+      "finish": {
+        "count": 0,
+        "remaining": 30,
+        "limit": 30
+      },
+      "bootstrap": {
+        "count": 0,
+        "remaining": 100,
+        "limit": 100
+      },
+      "signup": {
+        "count": 0,
+        "remaining": 10,
+        "limit": 10
+      },
+      "mfa": {
+        "count": 0,
+        "remaining": 100,
+        "limit": 100
+      },
+      "passwordLogin": {
+        "count": 0,
+        "remaining": 100,
+        "limit": 100
+      },
+      "f15BudgetNotIncluded": true
+    },
+    {
+      "group": "actors",
+      "kind": "STATUS",
+      "retainedPasswordAndGoogle": true,
+      "finalApplyDenied": true,
+      "exchangeEntryObserved": true,
+      "contextBlockerObserved": false
+    },
+    {
+      "group": "actors",
+      "kind": "ROLE",
+      "retainedPasswordAndGoogle": true,
+      "finalApplyDenied": true,
+      "exchangeEntryObserved": true,
+      "contextBlockerObserved": false
+    },
+    {
+      "group": "actors",
+      "kind": "F11",
+      "retainedPasswordAndGoogle": true,
+      "finalApplyDenied": true,
+      "exchangeEntryObserved": true,
+      "contextBlockerObserved": false
+    },
+    {
+      "group": "actors",
+      "kind": "REVOKED",
+      "retainedPasswordAndGoogle": true,
+      "finalApplyDenied": true,
+      "exchangeEntryObserved": false,
+      "contextBlockerObserved": true
+    },
+    {
+      "group": "actors",
+      "methodStartAndReauthRequests": 8,
+      "sharedIpLimit": 10,
+      "quotaExhaustion": false,
+      "logsFixedSchema": true,
+      "rawSecretsInLogs": false
+    }
+  ],
+  "remoteGoogle": false,
+  "signedOidc": true,
+  "realTestDatabase": true
+}

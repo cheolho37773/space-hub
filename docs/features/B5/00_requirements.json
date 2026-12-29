@@ -1,0 +1,169 @@
+{
+  "feature": "B5",
+  "scope": "F35 Slack 워크스페이스 연결·상태 확인, F36 회원 Slack 계정 검증 연결·해제, F37 이벤트별 수신 대상·채널 설정과 개인 DM 설정",
+  "out_of_scope": [
+    "실제 이벤트 알림 발송·재시도(B6 F38)",
+    "리마인더 설정·발송(F39 보류)",
+    "발송 이력 화면·수동 재시도(F40 보류)",
+    "여러 워크스페이스(D-93)",
+    "Slack 안의 버튼·명령어, Slack 로그인 방식(OAuth) 계정 연결"
+  ],
+  "team": {
+    "size": "L",
+    "reason": "새 테이블 8개·운영자 권한(MFA)·외부 API 연동. 기존 예약 스키마·동시성은 바꾸지 않아 D-91에 따라 PM 단일 설계 파일로 진행한다.",
+    "roles": [
+      "backend-impl",
+      "frontend-impl",
+      "boundary-verifier",
+      "test-suite"
+    ]
+  },
+  "open_questions": [
+    {
+      "id": "Q-06",
+      "question": "워크스페이스 수",
+      "answer": "단일 워크스페이스(D-93)",
+      "answered_at": "2026-12-28"
+    },
+    {
+      "id": "Q-07",
+      "question": "승인 대기 회원 연결 허용",
+      "answer": "승인 후에만(D-93)",
+      "answered_at": "2026-12-28"
+    },
+    {
+      "id": "Q-08",
+      "question": "필수 개인 알림 해제",
+      "answer": "강제 취소·점검 영향만 해제 불가(D-93)",
+      "answered_at": "2026-12-28"
+    }
+  ],
+  "items": [
+    {
+      "id": "B5-01",
+      "category": "backend",
+      "description": "Slack 설정을 backend 비추적 env에서 읽고, 운영자 연결 확인 시 auth.test로 워크스페이스 ID·필수 권한을 검증해 상태를 저장한다. 토큰은 응답·로그·DB에 남기지 않는다.",
+      "ac_refs": [
+        "F35",
+        "SEC-08"
+      ],
+      "test_steps": [
+        "가짜 Slack 응답으로 정상·토큰 무효·앱 제거·권한 부족·다른 워크스페이스 상태 전이 확인",
+        "응답·로그에 토큰 문자열이 없는지 확인",
+        "MFA 재인증·CSRF 없는 쓰기 거부"
+      ],
+      "passes": true,
+      "evidence": "qa/reports/B5/runs.md 회차 2"
+    },
+    {
+      "id": "B5-02",
+      "category": "backend",
+      "description": "운영자 연결 해제·재연결과 명시적 테스트 발송. 해제 상태에서는 어떤 발송·채널 확인도 하지 않는다.",
+      "ac_refs": [
+        "F35"
+      ],
+      "test_steps": [
+        "해제 후 테스트 발송 거부",
+        "테스트 발송은 지정 채널 1곳에 고정 문구만 보냄"
+      ],
+      "passes": true,
+      "evidence": "qa/reports/B5/runs.md 회차 2"
+    },
+    {
+      "id": "B5-03",
+      "category": "backend",
+      "description": "승인 회원만 본인 Slack 계정을 DM 확인 코드로 검증해 연결·해제한다. 이메일 일치만으로 자동 연결하지 않고, 한 Slack 계정은 한 회원에게만 연결되며 게스트·봇·비활성 계정은 거부한다.",
+      "ac_refs": [
+        "F36",
+        "ATT-07"
+      ],
+      "test_steps": [
+        "승인 대기·정지 회원 시작 거부",
+        "코드 불일치 5회 후 잠금, 10분 만료",
+        "다른 회원에 이미 연결된 Slack 계정 거부",
+        "이메일만 일치하고 코드 확인 전에는 연결되지 않음"
+      ],
+      "passes": true,
+      "evidence": "qa/reports/B5/runs.md 회차 2"
+    },
+    {
+      "id": "B5-04",
+      "category": "backend",
+      "description": "이벤트별 DM·공용·운영자 채널 사용 여부, 기본 공용·운영자 채널, 건물별 공용 채널을 버전과 변경 이력으로 저장한다. 가입 이벤트는 공용 채널 불가, 강제 취소·점검 영향 DM은 항상 켬. 채널은 ID로 저장하고 존재·보관 여부·앱 참여·외부 공유를 확인한다.",
+      "ac_refs": [
+        "F37",
+        "D-08",
+        "D-93"
+      ],
+      "test_steps": [
+        "금지 조합 저장 거부",
+        "버전 충돌 409",
+        "외부 공유 채널은 명시 확인 없이는 거부",
+        "변경 이력 행 생성"
+      ],
+      "passes": true,
+      "evidence": "qa/reports/B5/runs.md 회차 2"
+    },
+    {
+      "id": "B5-05",
+      "category": "backend",
+      "description": "회원 개인 DM 수신 설정. 필수 이벤트는 해제 대상이 아님을 응답에 표시한다.",
+      "ac_refs": [
+        "F37",
+        "D-93"
+      ],
+      "test_steps": [
+        "DM 끄기 저장·조회",
+        "필수 이벤트 목록 응답 확인"
+      ],
+      "passes": true,
+      "evidence": "qa/reports/B5/runs.md 회차 2"
+    },
+    {
+      "id": "B5-06",
+      "category": "frontend",
+      "description": "운영 메뉴 'Slack 알림 설정' 화면: 연결 상태·환경 표시·다시 확인·해제/재연결, 채널 지정, 이벤트 표, 테스트 발송.",
+      "ac_refs": [
+        "F35",
+        "F37"
+      ],
+      "test_steps": [
+        "모든 상태(미설정·정상·오류·해제) 표시",
+        "409 충돌 시 입력 유지",
+        "외부 공유 채널 경고·확인"
+      ],
+      "passes": true,
+      "evidence": "qa/reports/B5/runs.md 회차 2"
+    },
+    {
+      "id": "B5-07",
+      "category": "frontend",
+      "description": "내 계정 'Slack 알림' 영역: 연결 상태, 코드 확인 연결, 해제, 개인 DM 설정과 필수 알림 안내. 승인 대기 회원에게는 안내만 표시.",
+      "ac_refs": [
+        "F36",
+        "F37"
+      ],
+      "test_steps": [
+        "미연결·코드 입력·연결됨·실패 상태",
+        "Slack 미설정·해제 상태 안내"
+      ],
+      "passes": true,
+      "evidence": "qa/reports/B5/runs.md 회차 2"
+    },
+    {
+      "id": "B5-08",
+      "category": "qa",
+      "description": "실제 DB/API 통합 테스트(가짜 Slack 서버)와 브라우저 1회. 사용자 테스트 워크스페이스가 준비되면 실제 연결 확인 1회.",
+      "ac_refs": [
+        "F35"
+      ],
+      "test_steps": [
+        "통합 테스트 통과",
+        "1440 라이트 브라우저 확인",
+        "실제 테스트 워크스페이스 auth.test·테스트 발송 확인(사용자 토큰 준비 후)"
+      ],
+      "passes": false,
+      "evidence": "통합 234/234·브라우저 41/41 통과. 실제 테스트 워크스페이스 확인은 미검증(토큰 준비 전)"
+    }
+  ]
+}

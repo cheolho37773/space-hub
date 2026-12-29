@@ -1,0 +1,44 @@
+{
+  "feature": "F12",
+  "scope": "native-ui-synthetic-api",
+  "attempt": 2,
+  "retry": 0,
+  "remainingCheckpointsOnly": true,
+  "timestamp": "2026-11-23T06:09:53.825Z",
+  "results": [
+    {
+      "name": "readonly-cancel-expiry-and-errors",
+      "result": "PASS"
+    },
+    {
+      "name": "current-account-google-password-and-existing-priorities",
+      "result": "PASS"
+    },
+    {
+      "name": "pending-finish-cancel-and-signup-account-switch",
+      "result": "PASS"
+    }
+  ],
+  "observations": [
+    {
+      "name": "late-response-disposition",
+      "actualCancel": true,
+      "disposition": "REJECTED_AFTER_CANCEL"
+    },
+    {
+      "name": "late-response-disposition",
+      "actualCancel": true,
+      "disposition": "REJECTED_AFTER_CANCEL"
+    }
+  ],
+  "captures": [],
+  "remoteGoogle": false,
+  "realApiWrites": 0,
+  "externalGoogleIntercepts": 0,
+  "otherBlockedRequests": 0,
+  "fixtureFault": false,
+  "localBrandAssets": [
+    "/brand/google/g-logo.png",
+    "/brand/google/google-sans-medium.ttf"
+  ]
+}

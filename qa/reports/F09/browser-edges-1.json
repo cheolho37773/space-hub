@@ -1,0 +1,36 @@
+{
+  "scope": "browser-edges",
+  "attempt": 1,
+  "timestamp": "2026-11-19T07:22:16.748Z",
+  "retry": 0,
+  "screenshots": 0,
+  "har": 0,
+  "clipboardAccess": 0,
+  "observations": {
+    "cookieMetadataNamePathDomainAndCountCorrect": true,
+    "actualNetworkCancellationAndLogoutCompleted": true,
+    "lateDisposition": "FULFILL_REJECTED_AFTER_OBSERVED_CANCELLATION"
+  },
+  "results": [
+    {
+      "name": "cdp-search-loading-and-synthetic-empty-list",
+      "result": "PASS"
+    },
+    {
+      "name": "synthetic-503-does-not-succeed-or-retry-and-db-unchanged",
+      "result": "PASS"
+    },
+    {
+      "name": "actual-stale-409-after-separate-session-change-refreshes-latest",
+      "result": "PASS"
+    },
+    {
+      "name": "late-detail-account-switch-real-cancel-cookie-and-storage-boundaries",
+      "result": "PASS"
+    },
+    {
+      "name": "own-fixtures-cleaned-baselines-preserved-profiles-removed",
+      "result": "PASS"
+    }
+  ]
+}

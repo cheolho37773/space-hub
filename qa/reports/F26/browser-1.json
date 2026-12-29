@@ -1,0 +1,31 @@
+{
+  "attempt": 1,
+  "stage": "navigation:/timetable?buildingId=bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1&date=2026-12-07",
+  "passed": false,
+  "observations": [],
+  "errors": [],
+  "diagnostics": [
+    {
+      "kind": "stderr"
+    },
+    {
+      "kind": "stderr"
+    },
+    {
+      "kind": "stderr"
+    },
+    {
+      "kind": "stderr"
+    },
+    {
+      "kind": "stderr"
+    }
+  ],
+  "syntheticInterceptedApi": true,
+  "realAppArtifact": true,
+  "detailRequests": 0,
+  "sessionRequests": 1,
+  "cancelledRequests": 0,
+  "cleanup": "owned Chrome closed/profile removed",
+  "timestamp": "2026-12-06T00:28:12.984Z"
+}

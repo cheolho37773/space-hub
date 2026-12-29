@@ -1,0 +1,10 @@
+{
+  "at": "2026-11-18T08:42:47.401Z",
+  "scope": "F17-actual-mfa-request-log-schema",
+  "retry": 0,
+  "mfaRequests": 178,
+  "keysAllowed": true,
+  "rawSecretLabelsAbsent": true,
+  "rawCopied": false,
+  "passed": true
+}

@@ -1,0 +1,30 @@
+{
+  "feature": "F16",
+  "scope": "profile",
+  "attempt": 1,
+  "timestamp": "2026-11-24T05:49:24.029Z",
+  "result": "PASS",
+  "retry": 0,
+  "observations": [
+    {
+      "concurrentPatchRequests": 2,
+      "oneWinnerAndOne409": true,
+      "profileIncrementAndEventExactlyOne": true
+    },
+    {
+      "foreignCursorRejected": true,
+      "tamperedCursorRejected": true,
+      "cursorTtlNotInvented": true
+    },
+    {
+      "accountReadRequests": 5,
+      "accountWriteRequests": 2,
+      "sharedWriteIpLimit": 20,
+      "quotaExhaustion": false,
+      "logSchemaAndSecretGuard": true
+    }
+  ],
+  "ownedCleanupAndBaseline": true,
+  "realTestDatabase": true,
+  "remoteGoogle": false
+}

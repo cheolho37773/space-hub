@@ -1,0 +1,12 @@
+✔ F05 independent: malformed signup never reaches the persistence boundary (0.746333ms)
+✔ F05 independent: PHC padding aliases and multibyte resource overflow fail closed (0.194542ms)
+✔ F05 independent: private loader rejects weak permissions and symbolic links (0.582167ms)
+✔ F05 independent: CLI rejects unknown targets and extra paths without reflecting input (212.763292ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 318.69725

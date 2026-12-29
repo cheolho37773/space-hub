@@ -1,0 +1,324 @@
+{
+  "stage": "A-representative-only",
+  "attempt": 2,
+  "timestamp": "2026-11-20T03:30:41.694Z",
+  "retry": 0,
+  "syntheticApiFixture": true,
+  "databaseAccess": 0,
+  "backendFixtureImports": 0,
+  "realAuthIntegrationClaim": false,
+  "results": [
+    {
+      "name": "a2-member-detail-1440",
+      "result": "PASS"
+    },
+    {
+      "name": "a2-member-detail-768",
+      "result": "PASS"
+    },
+    {
+      "name": "a2-member-detail-360",
+      "result": "PASS"
+    }
+  ],
+  "measurements": [
+    {
+      "page": "a2-members-basic",
+      "width": 1440,
+      "detailHeight": 457.28125
+    },
+    {
+      "page": "a2-members-basic",
+      "width": 1440,
+      "viewport": 1440,
+      "pageWidth": 1440,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "a2-members-status",
+      "width": 1440,
+      "viewport": 1440,
+      "pageWidth": 1440,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "a2-members-status-work",
+      "width": 1440,
+      "viewport": 1440,
+      "pageWidth": 1440,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "a2-members-role",
+      "width": 1440,
+      "viewport": 1440,
+      "pageWidth": 1440,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "a2-members-history",
+      "width": 1440,
+      "viewport": 1440,
+      "pageWidth": 1440,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "a2-members-basic",
+      "width": 768,
+      "detailHeight": 486.265625
+    },
+    {
+      "page": "a2-members-basic",
+      "width": 768,
+      "viewport": 768,
+      "pageWidth": 768,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "a2-members-status",
+      "width": 768,
+      "viewport": 768,
+      "pageWidth": 768,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "a2-members-status-work",
+      "width": 768,
+      "viewport": 768,
+      "pageWidth": 768,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "a2-members-role",
+      "width": 768,
+      "viewport": 768,
+      "pageWidth": 768,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "a2-members-history",
+      "width": 768,
+      "viewport": 768,
+      "pageWidth": 768,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "a2-members-basic",
+      "width": 360,
+      "detailHeight": 505.453125
+    },
+    {
+      "page": "a2-members-basic",
+      "width": 360,
+      "viewport": 360,
+      "pageWidth": 360,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "a2-members-status",
+      "width": 360,
+      "viewport": 360,
+      "pageWidth": 360,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "a2-members-status-work",
+      "width": 360,
+      "viewport": 360,
+      "pageWidth": 360,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "a2-members-role",
+      "width": 360,
+      "viewport": 360,
+      "pageWidth": 360,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "a2-members-history",
+      "width": 360,
+      "viewport": 360,
+      "pageWidth": 360,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    }
+  ],
+  "captures": [
+    {
+      "file": "a2-members-basic-1440.png",
+      "syntheticApiFixture": true,
+      "signedInEmailSuppressed": true,
+      "detailRegionOnly": false,
+      "maxHeight": 2600
+    },
+    {
+      "file": "a2-members-status-1440.png",
+      "syntheticApiFixture": true,
+      "signedInEmailSuppressed": true,
+      "detailRegionOnly": false,
+      "maxHeight": 2600
+    },
+    {
+      "file": "a2-members-role-1440.png",
+      "syntheticApiFixture": true,
+      "signedInEmailSuppressed": true,
+      "detailRegionOnly": false,
+      "maxHeight": 2600
+    },
+    {
+      "file": "a2-members-history-1440.png",
+      "syntheticApiFixture": true,
+      "signedInEmailSuppressed": true,
+      "detailRegionOnly": false,
+      "maxHeight": 2600
+    },
+    {
+      "file": "a2-members-basic-360.png",
+      "syntheticApiFixture": true,
+      "signedInEmailSuppressed": true,
+      "detailRegionOnly": true,
+      "maxHeight": 2600
+    },
+    {
+      "file": "a2-members-status-work-360.png",
+      "syntheticApiFixture": true,
+      "signedInEmailSuppressed": true,
+      "detailRegionOnly": true,
+      "maxHeight": 2600
+    }
+  ],
+  "unexpectedApi": [],
+  "mutationAttempts": [],
+  "apiReads": [
+    {
+      "kind": "auth-session"
+    },
+    {
+      "kind": "detail"
+    },
+    {
+      "kind": "status-history"
+    },
+    {
+      "kind": "detail"
+    },
+    {
+      "kind": "status-history"
+    },
+    {
+      "kind": "detail"
+    },
+    {
+      "kind": "status-history"
+    },
+    {
+      "kind": "role-history"
+    },
+    {
+      "kind": "detail"
+    },
+    {
+      "kind": "status-history"
+    },
+    {
+      "kind": "auth-session"
+    },
+    {
+      "kind": "detail"
+    },
+    {
+      "kind": "status-history"
+    },
+    {
+      "kind": "auth-session"
+    },
+    {
+      "kind": "detail"
+    },
+    {
+      "kind": "status-history"
+    },
+    {
+      "kind": "detail"
+    },
+    {
+      "kind": "status-history"
+    },
+    {
+      "kind": "detail"
+    },
+    {
+      "kind": "status-history"
+    },
+    {
+      "kind": "role-history"
+    },
+    {
+      "kind": "detail"
+    },
+    {
+      "kind": "status-history"
+    },
+    {
+      "kind": "auth-session"
+    },
+    {
+      "kind": "detail"
+    },
+    {
+      "kind": "status-history"
+    },
+    {
+      "kind": "detail"
+    },
+    {
+      "kind": "status-history"
+    },
+    {
+      "kind": "detail"
+    },
+    {
+      "kind": "status-history"
+    },
+    {
+      "kind": "role-history"
+    },
+    {
+      "kind": "detail"
+    },
+    {
+      "kind": "status-history"
+    }
+  ],
+  "externalRequests": false
+}

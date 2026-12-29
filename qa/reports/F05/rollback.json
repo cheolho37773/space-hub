@@ -1,0 +1,1 @@
+{"event":"F05_QA_RESULT","command":"rollback","target":"test","result":{"rollbackAfterFullCreate":true,"rollbackAfterEventFailure":true,"existingMemberRejected":true,"clean":true,"state":{"users":0,"credentials":0,"events":0,"singleton":true,"initialized":false}}}

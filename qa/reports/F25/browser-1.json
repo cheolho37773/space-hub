@@ -1,0 +1,19 @@
+{
+  "attempt": 1,
+  "stage": "keyboard-entry-validation-focus-discard",
+  "status": "FAIL",
+  "observations": [
+    {
+      "stage": "keyboard-entry-validation-focus-discard",
+      "status": "FAIL",
+      "failure": "WAIT_TIMEOUT",
+      "protocolMessage": null
+    }
+  ],
+  "errors": [],
+  "apiForwarded": 0,
+  "databaseWrites": 0,
+  "postRequests": 0,
+  "automaticRetries": 0,
+  "date": "2026-12-04T05:55:44.858Z"
+}

@@ -1,0 +1,15 @@
+{
+  "scope": "late-response",
+  "at": "2026-11-18T02:27:00.991Z",
+  "retry": 0,
+  "results": [
+    {
+      "name": "late-login-response-cannot-restore-private-ui",
+      "result": "PASS"
+    },
+    {
+      "name": "cleanup-markers-and-no-secret-console",
+      "result": "PASS"
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "feature": "CSRF01",
+  "sharedAttempt": 3,
+  "timestamp": "2026-11-25T02:53:55.089Z",
+  "result": "PASS_WITH_UNRESOLVED_CONCURRENT_BOUNDARY",
+  "retry": 0,
+  "observations": [
+    {
+      "validCookieHttpOnlyApiPathLax": true,
+      "validRefreshNoSetCookie": true,
+      "originalBrowserExpiryUnchanged": true,
+      "actualBrowserAbortAfterHeaders": true,
+      "actualServerClosedBeforeBodyEnd": true,
+      "bodyNotReadMatchingPostAllowed": true
+    },
+    {
+      "securityCookieIssueThenLogout204": true,
+      "sessionCookieGone": true,
+      "bootstrapHeaderEqualsBrowserCookie": true,
+      "firstMatchingSecurityPost204": true,
+      "actualAuthServiceOrCredentialLoginNotRun": true
+    },
+    {
+      "realHttpMismatchedTokenAndWrongOriginRejected": true,
+      "duplicateCookieStrictParserRejected": true,
+      "invalidPostRejectedAndGetReplaced": true
+    },
+    {
+      "kind": "absent",
+      "bothRequestsEnteredBeforeHeaders": true,
+      "distinctNewTokens": true,
+      "firstBodyKeptSecondBodyAbortedAfterCookieApplied": true,
+      "actualAbortAndServerCloseObserved": true,
+      "staleHeaderPost403": true,
+      "remainingUnresolved": true,
+      "explicitRefreshMatchingPost204": true,
+      "userActualRequestOrderNotProven": true
+    },
+    {
+      "kind": "invalid",
+      "bothRequestsEnteredBeforeHeaders": true,
+      "distinctNewTokens": true,
+      "firstBodyKeptSecondBodyAbortedAfterCookieApplied": true,
+      "actualAbortAndServerCloseObserved": true,
+      "staleHeaderPost403": true,
+      "remainingUnresolved": true,
+      "explicitRefreshMatchingPost204": true,
+      "userActualRequestOrderNotProven": true
+    }
+  ],
+  "requestMetadata": [
+    {
+      "route": "session",
+      "label": "normal",
+      "existing": false,
+      "emittedCookie": true,
+      "reused": false
+    },
+    {
+      "route": "session",
+      "label": "valid-discard",
+      "existing": true,
+      "emittedCookie": false,
+      "reused": true
+    },
+    {
+      "route": "session",
+      "label": "normal",
+      "existing": false,
+      "emittedCookie": true,
+      "reused": false
+    },
+    {
+      "route": "session",
+      "label": "normal",
+      "existing": false,
+      "emittedCookie": true,
+      "reused": false
+    },
+    {
+      "route": "session",
+      "label": "normal",
+      "existing": true,
+      "emittedCookie": true,
+      "reused": false
+    },
+    {
+      "route": "session",
+      "label": "absent-first",
+      "existing": false,
+      "emittedCookie": true,
+      "reused": false
+    },
+    {
+      "route": "session",
+      "label": "absent-last",
+      "existing": false,
+      "emittedCookie": true,
+      "reused": false
+    },
+    {
+      "route": "session",
+      "label": "normal",
+      "existing": true,
+      "emittedCookie": false,
+      "reused": true
+    },
+    {
+      "route": "session",
+      "label": "invalid-first",
+      "existing": true,
+      "emittedCookie": true,
+      "reused": false
+    },
+    {
+      "route": "session",
+      "label": "invalid-last",
+      "existing": true,
+      "emittedCookie": true,
+      "reused": false
+    },
+    {
+      "route": "session",
+      "label": "normal",
+      "existing": true,
+      "emittedCookie": false,
+      "reused": true
+    }
+  ],
+  "ownServerStopped": true,
+  "browserProfileClosed": true,
+  "blocked": 0,
+  "realDatabase": false,
+  "actualAccountLogin": false,
+  "remoteGoogle": false,
+  "screenshots": 0,
+  "remainingNoCookieAndInvalidConcurrentReplacementUnresolved": true
+}

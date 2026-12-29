@@ -1,0 +1,12 @@
+{
+  "scope": "F02-storage-and-request-logs",
+  "at": "2026-11-17T01:58:50.138Z",
+  "passed": true,
+  "privateFiles0600": 5,
+  "ordinaryFilesScanned": 129,
+  "actualCredentialMatches": 0,
+  "syntheticInputLogMatches": 0,
+  "requestLogsChecked": 11,
+  "linkedHTTPResponses": 11,
+  "rawLogCopied": false
+}

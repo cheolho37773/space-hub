@@ -1,0 +1,85 @@
+{
+  "feature": "DEV04",
+  "attempt": 1,
+  "scope": "health-proxy-minimum-four-requests",
+  "command": "python3 inline urllib.request; four fixed GET requests once each",
+  "startedAt": "2026-12-01T12:46:49.278039+00:00",
+  "finishedAt": "2026-12-01T12:46:49.386869+00:00",
+  "retries": 0,
+  "redirectsFollowed": 0,
+  "requestCount": 4,
+  "result": "PASS",
+  "sourceSha256": {
+    "backend/scripts/dev02-readonly-api.mjs": "7cafe1d092c91243bab65fc6250a7f14851c6c29ea5079212bddd536301897db",
+    "backend/scripts/settings.mjs": "0132dff724376218e922eadbd8bbaa200e25e991fe94b4a22c0301561ec1099f",
+    "frontend/config/proxy.ts": "0a4049c8872ccfc00944dec9ef83ffdd0d6d2bc47118cb93cdf84d56d298a290",
+    "frontend/vite.config.ts": "329c496bc52b20a818af99f4058e9b8819532ae2df8decbcf4a7dcf7ad8eda50"
+  },
+  "ownerGatesReused": {
+    "backendPid": 26125,
+    "backendSession": 76079,
+    "frontendPid": 26168,
+    "frontendSession": 24728,
+    "rootExecutionSignalReceived": true
+  },
+  "checks": [
+    {
+      "kind": "api-live",
+      "method": "GET",
+      "target": "http://127.0.0.1:43121/api/health/live",
+      "startedAt": "2026-12-01T12:46:49.278165+00:00",
+      "attempts": 1,
+      "httpStatus": 200,
+      "jsonContentType": true,
+      "expectedStatus": "ok",
+      "exactHealthBodyMatches": true,
+      "passed": true,
+      "finishedAt": "2026-12-01T12:46:49.294080+00:00"
+    },
+    {
+      "kind": "api-ready",
+      "method": "GET",
+      "target": "http://127.0.0.1:43121/api/health/ready",
+      "startedAt": "2026-12-01T12:46:49.294089+00:00",
+      "attempts": 1,
+      "httpStatus": 200,
+      "jsonContentType": true,
+      "expectedStatus": "ready",
+      "exactHealthBodyMatches": true,
+      "passed": true,
+      "finishedAt": "2026-12-01T12:46:49.375989+00:00"
+    },
+    {
+      "kind": "proxy-live",
+      "method": "GET",
+      "target": "http://127.0.0.1:43122/api/health/live",
+      "startedAt": "2026-12-01T12:46:49.376001+00:00",
+      "attempts": 1,
+      "httpStatus": 200,
+      "jsonContentType": true,
+      "expectedStatus": "ok",
+      "exactHealthBodyMatches": true,
+      "passed": true,
+      "finishedAt": "2026-12-01T12:46:49.383406+00:00"
+    },
+    {
+      "kind": "proxy-ready",
+      "method": "GET",
+      "target": "http://127.0.0.1:43122/api/health/ready",
+      "startedAt": "2026-12-01T12:46:49.383418+00:00",
+      "attempts": 1,
+      "httpStatus": 200,
+      "jsonContentType": true,
+      "expectedStatus": "ready",
+      "exactHealthBodyMatches": true,
+      "passed": true,
+      "finishedAt": "2026-12-01T12:46:49.386858+00:00"
+    }
+  ],
+  "healthOnlyReadBoundaryVerifiedBySource": true,
+  "directDatabaseConnection": false,
+  "accountRequests": 0,
+  "databaseWriteRequests": 0,
+  "serverProcessesStartedOrStoppedByQa": 0,
+  "realBrowserUiVerified": false
+}

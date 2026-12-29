@@ -1,0 +1,23 @@
+{
+  "attempt": 4,
+  "passed": false,
+  "observations": [
+    {
+      "name": "DB constraint: CANCELLED with cancelSource NULL rejected (own fixture reservation, rolled back)",
+      "result": "FAIL",
+      "message": "{\"error\":{\"code\":\"SPACE_TIME_CONFLICT\",\"message\":\"Space is occupied\"},\"requestId\":\"427b36d6-d39b-4f6d-9443-9ced0a38f592\"}\n\n409 !== 201\n"
+    },
+    {
+      "name": "inactive-building-count",
+      "status": 200,
+      "body": {
+        "upcomingConfirmed": 1
+      }
+    },
+    {
+      "name": "inactive building: operator list + cancel work on its reservation (synthetic row in fixture-owned inactive building)",
+      "result": "FAIL",
+      "message": "inactive building total outbox\n\n1 !== 2\n"
+    }
+  ]
+}

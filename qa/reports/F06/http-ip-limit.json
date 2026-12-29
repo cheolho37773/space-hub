@@ -1,0 +1,23 @@
+{
+  "scope": "ip-limit",
+  "at": "2026-11-18T02:27:40.541Z",
+  "retry": 0,
+  "results": [
+    {
+      "name": "ip-budget-evidence",
+      "result": "PASS",
+      "initialCount": 26,
+      "preBoundaryAllowed": 71,
+      "concurrentAllowed": 3,
+      "concurrentBlocked": 3
+    },
+    {
+      "name": "ip-throttle-atomic-cross-account",
+      "result": "PASS"
+    },
+    {
+      "name": "synthetic-cleanup-and-markers",
+      "result": "PASS"
+    }
+  ]
+}

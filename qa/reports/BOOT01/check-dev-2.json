@@ -1,0 +1,27 @@
+{
+  "feature": "BOOT01",
+  "attempt": 2,
+  "scope": "shared-db-bootstrap-readonly-check",
+  "command": "node scripts/bootstrap-admin.mjs check dev",
+  "cwd": "/Users/jason/IdeaProjects/toy_project/space-hub/backend",
+  "startedAt": "2026-12-01T05:59:00.150026+00:00",
+  "finishedAt": "2026-12-01T05:59:00.706381+00:00",
+  "exitCode": 0,
+  "retries": 0,
+  "sourceSha256": {
+    "scripts/bootstrap-admin.mjs": "7dc6b012a04b4c41b5ef2305755bdd2c745583eb88becb779df447fd8bd8c22d",
+    "scripts/bootstrap-local-settings.mjs": "f027b58a4aac9227cf29114db9b569fb3ca330c6322575274235841d8b45be75"
+  },
+  "observations": [
+    {
+      "event": "BOOTSTRAP_CHECK_PASSED",
+      "phase": "ready",
+      "ready": true,
+      "values": "hidden"
+    }
+  ],
+  "unrecordedOutputLines": 0,
+  "accountRunExecuted": false,
+  "inputRegenerated": false,
+  "independentBeforeAfterDatabaseSnapshot": false
+}

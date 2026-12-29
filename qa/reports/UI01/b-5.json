@@ -1,0 +1,725 @@
+{
+  "stage": "B-new-workflows-only",
+  "attempt": 5,
+  "newBScopeAttempt": 1,
+  "timestamp": "2026-11-20T06:01:05.207Z",
+  "retry": 0,
+  "syntheticApiFixture": true,
+  "databaseAccess": 0,
+  "backendFixtureImports": 0,
+  "realAuthIntegrationClaim": false,
+  "webOrigin": "http://127.0.0.1:5173",
+  "results": [
+    {
+      "name": "b-signup-status-resubmission",
+      "result": "PASS"
+    },
+    {
+      "name": "b-mfa-workflow-and-disclosures",
+      "result": "PASS"
+    },
+    {
+      "name": "b-review-error-success-and-late-account",
+      "result": "PASS"
+    },
+    {
+      "name": "b-health-two-independent-indicators",
+      "result": "PASS"
+    }
+  ],
+  "measurements": [
+    {
+      "page": "b-signup",
+      "width": 1440,
+      "viewport": 1440,
+      "pageWidth": 1440,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "b-signup",
+      "width": 768,
+      "viewport": 768,
+      "pageWidth": 768,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "b-signup",
+      "width": 360,
+      "viewport": 360,
+      "pageWidth": 360,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "b-signup",
+      "width": 360,
+      "contrastSample": ".page h1",
+      "textRatio": 17.35,
+      "threshold": 3
+    },
+    {
+      "page": "b-signup",
+      "width": 360,
+      "contrastSample": ".auth-help",
+      "textRatio": 5.98,
+      "threshold": 4.5
+    },
+    {
+      "page": "b-signup",
+      "width": 360,
+      "contrastSample": ".field label",
+      "textRatio": 10.47,
+      "threshold": 4.5
+    },
+    {
+      "page": "b-signup",
+      "width": 360,
+      "contrastSample": ".button:not(:disabled)",
+      "textRatio": 11.91,
+      "threshold": 4.5
+    },
+    {
+      "page": "b-signup",
+      "width": 360,
+      "contrastSample": ".field input",
+      "textRatio": 18.44,
+      "threshold": 4.5,
+      "inputBorderRatio": 3.16
+    },
+    {
+      "page": "b-signup-complete",
+      "width": 1440,
+      "viewport": 1440,
+      "pageWidth": 1440,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "b-signup-complete",
+      "width": 768,
+      "viewport": 768,
+      "pageWidth": 768,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "b-signup-complete",
+      "width": 360,
+      "viewport": 360,
+      "pageWidth": 360,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "b-signup-complete",
+      "width": 1440,
+      "contrastSample": ".page h1",
+      "textRatio": 17.35,
+      "threshold": 3
+    },
+    {
+      "page": "b-signup-complete",
+      "width": 1440,
+      "contrastSample": ".button:not(:disabled)",
+      "textRatio": 11.91,
+      "threshold": 4.5
+    },
+    {
+      "page": "b-account-pending",
+      "width": 1440,
+      "viewport": 1440,
+      "pageWidth": 1440,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "b-account-pending",
+      "width": 768,
+      "viewport": 768,
+      "pageWidth": 768,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "b-account-pending",
+      "width": 360,
+      "viewport": 360,
+      "pageWidth": 360,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "b-account-pending",
+      "width": 1440,
+      "contrastSample": ".page h1",
+      "textRatio": 17.35,
+      "threshold": 3
+    },
+    {
+      "page": "b-account-pending",
+      "width": 1440,
+      "contrastSample": ".auth-help",
+      "textRatio": 5.98,
+      "threshold": 4.5
+    },
+    {
+      "page": "b-account-pending",
+      "width": 1440,
+      "contrastSample": ".button:not(:disabled)",
+      "textRatio": 5.98,
+      "threshold": 4.5
+    },
+    {
+      "page": "b-account-rejected",
+      "width": 1440,
+      "viewport": 1440,
+      "pageWidth": 1440,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "b-account-rejected",
+      "width": 768,
+      "viewport": 768,
+      "pageWidth": 768,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "b-account-rejected",
+      "width": 360,
+      "viewport": 360,
+      "pageWidth": 360,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "b-account-rejected",
+      "width": 1440,
+      "contrastSample": ".page h1",
+      "textRatio": 17.35,
+      "threshold": 3
+    },
+    {
+      "page": "b-account-rejected",
+      "width": 1440,
+      "contrastSample": ".auth-help",
+      "textRatio": 5.98,
+      "threshold": 4.5
+    },
+    {
+      "page": "b-account-rejected",
+      "width": 1440,
+      "contrastSample": ".button:not(:disabled)",
+      "textRatio": 5.98,
+      "threshold": 4.5
+    },
+    {
+      "page": "b-mfa-unenrolled",
+      "width": 1440,
+      "viewport": 1440,
+      "pageWidth": 1440,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "b-mfa-unenrolled",
+      "width": 768,
+      "viewport": 768,
+      "pageWidth": 768,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "b-mfa-unenrolled",
+      "width": 360,
+      "viewport": 360,
+      "pageWidth": 360,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "b-mfa-unenrolled",
+      "width": 1440,
+      "contrastSample": ".page h1",
+      "textRatio": 17.35,
+      "threshold": 3
+    },
+    {
+      "page": "b-mfa-unenrolled",
+      "width": 1440,
+      "contrastSample": ".field label",
+      "textRatio": 10.47,
+      "threshold": 4.5
+    },
+    {
+      "page": "b-mfa-unenrolled",
+      "width": 1440,
+      "contrastSample": ".button:not(:disabled)",
+      "textRatio": 5.98,
+      "threshold": 4.5
+    },
+    {
+      "page": "b-mfa-unenrolled",
+      "width": 1440,
+      "contrastSample": ".field input",
+      "textRatio": 18.44,
+      "threshold": 4.5,
+      "inputBorderRatio": 3.16
+    },
+    {
+      "page": "b-mfa-enrollment",
+      "width": 1440,
+      "viewport": 1440,
+      "pageWidth": 1440,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "b-mfa-enrollment",
+      "width": 768,
+      "viewport": 768,
+      "pageWidth": 768,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "b-mfa-enrollment",
+      "width": 360,
+      "viewport": 360,
+      "pageWidth": 360,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "b-mfa-enrollment",
+      "width": 1440,
+      "contrastSample": ".page h1",
+      "textRatio": 17.35,
+      "threshold": 3
+    },
+    {
+      "page": "b-mfa-enrollment",
+      "width": 1440,
+      "contrastSample": ".auth-help",
+      "textRatio": 5.63,
+      "threshold": 4.5
+    },
+    {
+      "page": "b-mfa-enrollment",
+      "width": 1440,
+      "contrastSample": ".field label",
+      "textRatio": 10.47,
+      "threshold": 4.5
+    },
+    {
+      "page": "b-mfa-enrollment",
+      "width": 1440,
+      "contrastSample": ".button:not(:disabled)",
+      "textRatio": 5.98,
+      "threshold": 4.5
+    },
+    {
+      "page": "b-mfa-enrollment",
+      "width": 1440,
+      "contrastSample": ".field input",
+      "textRatio": 18.44,
+      "threshold": 4.5,
+      "inputBorderRatio": 3.16
+    },
+    {
+      "page": "b-recovery-codes",
+      "width": 1440,
+      "viewport": 1440,
+      "pageWidth": 1440,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "b-recovery-codes",
+      "width": 768,
+      "viewport": 768,
+      "pageWidth": 768,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "b-recovery-codes",
+      "width": 360,
+      "viewport": 360,
+      "pageWidth": 360,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "b-recovery-codes",
+      "width": 1440,
+      "contrastSample": ".page h1",
+      "textRatio": 17.35,
+      "threshold": 3
+    },
+    {
+      "page": "b-recovery-codes",
+      "width": 1440,
+      "contrastSample": ".auth-help",
+      "textRatio": 5.98,
+      "threshold": 4.5
+    },
+    {
+      "page": "b-recovery-codes",
+      "width": 1440,
+      "contrastSample": ".button:not(:disabled)",
+      "textRatio": 5.98,
+      "threshold": 4.5
+    },
+    {
+      "page": "b-mfa-verified",
+      "width": 1440,
+      "viewport": 1440,
+      "pageWidth": 1440,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "b-mfa-verified",
+      "width": 768,
+      "viewport": 768,
+      "pageWidth": 768,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "b-mfa-verified",
+      "width": 360,
+      "viewport": 360,
+      "pageWidth": 360,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "b-mfa-verified",
+      "width": 360,
+      "contrastSample": ".page h1",
+      "textRatio": 17.35,
+      "threshold": 3
+    },
+    {
+      "page": "b-mfa-verified",
+      "width": 360,
+      "contrastSample": ".auth-help",
+      "textRatio": 5.98,
+      "threshold": 4.5
+    },
+    {
+      "page": "b-mfa-verified",
+      "width": 360,
+      "contrastSample": ".field label",
+      "textRatio": 10.47,
+      "threshold": 4.5
+    },
+    {
+      "page": "b-mfa-verified",
+      "width": 360,
+      "contrastSample": ".field input",
+      "textRatio": 18.44,
+      "threshold": 4.5,
+      "inputBorderRatio": 3.16
+    },
+    {
+      "page": "b-mfa-recover",
+      "width": 1440,
+      "viewport": 1440,
+      "pageWidth": 1440,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "b-mfa-recover",
+      "width": 768,
+      "viewport": 768,
+      "pageWidth": 768,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "b-mfa-recover",
+      "width": 360,
+      "viewport": 360,
+      "pageWidth": 360,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "b-mfa-recover",
+      "width": 1440,
+      "contrastSample": ".page h1",
+      "textRatio": 17.35,
+      "threshold": 3
+    },
+    {
+      "page": "b-mfa-recover",
+      "width": 1440,
+      "contrastSample": ".auth-help",
+      "textRatio": 5.98,
+      "threshold": 4.5
+    },
+    {
+      "page": "b-mfa-recover",
+      "width": 1440,
+      "contrastSample": ".field label",
+      "textRatio": 10.47,
+      "threshold": 4.5
+    },
+    {
+      "page": "b-mfa-recover",
+      "width": 1440,
+      "contrastSample": ".button:not(:disabled)",
+      "textRatio": 5.98,
+      "threshold": 4.5
+    },
+    {
+      "page": "b-mfa-recover",
+      "width": 1440,
+      "contrastSample": ".field input",
+      "textRatio": 18.44,
+      "threshold": 4.5,
+      "inputBorderRatio": 3.16
+    },
+    {
+      "page": "b-membership-detail",
+      "width": 1440,
+      "viewport": 1440,
+      "pageWidth": 1440,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "b-membership-detail",
+      "width": 768,
+      "viewport": 768,
+      "pageWidth": 768,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "b-membership-detail",
+      "width": 360,
+      "viewport": 360,
+      "pageWidth": 360,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "b-membership-detail",
+      "width": 1440,
+      "contrastSample": ".page h1",
+      "textRatio": 17.35,
+      "threshold": 3
+    },
+    {
+      "page": "b-membership-detail",
+      "width": 1440,
+      "contrastSample": ".auth-help",
+      "textRatio": 5.62,
+      "threshold": 4.5
+    },
+    {
+      "page": "b-membership-detail",
+      "width": 1440,
+      "contrastSample": ".button:not(:disabled)",
+      "textRatio": 5.98,
+      "threshold": 4.5
+    },
+    {
+      "page": "b-status-ready",
+      "width": 1440,
+      "viewport": 1440,
+      "pageWidth": 1440,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "b-status-ready",
+      "width": 768,
+      "viewport": 768,
+      "pageWidth": 768,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "b-status-ready",
+      "width": 360,
+      "viewport": 360,
+      "pageWidth": 360,
+      "labels": true,
+      "mobileInputSize": true,
+      "enabledControls": true
+    },
+    {
+      "page": "b-status-ready",
+      "width": 768,
+      "contrastSample": ".page h1",
+      "textRatio": 17.35,
+      "threshold": 3
+    },
+    {
+      "page": "b-status-ready",
+      "width": 768,
+      "contrastSample": ".button:not(:disabled)",
+      "textRatio": 14.4,
+      "threshold": 4.5
+    }
+  ],
+  "captures": [
+    {
+      "file": "b-signup-360.png",
+      "syntheticApiFixture": true,
+      "signedInEmailSuppressed": true,
+      "detailRegionOnly": false,
+      "maxHeight": 2600
+    },
+    {
+      "file": "b-account-rejected-1440.png",
+      "syntheticApiFixture": true,
+      "signedInEmailSuppressed": true,
+      "detailRegionOnly": false,
+      "maxHeight": 2600
+    },
+    {
+      "file": "b-security-verified-360.png",
+      "syntheticApiFixture": true,
+      "signedInEmailSuppressed": true,
+      "detailRegionOnly": false,
+      "maxHeight": 2600
+    },
+    {
+      "file": "b-membership-detail-1440.png",
+      "syntheticApiFixture": true,
+      "signedInEmailSuppressed": true,
+      "detailRegionOnly": false,
+      "maxHeight": 2600
+    },
+    {
+      "file": "b-status-ready-768.png",
+      "syntheticApiFixture": true,
+      "signedInEmailSuppressed": true,
+      "detailRegionOnly": false,
+      "maxHeight": 2600
+    }
+  ],
+  "unexpectedApi": [],
+  "mutationAttempts": [],
+  "apiReads": [],
+  "roleChecks": [],
+  "bChecks": [
+    {
+      "checkpoint": "initial-app-identity",
+      "currentBMarkup": true,
+      "isolatedProfile": true
+    },
+    {
+      "checkpoint": "signup-self-resubmit",
+      "signupPosts": 1,
+      "resubmitPosts": 1,
+      "fieldsAndCsrf": true,
+      "duplicatePosts": 0
+    },
+    {
+      "checkpoint": "mfa-ui",
+      "enrollmentStartPosts": 1,
+      "enrollmentConfirmPosts": 1,
+      "verifyPosts": 1,
+      "secretCaptures": 0,
+      "codeCountOnly": 10,
+      "closedInputsDiscarded": true,
+      "fieldsAndCsrf": true
+    },
+    {
+      "checkpoint": "review-late-account",
+      "rejectPosts": 1,
+      "approvePosts": 1,
+      "fieldsAndCsrf": true,
+      "postAutomaticRetry": 0,
+      "actualNetworkCancel": true,
+      "lateDisposition": "REJECTED_AFTER_OBSERVED_CANCEL",
+      "previousDetailVisible": false
+    },
+    {
+      "checkpoint": "health",
+      "liveRequests": 2,
+      "readyRequests": 2,
+      "readyThenNotReady": true,
+      "realDatabaseClaim": false
+    },
+    {
+      "checkpoint": "request-counts",
+      "counts": {
+        "session": 10,
+        "signup": 1,
+        "login": 2,
+        "self": 3,
+        "self-history": 3,
+        "resubmit": 1,
+        "mfa-status": 6,
+        "enrollment-start": 1,
+        "enrollment-confirm": 1,
+        "mfa-security": 2,
+        "mfa-verify": 1,
+        "review-list": 1,
+        "review-detail": 3,
+        "review-history": 3,
+        "review-reject": 1,
+        "review-approve": 1,
+        "logout": 1,
+        "health-live": 2,
+        "health-ready": 2
+      }
+    },
+    {
+      "checkpoint": "final-boundary",
+      "realBackendRequests": 0,
+      "externalRequests": 0,
+      "mockedApiRequests": 45,
+      "forwardedApiRequests": 0,
+      "blockedRequests": 0,
+      "requestStageBlocker": true,
+      "persistedStorage": 0,
+      "secretsInArtifacts": 0
+    }
+  ],
+  "externalRequests": false
+}

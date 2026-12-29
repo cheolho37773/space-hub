@@ -1,5 +1,8 @@
 # Workflow 업무 매뉴얼
 
+> **2026-12-27 [PLAN-048](../docs/plans/PLAN-048-OPS02-claude-code-setup.md)로 대체됨.** 개발은 Claude Code로 진행한다. 현재 규칙은 [CLAUDE.md](../CLAUDE.md), 구성은 [Claude 운영 요약](../docs/claude-operations.md)을 따른다. 이 문서는 Codex 시기 기록으로 보존한다.
+
+
 Workflow는 특정 업무를 어떻게 수행할지 설명하는 쉬운 말의 지시서다. Agent는 목적·입력·승인·실패 조건을 확인하고 실제 Tool을 사용해 수행한다. 기존 [AGENTS.md](../AGENTS.md)의 구현 사전 승인·역할별 쓰기 경계·QA 3회 상한이 항상 적용된다.
 
 ## 업무별 선택
@@ -8,6 +11,8 @@ Workflow는 특정 업무를 어떻게 수행할지 설명하는 쉬운 말의 �
 | --- | --- | --- |
 | 다음 한 기능의 상세 구현계획 작성 | [plan-feature.md](plan-feature.md) | 검토 가능한 계획서·승인 요청 |
 | 승인된 기능 구현·통합 | [implement-feature.md](implement-feature.md) | 실제 코드·검증 증거·결과 보고 |
+| GitHub 이슈·dev 기반 브랜치·PR·병합 | [github-task.md](github-task.md) | 태스크 이슈·작업 브랜치·dev 대상 PR·병합 결과 |
+| 기능 시작/완료 사용량 기록·개선 | [record-usage.md](record-usage.md) | Git 제외 역할별 스냅샷·누락 상태·분석·검증된 교훈 |
 | QA 설계·실행·결함 재검증 | [qa-feature.md](qa-feature.md) | 테스트·회차·결함·추가 승인 기록 |
 | 오류 분석·수정·문서 학습 | [self-improvement.md](self-improvement.md) | 원인·검증·예방책·Workflow 갱신, QA와 공유하는 총 3회 한도 |
 | 반복 업무 표준화 | [template.md](template.md) | 목적·입력·Tool·결과·실패 대응이 있는 새 매뉴얼 |

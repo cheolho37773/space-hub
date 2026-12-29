@@ -1,0 +1,124 @@
+{
+  "feature": "F12",
+  "scope": "independent-protocol-test-postgres",
+  "attempt": 2,
+  "only": "states",
+  "timestamp": "2026-11-23T06:17:17.528Z",
+  "retry": 0,
+  "results": [
+    {
+      "group": "states",
+      "result": "PASS"
+    },
+    {
+      "group": "states",
+      "result": "CLEANUP_BASELINE_PASS"
+    }
+  ],
+  "observations": [
+    {
+      "group": "states",
+      "stage": "budget-before",
+      "resetAt": "2026-11-23T06:30:00.000Z",
+      "start": {
+        "count": 0,
+        "remaining": 10,
+        "limit": 10
+      },
+      "callback": {
+        "count": 0,
+        "remaining": 30,
+        "limit": 30
+      },
+      "finish": {
+        "count": 0,
+        "remaining": 30,
+        "limit": 30
+      },
+      "bootstrap": {
+        "count": 0,
+        "remaining": 100,
+        "limit": 100
+      },
+      "signup": {
+        "count": 0,
+        "remaining": 10,
+        "limit": 10
+      },
+      "mfa": {
+        "count": 0,
+        "remaining": 100,
+        "limit": 100
+      },
+      "passwordLogin": {
+        "count": 0,
+        "remaining": 100,
+        "limit": 100
+      }
+    },
+    {
+      "group": "states",
+      "name": "resubmit-restart-contract",
+      "anonymousUser": true,
+      "browserPhase": "OPEN",
+      "startStatus": 200,
+      "errorCode": null
+    },
+    {
+      "group": "states",
+      "realMembershipRejectResubmitApprove": true,
+      "observedExchangeThenStatusChange": true,
+      "googleAdminAndF11BypassDenied": true,
+      "legacyDualCredentialSyntheticPrecondition": true
+    },
+    {
+      "group": "states",
+      "stage": "budget-after",
+      "resetAt": "2026-11-23T06:30:00.000Z",
+      "start": {
+        "count": 7,
+        "remaining": 3,
+        "limit": 10
+      },
+      "callback": {
+        "count": 7,
+        "remaining": 23,
+        "limit": 30
+      },
+      "finish": {
+        "count": 7,
+        "remaining": 23,
+        "limit": 30
+      },
+      "bootstrap": {
+        "count": 9,
+        "remaining": 91,
+        "limit": 100
+      },
+      "signup": {
+        "count": 1,
+        "remaining": 9,
+        "limit": 10
+      },
+      "mfa": {
+        "count": 2,
+        "remaining": 98,
+        "limit": 100
+      },
+      "passwordLogin": {
+        "count": 1,
+        "remaining": 99,
+        "limit": 100
+      }
+    },
+    {
+      "group": "states",
+      "stage": "safe-log-schema",
+      "rawSecretsAbsent": true,
+      "fixedRoutesOnly": true
+    }
+  ],
+  "remoteGoogle": false,
+  "signedOidc": true,
+  "realTestDatabase": true
+}

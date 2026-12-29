@@ -1,0 +1,15 @@
+{
+  "scope": "absolute-cap",
+  "at": "2026-11-18T02:25:43.244Z",
+  "retry": 0,
+  "results": [
+    {
+      "name": "touch-capped-at-absolute-boundary",
+      "result": "PASS"
+    },
+    {
+      "name": "synthetic-cleanup-and-markers",
+      "result": "PASS"
+    }
+  ]
+}

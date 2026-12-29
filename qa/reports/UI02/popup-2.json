@@ -1,0 +1,36 @@
+{
+  "feature": "UI02",
+  "scope": "popup",
+  "captureOnly": true,
+  "authTail": false,
+  "attempt": 2,
+  "timestamp": "2026-11-25T00:25:57.862Z",
+  "result": "PASS",
+  "retry": 0,
+  "observations": [
+    {
+      "captureOnly": true,
+      "originalFunctionalPassReused": true,
+      "focusPreservedForOpenPopup": true
+    }
+  ],
+  "captures": [
+    {
+      "file": "popup-open-360-light-2.png",
+      "syntheticData": true,
+      "emailMasked": true,
+      "secretAndInputValuesAbsent": true
+    },
+    {
+      "file": "popup-open-360-dark-2.png",
+      "syntheticData": true,
+      "emailMasked": true,
+      "secretAndInputValuesAbsent": true
+    }
+  ],
+  "blocked": 0,
+  "fixtureFault": false,
+  "realApiWrites": 0,
+  "remoteGoogle": false,
+  "realDatabase": false
+}

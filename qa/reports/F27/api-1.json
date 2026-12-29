@@ -1,0 +1,42 @@
+{
+  "attempt": 1,
+  "passed": true,
+  "stage": "dedicated-real-search-rate-429-LAST",
+  "cleanup": true,
+  "syntheticOnly": true,
+  "autoRetries": 0,
+  "observations": [
+    {
+      "name": "search-namespace-pagination-minimal-dto-status-and-literal-wildcards",
+      "result": "PASS"
+    },
+    {
+      "name": "search-validation-auth-origin-csrf",
+      "result": "PASS"
+    },
+    {
+      "name": "create-invalid-status-capacity-no-partial-writes",
+      "result": "PASS"
+    },
+    {
+      "name": "atomic-participant-fault-rollback-and-retry-same-key",
+      "result": "PASS"
+    },
+    {
+      "name": "normalized-set-idempotency-legacy-empty-and-F26-access",
+      "result": "PASS"
+    },
+    {
+      "name": "mutual-participant-creates-and-space-competition",
+      "result": "PASS"
+    },
+    {
+      "name": "participant-status-and-capacity-change-during-observed-lock-wait",
+      "result": "PASS"
+    },
+    {
+      "name": "dedicated-real-search-rate-429-LAST",
+      "result": "PASS"
+    }
+  ]
+}

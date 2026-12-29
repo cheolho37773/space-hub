@@ -1,0 +1,15 @@
+{
+  "attempt": 1,
+  "status": "FAIL",
+  "stage": "parent-buildings-changes-during-lock-wait",
+  "observations": [
+    {
+      "stage": "parent-buildings-changes-during-lock-wait",
+      "status": "FAIL",
+      "errorCode": "23514",
+      "message": "Active resources require active parents"
+    }
+  ],
+  "retries": 0,
+  "date": "2026-12-04T05:49:05.841Z"
+}

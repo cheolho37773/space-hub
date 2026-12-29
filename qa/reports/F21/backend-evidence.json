@@ -1,0 +1,267 @@
+{
+  "feature": "F21",
+  "source": "backend/.cache/F21/verification.json",
+  "timestampNote": "Past command start times were not captured; tool-call order is authoritative. This file does not invent precise timestamps.",
+  "preparation": [
+    {
+      "attempt": 1,
+      "command": "pnpm add --save-exact sharp@0.35.5 --reporter append-only --network-concurrency 1 --fetch-retries 0 --store-dir .cache/pnpm/store",
+      "cwd": "backend",
+      "result": "FAIL ENOTFOUND registry.npmjs.org under sandbox; no hidden retry"
+    },
+    {
+      "attempt": 2,
+      "command": "same exact install with network permission and role-local toolEnvironment",
+      "cwd": "backend",
+      "result": "PASS sharp 0.35.5, backend package/lock/cache only"
+    },
+    {
+      "command": "node backend/scripts/db.mjs generate test",
+      "result": "PASS"
+    },
+    {
+      "command": "node backend/scripts/photo-prepare.mjs test",
+      "result": "PASS created separate private test key/config/root; no existing overwrite"
+    }
+  ],
+  "build": [
+    {
+      "attempt": 1,
+      "command": "pnpm build",
+      "cwd": "backend",
+      "result": "PASS"
+    },
+    {
+      "attempt": 2,
+      "command": "pnpm build",
+      "cwd": "/Users/jason/sourceCode/space-hub/backend",
+      "target": "role-local source/dist",
+      "startedAt": "2026-11-27T07:32:29.284Z",
+      "finishedAt": "2026-11-27T07:32:30.611Z",
+      "result": "PASS",
+      "exitCode": 0
+    },
+    {
+      "attempt": 3,
+      "command": "pnpm build",
+      "cwd": "/Users/jason/sourceCode/space-hub/backend",
+      "target": "role-local source/dist",
+      "startedAt": "2026-11-27T07:48:05.359Z",
+      "finishedAt": "2026-11-27T07:48:06.688Z",
+      "result": "PASS",
+      "exitCode": 0,
+      "reason": null
+    },
+    {
+      "attempt": 4,
+      "command": "pnpm build",
+      "cwd": "/Users/jason/sourceCode/space-hub/backend",
+      "target": "role-local source/dist",
+      "startedAt": "2026-11-30T05:41:54.805Z",
+      "finishedAt": "2026-11-30T05:41:56.315Z",
+      "result": "PASS",
+      "exitCode": 0,
+      "reason": null,
+      "approval": "PLAN-029 v1.1 §11 user approval 2026-11-30; build4 exactly one"
+    }
+  ],
+  "scopes": {
+    "settings-image-crypto": {
+      "attempts": [
+        {
+          "attempt": 1,
+          "command": "node scripts/backend.mjs test tests/f21-image.test.mjs",
+          "cwd": "backend",
+          "result": "PASS 5/5"
+        },
+        {
+          "attempt": 2,
+          "command": "/Users/jason/.nvm/versions/node/v24.22.2/bin/node scripts/backend.mjs test --test-reporter=tap tests/f21-lifetime.test.mjs",
+          "cwd": "/Users/jason/sourceCode/space-hub/backend",
+          "target": "test15433/synthetic/owned loopback ephemeral API",
+          "startedAt": "2026-11-30T05:42:24.996Z",
+          "finishedAt": "2026-11-30T05:42:25.465Z",
+          "result": "PASS",
+          "exitCode": 0,
+          "reason": "metadata deadline and receive29s/actual Promise slot lifetime only",
+          "approval": "PLAN-029 v1.1 §11 user approval 2026-11-30; image2 affected deadline and actual work ownership"
+        }
+      ]
+    },
+    "db-migration-version-permissions-preservation": {
+      "attempts": [
+        {
+          "attempt": 1,
+          "command": "node scripts/f21-preservation.mjs capture test",
+          "cwd": "backend",
+          "result": "FAIL before capture/migration; later diagnostic confirms test connection unavailable; error details were initially hidden"
+        },
+        {
+          "attempt": 2,
+          "command": "node scripts/f21-preservation.mjs capture test",
+          "cwd": "backend",
+          "result": "FAIL stage connect ECONNREFUSED; existing owned test DB container was exited/unhealthy"
+        },
+        {
+          "attempt": 3,
+          "command": "sequential capture/deploy/db-check/check launcher using scripts/... paths",
+          "cwd": "repository root (incorrect)",
+          "result": "FAIL MODULE_NOT_FOUND before preservation script or DB/migration execution; counted conservatively as third environment failure"
+        },
+        {
+          "attempt": 4,
+          "cwd": "/Users/jason/sourceCode/space-hub/backend",
+          "target": "test15433",
+          "startedAt": "2026-11-27T07:30:19.402Z",
+          "finishedAt": "2026-11-27T07:30:21.289Z",
+          "result": "PASS",
+          "approval": "User explicitly approved one additional combined DB run; PLAN-029 §10 root record",
+          "steps": [
+            {
+              "command": "/Users/jason/.nvm/versions/node/v24.22.2/bin/node scripts/f21-preservation.mjs capture test",
+              "startedAt": "2026-11-27T07:30:19.402Z",
+              "finishedAt": "2026-11-27T07:30:19.830Z",
+              "exitCode": 0
+            },
+            {
+              "command": "/Users/jason/.nvm/versions/node/v24.22.2/bin/node scripts/db.mjs deploy test",
+              "startedAt": "2026-11-27T07:30:19.830Z",
+              "finishedAt": "2026-11-27T07:30:20.508Z",
+              "exitCode": 0
+            },
+            {
+              "command": "/Users/jason/.nvm/versions/node/v24.22.2/bin/node scripts/f21-db-check.mjs test",
+              "startedAt": "2026-11-27T07:30:20.508Z",
+              "finishedAt": "2026-11-27T07:30:20.903Z",
+              "exitCode": 0
+            },
+            {
+              "command": "/Users/jason/.nvm/versions/node/v24.22.2/bin/node scripts/f21-preservation.mjs check test",
+              "startedAt": "2026-11-27T07:30:20.903Z",
+              "finishedAt": "2026-11-27T07:30:21.289Z",
+              "exitCode": 0
+            }
+          ]
+        }
+      ],
+      "devAttempts": [
+        {
+          "attempt": 1,
+          "cwd": "/Users/jason/sourceCode/space-hub/backend",
+          "target": "dev15432",
+          "startedAt": "2026-11-27T07:45:18.397Z",
+          "finishedAt": "2026-11-27T07:45:19.926Z",
+          "result": "PASS",
+          "steps": [
+            {
+              "command": "/Users/jason/.nvm/versions/node/v24.22.2/bin/node scripts/photo-prepare.mjs dev",
+              "startedAt": "2026-11-27T07:45:18.397Z",
+              "finishedAt": "2026-11-27T07:45:18.425Z",
+              "exitCode": 0
+            },
+            {
+              "command": "/Users/jason/.nvm/versions/node/v24.22.2/bin/node scripts/f21-preservation.mjs capture dev",
+              "startedAt": "2026-11-27T07:45:18.425Z",
+              "finishedAt": "2026-11-27T07:45:18.857Z",
+              "exitCode": 0
+            },
+            {
+              "command": "/Users/jason/.nvm/versions/node/v24.22.2/bin/node scripts/db.mjs deploy dev",
+              "startedAt": "2026-11-27T07:45:18.857Z",
+              "finishedAt": "2026-11-27T07:45:19.541Z",
+              "exitCode": 0
+            },
+            {
+              "command": "/Users/jason/.nvm/versions/node/v24.22.2/bin/node scripts/f21-preservation.mjs check dev",
+              "startedAt": "2026-11-27T07:45:19.541Z",
+              "finishedAt": "2026-11-27T07:45:19.926Z",
+              "exitCode": 0
+            }
+          ]
+        }
+      ]
+    },
+    "api-access-upload-concurrency": {
+      "attempts": [
+        {
+          "attempt": 1,
+          "command": "/Users/jason/.nvm/versions/node/v24.22.2/bin/node scripts/backend.mjs test tests/f21-api.test.mjs",
+          "cwd": "/Users/jason/sourceCode/space-hub/backend",
+          "target": "test15433/synthetic/owned loopback ephemeral API",
+          "startedAt": "2026-11-27T07:32:56.256Z",
+          "finishedAt": "2026-11-27T07:34:56.273Z",
+          "result": "FAIL",
+          "exitCode": 1
+        },
+        {
+          "attempt": 2,
+          "command": "/Users/jason/.nvm/versions/node/v24.22.2/bin/node scripts/backend.mjs test --test-reporter=tap tests/f21-api.test.mjs",
+          "cwd": "/Users/jason/sourceCode/space-hub/backend",
+          "target": "test15433/synthetic/owned loopback ephemeral API",
+          "startedAt": "2026-11-27T07:41:04.648Z",
+          "finishedAt": "2026-11-27T07:41:14.752Z",
+          "result": "PASS",
+          "exitCode": 0
+        }
+      ]
+    },
+    "journal-parent-deletion-restart": {
+      "attempts": [
+        {
+          "attempt": 1,
+          "command": "/Users/jason/.nvm/versions/node/v24.22.2/bin/node scripts/backend.mjs test --test-reporter=tap tests/f21-journal.test.mjs",
+          "cwd": "/Users/jason/sourceCode/space-hub/backend",
+          "target": "test15433/synthetic/owned loopback ephemeral API",
+          "startedAt": "2026-11-27T07:43:34.362Z",
+          "finishedAt": "2026-11-27T07:43:50.215Z",
+          "result": "FAIL",
+          "exitCode": 1
+        },
+        {
+          "attempt": 2,
+          "command": "/Users/jason/.nvm/versions/node/v24.22.2/bin/node scripts/backend.mjs test --test-reporter=tap --test-name-pattern=file I/O wait tests/f21-journal.test.mjs",
+          "cwd": "/Users/jason/sourceCode/space-hub/backend",
+          "target": "test15433/synthetic/owned loopback ephemeral API",
+          "startedAt": "2026-11-27T07:45:12.710Z",
+          "finishedAt": "2026-11-27T07:45:17.257Z",
+          "result": "PASS",
+          "exitCode": 0
+        },
+        {
+          "attempt": 3,
+          "command": "/Users/jason/.nvm/versions/node/v24.22.2/bin/node scripts/backend.mjs test --test-reporter=tap --test-name-pattern=real encrypted files|expired writer|same-count replacement|DB outages tests/f21-journal.test.mjs",
+          "cwd": "/Users/jason/sourceCode/space-hub/backend",
+          "target": "test15433/synthetic/owned loopback ephemeral API",
+          "startedAt": "2026-11-27T07:49:24.702Z",
+          "finishedAt": "2026-11-27T07:49:36.289Z",
+          "result": "PASS",
+          "exitCode": 0,
+          "reason": "Bound consecutive infrastructure failures; rerun only affected worker cases and new outage case"
+        },
+        {
+          "attempt": 4,
+          "command": "/Users/jason/.nvm/versions/node/v24.22.2/bin/node scripts/backend.mjs test --test-reporter=tap tests/f21-io-recovery.test.mjs",
+          "cwd": "/Users/jason/sourceCode/space-hub/backend",
+          "target": "test15433/synthetic/owned loopback ephemeral API",
+          "startedAt": "2026-11-30T05:42:45.964Z",
+          "finishedAt": "2026-11-30T05:43:04.378Z",
+          "result": "FAIL",
+          "exitCode": 1,
+          "reason": "Delayed FS real transaction timeout and bounded orphan recovery only",
+          "approval": "PLAN-029 v1.1 §11 user approval 2026-11-30; journal4 exactly one"
+        },
+        {
+          "attempt": 5,
+          "command": "/Users/jason/.nvm/versions/node/v24.22.2/bin/node scripts/backend.mjs test --test-reporter=tap tests/f21-io-recovery.test.mjs",
+          "cwd": "/Users/jason/sourceCode/space-hub/backend",
+          "target": "test15433/owned synthetic files",
+          "startedAt": "2026-11-30T06:10:06.437Z",
+          "finishedAt": "2026-11-30T06:10:26.107Z",
+          "result": "PASS",
+          "exitCode": 0,
+          "approval": "2026-11-30 user explicitly approved PLAN-029 §12 one journal5 run; test/child edits only"
+        }
+      ]
+    }
+  }
+}

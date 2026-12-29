@@ -1,0 +1,20 @@
+{
+  "scope": "registration",
+  "at": "2026-11-18T08:37:50.968Z",
+  "retry": 0,
+  "results": [
+    {
+      "name": "actual-enrollment-codes-survive-self-echo-tabs-rotate-stale-readonly",
+      "result": "PASS"
+    },
+    {
+      "name": "cleanup-preservation-no-secret-console-external-requests",
+      "result": "PASS",
+      "budget": {
+        "mfaIpCount": 52,
+        "mfaIpRemaining": 48,
+        "resetAt": "2026-11-18T08:45:00.000Z"
+      }
+    }
+  ]
+}

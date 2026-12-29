@@ -1,0 +1,15 @@
+{
+  "scope": "restart",
+  "at": "2026-11-18T02:25:30.603Z",
+  "retry": 0,
+  "results": [
+    {
+      "name": "server-restart-preserves-session",
+      "result": "PASS"
+    },
+    {
+      "name": "synthetic-cleanup-and-markers",
+      "result": "PASS"
+    }
+  ]
+}

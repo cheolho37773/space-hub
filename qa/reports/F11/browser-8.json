@@ -1,0 +1,240 @@
+{
+  "feature": "F11",
+  "scope": "native-browser-synthetic-api",
+  "attempt": 8,
+  "retry": 0,
+  "timestamp": "2026-11-23T03:16:24.079Z",
+  "lastCheckpointOnly": true,
+  "results": [
+    {
+      "name": "fill-focus-select-email",
+      "result": "FAIL",
+      "category": "BROWSER_OR_FIXTURE",
+      "values": "hidden"
+    }
+  ],
+  "observations": [
+    {
+      "name": "isolated-last-checkpoint-viewport",
+      "width": 1440,
+      "height": 960,
+      "applied": true
+    },
+    {
+      "name": "issued-detail-prerequisite-via-approval",
+      "approvalPostCount": 1,
+      "initialSecretNeverRevealed": true,
+      "initialSecretClosed": true,
+      "nativeFilterUsed": false
+    },
+    {
+      "name": "reissue-pointer-down",
+      "uniqueButton": true,
+      "enabled": true,
+      "selectedDetail": true,
+      "focused": true
+    },
+    {
+      "name": "reissue-pointer-result",
+      "trustedClick": true,
+      "singleClick": true,
+      "selectedDetail": true,
+      "reissueForm": true
+    },
+    {
+      "name": "logout-readiness-before-click",
+      "exists": true,
+      "unique": true,
+      "enabled": true,
+      "textMatches": true,
+      "positiveRect": true,
+      "menuOpen": false,
+      "menuContentDisplayed": true,
+      "sessionBusyFromDisabled": false,
+      "desktopViewport": true
+    },
+    {
+      "name": "logout-pointer-result",
+      "focused": true,
+      "trustedClick": true,
+      "singleClick": true
+    },
+    {
+      "name": "logout-http-and-anonymous-ui-ready",
+      "logout204": true,
+      "anonymousSession": true,
+      "anonymousUi": true
+    },
+    {
+      "name": "held-reissue-actual-cancel",
+      "canceled": true
+    },
+    {
+      "name": "safe-failure-classification",
+      "kind": "BOOLEAN_ASSERTION",
+      "method": null,
+      "functions": [
+        "fill",
+        "scenario"
+      ]
+    },
+    {
+      "name": "target-input-at-failure",
+      "field": "email",
+      "exists": true,
+      "unique": true,
+      "visible": true,
+      "enabled": true,
+      "labelsOne": true,
+      "textarea": false,
+      "focused": true,
+      "decisionForm": false,
+      "approvalForm": false,
+      "reissueForm": false,
+      "formBusy": false
+    },
+    {
+      "name": "logout-state-at-failure",
+      "exists": false,
+      "unique": false,
+      "enabled": false,
+      "textMatches": false,
+      "positiveRect": false,
+      "menuOpen": false,
+      "menuContentDisplayed": true,
+      "sessionBusyFromDisabled": null,
+      "desktopViewport": true
+    },
+    {
+      "name": "safe-ui-readiness-at-failure",
+      "filterIssued": false,
+      "filterEnabled": false,
+      "hasRequestRow": false,
+      "hasCurrentUser": false,
+      "hasLoginForm": true,
+      "selectedIndex": null,
+      "filterFocused": false,
+      "changeCount": null,
+      "trustedChange": false,
+      "reissueTrustedClick": false,
+      "reissueSingleClick": false,
+      "selectedDetail": false,
+      "reissueForm": false
+    }
+  ],
+  "inputDiagnostics": [
+    {
+      "field": "reason",
+      "stage": "PRESENCE",
+      "passed": true
+    },
+    {
+      "field": "reason",
+      "stage": "VISIBLE_ENABLED",
+      "passed": true
+    },
+    {
+      "field": "reason",
+      "stage": "LABEL",
+      "passed": true,
+      "exists": true,
+      "unique": true,
+      "visible": true,
+      "enabled": true,
+      "labelsOne": true,
+      "textarea": true,
+      "focused": false,
+      "decisionForm": true,
+      "approvalForm": true,
+      "reissueForm": false,
+      "formBusy": false
+    },
+    {
+      "field": "reason",
+      "stage": "FOCUS_SELECT",
+      "passed": true,
+      "focused": true,
+      "selectionCoversValue": true
+    },
+    {
+      "field": "reason",
+      "stage": "CDP_INSERT",
+      "passed": true,
+      "valueMatches": true
+    },
+    {
+      "field": "reason",
+      "stage": "PRESENCE",
+      "passed": true
+    },
+    {
+      "field": "reason",
+      "stage": "VISIBLE_ENABLED",
+      "passed": true
+    },
+    {
+      "field": "reason",
+      "stage": "LABEL",
+      "passed": true,
+      "exists": true,
+      "unique": true,
+      "visible": true,
+      "enabled": true,
+      "labelsOne": true,
+      "textarea": true,
+      "focused": false,
+      "decisionForm": true,
+      "approvalForm": false,
+      "reissueForm": true,
+      "formBusy": false
+    },
+    {
+      "field": "reason",
+      "stage": "FOCUS_SELECT",
+      "passed": true,
+      "focused": true,
+      "selectionCoversValue": true
+    },
+    {
+      "field": "reason",
+      "stage": "CDP_INSERT",
+      "passed": true,
+      "valueMatches": true
+    },
+    {
+      "field": "email",
+      "stage": "PRESENCE",
+      "passed": true
+    },
+    {
+      "field": "email",
+      "stage": "VISIBLE_ENABLED",
+      "passed": true
+    },
+    {
+      "field": "email",
+      "stage": "LABEL",
+      "passed": true,
+      "exists": true,
+      "unique": true,
+      "visible": true,
+      "enabled": true,
+      "labelsOne": true,
+      "textarea": false,
+      "focused": false,
+      "decisionForm": false,
+      "approvalForm": false,
+      "reissueForm": false,
+      "formBusy": false
+    }
+  ],
+  "realDatabase": false,
+  "realApiWrites": 0,
+  "rawSecretsInArtifacts": false,
+  "captures": [],
+  "searchStatuses": [
+    "PENDING"
+  ],
+  "blockedRequests": 0,
+  "interceptionFaults": []
+}

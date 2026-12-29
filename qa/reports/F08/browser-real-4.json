@@ -1,0 +1,31 @@
+{
+  "scope": "browser-real",
+  "attempt": 4,
+  "timestamp": "2026-11-19T05:18:37.872Z",
+  "retry": 0,
+  "screenshots": 0,
+  "har": 0,
+  "clipboardAccess": 0,
+  "results": [
+    {
+      "name": "actual-chrome-signup-two-isolated-sessions",
+      "result": "PASS"
+    },
+    {
+      "name": "keyboard-reject-required-reason-plain-text-and-old-session-relogin",
+      "result": "PASS"
+    },
+    {
+      "name": "keyboard-profile-only-resubmit-confirm-round-two-cookie-logout",
+      "result": "PASS"
+    },
+    {
+      "name": "keyboard-approve-relogin-active-and-no-persistent-sensitive-storage",
+      "result": "PASS"
+    },
+    {
+      "name": "own-fixtures-cleaned-baseline-preserved-profiles-removed",
+      "result": "PASS"
+    }
+  ]
+}

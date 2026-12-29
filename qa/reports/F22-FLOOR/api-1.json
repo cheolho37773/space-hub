@@ -1,0 +1,363 @@
+{
+  "feature": "F22-FLOOR",
+  "attempt": 1,
+  "startedAt": "2026-12-02T09:52:35.548Z",
+  "finishedAt": "2026-12-02T09:52:36.439Z",
+  "result": "PASS",
+  "stage": "floor-policy-delete-preview-and-cascade",
+  "retries": 0,
+  "realApi": true,
+  "requests": [
+    {
+      "kind": "operating-policy",
+      "method": "GET",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "delete-space",
+      "method": "GET",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "PUT",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "PUT",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "PUT",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "operating-availability",
+      "method": "GET",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "operating-availability",
+      "method": "GET",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "operating-availability",
+      "method": "GET",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "delete-space",
+      "method": "GET",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "PUT",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "delete-space",
+      "method": "GET",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "closures",
+      "method": "PUT",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "operating-availability",
+      "method": "GET",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "operating-availability",
+      "method": "GET",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "operating-availability",
+      "method": "GET",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "closures",
+      "method": "DELETE",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "operating-availability",
+      "method": "GET",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "closures",
+      "method": "GET",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "GET",
+      "role": "member",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "closures",
+      "method": "PUT",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "closures",
+      "method": "DELETE",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "operating-availability",
+      "method": "GET",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "operating-availability",
+      "method": "GET",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "PUT",
+      "role": "member",
+      "status": 403,
+      "errorCode": "FORBIDDEN",
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "PUT",
+      "role": "noMfa",
+      "status": 403,
+      "errorCode": "MFA_REQUIRED",
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "PUT",
+      "role": "recovery",
+      "status": 403,
+      "errorCode": "MFA_RECOVERY_RESTRICTED",
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "PUT",
+      "role": "pending",
+      "status": 403,
+      "errorCode": "FORBIDDEN",
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "GET",
+      "role": "anonymous",
+      "status": 401,
+      "errorCode": "SESSION_REQUIRED",
+      "classification": null
+    },
+    {
+      "kind": "closures",
+      "method": "PUT",
+      "role": "admin",
+      "status": 403,
+      "errorCode": "ORIGIN_FORBIDDEN",
+      "classification": null
+    },
+    {
+      "kind": "closures",
+      "method": "PUT",
+      "role": "admin",
+      "status": 403,
+      "errorCode": "CSRF_INVALID",
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "PUT",
+      "role": "admin",
+      "status": 400,
+      "errorCode": "VALIDATION_FAILED",
+      "classification": null
+    },
+    {
+      "kind": "closures",
+      "method": "PUT",
+      "role": "admin",
+      "status": 400,
+      "errorCode": "VALIDATION_FAILED",
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "GET",
+      "role": "admin",
+      "status": 404,
+      "errorCode": "FLOOR_NOT_FOUND",
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "GET",
+      "role": "member",
+      "status": 404,
+      "errorCode": "FLOOR_NOT_FOUND",
+      "classification": null
+    },
+    {
+      "kind": "closures",
+      "method": "PUT",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "closures",
+      "method": "PUT",
+      "role": "admin",
+      "status": 409,
+      "errorCode": "OPERATING_POLICY_CONFLICT",
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "GET",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "PUT",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "closures",
+      "method": "PUT",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "deletion-preview",
+      "method": "GET",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "delete-space",
+      "method": "DELETE",
+      "role": "admin",
+      "status": 204,
+      "errorCode": null,
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "GET",
+      "role": "admin",
+      "status": 404,
+      "errorCode": "FLOOR_NOT_FOUND",
+      "classification": null
+    },
+    {
+      "kind": "operating-policy",
+      "method": "GET",
+      "role": "admin",
+      "status": 200,
+      "errorCode": null,
+      "classification": null
+    }
+  ],
+  "observations": [
+    "three-way/sibling/other-floor/no-op/resource-version",
+    "floor-closure/other-floor-isolation/no-child-reopen/building-priority",
+    "role/MFA/Origin/CSRF/strict-input/parent404/inactive404",
+    "concurrent-floor-writers-one-success",
+    "floor-cascade/preview-counts/other-building-preserved"
+  ]
+}

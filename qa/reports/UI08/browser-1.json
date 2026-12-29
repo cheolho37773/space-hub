@@ -1,0 +1,41 @@
+{
+  "feature": "UI08",
+  "attempt": 1,
+  "startedAt": "2026-12-02T12:25:36.641Z",
+  "finishedAt": "2026-12-02T12:25:46.256Z",
+  "result": "FAIL",
+  "scope": "isolated-synthetic-api-browser",
+  "retries": 0,
+  "apiForwarded": 0,
+  "realApi": false,
+  "captures": [],
+  "observations": [],
+  "failures": [
+    {
+      "stage": "pointer:.building-list-row",
+      "flow": "member-floor-open",
+      "diagnostics": {
+        "focused": true,
+        "editors": 0,
+        "events": [
+          {
+            "type": "focus",
+            "key": null,
+            "tag": null,
+            "button": null
+          },
+          {
+            "type": "focus",
+            "key": null,
+            "tag": null,
+            "button": null
+          }
+        ],
+        "buttons": [],
+        "alerts": []
+      },
+      "classification": "WAIT_TIMEOUT"
+    }
+  ],
+  "cancelled": 1
+}

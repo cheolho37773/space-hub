@@ -1,0 +1,60 @@
+{
+  "feature": "F12",
+  "scope": "native-ui-synthetic-api",
+  "attempt": 1,
+  "retry": 0,
+  "timestamp": "2026-11-23T06:08:27.787Z",
+  "results": [
+    {
+      "name": "provider-local-brand-and-new-pending",
+      "result": "PASS"
+    },
+    {
+      "name": "navigate-/auth/google/complete",
+      "result": "FAIL",
+      "category": "WAIT_TIMEOUT"
+    }
+  ],
+  "observations": [
+    {
+      "name": "safe-failure",
+      "cdpMethod": null,
+      "cdpTimeout": false,
+      "helpers": [
+        "wait",
+        "scenario"
+      ]
+    },
+    {
+      "name": "safe-dom-readiness",
+      "currentUser": false,
+      "profileForm": true,
+      "googleButtonEnabled": false,
+      "nameEnabled": true,
+      "emailEnabled": true,
+      "passwordEnabled": false,
+      "emptyStorage": true
+    }
+  ],
+  "captures": [
+    {
+      "file": "google-login-1440.png",
+      "syntheticEmptyForm": true,
+      "secretFieldsAbsent": true
+    },
+    {
+      "file": "google-profile-360.png",
+      "syntheticEmptyForm": true,
+      "secretFieldsAbsent": true
+    }
+  ],
+  "remoteGoogle": false,
+  "realApiWrites": 0,
+  "externalGoogleIntercepts": 1,
+  "otherBlockedRequests": 0,
+  "fixtureFault": false,
+  "localBrandAssets": [
+    "/brand/google/g-logo.png",
+    "/brand/google/google-sans-medium.ttf"
+  ]
+}

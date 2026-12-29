@@ -1,0 +1,129 @@
+{
+  "feature": "B2",
+  "scope": "F29 예약 변경(공간·시간·제목·설명·공개·참석자, version 검증, 원자적) + F30 본인 취소(사유 선택, 점유 해제, 이력·outbox). 시작 전 예약자 본인만.",
+  "out_of_scope": [
+    "운영자 변경·강제 취소(B4)",
+    "알림 발송(B6)",
+    "조기 종료·연장·반복 예약"
+  ],
+  "team": {
+    "size": "L",
+    "reason": "DB 열·CHECK·앱 권한 변경, 동시성(version·행 잠금), 공간 변경 시 공개 범위 재계산. D-91에 따라 PM 단일 설계.",
+    "roles": [
+      "backend-impl",
+      "frontend-impl",
+      "boundary-verifier",
+      "test-suite"
+    ]
+  },
+  "open_questions": [
+    {
+      "id": "B2-Q1",
+      "question": "Q-12 시작 후 본인 변경·취소 허용?",
+      "answer": "시작 전까지만 본인, 이후 운영자(B4). 조기 종료·연장 없음.",
+      "answered_at": "2026-12-27"
+    },
+    {
+      "id": "B2-Q2",
+      "question": "본인 취소 사유?",
+      "answer": "선택 입력, 최대 200자, 예약자 본인에게만 표시.",
+      "answered_at": "2026-12-27"
+    },
+    {
+      "id": "B2-Q3",
+      "question": "변경 시 다른 공간으로 이동 허용?",
+      "answer": "허용, 새 공간 기준 전체 재검사·공개 범위 재계산.",
+      "answered_at": "2026-12-27"
+    }
+  ],
+  "items": [
+    {
+      "id": "B2-01",
+      "category": "db",
+      "description": "reservations 취소 열 3개·CHECK, changes action·outbox kind 확장, space_hub_app 열 단위 UPDATE·participants DELETE 권한. f29-db.mjs로 shadow 없이 적용.",
+      "ac_refs": [
+        "AC-B11"
+      ],
+      "test_steps": [
+        "status·deploy·status",
+        "CHECK 위반 거절"
+      ],
+      "passes": true
+    },
+    {
+      "id": "B2-02",
+      "category": "backend",
+      "description": "PATCH 변경: 부분 필드·참석자 전체 교체·생성과 같은 검증·새 공간 재검사·version 409·충돌 시 원본 유지·no-op·이력/outbox.",
+      "ac_refs": [
+        "AC-B10",
+        "AC-B12",
+        "AC-B13",
+        "AC-B14"
+      ],
+      "test_steps": [
+        "충돌 시 원본 유지",
+        "오래된 version 409",
+        "동시 2건 중 1건 성공",
+        "시작 후 409"
+      ],
+      "passes": true
+    },
+    {
+      "id": "B2-03",
+      "category": "backend",
+      "description": "POST cancel: 사유 검증·상태/시각/처리자 기록·점유 해제·중복 취소 200·이력/outbox 1회.",
+      "ac_refs": [
+        "AC-B11"
+      ],
+      "test_steps": [
+        "취소 후 재예약 201",
+        "중복 취소 이력 1건"
+      ],
+      "passes": true
+    },
+    {
+      "id": "B2-04",
+      "category": "backend",
+      "description": "상세 FULL editable·cancelledAt·본인 cancelReason, SUMMARY 불변.",
+      "ac_refs": [
+        "AC-B14"
+      ],
+      "test_steps": [
+        "비예약자 FULL에 cancelReason 없음"
+      ],
+      "passes": true
+    },
+    {
+      "id": "B2-05",
+      "category": "frontend",
+      "description": "상세 변경·취소 버튼(editable), dialog 변경 모드(미리 채움·version), 409 3종 처리·입력 유지, 취소 확인 dialog·사유·안내, 상태 표시.",
+      "ac_refs": [
+        "AC-B10",
+        "AC-B12",
+        "AC-B14"
+      ],
+      "test_steps": [
+        "409 매핑",
+        "payload 병합"
+      ],
+      "passes": true
+    },
+    {
+      "id": "B2-06",
+      "category": "qa",
+      "description": "실제 DB/API 통합 + 브라우저 1회(1440 라이트).",
+      "ac_refs": [
+        "AC-B10",
+        "AC-B11",
+        "AC-B12",
+        "AC-B13",
+        "AC-B14"
+      ],
+      "test_steps": [
+        "qa 통합",
+        "브라우저 1회"
+      ],
+      "passes": true
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+{
+  "feature": "F12",
+  "scope": "independent-protocol-test-postgres",
+  "attempt": 2,
+  "only": "relogin",
+  "timestamp": "2026-11-23T06:06:59.312Z",
+  "retry": 0,
+  "results": [
+    {
+      "group": "relogin",
+      "result": "PASS"
+    },
+    {
+      "group": "relogin",
+      "result": "CLEANUP_BASELINE_PASS"
+    }
+  ],
+  "observations": [
+    {
+      "group": "relogin",
+      "stage": "budget-before",
+      "resetAt": "2026-11-23T06:15:00.000Z",
+      "start": {
+        "count": 0,
+        "remaining": 10,
+        "limit": 10
+      },
+      "callback": {
+        "count": 0,
+        "remaining": 30,
+        "limit": 30
+      },
+      "finish": {
+        "count": 0,
+        "remaining": 30,
+        "limit": 30
+      },
+      "bootstrap": {
+        "count": 0,
+        "remaining": 100,
+        "limit": 100
+      },
+      "signup": {
+        "count": 0,
+        "remaining": 10,
+        "limit": 10
+      },
+      "mfa": {
+        "count": 0,
+        "remaining": 100,
+        "limit": 100
+      },
+      "passwordLogin": {
+        "count": 0,
+        "remaining": 100,
+        "limit": 100
+      }
+    },
+    {
+      "group": "relogin",
+      "name": "existing-password-session-contract",
+      "loginStatus": 200,
+      "errorCode": null,
+      "oldSessionStatus": 401,
+      "currentSessionStatus": 200,
+      "currentUserPreserved": true
+    },
+    {
+      "group": "relogin",
+      "name": "authenticated-context-bootstrap",
+      "restored": true,
+      "serviceIdleExtended": false
+    },
+    {
+      "group": "relogin",
+      "name": "mid-login-revocation",
+      "actualBlocker": true,
+      "finalStatus": 401,
+      "newSessionInserted": false
+    },
+    {
+      "group": "relogin",
+      "stage": "budget-after",
+      "resetAt": "2026-11-23T06:15:00.000Z",
+      "start": {
+        "count": 0,
+        "remaining": 10,
+        "limit": 10
+      },
+      "callback": {
+        "count": 0,
+        "remaining": 30,
+        "limit": 30
+      },
+      "finish": {
+        "count": 0,
+        "remaining": 30,
+        "limit": 30
+      },
+      "bootstrap": {
+        "count": 2,
+        "remaining": 98,
+        "limit": 100
+      },
+      "signup": {
+        "count": 0,
+        "remaining": 10,
+        "limit": 10
+      },
+      "mfa": {
+        "count": 0,
+        "remaining": 100,
+        "limit": 100
+      },
+      "passwordLogin": {
+        "count": 3,
+        "remaining": 97,
+        "limit": 100
+      }
+    },
+    {
+      "group": "relogin",
+      "stage": "safe-log-schema",
+      "rawSecretsAbsent": true,
+      "fixedRoutesOnly": true
+    }
+  ],
+  "remoteGoogle": false,
+  "signedOidc": true,
+  "realTestDatabase": true
+}

@@ -1,8 +1,23 @@
 # 10. 로컬 개발 및 개발계 Docker 배포
 
+**2026-12-28 변경(D-94):** 개발계 배포는 하지 않고 운영계로 바로 전환한다. 아래의 개발계 Docker 설명은 과거 기준이며, 운영 구성은 [B7](features/B7/01_design.md)을 따른다. 로컬 실행 방식은 바뀌지 않는다.
+
+2026-12-01 사용자 변경: 로컬 팀 작업은 기존 Docker 개발 DB `127.0.0.1:15432 / space_hub_dev` 하나를 공용으로 사용한다. 에이전트/역할/worktree/QA별 DB·컨테이너·스키마를 추가 생성하지 않는다. 아래 과거 dev/test 분리 설명·15433 실행 경로는 이전 이력이며 현재 로컬 작업에 자동 적용하지 않는다. 기존 QA 데이터·볼륨은 삭제하지 않고 QA 컨테이너는 중지한다. 공용 DB 변경은 backend와 오케스트레이터가 직렬 조율하며 초기화성 테스트는 금지한다. 기존 test 전용 도구의 설정 변경은 별도 상세 계획 대상이다. 개발계·운영계는 이 로컬 공용화와 구분한다. [공통 정책](../CLAUDE.md#공용-로컬-db-12700115432space_hub_dev) (원문: [보관본](archive/codex-AGENTS-2026-12.md#로컬-db-공용-사용--2026-12-01-사용자-변경))
+
+DEV04 현재 포트(2026-12-01): [PLAN-031 v1.0](plans/PLAN-031-DEV04-local-web-api-ports.md) 승인으로 로컬 개발 API는 `http://127.0.0.1:43121`, 웹·로컬 preview는 `http://127.0.0.1:43122`로 변경한다. 프록시·허용 Origin·Google callback도 함께 맞춘다. DB15432·debug9229·QA API3001/웹5174는 유지하며 별도 QA DB를 만들지 않는다. 구현/검증 결과는 계획의 완료 기록을 따르고 실제 IntelliJ 사용자 확인은 별도다. 기존 실행을 중지 후 backend `start:dev` → frontend `dev` 순으로 재실행하고, IDE의 Browser URL이 있으면43122로 변경한다. [백엔드 안내](../backend/docs/dev04-local-ports.md) · [프론트엔드 안내](../frontend/docs/local-development.md).
+
+DEV02 과거 승인 기준(2026-11-26): [PLAN-025 v1.0](plans/PLAN-025-DEV02-development-api-port.md)에 따라 개발 API를 `http://127.0.0.1:3100`으로 변경했다. 실제 IntelliJ 사용자 수용은 대기다. 웹5173→상대 `/api` 프록시→3100, QA API3001/웹5174·debug9229·DB15432/15433은 유지한다. 실제 적용/수동 확인 상태는 해당 계획과 역할별 현재 실행 문서를 따른다. 과거 F02~F20 실행 기록의3000은 당시 이력이다. 다른 프로젝트의3000을 종료하거나 설정을 바꾸지 않는다.
+
+DEV03 로컬 자원 요청 제한: [PLAN-027](plans/PLAN-027-DEV03-local-resource-rate-limit.md) 승인으로 `backend/.env.app.dev`의 `DEV_DISABLE_RESOURCE_RATE_LIMIT=true`를 적용했다. IntelliJ backend를 재시작하면 건물·층·공간 API의 공통 요청 제한만 해제된다. frontend 재시작은 필요 없다. 로그인/가입·비밀번호/MFA·회원 관리 제한은 그대로이며, test/외부 배포에 이 개발 예외를 적용하지 않는다. 원복은 false/키 삭제 후 backend 재시작이다. 실제 사용자 수용과 독립 검증 상태는 [DEV03 실행 안내](../backend/docs/dev03-resource-rate-limit.md)·계획의 최신 기록을 따른다.
+
+F21 공간 사진은 로컬 `backend/.private/photos/dev`·`test`의 환경별 비공개 root와 별도0600 사진 설정을 사용한다. 개발계는 컨테이너 내부 동일 비공개 경로에 환경 전용 영속 볼륨을 연결하는 방향이며 전체 Docker 배포/볼륨 생성은 F43에서 수행한다. 사진을 이미지/web public에 넣지 않고 DB·암호화 파일·해당 키를 함께 백업/복원한다. 기존 사진 키를 prepare로 교체하지 않는다. 상세 실행·정리/실패 재처리는 [F21 인계](../backend/docs/f21-space-photos.md)·[계획](plans/PLAN-029-F21-space-photos.md)을 따르며 보존 기간/백업 스케줄 미정을 임의 확정하지 않는다.
+
+접속 범위 후속 결정(D-42, 2026-11-18): 외부 인터넷 접속을 허용하는 방향이다. 실제 공개 배포에는 HTTPS·Secure Cookie·운영 Origin·신뢰 프록시와 관리자 MFA를 검증한다. F06의 로컬 dev/test loopback과 PostgreSQL 비공개 경계는 그대로 유지하며, 이 결정만으로 서버를 외부에 노출하지 않는다.
+
+
 작성일: 2026-11-16 · 상태: 확정된 실행 방식과 상세 구현 제안
 
-이 문서는 실행·배포 요구사항이다. Dockerfile·Compose 파일·IntelliJ 실행 설정·스크립트가 생성되거나 검증되었다는 뜻은 아니다. 실제 구현은 상세 구현계획의 사용자 승인 후 진행한다.
+이 문서는 실행·배포 요구사항이다. 기능별 상세 계획 승인 후 구현한다. F01 로컬 DB와 F02 백엔드 기반을 완료했으며, 사용자가 IntelliJ 백엔드 Run/Debug를 확인했다. [F01 로컬 DB](plans/PLAN-001-F01-local-postgresql.md) · [F02 백엔드 기반](plans/PLAN-002-F02-backend-foundation.md)
 
 ## 1. 확정 사항과 미정 사항
 
@@ -26,6 +41,8 @@
 ```
 
 ### 준비·실행 순서
+
+현재 환경파일 존재와 프로젝트 소유 Docker 자원을 먼저 확인한다. 과거 실행 성공 기록은 현재 파일·컨테이너·볼륨 존재의 근거로 대신하지 않는다. 부재 시 기존 도구의 준비 절차로 공용 dev 하나만 생성하고 test는 기동하지 않는다. 비밀을 출력하지 않으며 SQL 연결과 healthy 상태를 구분한다([LOCALDB-ENV-01](lessons-learned.md#localdb-env-01-로컬-실행-기록과-현재-자원-존재를-구분)).
 
 1. 구현 계획에서 정한 Node.js·패키지 관리자·Docker 환경을 준비한다.
 2. 환경 변수 예시를 복사해 로컬 비추적 설정을 작성한다. 예시에는 실제 비밀을 넣지 않는다.

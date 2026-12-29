@@ -1,0 +1,69 @@
+{
+  "feature": "UI03",
+  "scope": "screen",
+  "attempt": 2,
+  "timestamp": "2026-11-26T04:12:36.097Z",
+  "result": "FAIL",
+  "retry": 0,
+  "results": [
+    {
+      "scope": "screen",
+      "result": "FAIL"
+    }
+  ],
+  "observations": [
+    {
+      "frameNavigation": {
+        "sameOrigin": true,
+        "adminRoute": true,
+        "loginRoute": false
+      }
+    },
+    {
+      "accordionTarget": 1,
+      "expectedRowExpandedAndRegionReady": true
+    },
+    {
+      "latestAccordionStructure": {
+        "single": true,
+        "noNestedButton": true,
+        "nextRegion": true,
+        "latestHeader": true,
+        "actionsInside": true
+      }
+    },
+    {
+      "accordionTarget": 2,
+      "expectedRowExpandedAndRegionReady": true
+    },
+    {
+      "switchedAccordion": {
+        "oneRegion": true,
+        "noOldEditor": true,
+        "oneExpanded": true,
+        "secondExpanded": true
+      }
+    },
+    {
+      "failureStage": "screen-native-floor-collapse",
+      "classification": "WAIT_TIMEOUT",
+      "cdpMethod": null
+    },
+    {
+      "readiness": {
+        "basicCards": 0,
+        "accordion": 1,
+        "spaceSelect": false,
+        "bulk": false,
+        "dialog": false,
+        "account": true
+      }
+    }
+  ],
+  "captures": [],
+  "blocked": 0,
+  "fixtureFault": false,
+  "realApiWrites": 0,
+  "realDatabase": false,
+  "remoteGoogle": false
+}

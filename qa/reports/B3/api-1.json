@@ -1,0 +1,179 @@
+{
+  "attempt": 1,
+  "passed": true,
+  "ranAt": "2026-12-27T13:20:05.485Z",
+  "createdReservationIds": [
+    "09eeb08f-890c-464a-acfe-3753206877d4",
+    "07f1933c-a66d-4316-b490-720368deb97f",
+    "f968d250-5528-4fb5-8803-ccb8edffec28",
+    "180ed93c-70ec-4a20-9bb0-9a7c7d6b4b4b",
+    "dc95bad9-167d-42d1-a8d4-c9da6693d06b",
+    "fbb74513-108c-41cf-b07c-44d26c4e1043",
+    "af8d5c9e-44ce-44ad-9200-6ee3b0b9183b",
+    "69a9e40a-ab7e-45be-91e9-442c0b0b3fb7",
+    "c80db0b5-133d-4d65-92b3-53d6d9f52823",
+    "ce20f0cc-7ace-41c4-bc7a-fbe072041a17",
+    "30427fe8-ade2-49a0-974b-3e38a199b692",
+    "f3584d58-a264-40f8-b3c3-f3d2e7959562",
+    "7afd5cde-0ef0-4a68-b0a4-1d3dccc36b11",
+    "8d45c33e-1033-4f2c-bade-1d43832b8541",
+    "62e19d37-004f-4353-b68a-37456de8289a",
+    "bdb73f9d-c9b5-4c53-b683-ee58194570e7",
+    "d2be8d25-e853-458f-8f31-c0eb2754c895",
+    "ab028d46-5427-4d18-b274-ac9b9eb33dd1",
+    "f3489c10-c822-45b6-8b37-97c31c5fece5",
+    "be2e6d3e-2266-4259-8fa4-a0d221315362",
+    "c100650b-5b5f-4bf4-ab8f-9bdd670ea578",
+    "fedfb5ea-60d1-47e2-80f8-0237dd766ffb",
+    "6d44ed8a-645c-45e8-803c-79c52300f94e",
+    "ef02296a-71a8-476c-ac71-e5a97aea350e",
+    "50e8fef3-71a1-4560-a2a7-5fba53ccc96c",
+    "a6270b89-59e6-43a1-b5e5-6af0bfb496ca",
+    "4242a1bf-7eba-4b51-a915-f3670c81f2b2",
+    "48a2dc69-d6d0-4117-8631-269272982b21",
+    "a5ba5e0e-5f73-4ec1-b58b-eb95cceaa23d",
+    "5eb10188-3cd1-4946-ab21-6f03bcf1e710",
+    "e2424b9c-21eb-4b42-a526-f9d392599407",
+    "10c707f2-11d8-44bb-a7e7-30154190952d",
+    "9d8f696e-25b0-415f-b851-afe83150efd4",
+    "5699eed4-5bdc-41ec-9e5b-25a114b43c7f"
+  ],
+  "observations": [
+    {
+      "name": "status-pending",
+      "status": 403
+    },
+    {
+      "name": "status-suspended",
+      "status": 401
+    },
+    {
+      "name": "baseline-keys",
+      "keys": [
+        "items",
+        "nextCursor"
+      ]
+    },
+    {
+      "name": "baseline: new member list empty; unauth 401; pending/suspended rejected; no-store",
+      "result": "PASS"
+    },
+    {
+      "name": "roles",
+      "got": {
+        "09eeb08f-890c-464a-acfe-3753206877d4": "ORGANIZER",
+        "07f1933c-a66d-4316-b490-720368deb97f": "PARTICIPANT",
+        "f968d250-5528-4fb5-8803-ccb8edffec28": "ORGANIZER"
+      },
+      "roleAllOrganizer": "r3 created"
+    },
+    {
+      "name": "organizer / participant / both (ORGANIZER, no dup) / guest-name-same not linked",
+      "result": "PASS"
+    },
+    {
+      "name": "filter-counts",
+      "organizer": 2,
+      "participant": 1,
+      "all": 3,
+      "r3InParticipant": false
+    },
+    {
+      "name": "role filter organizer/participant",
+      "result": "PASS"
+    },
+    {
+      "name": "removed from roster via B2 PATCH disappears immediately",
+      "result": "PASS"
+    },
+    {
+      "name": "cancelled tab: cancelled shown w/ status CANCELLED, absent from upcoming/past; reason not leaked; participant sees cancelled",
+      "result": "PASS"
+    },
+    {
+      "name": "past tab (fixture move) desc order; in-progress stays in upcoming; ended leaves upcoming",
+      "result": "PASS"
+    },
+    {
+      "name": "invalid-query-results",
+      "res": [
+        {
+          "q": "?scope=bad",
+          "status": 400,
+          "code": "MY_RESERVATIONS_INPUT_INVALID"
+        },
+        {
+          "q": "?role=x",
+          "status": 400,
+          "code": "MY_RESERVATIONS_INPUT_INVALID"
+        },
+        {
+          "q": "?foo=1",
+          "status": 400,
+          "code": "MY_RESERVATIONS_INPUT_INVALID"
+        },
+        {
+          "q": "?scope=",
+          "status": 400,
+          "code": "MY_RESERVATIONS_INPUT_INVALID"
+        },
+        {
+          "q": "?scope=upcoming&scope=past",
+          "status": 400,
+          "code": "MY_RESERVATIONS_INPUT_INVALID"
+        },
+        {
+          "q": "?cursor=garbage",
+          "status": 400,
+          "code": "MY_RESERVATIONS_INPUT_INVALID"
+        },
+        {
+          "q": "?cursor=",
+          "status": 400,
+          "code": "MY_RESERVATIONS_INPUT_INVALID"
+        },
+        {
+          "q": "?SCOPE=upcoming",
+          "status": 400,
+          "code": "MY_RESERVATIONS_INPUT_INVALID"
+        },
+        {
+          "q": "?scope=UPCOMING",
+          "status": 400,
+          "code": "MY_RESERVATIONS_INPUT_INVALID"
+        },
+        {
+          "q": "?limit=5",
+          "status": 400,
+          "code": "MY_RESERVATIONS_INPUT_INVALID"
+        },
+        {
+          "q": "?scope=past&cursor=e30",
+          "status": 400,
+          "code": "MY_RESERVATIONS_INPUT_INVALID"
+        }
+      ]
+    },
+    {
+      "name": "invalid queries 400 MY_RESERVATIONS_INPUT_INVALID",
+      "result": "PASS"
+    },
+    {
+      "name": "tampered-cursor",
+      "status": 400,
+      "code": "MY_RESERVATIONS_INPUT_INVALID"
+    },
+    {
+      "name": "pages",
+      "pages": [
+        20,
+        7
+      ],
+      "totalUpcoming": 27
+    },
+    {
+      "name": "pagination: 23 extra upcoming, pages 20+rest, no dup/missing, stable order",
+      "result": "PASS"
+    }
+  ]
+}

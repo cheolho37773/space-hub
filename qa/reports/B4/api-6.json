@@ -1,0 +1,31 @@
+{
+  "attempt": 6,
+  "passed": true,
+  "observations": [
+    {
+      "name": "db-constraint-results",
+      "cancelledNull": {
+        "ok": false,
+        "code": "23514",
+        "constraint": "reservations_cancel_source_shape"
+      },
+      "cancelledBad": {
+        "ok": false,
+        "code": "23514",
+        "constraint": "reservations_cancel_source_shape"
+      },
+      "confirmedWithSource": {
+        "ok": false,
+        "code": "23514",
+        "constraint": "reservations_cancel_source_shape"
+      },
+      "cancelledOk": {
+        "ok": true
+      }
+    },
+    {
+      "name": "DB constraint: CANCELLED with cancelSource NULL rejected (own fixture reservation, rolled back)",
+      "result": "PASS"
+    }
+  ]
+}

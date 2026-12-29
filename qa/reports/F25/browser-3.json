@@ -1,0 +1,42 @@
+{
+  "attempt": 3,
+  "stage": "conflict-preserves-input-refreshes-status-and-grid",
+  "status": "FAIL",
+  "observations": [
+    {
+      "reused": "browser-2.json",
+      "scope": "keyboard entry, whitespace aria validation, focus trap, Escape draft confirmation, discard and return focus"
+    },
+    {
+      "stage": "date-time-cross-midnight-and-light-capture",
+      "status": "PASS",
+      "nextDay": "2026-12-06"
+    },
+    {
+      "stage": "conflict-preserves-input-refreshes-status-and-grid",
+      "status": "FAIL",
+      "failure": "WAIT_TIMEOUT",
+      "protocolMessage": null
+    },
+    {
+      "dialogOpen": true,
+      "activeTag": "BUTTON",
+      "activeClass": "button button--secondary",
+      "titleLength": null,
+      "sectionBusy": null,
+      "date": "2026-12-05 · 3개 공간 · 한국 시간"
+    }
+  ],
+  "errors": [
+    "UNEXPECTED_API_ROUTE:/api/buildings/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1/floors/dddddddd-dddd-4ddd-8ddd-ddddddddddd1/spaces/ffffffff-ffff-4fff-8fff-fffffffffff1/photos",
+    "UNEXPECTED_API_ROUTE:/api/buildings/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1/floors/dddddddd-dddd-4ddd-8ddd-ddddddddddd1/spaces/ffffffff-ffff-4fff-8fff-fffffffffff1",
+    "UNEXPECTED_API_ROUTE:/api/buildings/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1/floors/dddddddd-dddd-4ddd-8ddd-ddddddddddd1/spaces/ffffffff-ffff-4fff-8fff-fffffffffff1/operating-policy",
+    "UNEXPECTED_API_ROUTE:/api/buildings/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1/floors/dddddddd-dddd-4ddd-8ddd-ddddddddddd1/spaces/ffffffff-ffff-4fff-8fff-fffffffffff1/closures",
+    "UNEXPECTED_API_ROUTE:/api/buildings/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1/floors/dddddddd-dddd-4ddd-8ddd-ddddddddddd1/spaces/ffffffff-ffff-4fff-8fff-fffffffffff1/operating-availability"
+  ],
+  "apiForwarded": 0,
+  "databaseWrites": 0,
+  "postRequests": 0,
+  "automaticRetries": 0,
+  "date": "2026-12-04T06:06:54.560Z"
+}

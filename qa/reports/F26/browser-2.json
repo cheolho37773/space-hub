@@ -1,0 +1,36 @@
+{
+  "attempt": 2,
+  "stage": "SUMMARY-Space-private-blocked-and-direct-link",
+  "passed": false,
+  "observations": [
+    {
+      "name": "FULL-keyboard-focus-escape-and-long-content",
+      "result": "PASS"
+    }
+  ],
+  "errors": [],
+  "diagnostics": [
+    {
+      "kind": "stderr"
+    },
+    {
+      "kind": "stderr"
+    },
+    {
+      "kind": "stderr"
+    },
+    {
+      "kind": "stderr"
+    },
+    {
+      "kind": "stderr"
+    }
+  ],
+  "syntheticInterceptedApi": true,
+  "realAppArtifact": true,
+  "detailRequests": 2,
+  "sessionRequests": 1,
+  "cancelledRequests": 0,
+  "cleanup": "owned Chrome closed/profile removed",
+  "timestamp": "2026-12-06T00:30:48.720Z"
+}

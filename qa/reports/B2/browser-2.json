@@ -1,0 +1,66 @@
+{
+  "attempt": "2",
+  "passed": true,
+  "viewport": "1440x900 light",
+  "createdReservationIds": [
+    "0db2e576-49bb-41af-9bcc-f8d0abb1a18f"
+  ],
+  "observations": [
+    {
+      "step": "detail shows 변경/취소 buttons",
+      "result": "PASS"
+    },
+    {
+      "step": "edit: start 10:00->11:30 saved via real PATCH, version 2, notice shown",
+      "result": "PASS"
+    },
+    {
+      "step": "cancel with reason via real API; buttons hidden; status text shown",
+      "result": "PASS",
+      "cancelledTextVisible": true,
+      "reasonVisible": true
+    }
+  ],
+  "proxied": [
+    {
+      "method": "GET",
+      "path": "/api/reservations/:id",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/buildings/:id/timetable",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/buildings/:id/spaces/search",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/buildings/:id/timetable",
+      "status": 200
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/reservations/:id",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/reservations/:id",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservations/:id/cancel",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/reservations/:id",
+      "status": 200
+    }
+  ]
+}

@@ -1,0 +1,165 @@
+{
+  "feature": "DEV01",
+  "scope": "isolated-fake-provider-nest-http",
+  "attempt": 1,
+  "retry": 0,
+  "timestamp": "2026-11-20T08:22:46.194Z",
+  "result": "PASS",
+  "observations": [
+    {
+      "name": "recent-299999-guard-and-tx-reach-stop",
+      "status": 503,
+      "code": "SERVICE_NOT_READY",
+      "guardPolicy": 1,
+      "txPolicy": 1,
+      "policyPassed": 2,
+      "afterPolicyRead": 1,
+      "businessWrites": 0,
+      "sessionTouches": 1
+    },
+    {
+      "name": "recent-300000-guard-denied",
+      "status": 403,
+      "code": "MFA_FRESH_REQUIRED",
+      "guardPolicy": 1,
+      "txPolicy": 0,
+      "policyPassed": 0,
+      "afterPolicyRead": 0,
+      "businessWrites": 0,
+      "sessionTouches": 1
+    },
+    {
+      "name": "recent-proof-changed-after-guard-tx-denied",
+      "status": 403,
+      "code": "MFA_FRESH_REQUIRED",
+      "guardPolicy": 1,
+      "txPolicy": 1,
+      "policyPassed": 1,
+      "afterPolicyRead": 0,
+      "businessWrites": 0,
+      "sessionTouches": 1
+    },
+    {
+      "name": "state-security-consistent-over-five-minutes",
+      "status": 200,
+      "policy": "DEV_SESSION",
+      "sameUntil": true
+    },
+    {
+      "name": "dev-old-proof-guard-and-tx-reach-stop",
+      "status": 503,
+      "code": "SERVICE_NOT_READY",
+      "guardPolicy": 1,
+      "txPolicy": 1,
+      "policyPassed": 2,
+      "afterPolicyRead": 1,
+      "businessWrites": 0,
+      "sessionTouches": 1
+    },
+    {
+      "name": "dev-http-denied-absolute-expired",
+      "status": 401,
+      "code": "SESSION_INVALID",
+      "guardPolicy": 0,
+      "txPolicy": 0,
+      "policyPassed": 0,
+      "afterPolicyRead": 0,
+      "businessWrites": 0,
+      "sessionTouches": 0
+    },
+    {
+      "name": "dev-http-denied-idle-expired",
+      "status": 401,
+      "code": "SESSION_INVALID",
+      "guardPolicy": 0,
+      "txPolicy": 0,
+      "policyPassed": 0,
+      "afterPolicyRead": 0,
+      "businessWrites": 0,
+      "sessionTouches": 0
+    },
+    {
+      "name": "dev-http-denied-revoked",
+      "status": 401,
+      "code": "SESSION_INVALID",
+      "guardPolicy": 0,
+      "txPolicy": 0,
+      "policyPassed": 0,
+      "afterPolicyRead": 0,
+      "businessWrites": 0,
+      "sessionTouches": 0
+    },
+    {
+      "name": "dev-http-denied-auth-version",
+      "status": 401,
+      "code": "SESSION_INVALID",
+      "guardPolicy": 0,
+      "txPolicy": 0,
+      "policyPassed": 0,
+      "afterPolicyRead": 0,
+      "businessWrites": 0,
+      "sessionTouches": 0
+    },
+    {
+      "name": "dev-http-denied-factor-version",
+      "status": 403,
+      "code": "MFA_REQUIRED",
+      "guardPolicy": 0,
+      "txPolicy": 0,
+      "policyPassed": 0,
+      "afterPolicyRead": 0,
+      "businessWrites": 0,
+      "sessionTouches": 1
+    },
+    {
+      "name": "dev-http-denied-unverified",
+      "status": 403,
+      "code": "MFA_REQUIRED",
+      "guardPolicy": 0,
+      "txPolicy": 0,
+      "policyPassed": 0,
+      "afterPolicyRead": 0,
+      "businessWrites": 0,
+      "sessionTouches": 1
+    },
+    {
+      "name": "dev-http-denied-recovery-only",
+      "status": 403,
+      "code": "MFA_RECOVERY_RESTRICTED",
+      "guardPolicy": 0,
+      "txPolicy": 0,
+      "policyPassed": 0,
+      "afterPolicyRead": 0,
+      "businessWrites": 0,
+      "sessionTouches": 1
+    },
+    {
+      "name": "dev-auth-version-changed-after-guard-tx-denied",
+      "status": 401,
+      "code": "SESSION_INVALID",
+      "guardPolicy": 1,
+      "txPolicy": 0,
+      "policyPassed": 1,
+      "afterPolicyRead": 0,
+      "businessWrites": 0,
+      "sessionTouches": 1
+    },
+    {
+      "name": "off-restart-same-existing-proof-denied",
+      "status": 403,
+      "code": "MFA_FRESH_REQUIRED",
+      "guardPolicy": 1,
+      "txPolicy": 0,
+      "policyPassed": 0,
+      "afterPolicyRead": 0,
+      "businessWrites": 0,
+      "sessionTouches": 1
+    }
+  ],
+  "realDatabase": false,
+  "realAccounts": false,
+  "realBusinessSuccessClaim": false,
+  "businessWrites": 0,
+  "provider": "memory",
+  "listener": "ephemeral-loopback-closed"
+}

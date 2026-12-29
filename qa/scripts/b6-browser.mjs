@@ -1,0 +1,50 @@
+// B6 browser check: delivery status card (1440 light: 0 / failure / refresh; 390 width: layout only). Needs b6-serve.mjs (43121/43197) and vite dev (43122).
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
+import { createBrowser } from './lib/cdp.mjs';
+const root = new URL('../../', import.meta.url).pathname;
+const art = join(root, 'qa/artifacts/B6'); mkdirSync(art, { recursive: true, mode: 0o700 });
+const man = JSON.parse(readFileSync(join(root, '.cache/runs/B6/serve.json'), 'utf8'));
+const WEB = 'http://127.0.0.1:43122';
+const steps = []; const note = (name, ok, detail) => steps.push({ name, ok: !!ok, ...(ok ? {} : { detail }) });
+const browser = await createBrowser(mkdtempSync(join(art, 'chrome-')));
+const js = async (fn, ...a) => { const r = await browser.send('Runtime.evaluate', { expression: `(${fn})(...${JSON.stringify(a)})`, returnByValue: true, awaitPromise: true }); if (r.exceptionDetails) throw new Error('EVAL'); return r.result.value; };
+async function wait(fn, ...a) { for (let i = 0; i < 160; i++) { try { if (await js(fn, ...a)) return true; } catch {} await delay(50); } return false; }
+const text = () => js(() => document.body.innerText);
+const card = () => js(() => document.querySelector('#slack-delivery-title')?.closest('section')?.innerText ?? '');
+const shot = async n => writeFileSync(join(art, n), Buffer.from((await browser.send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
+let failure = null;
+try {
+  await browser.attach();
+  await browser.send('Page.enable'); await browser.send('Network.enable'); await browser.send('Runtime.enable');
+  await browser.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+  await browser.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] });
+  await browser.send('Network.clearBrowserCookies');
+  await browser.send('Network.setCookie', { name: 'sh_session_dev', value: man.admin.cookie.split('=')[1], url: WEB, httpOnly: true });
+  await browser.send('Page.navigate', { url: WEB + '/admin/slack' });
+  note('page loads with delivery card', await wait(() => !!document.querySelector('#slack-delivery-title')), (await text()).slice(0, 300));
+  note('card: 0건 state', await wait(() => (document.querySelector('#slack-delivery-title')?.closest('section')?.innerText ?? '').includes('최근 24시간 동안 만들어진 알림이 없습니다')), await card());
+  await shot('card-1-empty.png');
+  await fetch('http://127.0.0.1:43197/seed');
+  note('click 새로 확인', await js(() => { const b = [...document.querySelectorAll('button')].find(x => x.innerText.trim() === '새로 확인' && !x.disabled); if (!b) return false; b.click(); return true; }));
+  note('card: counts + failure guidance after refresh', await wait(() => { const t = document.querySelector('#slack-delivery-title')?.closest('section')?.innerText ?? ''; return t.includes('발송') && t.includes('실패 이유와 조치') && /실패\s*\n?\s*1건/.test(t); }), await card());
+  const t = await card();
+  note('card shows sent 1 / failed 1 / skipped 2 and skipped note', /발송\s*\n?1건/.test(t) && /건너뜀\s*\n?2건/.test(t) && t.includes('건너뜀은 오류가 아닐 수 있습니다'), t);
+  note('failure reason label present (channel)', /채널|CHANNEL/i.test(t), t);
+  note('card has no recipient/reservation info', !/browser|QA B|CQAB6|UQAB6/.test(t), t);
+  await js(() => document.querySelector('#slack-delivery-title').scrollIntoView());
+  await shot('card-2-failure-1440.png');
+  note('no overflow at 1440', await js(() => document.documentElement.scrollWidth <= window.innerWidth));
+  await browser.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+  await delay(500);
+  await js(() => document.querySelector('#slack-delivery-title').scrollIntoView());
+  note('390: no horizontal overflow', await js(() => document.documentElement.scrollWidth <= window.innerWidth + 1), await js(() => [document.documentElement.scrollWidth, window.innerWidth]));
+  note('390: card within viewport', await js(() => { const r = document.querySelector('#slack-delivery-title').closest('section').getBoundingClientRect(); return r.left >= 0 && r.right <= window.innerWidth + 1; }));
+  note('390: refresh button visible & reachable', await js(() => { const b = [...document.querySelectorAll('button')].find(x => x.innerText.trim() === '새로 확인'); if (!b) return false; const r = b.getBoundingClientRect(); return r.right <= window.innerWidth + 1 && r.width > 0; }));
+  await shot('card-3-390.png');
+} catch (e) { failure = String(e?.message ?? e).slice(0, 200); }
+await browser.close().catch(() => {});
+const bad = steps.filter(s => !s.ok);
+writeFileSync(join(root, '.cache/runs/B6/browser-1.json'), JSON.stringify({ failure, total: steps.length, fail: bad.length, steps }, null, 1));
+console.log(JSON.stringify({ failure, total: steps.length, pass: steps.length - bad.length, fail: bad.length, bad }, null, 1));

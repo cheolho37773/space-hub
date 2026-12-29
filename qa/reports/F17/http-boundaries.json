@@ -1,0 +1,28 @@
+{
+  "scope": "boundaries",
+  "at": "2026-11-18T08:34:34.101Z",
+  "retry": 0,
+  "results": [
+    {
+      "name": "pending-session-binding-expiry-and-member-version",
+      "result": "PASS"
+    },
+    {
+      "name": "readonly-fresh-boundary-factor-version-and-safe-requests",
+      "result": "PASS"
+    },
+    {
+      "name": "registration-rotation-capped-by-near-absolute-deadline",
+      "result": "PASS"
+    },
+    {
+      "name": "synthetic-cleanup-preservation",
+      "result": "PASS",
+      "budget": {
+        "mfaIpCount": 31,
+        "mfaIpRemaining": 69,
+        "resetAt": "2026-11-18T08:45:00.000Z"
+      }
+    }
+  ]
+}

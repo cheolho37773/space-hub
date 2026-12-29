@@ -1,0 +1,16 @@
+{
+  "attempt": 1,
+  "stage": "date-today-and-keyboard-scroll",
+  "status": "FAIL",
+  "observations": [
+    "rooms across columns, time vertical, exact 30/60 minute card heights, current line/sticky room header/common page",
+    {
+      "failure": "Expected values to be strictly equal:\n\n0 !== 3\n",
+      "protocolMessage": null
+    }
+  ],
+  "errors": [],
+  "apiForwarded": 0,
+  "databaseWrites": 0,
+  "date": "2026-12-04T02:21:06.877Z"
+}

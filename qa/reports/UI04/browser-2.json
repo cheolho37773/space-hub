@@ -1,0 +1,203 @@
+{
+  "feature": "UI04",
+  "visualRevision": "v1.1",
+  "attempt": 2,
+  "timestamp": "2026-11-26T07:48:43.452Z",
+  "result": "PASS",
+  "retry": 0,
+  "observations": [
+    {
+      "connectedCard": {
+        "width": 360,
+        "outerBorderOne": true,
+        "outerRadiusTen": true,
+        "outerClipped": true,
+        "headerBorderZero": true,
+        "bodyTopLineOne": true,
+        "bodySideBorderZero": true,
+        "bodyRadiusZero": true,
+        "bodyMarginZero": true,
+        "gapPixels": 0,
+        "headerHeight": 94,
+        "summaryBeforeIndicator": true,
+        "statusCorrect": true,
+        "headerBodyDifferentBackground": true,
+        "noRepeatedLargeName": true,
+        "exactFields": true,
+        "fieldSeparators": true,
+        "guidePlainText": true,
+        "actionsCorrect": true,
+        "currentFocus": true,
+        "noHorizontalOverflow": true
+      }
+    },
+    {
+      "connectedCard": {
+        "width": 1440,
+        "outerBorderOne": true,
+        "outerRadiusTen": true,
+        "outerClipped": true,
+        "headerBorderZero": true,
+        "bodyTopLineOne": true,
+        "bodySideBorderZero": true,
+        "bodyRadiusZero": true,
+        "bodyMarginZero": true,
+        "gapPixels": 0,
+        "headerHeight": 73,
+        "summaryBeforeIndicator": true,
+        "statusCorrect": true,
+        "headerBodyDifferentBackground": true,
+        "noRepeatedLargeName": true,
+        "exactFields": true,
+        "fieldSeparators": true,
+        "guidePlainText": true,
+        "actionsCorrect": true,
+        "currentFocus": true,
+        "noHorizontalOverflow": true
+      }
+    },
+    {
+      "captureGeometry": "v11-admin-connected-1440-light",
+      "geometry": {
+        "width": 1440,
+        "height": 1200,
+        "scrollX": 0,
+        "scrollY": 133,
+        "rect": {
+          "left": 744.1875,
+          "top": 601.8125,
+          "right": 1383,
+          "bottom": 1127
+        },
+        "withinViewport": true,
+        "noOverflow": true,
+        "nextRowVisible": true,
+        "noSensitiveDom": true
+      }
+    },
+    {
+      "connectedCard": {
+        "width": 360,
+        "outerBorderOne": true,
+        "outerRadiusTen": true,
+        "outerClipped": true,
+        "headerBorderZero": true,
+        "bodyTopLineOne": true,
+        "bodySideBorderZero": true,
+        "bodyRadiusZero": true,
+        "bodyMarginZero": true,
+        "gapPixels": 0,
+        "headerHeight": 73,
+        "summaryBeforeIndicator": true,
+        "statusCorrect": true,
+        "headerBodyDifferentBackground": true,
+        "noRepeatedLargeName": true,
+        "exactFields": true,
+        "fieldSeparators": true,
+        "guidePlainText": true,
+        "actionsCorrect": true,
+        "currentFocus": true,
+        "noHorizontalOverflow": true
+      }
+    },
+    {
+      "captureGeometry": "v11-public-connected-360-dark",
+      "geometry": {
+        "width": 360,
+        "height": 1200,
+        "scrollX": 0,
+        "scrollY": 329,
+        "rect": {
+          "left": 41,
+          "top": 664.140625,
+          "right": 319,
+          "bottom": 1141.328125
+        },
+        "withinViewport": true,
+        "noOverflow": true,
+        "nextRowVisible": true,
+        "noSensitiveDom": true
+      }
+    }
+  ],
+  "captures": [
+    {
+      "path": "qa/artifacts/UI04/v11-admin-connected-1440-light-2.png",
+      "syntheticOnly": true,
+      "emailMasked": true
+    },
+    {
+      "path": "qa/artifacts/UI04/v11-public-connected-360-dark-2.png",
+      "syntheticOnly": true,
+      "emailMasked": true
+    }
+  ],
+  "blocked": 0,
+  "fixtureFault": false,
+  "requests": [
+    {
+      "path": "/api/auth/providers",
+      "count": 2
+    },
+    {
+      "path": "/api/auth/session",
+      "count": 2
+    },
+    {
+      "path": "/api/admin/buildings",
+      "count": 1
+    },
+    {
+      "path": "/api/admin/buildings/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1",
+      "count": 3
+    },
+    {
+      "path": "/api/admin/buildings/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1/floors",
+      "count": 2
+    },
+    {
+      "path": "/api/amenities",
+      "count": 1
+    },
+    {
+      "path": "/api/admin/buildings/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1/floors/dddddddd-dddd-4ddd-8ddd-ddddddddddd1",
+      "count": 1
+    },
+    {
+      "path": "/api/admin/buildings/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1/floors/dddddddd-dddd-4ddd-8ddd-ddddddddddd1/spaces",
+      "count": 1
+    },
+    {
+      "path": "/api/admin/buildings/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1/floors/dddddddd-dddd-4ddd-8ddd-ddddddddddd1/spaces/ffffffff-ffff-4fff-8fff-fffffffffff1",
+      "count": 1
+    },
+    {
+      "path": "/api/buildings",
+      "count": 1
+    },
+    {
+      "path": "/api/buildings/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1",
+      "count": 3
+    },
+    {
+      "path": "/api/buildings/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1/floors",
+      "count": 2
+    },
+    {
+      "path": "/api/buildings/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1/floors/dddddddd-dddd-4ddd-8ddd-ddddddddddd1",
+      "count": 1
+    },
+    {
+      "path": "/api/buildings/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1/floors/dddddddd-dddd-4ddd-8ddd-ddddddddddd1/spaces",
+      "count": 1
+    },
+    {
+      "path": "/api/buildings/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1/floors/dddddddd-dddd-4ddd-8ddd-ddddddddddd1/spaces/ffffffff-ffff-4fff-8fff-fffffffffff1",
+      "count": 1
+    }
+  ],
+  "browserAndProfileClosed": true,
+  "realApiWrites": 0,
+  "realDatabase": false,
+  "remoteGoogle": false
+}

@@ -1,0 +1,3386 @@
+{
+  "feature": "UI02",
+  "scope": "coverage",
+  "captureOnly": false,
+  "authTail": false,
+  "attempt": 1,
+  "timestamp": "2026-11-25T00:26:26.984Z",
+  "result": "PASS",
+  "retry": 0,
+  "observations": [
+    {
+      "route": "/",
+      "theme": "light",
+      "ratios": [
+        {
+          "pair": "ink/canvas",
+          "ratio": 17.3533513547874
+        },
+        {
+          "pair": "muted/canvas",
+          "ratio": 5.623820669226392
+        },
+        {
+          "pair": "text-secondary/surface",
+          "ratio": 10.465597629278474
+        },
+        {
+          "pair": "placeholder/surface",
+          "ratio": 4.719438631737408
+        },
+        {
+          "pair": "on-action/action",
+          "ratio": 11.911910551657652
+        },
+        {
+          "pair": "accent/accent-soft",
+          "ratio": 10.296275328771895
+        },
+        {
+          "pair": "success-text/success-bg",
+          "ratio": 7.845658259348417
+        },
+        {
+          "pair": "warning-text/warning-bg",
+          "ratio": 7.924894916659361
+        },
+        {
+          "pair": "error-text/error-bg",
+          "ratio": 8.171949611801917
+        }
+      ],
+      "samples": [
+        {
+          "selector": "h1",
+          "ratio": 17.3533513547874,
+          "minimum": 3
+        },
+        {
+          "selector": ".theme-switch",
+          "ratio": 10.465597629278474,
+          "minimum": 4.5
+        }
+      ],
+      "overflow": false,
+      "rootFilter": "none",
+      "bodyFilter": "none",
+      "surface": "#FFFFFF",
+      "inputBackgrounds": []
+    },
+    {
+      "route": "/login",
+      "theme": "light",
+      "ratios": [
+        {
+          "pair": "ink/canvas",
+          "ratio": 17.3533513547874
+        },
+        {
+          "pair": "muted/canvas",
+          "ratio": 5.623820669226392
+        },
+        {
+          "pair": "text-secondary/surface",
+          "ratio": 10.465597629278474
+        },
+        {
+          "pair": "placeholder/surface",
+          "ratio": 4.719438631737408
+        },
+        {
+          "pair": "on-action/action",
+          "ratio": 11.911910551657652
+        },
+        {
+          "pair": "accent/accent-soft",
+          "ratio": 10.296275328771895
+        },
+        {
+          "pair": "success-text/success-bg",
+          "ratio": 7.845658259348417
+        },
+        {
+          "pair": "warning-text/warning-bg",
+          "ratio": 7.924894916659361
+        },
+        {
+          "pair": "error-text/error-bg",
+          "ratio": 8.171949611801917
+        }
+      ],
+      "samples": [
+        {
+          "selector": "h1",
+          "ratio": 18.440257400059426,
+          "minimum": 3
+        },
+        {
+          "selector": ".auth-help",
+          "ratio": 5.976061833364501,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".field label",
+          "ratio": 10.465597629278474,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".field input",
+          "ratio": 18.440257400059426,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".button:not(:disabled)",
+          "ratio": 11.911910551657652,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".theme-switch",
+          "ratio": 10.465597629278474,
+          "minimum": 4.5
+        }
+      ],
+      "overflow": false,
+      "rootFilter": "none",
+      "bodyFilter": "none",
+      "surface": "#FFFFFF",
+      "inputBackgrounds": [
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)"
+      ]
+    },
+    {
+      "googleBrand": {
+        "exists": true,
+        "filter": "none",
+        "background": "rgb(255, 255, 255)",
+        "imageFilters": [
+          "none"
+        ]
+      }
+    },
+    {
+      "route": "/signup",
+      "theme": "light",
+      "ratios": [
+        {
+          "pair": "ink/canvas",
+          "ratio": 17.3533513547874
+        },
+        {
+          "pair": "muted/canvas",
+          "ratio": 5.623820669226392
+        },
+        {
+          "pair": "text-secondary/surface",
+          "ratio": 10.465597629278474
+        },
+        {
+          "pair": "placeholder/surface",
+          "ratio": 4.719438631737408
+        },
+        {
+          "pair": "on-action/action",
+          "ratio": 11.911910551657652
+        },
+        {
+          "pair": "accent/accent-soft",
+          "ratio": 10.296275328771895
+        },
+        {
+          "pair": "success-text/success-bg",
+          "ratio": 7.845658259348417
+        },
+        {
+          "pair": "warning-text/warning-bg",
+          "ratio": 7.924894916659361
+        },
+        {
+          "pair": "error-text/error-bg",
+          "ratio": 8.171949611801917
+        }
+      ],
+      "samples": [
+        {
+          "selector": "h1",
+          "ratio": 17.3533513547874,
+          "minimum": 3
+        },
+        {
+          "selector": ".auth-help",
+          "ratio": 5.623820669226392,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".field label",
+          "ratio": 10.465597629278474,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".field input",
+          "ratio": 18.440257400059426,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".button:not(:disabled)",
+          "ratio": 11.911910551657652,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".theme-switch",
+          "ratio": 10.465597629278474,
+          "minimum": 4.5
+        }
+      ],
+      "overflow": false,
+      "rootFilter": "none",
+      "bodyFilter": "none",
+      "surface": "#FFFFFF",
+      "inputBackgrounds": [
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)"
+      ]
+    },
+    {
+      "route": "/signup-complete",
+      "theme": "light",
+      "ratios": [
+        {
+          "pair": "ink/canvas",
+          "ratio": 17.3533513547874
+        },
+        {
+          "pair": "muted/canvas",
+          "ratio": 5.623820669226392
+        },
+        {
+          "pair": "text-secondary/surface",
+          "ratio": 10.465597629278474
+        },
+        {
+          "pair": "placeholder/surface",
+          "ratio": 4.719438631737408
+        },
+        {
+          "pair": "on-action/action",
+          "ratio": 11.911910551657652
+        },
+        {
+          "pair": "accent/accent-soft",
+          "ratio": 10.296275328771895
+        },
+        {
+          "pair": "success-text/success-bg",
+          "ratio": 7.845658259348417
+        },
+        {
+          "pair": "warning-text/warning-bg",
+          "ratio": 7.924894916659361
+        },
+        {
+          "pair": "error-text/error-bg",
+          "ratio": 8.171949611801917
+        }
+      ],
+      "samples": [
+        {
+          "selector": "h1",
+          "ratio": 17.3533513547874,
+          "minimum": 3
+        },
+        {
+          "selector": ".button:not(:disabled)",
+          "ratio": 11.911910551657652,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".theme-switch",
+          "ratio": 10.465597629278474,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".feedback p",
+          "ratio": 5.976061833364501,
+          "minimum": 4.5
+        }
+      ],
+      "overflow": false,
+      "rootFilter": "none",
+      "bodyFilter": "none",
+      "surface": "#FFFFFF",
+      "inputBackgrounds": []
+    },
+    {
+      "route": "/forgot-password",
+      "theme": "light",
+      "ratios": [
+        {
+          "pair": "ink/canvas",
+          "ratio": 17.3533513547874
+        },
+        {
+          "pair": "muted/canvas",
+          "ratio": 5.623820669226392
+        },
+        {
+          "pair": "text-secondary/surface",
+          "ratio": 10.465597629278474
+        },
+        {
+          "pair": "placeholder/surface",
+          "ratio": 4.719438631737408
+        },
+        {
+          "pair": "on-action/action",
+          "ratio": 11.911910551657652
+        },
+        {
+          "pair": "accent/accent-soft",
+          "ratio": 10.296275328771895
+        },
+        {
+          "pair": "success-text/success-bg",
+          "ratio": 7.845658259348417
+        },
+        {
+          "pair": "warning-text/warning-bg",
+          "ratio": 7.924894916659361
+        },
+        {
+          "pair": "error-text/error-bg",
+          "ratio": 8.171949611801917
+        }
+      ],
+      "samples": [
+        {
+          "selector": "h1",
+          "ratio": 17.3533513547874,
+          "minimum": 3
+        },
+        {
+          "selector": ".auth-help",
+          "ratio": 5.976061833364501,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".field label",
+          "ratio": 10.465597629278474,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".field input",
+          "ratio": 18.440257400059426,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".button:not(:disabled)",
+          "ratio": 11.911910551657652,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".theme-switch",
+          "ratio": 10.465597629278474,
+          "minimum": 4.5
+        }
+      ],
+      "overflow": false,
+      "rootFilter": "none",
+      "bodyFilter": "none",
+      "surface": "#FFFFFF",
+      "inputBackgrounds": [
+        "rgb(255, 255, 255)"
+      ]
+    },
+    {
+      "route": "/account/password",
+      "theme": "light",
+      "ratios": [
+        {
+          "pair": "ink/canvas",
+          "ratio": 17.3533513547874
+        },
+        {
+          "pair": "muted/canvas",
+          "ratio": 5.623820669226392
+        },
+        {
+          "pair": "text-secondary/surface",
+          "ratio": 10.465597629278474
+        },
+        {
+          "pair": "placeholder/surface",
+          "ratio": 4.719438631737408
+        },
+        {
+          "pair": "on-action/action",
+          "ratio": 11.911910551657652
+        },
+        {
+          "pair": "accent/accent-soft",
+          "ratio": 10.296275328771895
+        },
+        {
+          "pair": "success-text/success-bg",
+          "ratio": 7.845658259348417
+        },
+        {
+          "pair": "warning-text/warning-bg",
+          "ratio": 7.924894916659361
+        },
+        {
+          "pair": "error-text/error-bg",
+          "ratio": 8.171949611801917
+        }
+      ],
+      "samples": [
+        {
+          "selector": "h1",
+          "ratio": 17.3533513547874,
+          "minimum": 3
+        },
+        {
+          "selector": ".auth-help",
+          "ratio": 5.976061833364501,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".field label",
+          "ratio": 10.465597629278474,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".field input",
+          "ratio": 18.440257400059426,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".button:not(:disabled)",
+          "ratio": 11.911910551657652,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".theme-switch",
+          "ratio": 10.465597629278474,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".top-logout",
+          "ratio": 10.465597629278474,
+          "minimum": 4.5
+        }
+      ],
+      "overflow": false,
+      "rootFilter": "none",
+      "bodyFilter": "none",
+      "surface": "#FFFFFF",
+      "inputBackgrounds": [
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)"
+      ]
+    },
+    {
+      "route": "/password-change-required",
+      "theme": "light",
+      "ratios": [
+        {
+          "pair": "ink/canvas",
+          "ratio": 17.3533513547874
+        },
+        {
+          "pair": "muted/canvas",
+          "ratio": 5.623820669226392
+        },
+        {
+          "pair": "text-secondary/surface",
+          "ratio": 10.465597629278474
+        },
+        {
+          "pair": "placeholder/surface",
+          "ratio": 4.719438631737408
+        },
+        {
+          "pair": "on-action/action",
+          "ratio": 11.911910551657652
+        },
+        {
+          "pair": "accent/accent-soft",
+          "ratio": 10.296275328771895
+        },
+        {
+          "pair": "success-text/success-bg",
+          "ratio": 7.845658259348417
+        },
+        {
+          "pair": "warning-text/warning-bg",
+          "ratio": 7.924894916659361
+        },
+        {
+          "pair": "error-text/error-bg",
+          "ratio": 8.171949611801917
+        }
+      ],
+      "samples": [
+        {
+          "selector": "h1",
+          "ratio": 17.3533513547874,
+          "minimum": 3
+        },
+        {
+          "selector": ".auth-help",
+          "ratio": 5.976061833364501,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".field label",
+          "ratio": 10.465597629278474,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".field input",
+          "ratio": 18.440257400059426,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".button:not(:disabled)",
+          "ratio": 11.911910551657652,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".theme-switch",
+          "ratio": 10.465597629278474,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".top-logout",
+          "ratio": 10.465597629278474,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".feedback p",
+          "ratio": 7.924894916659361,
+          "minimum": 4.5
+        }
+      ],
+      "overflow": false,
+      "rootFilter": "none",
+      "bodyFilter": "none",
+      "surface": "#FFFFFF",
+      "inputBackgrounds": [
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)"
+      ]
+    },
+    {
+      "route": "/account-status",
+      "theme": "light",
+      "ratios": [
+        {
+          "pair": "ink/canvas",
+          "ratio": 17.3533513547874
+        },
+        {
+          "pair": "muted/canvas",
+          "ratio": 5.623820669226392
+        },
+        {
+          "pair": "text-secondary/surface",
+          "ratio": 10.465597629278474
+        },
+        {
+          "pair": "placeholder/surface",
+          "ratio": 4.719438631737408
+        },
+        {
+          "pair": "on-action/action",
+          "ratio": 11.911910551657652
+        },
+        {
+          "pair": "accent/accent-soft",
+          "ratio": 10.296275328771895
+        },
+        {
+          "pair": "success-text/success-bg",
+          "ratio": 7.845658259348417
+        },
+        {
+          "pair": "warning-text/warning-bg",
+          "ratio": 7.924894916659361
+        },
+        {
+          "pair": "error-text/error-bg",
+          "ratio": 8.171949611801917
+        }
+      ],
+      "samples": [
+        {
+          "selector": "h1",
+          "ratio": 17.3533513547874,
+          "minimum": 3
+        },
+        {
+          "selector": ".auth-help",
+          "ratio": 5.976061833364501,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".button:not(:disabled)",
+          "ratio": 11.911910551657652,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".badge",
+          "ratio": 7.924894916659361,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".theme-switch",
+          "ratio": 10.465597629278474,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".top-logout",
+          "ratio": 10.465597629278474,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".feedback p",
+          "ratio": 7.924894916659361,
+          "minimum": 4.5
+        }
+      ],
+      "overflow": false,
+      "rootFilter": "none",
+      "bodyFilter": "none",
+      "surface": "#FFFFFF",
+      "inputBackgrounds": []
+    },
+    {
+      "route": "/security/mfa",
+      "theme": "light",
+      "ratios": [
+        {
+          "pair": "ink/canvas",
+          "ratio": 17.3533513547874
+        },
+        {
+          "pair": "muted/canvas",
+          "ratio": 5.623820669226392
+        },
+        {
+          "pair": "text-secondary/surface",
+          "ratio": 10.465597629278474
+        },
+        {
+          "pair": "placeholder/surface",
+          "ratio": 4.719438631737408
+        },
+        {
+          "pair": "on-action/action",
+          "ratio": 11.911910551657652
+        },
+        {
+          "pair": "accent/accent-soft",
+          "ratio": 10.296275328771895
+        },
+        {
+          "pair": "success-text/success-bg",
+          "ratio": 7.845658259348417
+        },
+        {
+          "pair": "warning-text/warning-bg",
+          "ratio": 7.924894916659361
+        },
+        {
+          "pair": "error-text/error-bg",
+          "ratio": 8.171949611801917
+        }
+      ],
+      "samples": [
+        {
+          "selector": "h1",
+          "ratio": 17.3533513547874,
+          "minimum": 3
+        },
+        {
+          "selector": ".auth-help",
+          "ratio": 5.976061833364501,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".theme-switch",
+          "ratio": 10.465597629278474,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".top-logout",
+          "ratio": 10.465597629278474,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".feedback p",
+          "ratio": 7.845658259348417,
+          "minimum": 4.5
+        }
+      ],
+      "overflow": false,
+      "rootFilter": "none",
+      "bodyFilter": "none",
+      "surface": "#FFFFFF",
+      "inputBackgrounds": []
+    },
+    {
+      "route": "/security/mfa/recover",
+      "theme": "light",
+      "ratios": [
+        {
+          "pair": "ink/canvas",
+          "ratio": 17.3533513547874
+        },
+        {
+          "pair": "muted/canvas",
+          "ratio": 5.623820669226392
+        },
+        {
+          "pair": "text-secondary/surface",
+          "ratio": 10.465597629278474
+        },
+        {
+          "pair": "placeholder/surface",
+          "ratio": 4.719438631737408
+        },
+        {
+          "pair": "on-action/action",
+          "ratio": 11.911910551657652
+        },
+        {
+          "pair": "accent/accent-soft",
+          "ratio": 10.296275328771895
+        },
+        {
+          "pair": "success-text/success-bg",
+          "ratio": 7.845658259348417
+        },
+        {
+          "pair": "warning-text/warning-bg",
+          "ratio": 7.924894916659361
+        },
+        {
+          "pair": "error-text/error-bg",
+          "ratio": 8.171949611801917
+        }
+      ],
+      "samples": [
+        {
+          "selector": "h1",
+          "ratio": 17.3533513547874,
+          "minimum": 3
+        },
+        {
+          "selector": ".auth-help",
+          "ratio": 5.976061833364501,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".field label",
+          "ratio": 10.465597629278474,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".field input",
+          "ratio": 18.440257400059426,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".button:not(:disabled)",
+          "ratio": 10.296275328771895,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".theme-switch",
+          "ratio": 10.465597629278474,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".top-logout",
+          "ratio": 10.465597629278474,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".feedback p",
+          "ratio": 7.924894916659361,
+          "minimum": 4.5
+        }
+      ],
+      "overflow": false,
+      "rootFilter": "none",
+      "bodyFilter": "none",
+      "surface": "#FFFFFF",
+      "inputBackgrounds": [
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)"
+      ]
+    },
+    {
+      "route": "/security/recovery-codes",
+      "theme": "light",
+      "ratios": [
+        {
+          "pair": "ink/canvas",
+          "ratio": 17.3533513547874
+        },
+        {
+          "pair": "muted/canvas",
+          "ratio": 5.623820669226392
+        },
+        {
+          "pair": "text-secondary/surface",
+          "ratio": 10.465597629278474
+        },
+        {
+          "pair": "placeholder/surface",
+          "ratio": 4.719438631737408
+        },
+        {
+          "pair": "on-action/action",
+          "ratio": 11.911910551657652
+        },
+        {
+          "pair": "accent/accent-soft",
+          "ratio": 10.296275328771895
+        },
+        {
+          "pair": "success-text/success-bg",
+          "ratio": 7.845658259348417
+        },
+        {
+          "pair": "warning-text/warning-bg",
+          "ratio": 7.924894916659361
+        },
+        {
+          "pair": "error-text/error-bg",
+          "ratio": 8.171949611801917
+        }
+      ],
+      "samples": [
+        {
+          "selector": "h1",
+          "ratio": 17.3533513547874,
+          "minimum": 3
+        },
+        {
+          "selector": ".button:not(:disabled)",
+          "ratio": 11.911910551657652,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".theme-switch",
+          "ratio": 10.465597629278474,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".top-logout",
+          "ratio": 10.465597629278474,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".feedback p",
+          "ratio": 18.440257400059426,
+          "minimum": 4.5
+        }
+      ],
+      "overflow": false,
+      "rootFilter": "none",
+      "bodyFilter": "none",
+      "surface": "#FFFFFF",
+      "inputBackgrounds": []
+    },
+    {
+      "route": "/security/login-methods",
+      "theme": "light",
+      "ratios": [
+        {
+          "pair": "ink/canvas",
+          "ratio": 17.3533513547874
+        },
+        {
+          "pair": "muted/canvas",
+          "ratio": 5.623820669226392
+        },
+        {
+          "pair": "text-secondary/surface",
+          "ratio": 10.465597629278474
+        },
+        {
+          "pair": "placeholder/surface",
+          "ratio": 4.719438631737408
+        },
+        {
+          "pair": "on-action/action",
+          "ratio": 11.911910551657652
+        },
+        {
+          "pair": "accent/accent-soft",
+          "ratio": 10.296275328771895
+        },
+        {
+          "pair": "success-text/success-bg",
+          "ratio": 7.845658259348417
+        },
+        {
+          "pair": "warning-text/warning-bg",
+          "ratio": 7.924894916659361
+        },
+        {
+          "pair": "error-text/error-bg",
+          "ratio": 8.171949611801917
+        }
+      ],
+      "samples": [
+        {
+          "selector": "h1",
+          "ratio": 17.3533513547874,
+          "minimum": 3
+        },
+        {
+          "selector": ".auth-help",
+          "ratio": 5.976061833364501,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".button:not(:disabled)",
+          "ratio": 14.404041212644332,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".badge",
+          "ratio": 7.845658259348417,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".theme-switch",
+          "ratio": 10.465597629278474,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".top-logout",
+          "ratio": 10.465597629278474,
+          "minimum": 4.5
+        }
+      ],
+      "overflow": false,
+      "rootFilter": "none",
+      "bodyFilter": "none",
+      "surface": "#FFFFFF",
+      "inputBackgrounds": []
+    },
+    {
+      "route": "/account",
+      "theme": "light",
+      "ratios": [
+        {
+          "pair": "ink/canvas",
+          "ratio": 17.3533513547874
+        },
+        {
+          "pair": "muted/canvas",
+          "ratio": 5.623820669226392
+        },
+        {
+          "pair": "text-secondary/surface",
+          "ratio": 10.465597629278474
+        },
+        {
+          "pair": "placeholder/surface",
+          "ratio": 4.719438631737408
+        },
+        {
+          "pair": "on-action/action",
+          "ratio": 11.911910551657652
+        },
+        {
+          "pair": "accent/accent-soft",
+          "ratio": 10.296275328771895
+        },
+        {
+          "pair": "success-text/success-bg",
+          "ratio": 7.845658259348417
+        },
+        {
+          "pair": "warning-text/warning-bg",
+          "ratio": 7.924894916659361
+        },
+        {
+          "pair": "error-text/error-bg",
+          "ratio": 8.171949611801917
+        }
+      ],
+      "samples": [
+        {
+          "selector": "h1",
+          "ratio": 17.3533513547874,
+          "minimum": 3
+        },
+        {
+          "selector": ".auth-help",
+          "ratio": 5.750462710086359,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".button:not(:disabled)",
+          "ratio": 11.911910551657652,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".badge",
+          "ratio": 7.845658259348417,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".theme-switch",
+          "ratio": 10.465597629278474,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".top-logout",
+          "ratio": 10.465597629278474,
+          "minimum": 4.5
+        }
+      ],
+      "overflow": false,
+      "rootFilter": "none",
+      "bodyFilter": "none",
+      "surface": "#FFFFFF",
+      "inputBackgrounds": []
+    },
+    {
+      "route": "/privacy",
+      "theme": "light",
+      "ratios": [
+        {
+          "pair": "ink/canvas",
+          "ratio": 17.3533513547874
+        },
+        {
+          "pair": "muted/canvas",
+          "ratio": 5.623820669226392
+        },
+        {
+          "pair": "text-secondary/surface",
+          "ratio": 10.465597629278474
+        },
+        {
+          "pair": "placeholder/surface",
+          "ratio": 4.719438631737408
+        },
+        {
+          "pair": "on-action/action",
+          "ratio": 11.911910551657652
+        },
+        {
+          "pair": "accent/accent-soft",
+          "ratio": 10.296275328771895
+        },
+        {
+          "pair": "success-text/success-bg",
+          "ratio": 7.845658259348417
+        },
+        {
+          "pair": "warning-text/warning-bg",
+          "ratio": 7.924894916659361
+        },
+        {
+          "pair": "error-text/error-bg",
+          "ratio": 8.171949611801917
+        }
+      ],
+      "samples": [
+        {
+          "selector": "h1",
+          "ratio": 17.3533513547874,
+          "minimum": 3
+        },
+        {
+          "selector": ".theme-switch",
+          "ratio": 10.465597629278474,
+          "minimum": 4.5
+        }
+      ],
+      "overflow": false,
+      "rootFilter": "none",
+      "bodyFilter": "none",
+      "surface": "#FFFFFF",
+      "inputBackgrounds": []
+    },
+    {
+      "route": "/admin/membership-applications",
+      "theme": "light",
+      "ratios": [
+        {
+          "pair": "ink/canvas",
+          "ratio": 17.3533513547874
+        },
+        {
+          "pair": "muted/canvas",
+          "ratio": 5.623820669226392
+        },
+        {
+          "pair": "text-secondary/surface",
+          "ratio": 10.465597629278474
+        },
+        {
+          "pair": "placeholder/surface",
+          "ratio": 4.719438631737408
+        },
+        {
+          "pair": "on-action/action",
+          "ratio": 11.911910551657652
+        },
+        {
+          "pair": "accent/accent-soft",
+          "ratio": 10.296275328771895
+        },
+        {
+          "pair": "success-text/success-bg",
+          "ratio": 7.845658259348417
+        },
+        {
+          "pair": "warning-text/warning-bg",
+          "ratio": 7.924894916659361
+        },
+        {
+          "pair": "error-text/error-bg",
+          "ratio": 8.171949611801917
+        }
+      ],
+      "samples": [
+        {
+          "selector": "h1",
+          "ratio": 17.3533513547874,
+          "minimum": 3
+        },
+        {
+          "selector": ".auth-help",
+          "ratio": 5.623820669226392,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".field select",
+          "ratio": 18.440257400059426,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".button:not(:disabled)",
+          "ratio": 14.404041212644332,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".theme-switch",
+          "ratio": 10.465597629278474,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".top-logout",
+          "ratio": 10.465597629278474,
+          "minimum": 4.5
+        }
+      ],
+      "overflow": false,
+      "rootFilter": "none",
+      "bodyFilter": "none",
+      "surface": "#FFFFFF",
+      "inputBackgrounds": [
+        "rgb(255, 255, 255)"
+      ]
+    },
+    {
+      "route": "/admin/members",
+      "theme": "light",
+      "ratios": [
+        {
+          "pair": "ink/canvas",
+          "ratio": 17.3533513547874
+        },
+        {
+          "pair": "muted/canvas",
+          "ratio": 5.623820669226392
+        },
+        {
+          "pair": "text-secondary/surface",
+          "ratio": 10.465597629278474
+        },
+        {
+          "pair": "placeholder/surface",
+          "ratio": 4.719438631737408
+        },
+        {
+          "pair": "on-action/action",
+          "ratio": 11.911910551657652
+        },
+        {
+          "pair": "accent/accent-soft",
+          "ratio": 10.296275328771895
+        },
+        {
+          "pair": "success-text/success-bg",
+          "ratio": 7.845658259348417
+        },
+        {
+          "pair": "warning-text/warning-bg",
+          "ratio": 7.924894916659361
+        },
+        {
+          "pair": "error-text/error-bg",
+          "ratio": 8.171949611801917
+        }
+      ],
+      "samples": [
+        {
+          "selector": "h1",
+          "ratio": 17.3533513547874,
+          "minimum": 3
+        },
+        {
+          "selector": ".auth-help",
+          "ratio": 5.976061833364501,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".field label",
+          "ratio": 10.465597629278474,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".field input",
+          "ratio": 18.440257400059426,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".field select",
+          "ratio": 18.440257400059426,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".button:not(:disabled)",
+          "ratio": 11.911910551657652,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".theme-switch",
+          "ratio": 10.465597629278474,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".top-logout",
+          "ratio": 10.465597629278474,
+          "minimum": 4.5
+        }
+      ],
+      "overflow": false,
+      "rootFilter": "none",
+      "bodyFilter": "none",
+      "surface": "#FFFFFF",
+      "inputBackgrounds": [
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)"
+      ]
+    },
+    {
+      "route": "/admin/password-reset-requests",
+      "theme": "light",
+      "ratios": [
+        {
+          "pair": "ink/canvas",
+          "ratio": 17.3533513547874
+        },
+        {
+          "pair": "muted/canvas",
+          "ratio": 5.623820669226392
+        },
+        {
+          "pair": "text-secondary/surface",
+          "ratio": 10.465597629278474
+        },
+        {
+          "pair": "placeholder/surface",
+          "ratio": 4.719438631737408
+        },
+        {
+          "pair": "on-action/action",
+          "ratio": 11.911910551657652
+        },
+        {
+          "pair": "accent/accent-soft",
+          "ratio": 10.296275328771895
+        },
+        {
+          "pair": "success-text/success-bg",
+          "ratio": 7.845658259348417
+        },
+        {
+          "pair": "warning-text/warning-bg",
+          "ratio": 7.924894916659361
+        },
+        {
+          "pair": "error-text/error-bg",
+          "ratio": 8.171949611801917
+        }
+      ],
+      "samples": [
+        {
+          "selector": "h1",
+          "ratio": 17.3533513547874,
+          "minimum": 3
+        },
+        {
+          "selector": ".auth-help",
+          "ratio": 5.623820669226392,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".field select",
+          "ratio": 18.440257400059426,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".button:not(:disabled)",
+          "ratio": 14.404041212644332,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".theme-switch",
+          "ratio": 10.465597629278474,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".top-logout",
+          "ratio": 10.465597629278474,
+          "minimum": 4.5
+        }
+      ],
+      "overflow": false,
+      "rootFilter": "none",
+      "bodyFilter": "none",
+      "surface": "#FFFFFF",
+      "inputBackgrounds": [
+        "rgb(255, 255, 255)"
+      ]
+    },
+    {
+      "route": "/buildings",
+      "theme": "light",
+      "ratios": [
+        {
+          "pair": "ink/canvas",
+          "ratio": 17.3533513547874
+        },
+        {
+          "pair": "muted/canvas",
+          "ratio": 5.623820669226392
+        },
+        {
+          "pair": "text-secondary/surface",
+          "ratio": 10.465597629278474
+        },
+        {
+          "pair": "placeholder/surface",
+          "ratio": 4.719438631737408
+        },
+        {
+          "pair": "on-action/action",
+          "ratio": 11.911910551657652
+        },
+        {
+          "pair": "accent/accent-soft",
+          "ratio": 10.296275328771895
+        },
+        {
+          "pair": "success-text/success-bg",
+          "ratio": 7.845658259348417
+        },
+        {
+          "pair": "warning-text/warning-bg",
+          "ratio": 7.924894916659361
+        },
+        {
+          "pair": "error-text/error-bg",
+          "ratio": 8.171949611801917
+        }
+      ],
+      "samples": [
+        {
+          "selector": "h1",
+          "ratio": 17.3533513547874,
+          "minimum": 3
+        },
+        {
+          "selector": ".field label",
+          "ratio": 10.465597629278474,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".field input",
+          "ratio": 18.440257400059426,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".button:not(:disabled)",
+          "ratio": 11.911910551657652,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".theme-switch",
+          "ratio": 10.465597629278474,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".top-logout",
+          "ratio": 10.465597629278474,
+          "minimum": 4.5
+        }
+      ],
+      "overflow": false,
+      "rootFilter": "none",
+      "bodyFilter": "none",
+      "surface": "#FFFFFF",
+      "inputBackgrounds": [
+        "rgb(255, 255, 255)"
+      ]
+    },
+    {
+      "route": "/admin/buildings",
+      "theme": "light",
+      "ratios": [
+        {
+          "pair": "ink/canvas",
+          "ratio": 17.3533513547874
+        },
+        {
+          "pair": "muted/canvas",
+          "ratio": 5.623820669226392
+        },
+        {
+          "pair": "text-secondary/surface",
+          "ratio": 10.465597629278474
+        },
+        {
+          "pair": "placeholder/surface",
+          "ratio": 4.719438631737408
+        },
+        {
+          "pair": "on-action/action",
+          "ratio": 11.911910551657652
+        },
+        {
+          "pair": "accent/accent-soft",
+          "ratio": 10.296275328771895
+        },
+        {
+          "pair": "success-text/success-bg",
+          "ratio": 7.845658259348417
+        },
+        {
+          "pair": "warning-text/warning-bg",
+          "ratio": 7.924894916659361
+        },
+        {
+          "pair": "error-text/error-bg",
+          "ratio": 8.171949611801917
+        }
+      ],
+      "samples": [
+        {
+          "selector": "h1",
+          "ratio": 17.3533513547874,
+          "minimum": 3
+        },
+        {
+          "selector": ".field label",
+          "ratio": 10.465597629278474,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".field input",
+          "ratio": 18.440257400059426,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".field select",
+          "ratio": 18.440257400059426,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".button:not(:disabled)",
+          "ratio": 11.911910551657652,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".badge",
+          "ratio": 7.845658259348417,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".theme-switch",
+          "ratio": 10.465597629278474,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".top-logout",
+          "ratio": 10.465597629278474,
+          "minimum": 4.5
+        }
+      ],
+      "overflow": false,
+      "rootFilter": "none",
+      "bodyFilter": "none",
+      "surface": "#FFFFFF",
+      "inputBackgrounds": [
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)"
+      ]
+    },
+    {
+      "route": "/status",
+      "theme": "light",
+      "ratios": [
+        {
+          "pair": "ink/canvas",
+          "ratio": 17.3533513547874
+        },
+        {
+          "pair": "muted/canvas",
+          "ratio": 5.623820669226392
+        },
+        {
+          "pair": "text-secondary/surface",
+          "ratio": 10.465597629278474
+        },
+        {
+          "pair": "placeholder/surface",
+          "ratio": 4.719438631737408
+        },
+        {
+          "pair": "on-action/action",
+          "ratio": 11.911910551657652
+        },
+        {
+          "pair": "accent/accent-soft",
+          "ratio": 10.296275328771895
+        },
+        {
+          "pair": "success-text/success-bg",
+          "ratio": 7.845658259348417
+        },
+        {
+          "pair": "warning-text/warning-bg",
+          "ratio": 7.924894916659361
+        },
+        {
+          "pair": "error-text/error-bg",
+          "ratio": 8.171949611801917
+        }
+      ],
+      "samples": [
+        {
+          "selector": "h1",
+          "ratio": 17.3533513547874,
+          "minimum": 3
+        },
+        {
+          "selector": ".button:not(:disabled)",
+          "ratio": 14.404041212644332,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".badge",
+          "ratio": 7.845658259348417,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".theme-switch",
+          "ratio": 10.465597629278474,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".feedback p",
+          "ratio": 8.779980058815317,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".service-card p",
+          "ratio": 5.976061833364501,
+          "minimum": 4.5
+        }
+      ],
+      "overflow": false,
+      "rootFilter": "none",
+      "bodyFilter": "none",
+      "surface": "#FFFFFF",
+      "inputBackgrounds": []
+    },
+    {
+      "route": "/",
+      "theme": "dark",
+      "ratios": [
+        {
+          "pair": "ink/canvas",
+          "ratio": 16.44898744907931
+        },
+        {
+          "pair": "muted/canvas",
+          "ratio": 9.730616859163478
+        },
+        {
+          "pair": "text-secondary/surface",
+          "ratio": 11.371820767185465
+        },
+        {
+          "pair": "placeholder/surface",
+          "ratio": 7.872958337187539
+        },
+        {
+          "pair": "on-action/action",
+          "ratio": 8.135788350770136
+        },
+        {
+          "pair": "accent/accent-soft",
+          "ratio": 7.269334472032297
+        },
+        {
+          "pair": "success-text/success-bg",
+          "ratio": 8.624611535247888
+        },
+        {
+          "pair": "warning-text/warning-bg",
+          "ratio": 8.852631471646225
+        },
+        {
+          "pair": "error-text/error-bg",
+          "ratio": 8.08861005872294
+        }
+      ],
+      "samples": [
+        {
+          "selector": "h1",
+          "ratio": 16.44898744907931,
+          "minimum": 3
+        },
+        {
+          "selector": ".theme-switch",
+          "ratio": 11.353107689580641,
+          "minimum": 4.5
+        }
+      ],
+      "overflow": false,
+      "rootFilter": "none",
+      "bodyFilter": "none",
+      "surface": "#1B202C",
+      "inputBackgrounds": []
+    },
+    {
+      "route": "/login",
+      "theme": "dark",
+      "ratios": [
+        {
+          "pair": "ink/canvas",
+          "ratio": 16.44898744907931
+        },
+        {
+          "pair": "muted/canvas",
+          "ratio": 9.730616859163478
+        },
+        {
+          "pair": "text-secondary/surface",
+          "ratio": 11.371820767185465
+        },
+        {
+          "pair": "placeholder/surface",
+          "ratio": 7.872958337187539
+        },
+        {
+          "pair": "on-action/action",
+          "ratio": 8.135788350770136
+        },
+        {
+          "pair": "accent/accent-soft",
+          "ratio": 7.269334472032297
+        },
+        {
+          "pair": "success-text/success-bg",
+          "ratio": 8.624611535247888
+        },
+        {
+          "pair": "warning-text/warning-bg",
+          "ratio": 8.852631471646225
+        },
+        {
+          "pair": "error-text/error-bg",
+          "ratio": 8.08861005872294
+        }
+      ],
+      "samples": [
+        {
+          "selector": "h1",
+          "ratio": 14.677916562263654,
+          "minimum": 3
+        },
+        {
+          "selector": ".auth-help",
+          "ratio": 8.682916367970833,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".field label",
+          "ratio": 11.371820767185465,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".field input",
+          "ratio": 14.677916562263654,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".button:not(:disabled)",
+          "ratio": 8.135788350770136,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".theme-switch",
+          "ratio": 11.371820767185465,
+          "minimum": 4.5
+        }
+      ],
+      "overflow": false,
+      "rootFilter": "none",
+      "bodyFilter": "none",
+      "surface": "#1B202C",
+      "inputBackgrounds": [
+        "rgb(27, 32, 44)",
+        "rgb(27, 32, 44)"
+      ]
+    },
+    {
+      "googleBrand": {
+        "exists": true,
+        "filter": "none",
+        "background": "rgb(255, 255, 255)",
+        "imageFilters": [
+          "none"
+        ]
+      }
+    },
+    {
+      "route": "/signup",
+      "theme": "dark",
+      "ratios": [
+        {
+          "pair": "ink/canvas",
+          "ratio": 16.44898744907931
+        },
+        {
+          "pair": "muted/canvas",
+          "ratio": 9.730616859163478
+        },
+        {
+          "pair": "text-secondary/surface",
+          "ratio": 11.371820767185465
+        },
+        {
+          "pair": "placeholder/surface",
+          "ratio": 7.872958337187539
+        },
+        {
+          "pair": "on-action/action",
+          "ratio": 8.135788350770136
+        },
+        {
+          "pair": "accent/accent-soft",
+          "ratio": 7.269334472032297
+        },
+        {
+          "pair": "success-text/success-bg",
+          "ratio": 8.624611535247888
+        },
+        {
+          "pair": "warning-text/warning-bg",
+          "ratio": 8.852631471646225
+        },
+        {
+          "pair": "error-text/error-bg",
+          "ratio": 8.08861005872294
+        }
+      ],
+      "samples": [
+        {
+          "selector": "h1",
+          "ratio": 16.44898744907931,
+          "minimum": 3
+        },
+        {
+          "selector": ".auth-help",
+          "ratio": 9.730616859163478,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".field label",
+          "ratio": 11.371820767185465,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".field input",
+          "ratio": 14.677916562263654,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".button:not(:disabled)",
+          "ratio": 8.135788350770136,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".theme-switch",
+          "ratio": 11.371820767185465,
+          "minimum": 4.5
+        }
+      ],
+      "overflow": false,
+      "rootFilter": "none",
+      "bodyFilter": "none",
+      "surface": "#1B202C",
+      "inputBackgrounds": [
+        "rgb(27, 32, 44)",
+        "rgb(27, 32, 44)",
+        "rgb(27, 32, 44)",
+        "rgb(27, 32, 44)",
+        "rgb(27, 32, 44)"
+      ]
+    },
+    {
+      "route": "/signup-complete",
+      "theme": "dark",
+      "ratios": [
+        {
+          "pair": "ink/canvas",
+          "ratio": 16.44898744907931
+        },
+        {
+          "pair": "muted/canvas",
+          "ratio": 9.730616859163478
+        },
+        {
+          "pair": "text-secondary/surface",
+          "ratio": 11.371820767185465
+        },
+        {
+          "pair": "placeholder/surface",
+          "ratio": 7.872958337187539
+        },
+        {
+          "pair": "on-action/action",
+          "ratio": 8.135788350770136
+        },
+        {
+          "pair": "accent/accent-soft",
+          "ratio": 7.269334472032297
+        },
+        {
+          "pair": "success-text/success-bg",
+          "ratio": 8.624611535247888
+        },
+        {
+          "pair": "warning-text/warning-bg",
+          "ratio": 8.852631471646225
+        },
+        {
+          "pair": "error-text/error-bg",
+          "ratio": 8.08861005872294
+        }
+      ],
+      "samples": [
+        {
+          "selector": "h1",
+          "ratio": 16.44898744907931,
+          "minimum": 3
+        },
+        {
+          "selector": ".button:not(:disabled)",
+          "ratio": 8.135788350770136,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".theme-switch",
+          "ratio": 11.371820767185465,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".feedback p",
+          "ratio": 8.682916367970833,
+          "minimum": 4.5
+        }
+      ],
+      "overflow": false,
+      "rootFilter": "none",
+      "bodyFilter": "none",
+      "surface": "#1B202C",
+      "inputBackgrounds": []
+    },
+    {
+      "route": "/forgot-password",
+      "theme": "dark",
+      "ratios": [
+        {
+          "pair": "ink/canvas",
+          "ratio": 16.44898744907931
+        },
+        {
+          "pair": "muted/canvas",
+          "ratio": 9.730616859163478
+        },
+        {
+          "pair": "text-secondary/surface",
+          "ratio": 11.371820767185465
+        },
+        {
+          "pair": "placeholder/surface",
+          "ratio": 7.872958337187539
+        },
+        {
+          "pair": "on-action/action",
+          "ratio": 8.135788350770136
+        },
+        {
+          "pair": "accent/accent-soft",
+          "ratio": 7.269334472032297
+        },
+        {
+          "pair": "success-text/success-bg",
+          "ratio": 8.624611535247888
+        },
+        {
+          "pair": "warning-text/warning-bg",
+          "ratio": 8.852631471646225
+        },
+        {
+          "pair": "error-text/error-bg",
+          "ratio": 8.08861005872294
+        }
+      ],
+      "samples": [
+        {
+          "selector": "h1",
+          "ratio": 16.44898744907931,
+          "minimum": 3
+        },
+        {
+          "selector": ".auth-help",
+          "ratio": 8.682916367970833,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".field label",
+          "ratio": 11.371820767185465,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".field input",
+          "ratio": 14.677916562263654,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".button:not(:disabled)",
+          "ratio": 8.135788350770136,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".theme-switch",
+          "ratio": 11.371820767185465,
+          "minimum": 4.5
+        }
+      ],
+      "overflow": false,
+      "rootFilter": "none",
+      "bodyFilter": "none",
+      "surface": "#1B202C",
+      "inputBackgrounds": [
+        "rgb(27, 32, 44)"
+      ]
+    },
+    {
+      "route": "/account/password",
+      "theme": "dark",
+      "ratios": [
+        {
+          "pair": "ink/canvas",
+          "ratio": 16.44898744907931
+        },
+        {
+          "pair": "muted/canvas",
+          "ratio": 9.730616859163478
+        },
+        {
+          "pair": "text-secondary/surface",
+          "ratio": 11.371820767185465
+        },
+        {
+          "pair": "placeholder/surface",
+          "ratio": 7.872958337187539
+        },
+        {
+          "pair": "on-action/action",
+          "ratio": 8.135788350770136
+        },
+        {
+          "pair": "accent/accent-soft",
+          "ratio": 7.269334472032297
+        },
+        {
+          "pair": "success-text/success-bg",
+          "ratio": 8.624611535247888
+        },
+        {
+          "pair": "warning-text/warning-bg",
+          "ratio": 8.852631471646225
+        },
+        {
+          "pair": "error-text/error-bg",
+          "ratio": 8.08861005872294
+        }
+      ],
+      "samples": [
+        {
+          "selector": "h1",
+          "ratio": 16.44898744907931,
+          "minimum": 3
+        },
+        {
+          "selector": ".auth-help",
+          "ratio": 8.682916367970833,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".field label",
+          "ratio": 11.371820767185465,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".field input",
+          "ratio": 14.677916562263654,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".button:not(:disabled)",
+          "ratio": 8.135788350770136,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".theme-switch",
+          "ratio": 11.371820767185465,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".top-logout",
+          "ratio": 11.371820767185465,
+          "minimum": 4.5
+        }
+      ],
+      "overflow": false,
+      "rootFilter": "none",
+      "bodyFilter": "none",
+      "surface": "#1B202C",
+      "inputBackgrounds": [
+        "rgb(27, 32, 44)",
+        "rgb(27, 32, 44)",
+        "rgb(27, 32, 44)"
+      ]
+    },
+    {
+      "route": "/password-change-required",
+      "theme": "dark",
+      "ratios": [
+        {
+          "pair": "ink/canvas",
+          "ratio": 16.44898744907931
+        },
+        {
+          "pair": "muted/canvas",
+          "ratio": 9.730616859163478
+        },
+        {
+          "pair": "text-secondary/surface",
+          "ratio": 11.371820767185465
+        },
+        {
+          "pair": "placeholder/surface",
+          "ratio": 7.872958337187539
+        },
+        {
+          "pair": "on-action/action",
+          "ratio": 8.135788350770136
+        },
+        {
+          "pair": "accent/accent-soft",
+          "ratio": 7.269334472032297
+        },
+        {
+          "pair": "success-text/success-bg",
+          "ratio": 8.624611535247888
+        },
+        {
+          "pair": "warning-text/warning-bg",
+          "ratio": 8.852631471646225
+        },
+        {
+          "pair": "error-text/error-bg",
+          "ratio": 8.08861005872294
+        }
+      ],
+      "samples": [
+        {
+          "selector": "h1",
+          "ratio": 16.44898744907931,
+          "minimum": 3
+        },
+        {
+          "selector": ".auth-help",
+          "ratio": 8.682916367970833,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".field label",
+          "ratio": 11.371820767185465,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".field input",
+          "ratio": 14.677916562263654,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".button:not(:disabled)",
+          "ratio": 8.135788350770136,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".theme-switch",
+          "ratio": 11.371820767185465,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".top-logout",
+          "ratio": 11.371820767185465,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".feedback p",
+          "ratio": 8.852631471646225,
+          "minimum": 4.5
+        }
+      ],
+      "overflow": false,
+      "rootFilter": "none",
+      "bodyFilter": "none",
+      "surface": "#1B202C",
+      "inputBackgrounds": [
+        "rgb(27, 32, 44)",
+        "rgb(27, 32, 44)",
+        "rgb(27, 32, 44)"
+      ]
+    },
+    {
+      "route": "/account-status",
+      "theme": "dark",
+      "ratios": [
+        {
+          "pair": "ink/canvas",
+          "ratio": 16.44898744907931
+        },
+        {
+          "pair": "muted/canvas",
+          "ratio": 9.730616859163478
+        },
+        {
+          "pair": "text-secondary/surface",
+          "ratio": 11.371820767185465
+        },
+        {
+          "pair": "placeholder/surface",
+          "ratio": 7.872958337187539
+        },
+        {
+          "pair": "on-action/action",
+          "ratio": 8.135788350770136
+        },
+        {
+          "pair": "accent/accent-soft",
+          "ratio": 7.269334472032297
+        },
+        {
+          "pair": "success-text/success-bg",
+          "ratio": 8.624611535247888
+        },
+        {
+          "pair": "warning-text/warning-bg",
+          "ratio": 8.852631471646225
+        },
+        {
+          "pair": "error-text/error-bg",
+          "ratio": 8.08861005872294
+        }
+      ],
+      "samples": [
+        {
+          "selector": "h1",
+          "ratio": 16.44898744907931,
+          "minimum": 3
+        },
+        {
+          "selector": ".auth-help",
+          "ratio": 8.682916367970833,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".button:not(:disabled)",
+          "ratio": 8.135788350770136,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".badge",
+          "ratio": 8.852631471646225,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".theme-switch",
+          "ratio": 11.371820767185465,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".top-logout",
+          "ratio": 11.371820767185465,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".feedback p",
+          "ratio": 8.852631471646225,
+          "minimum": 4.5
+        }
+      ],
+      "overflow": false,
+      "rootFilter": "none",
+      "bodyFilter": "none",
+      "surface": "#1B202C",
+      "inputBackgrounds": []
+    },
+    {
+      "route": "/security/mfa",
+      "theme": "dark",
+      "ratios": [
+        {
+          "pair": "ink/canvas",
+          "ratio": 16.44898744907931
+        },
+        {
+          "pair": "muted/canvas",
+          "ratio": 9.730616859163478
+        },
+        {
+          "pair": "text-secondary/surface",
+          "ratio": 11.371820767185465
+        },
+        {
+          "pair": "placeholder/surface",
+          "ratio": 7.872958337187539
+        },
+        {
+          "pair": "on-action/action",
+          "ratio": 8.135788350770136
+        },
+        {
+          "pair": "accent/accent-soft",
+          "ratio": 7.269334472032297
+        },
+        {
+          "pair": "success-text/success-bg",
+          "ratio": 8.624611535247888
+        },
+        {
+          "pair": "warning-text/warning-bg",
+          "ratio": 8.852631471646225
+        },
+        {
+          "pair": "error-text/error-bg",
+          "ratio": 8.08861005872294
+        }
+      ],
+      "samples": [
+        {
+          "selector": "h1",
+          "ratio": 16.44898744907931,
+          "minimum": 3
+        },
+        {
+          "selector": ".auth-help",
+          "ratio": 8.682916367970833,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".theme-switch",
+          "ratio": 11.371820767185465,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".top-logout",
+          "ratio": 11.371820767185465,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".feedback p",
+          "ratio": 8.624611535247888,
+          "minimum": 4.5
+        }
+      ],
+      "overflow": false,
+      "rootFilter": "none",
+      "bodyFilter": "none",
+      "surface": "#1B202C",
+      "inputBackgrounds": []
+    },
+    {
+      "route": "/security/mfa/recover",
+      "theme": "dark",
+      "ratios": [
+        {
+          "pair": "ink/canvas",
+          "ratio": 16.44898744907931
+        },
+        {
+          "pair": "muted/canvas",
+          "ratio": 9.730616859163478
+        },
+        {
+          "pair": "text-secondary/surface",
+          "ratio": 11.371820767185465
+        },
+        {
+          "pair": "placeholder/surface",
+          "ratio": 7.872958337187539
+        },
+        {
+          "pair": "on-action/action",
+          "ratio": 8.135788350770136
+        },
+        {
+          "pair": "accent/accent-soft",
+          "ratio": 7.269334472032297
+        },
+        {
+          "pair": "success-text/success-bg",
+          "ratio": 8.624611535247888
+        },
+        {
+          "pair": "warning-text/warning-bg",
+          "ratio": 8.852631471646225
+        },
+        {
+          "pair": "error-text/error-bg",
+          "ratio": 8.08861005872294
+        }
+      ],
+      "samples": [
+        {
+          "selector": "h1",
+          "ratio": 16.44898744907931,
+          "minimum": 3
+        },
+        {
+          "selector": ".auth-help",
+          "ratio": 8.682916367970833,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".field label",
+          "ratio": 11.371820767185465,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".field input",
+          "ratio": 14.677916562263654,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".button:not(:disabled)",
+          "ratio": 7.269334472032297,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".theme-switch",
+          "ratio": 11.371820767185465,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".top-logout",
+          "ratio": 11.371820767185465,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".feedback p",
+          "ratio": 8.852631471646225,
+          "minimum": 4.5
+        }
+      ],
+      "overflow": false,
+      "rootFilter": "none",
+      "bodyFilter": "none",
+      "surface": "#1B202C",
+      "inputBackgrounds": [
+        "rgb(27, 32, 44)",
+        "rgb(27, 32, 44)"
+      ]
+    },
+    {
+      "route": "/security/recovery-codes",
+      "theme": "dark",
+      "ratios": [
+        {
+          "pair": "ink/canvas",
+          "ratio": 16.44898744907931
+        },
+        {
+          "pair": "muted/canvas",
+          "ratio": 9.730616859163478
+        },
+        {
+          "pair": "text-secondary/surface",
+          "ratio": 11.371820767185465
+        },
+        {
+          "pair": "placeholder/surface",
+          "ratio": 7.872958337187539
+        },
+        {
+          "pair": "on-action/action",
+          "ratio": 8.135788350770136
+        },
+        {
+          "pair": "accent/accent-soft",
+          "ratio": 7.269334472032297
+        },
+        {
+          "pair": "success-text/success-bg",
+          "ratio": 8.624611535247888
+        },
+        {
+          "pair": "warning-text/warning-bg",
+          "ratio": 8.852631471646225
+        },
+        {
+          "pair": "error-text/error-bg",
+          "ratio": 8.08861005872294
+        }
+      ],
+      "samples": [
+        {
+          "selector": "h1",
+          "ratio": 16.44898744907931,
+          "minimum": 3
+        },
+        {
+          "selector": ".button:not(:disabled)",
+          "ratio": 8.135788350770136,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".theme-switch",
+          "ratio": 11.371820767185465,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".top-logout",
+          "ratio": 11.371820767185465,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".feedback p",
+          "ratio": 14.677916562263654,
+          "minimum": 4.5
+        }
+      ],
+      "overflow": false,
+      "rootFilter": "none",
+      "bodyFilter": "none",
+      "surface": "#1B202C",
+      "inputBackgrounds": []
+    },
+    {
+      "route": "/security/login-methods",
+      "theme": "dark",
+      "ratios": [
+        {
+          "pair": "ink/canvas",
+          "ratio": 16.44898744907931
+        },
+        {
+          "pair": "muted/canvas",
+          "ratio": 9.730616859163478
+        },
+        {
+          "pair": "text-secondary/surface",
+          "ratio": 11.371820767185465
+        },
+        {
+          "pair": "placeholder/surface",
+          "ratio": 7.872958337187539
+        },
+        {
+          "pair": "on-action/action",
+          "ratio": 8.135788350770136
+        },
+        {
+          "pair": "accent/accent-soft",
+          "ratio": 7.269334472032297
+        },
+        {
+          "pair": "success-text/success-bg",
+          "ratio": 8.624611535247888
+        },
+        {
+          "pair": "warning-text/warning-bg",
+          "ratio": 8.852631471646225
+        },
+        {
+          "pair": "error-text/error-bg",
+          "ratio": 8.08861005872294
+        }
+      ],
+      "samples": [
+        {
+          "selector": "h1",
+          "ratio": 16.44898744907931,
+          "minimum": 3
+        },
+        {
+          "selector": ".auth-help",
+          "ratio": 8.682916367970833,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".button:not(:disabled)",
+          "ratio": 10.930960976594152,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".badge",
+          "ratio": 8.624611535247888,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".theme-switch",
+          "ratio": 11.371820767185465,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".top-logout",
+          "ratio": 11.371820767185465,
+          "minimum": 4.5
+        }
+      ],
+      "overflow": false,
+      "rootFilter": "none",
+      "bodyFilter": "none",
+      "surface": "#1B202C",
+      "inputBackgrounds": []
+    },
+    {
+      "route": "/account",
+      "theme": "dark",
+      "ratios": [
+        {
+          "pair": "ink/canvas",
+          "ratio": 16.44898744907931
+        },
+        {
+          "pair": "muted/canvas",
+          "ratio": 9.730616859163478
+        },
+        {
+          "pair": "text-secondary/surface",
+          "ratio": 11.371820767185465
+        },
+        {
+          "pair": "placeholder/surface",
+          "ratio": 7.872958337187539
+        },
+        {
+          "pair": "on-action/action",
+          "ratio": 8.135788350770136
+        },
+        {
+          "pair": "accent/accent-soft",
+          "ratio": 7.269334472032297
+        },
+        {
+          "pair": "success-text/success-bg",
+          "ratio": 8.624611535247888
+        },
+        {
+          "pair": "warning-text/warning-bg",
+          "ratio": 8.852631471646225
+        },
+        {
+          "pair": "error-text/error-bg",
+          "ratio": 8.08861005872294
+        }
+      ],
+      "samples": [
+        {
+          "selector": "h1",
+          "ratio": 16.44898744907931,
+          "minimum": 3
+        },
+        {
+          "selector": ".auth-help",
+          "ratio": 7.7582374104719865,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".button:not(:disabled)",
+          "ratio": 8.135788350770136,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".badge",
+          "ratio": 8.624611535247888,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".theme-switch",
+          "ratio": 11.371820767185465,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".top-logout",
+          "ratio": 11.371820767185465,
+          "minimum": 4.5
+        }
+      ],
+      "overflow": false,
+      "rootFilter": "none",
+      "bodyFilter": "none",
+      "surface": "#1B202C",
+      "inputBackgrounds": []
+    },
+    {
+      "route": "/privacy",
+      "theme": "dark",
+      "ratios": [
+        {
+          "pair": "ink/canvas",
+          "ratio": 16.44898744907931
+        },
+        {
+          "pair": "muted/canvas",
+          "ratio": 9.730616859163478
+        },
+        {
+          "pair": "text-secondary/surface",
+          "ratio": 11.371820767185465
+        },
+        {
+          "pair": "placeholder/surface",
+          "ratio": 7.872958337187539
+        },
+        {
+          "pair": "on-action/action",
+          "ratio": 8.135788350770136
+        },
+        {
+          "pair": "accent/accent-soft",
+          "ratio": 7.269334472032297
+        },
+        {
+          "pair": "success-text/success-bg",
+          "ratio": 8.624611535247888
+        },
+        {
+          "pair": "warning-text/warning-bg",
+          "ratio": 8.852631471646225
+        },
+        {
+          "pair": "error-text/error-bg",
+          "ratio": 8.08861005872294
+        }
+      ],
+      "samples": [
+        {
+          "selector": "h1",
+          "ratio": 16.44898744907931,
+          "minimum": 3
+        },
+        {
+          "selector": ".theme-switch",
+          "ratio": 11.371820767185465,
+          "minimum": 4.5
+        }
+      ],
+      "overflow": false,
+      "rootFilter": "none",
+      "bodyFilter": "none",
+      "surface": "#1B202C",
+      "inputBackgrounds": []
+    },
+    {
+      "route": "/admin/membership-applications",
+      "theme": "dark",
+      "ratios": [
+        {
+          "pair": "ink/canvas",
+          "ratio": 16.44898744907931
+        },
+        {
+          "pair": "muted/canvas",
+          "ratio": 9.730616859163478
+        },
+        {
+          "pair": "text-secondary/surface",
+          "ratio": 11.371820767185465
+        },
+        {
+          "pair": "placeholder/surface",
+          "ratio": 7.872958337187539
+        },
+        {
+          "pair": "on-action/action",
+          "ratio": 8.135788350770136
+        },
+        {
+          "pair": "accent/accent-soft",
+          "ratio": 7.269334472032297
+        },
+        {
+          "pair": "success-text/success-bg",
+          "ratio": 8.624611535247888
+        },
+        {
+          "pair": "warning-text/warning-bg",
+          "ratio": 8.852631471646225
+        },
+        {
+          "pair": "error-text/error-bg",
+          "ratio": 8.08861005872294
+        }
+      ],
+      "samples": [
+        {
+          "selector": "h1",
+          "ratio": 16.44898744907931,
+          "minimum": 3
+        },
+        {
+          "selector": ".auth-help",
+          "ratio": 9.730616859163478,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".field select",
+          "ratio": 14.677916562263654,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".button:not(:disabled)",
+          "ratio": 10.930960976594152,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".theme-switch",
+          "ratio": 11.371820767185465,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".top-logout",
+          "ratio": 11.371820767185465,
+          "minimum": 4.5
+        }
+      ],
+      "overflow": false,
+      "rootFilter": "none",
+      "bodyFilter": "none",
+      "surface": "#1B202C",
+      "inputBackgrounds": [
+        "rgb(27, 32, 44)"
+      ]
+    },
+    {
+      "route": "/admin/members",
+      "theme": "dark",
+      "ratios": [
+        {
+          "pair": "ink/canvas",
+          "ratio": 16.44898744907931
+        },
+        {
+          "pair": "muted/canvas",
+          "ratio": 9.730616859163478
+        },
+        {
+          "pair": "text-secondary/surface",
+          "ratio": 11.371820767185465
+        },
+        {
+          "pair": "placeholder/surface",
+          "ratio": 7.872958337187539
+        },
+        {
+          "pair": "on-action/action",
+          "ratio": 8.135788350770136
+        },
+        {
+          "pair": "accent/accent-soft",
+          "ratio": 7.269334472032297
+        },
+        {
+          "pair": "success-text/success-bg",
+          "ratio": 8.624611535247888
+        },
+        {
+          "pair": "warning-text/warning-bg",
+          "ratio": 8.852631471646225
+        },
+        {
+          "pair": "error-text/error-bg",
+          "ratio": 8.08861005872294
+        }
+      ],
+      "samples": [
+        {
+          "selector": "h1",
+          "ratio": 16.44898744907931,
+          "minimum": 3
+        },
+        {
+          "selector": ".auth-help",
+          "ratio": 8.682916367970833,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".field label",
+          "ratio": 11.371820767185465,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".field input",
+          "ratio": 14.677916562263654,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".field select",
+          "ratio": 14.677916562263654,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".button:not(:disabled)",
+          "ratio": 8.135788350770136,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".theme-switch",
+          "ratio": 11.371820767185465,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".top-logout",
+          "ratio": 11.371820767185465,
+          "minimum": 4.5
+        }
+      ],
+      "overflow": false,
+      "rootFilter": "none",
+      "bodyFilter": "none",
+      "surface": "#1B202C",
+      "inputBackgrounds": [
+        "rgb(27, 32, 44)",
+        "rgb(27, 32, 44)",
+        "rgb(27, 32, 44)"
+      ]
+    },
+    {
+      "route": "/admin/password-reset-requests",
+      "theme": "dark",
+      "ratios": [
+        {
+          "pair": "ink/canvas",
+          "ratio": 16.44898744907931
+        },
+        {
+          "pair": "muted/canvas",
+          "ratio": 9.730616859163478
+        },
+        {
+          "pair": "text-secondary/surface",
+          "ratio": 11.371820767185465
+        },
+        {
+          "pair": "placeholder/surface",
+          "ratio": 7.872958337187539
+        },
+        {
+          "pair": "on-action/action",
+          "ratio": 8.135788350770136
+        },
+        {
+          "pair": "accent/accent-soft",
+          "ratio": 7.269334472032297
+        },
+        {
+          "pair": "success-text/success-bg",
+          "ratio": 8.624611535247888
+        },
+        {
+          "pair": "warning-text/warning-bg",
+          "ratio": 8.852631471646225
+        },
+        {
+          "pair": "error-text/error-bg",
+          "ratio": 8.08861005872294
+        }
+      ],
+      "samples": [
+        {
+          "selector": "h1",
+          "ratio": 16.44898744907931,
+          "minimum": 3
+        },
+        {
+          "selector": ".auth-help",
+          "ratio": 9.730616859163478,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".field select",
+          "ratio": 14.677916562263654,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".button:not(:disabled)",
+          "ratio": 10.930960976594152,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".theme-switch",
+          "ratio": 11.371820767185465,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".top-logout",
+          "ratio": 11.371820767185465,
+          "minimum": 4.5
+        }
+      ],
+      "overflow": false,
+      "rootFilter": "none",
+      "bodyFilter": "none",
+      "surface": "#1B202C",
+      "inputBackgrounds": [
+        "rgb(27, 32, 44)"
+      ]
+    },
+    {
+      "route": "/buildings",
+      "theme": "dark",
+      "ratios": [
+        {
+          "pair": "ink/canvas",
+          "ratio": 16.44898744907931
+        },
+        {
+          "pair": "muted/canvas",
+          "ratio": 9.730616859163478
+        },
+        {
+          "pair": "text-secondary/surface",
+          "ratio": 11.371820767185465
+        },
+        {
+          "pair": "placeholder/surface",
+          "ratio": 7.872958337187539
+        },
+        {
+          "pair": "on-action/action",
+          "ratio": 8.135788350770136
+        },
+        {
+          "pair": "accent/accent-soft",
+          "ratio": 7.269334472032297
+        },
+        {
+          "pair": "success-text/success-bg",
+          "ratio": 8.624611535247888
+        },
+        {
+          "pair": "warning-text/warning-bg",
+          "ratio": 8.852631471646225
+        },
+        {
+          "pair": "error-text/error-bg",
+          "ratio": 8.08861005872294
+        }
+      ],
+      "samples": [
+        {
+          "selector": "h1",
+          "ratio": 16.44898744907931,
+          "minimum": 3
+        },
+        {
+          "selector": ".field label",
+          "ratio": 11.371820767185465,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".field input",
+          "ratio": 14.677916562263654,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".button:not(:disabled)",
+          "ratio": 8.135788350770136,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".theme-switch",
+          "ratio": 11.371820767185465,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".top-logout",
+          "ratio": 11.371820767185465,
+          "minimum": 4.5
+        }
+      ],
+      "overflow": false,
+      "rootFilter": "none",
+      "bodyFilter": "none",
+      "surface": "#1B202C",
+      "inputBackgrounds": [
+        "rgb(27, 32, 44)"
+      ]
+    },
+    {
+      "route": "/admin/buildings",
+      "theme": "dark",
+      "ratios": [
+        {
+          "pair": "ink/canvas",
+          "ratio": 16.44898744907931
+        },
+        {
+          "pair": "muted/canvas",
+          "ratio": 9.730616859163478
+        },
+        {
+          "pair": "text-secondary/surface",
+          "ratio": 11.371820767185465
+        },
+        {
+          "pair": "placeholder/surface",
+          "ratio": 7.872958337187539
+        },
+        {
+          "pair": "on-action/action",
+          "ratio": 8.135788350770136
+        },
+        {
+          "pair": "accent/accent-soft",
+          "ratio": 7.269334472032297
+        },
+        {
+          "pair": "success-text/success-bg",
+          "ratio": 8.624611535247888
+        },
+        {
+          "pair": "warning-text/warning-bg",
+          "ratio": 8.852631471646225
+        },
+        {
+          "pair": "error-text/error-bg",
+          "ratio": 8.08861005872294
+        }
+      ],
+      "samples": [
+        {
+          "selector": "h1",
+          "ratio": 16.44898744907931,
+          "minimum": 3
+        },
+        {
+          "selector": ".field label",
+          "ratio": 11.371820767185465,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".field input",
+          "ratio": 14.677916562263654,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".field select",
+          "ratio": 14.677916562263654,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".button:not(:disabled)",
+          "ratio": 8.135788350770136,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".badge",
+          "ratio": 8.624611535247888,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".theme-switch",
+          "ratio": 11.371820767185465,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".top-logout",
+          "ratio": 11.371820767185465,
+          "minimum": 4.5
+        }
+      ],
+      "overflow": false,
+      "rootFilter": "none",
+      "bodyFilter": "none",
+      "surface": "#1B202C",
+      "inputBackgrounds": [
+        "rgb(27, 32, 44)",
+        "rgb(27, 32, 44)"
+      ]
+    },
+    {
+      "route": "building-state-form",
+      "theme": "dark",
+      "ratios": [
+        {
+          "pair": "ink/canvas",
+          "ratio": 16.44898744907931
+        },
+        {
+          "pair": "muted/canvas",
+          "ratio": 9.730616859163478
+        },
+        {
+          "pair": "text-secondary/surface",
+          "ratio": 11.371820767185465
+        },
+        {
+          "pair": "placeholder/surface",
+          "ratio": 7.872958337187539
+        },
+        {
+          "pair": "on-action/action",
+          "ratio": 8.135788350770136
+        },
+        {
+          "pair": "accent/accent-soft",
+          "ratio": 7.269334472032297
+        },
+        {
+          "pair": "success-text/success-bg",
+          "ratio": 8.624611535247888
+        },
+        {
+          "pair": "warning-text/warning-bg",
+          "ratio": 8.852631471646225
+        },
+        {
+          "pair": "error-text/error-bg",
+          "ratio": 8.08861005872294
+        }
+      ],
+      "samples": [
+        {
+          "selector": "h1",
+          "ratio": 16.44898744907931,
+          "minimum": 3
+        },
+        {
+          "selector": ".auth-help",
+          "ratio": 8.682916367970833,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".field label",
+          "ratio": 11.371820767185465,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".field input",
+          "ratio": 14.677916562263654,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".field textarea",
+          "ratio": 14.677916562263654,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".field select",
+          "ratio": 14.677916562263654,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".button:not(:disabled)",
+          "ratio": 8.135788350770136,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".badge",
+          "ratio": 8.624611535247888,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".theme-switch",
+          "ratio": 11.371820767185465,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".top-logout",
+          "ratio": 11.371820767185465,
+          "minimum": 4.5
+        }
+      ],
+      "overflow": false,
+      "rootFilter": "none",
+      "bodyFilter": "none",
+      "surface": "#1B202C",
+      "inputBackgrounds": [
+        "rgb(27, 32, 44)",
+        "rgb(27, 32, 44)",
+        "rgb(27, 32, 44)"
+      ]
+    },
+    {
+      "route": "/status",
+      "theme": "dark",
+      "ratios": [
+        {
+          "pair": "ink/canvas",
+          "ratio": 16.44898744907931
+        },
+        {
+          "pair": "muted/canvas",
+          "ratio": 9.730616859163478
+        },
+        {
+          "pair": "text-secondary/surface",
+          "ratio": 11.371820767185465
+        },
+        {
+          "pair": "placeholder/surface",
+          "ratio": 7.872958337187539
+        },
+        {
+          "pair": "on-action/action",
+          "ratio": 8.135788350770136
+        },
+        {
+          "pair": "accent/accent-soft",
+          "ratio": 7.269334472032297
+        },
+        {
+          "pair": "success-text/success-bg",
+          "ratio": 8.624611535247888
+        },
+        {
+          "pair": "warning-text/warning-bg",
+          "ratio": 8.852631471646225
+        },
+        {
+          "pair": "error-text/error-bg",
+          "ratio": 8.08861005872294
+        }
+      ],
+      "samples": [
+        {
+          "selector": "h1",
+          "ratio": 16.44898744907931,
+          "minimum": 3
+        },
+        {
+          "selector": ".button:not(:disabled)",
+          "ratio": 10.930960976594152,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".badge",
+          "ratio": 8.624611535247888,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".theme-switch",
+          "ratio": 11.371820767185465,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".feedback p",
+          "ratio": 11.505814954758387,
+          "minimum": 4.5
+        },
+        {
+          "selector": ".service-card p",
+          "ratio": 8.682916367970833,
+          "minimum": 4.5
+        }
+      ],
+      "overflow": false,
+      "rootFilter": "none",
+      "bodyFilter": "none",
+      "surface": "#1B202C",
+      "inputBackgrounds": []
+    },
+    {
+      "safeSyntheticQrDomOnly": {
+        "whiteBackground": true,
+        "filterNone": true,
+        "sourceDataOnly": true
+      },
+      "qrScreenshot": false,
+      "routeModesCovered": 40,
+      "representativeContrastOnlyNotFullWcag": true
+    }
+  ],
+  "captures": [
+    {
+      "file": "login-1440-light-1.png",
+      "syntheticData": true,
+      "emailMasked": true,
+      "secretAndInputValuesAbsent": true
+    },
+    {
+      "file": "login-1440-dark-1.png",
+      "syntheticData": true,
+      "emailMasked": true,
+      "secretAndInputValuesAbsent": true
+    },
+    {
+      "file": "mfa-verified-1440-dark-1.png",
+      "syntheticData": true,
+      "emailMasked": true,
+      "secretAndInputValuesAbsent": true
+    },
+    {
+      "file": "building-state-1440-dark-1.png",
+      "syntheticData": true,
+      "emailMasked": true,
+      "secretAndInputValuesAbsent": true
+    }
+  ],
+  "blocked": 0,
+  "fixtureFault": false,
+  "realApiWrites": 0,
+  "remoteGoogle": false,
+  "realDatabase": false
+}

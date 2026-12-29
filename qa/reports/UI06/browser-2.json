@@ -1,0 +1,33 @@
+{
+  "feature": "UI06",
+  "attempt": 2,
+  "startedAt": "2026-12-02T08:42:54.966Z",
+  "finishedAt": "2026-12-02T08:42:56.298Z",
+  "result": "PASS",
+  "scope": "compact-operating-hours",
+  "retries": 0,
+  "apiForwarded": 0,
+  "realApi": false,
+  "captures": [
+    {
+      "path": "qa/artifacts/UI06/compact-building-light-1440.png",
+      "noOverflow": true,
+      "inputsLabeled": true
+    },
+    {
+      "path": "qa/artifacts/UI06/compact-space-dark-360.png",
+      "noOverflow": true,
+      "inputsLabeled": true
+    }
+  ],
+  "observations": [
+    {
+      "listRecovery": "PASS",
+      "completedEarlierFlow": "REUSED browser-1.json",
+      "capturesReused": 2,
+      "syntheticWritesThisRun": 0
+    }
+  ],
+  "failures": [],
+  "cancelled": 0
+}

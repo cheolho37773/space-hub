@@ -1,0 +1,39 @@
+{
+  "attempt": 2,
+  "stage": "dark-viewport-and-existing-booking-entry",
+  "status": "FAIL",
+  "observations": [
+    {
+      "stage": "hover-statuses-no-additional-api",
+      "status": "PASS",
+      "timetableRequestsUnchanged": true,
+      "edgeClamped": true
+    },
+    {
+      "stage": "leave-scroll-escape-focus",
+      "status": "PASS",
+      "focusDescription": true
+    },
+    {
+      "stage": "date-update-dismisses-and-past-reason",
+      "status": "PASS"
+    },
+    {
+      "stage": "fresh-click-guard",
+      "status": "PASS",
+      "pastClickBlocked": true
+    },
+    {
+      "stage": "dark-viewport-and-existing-booking-entry",
+      "substep": "keyboard-offscreen",
+      "status": "FAIL",
+      "failure": "WAIT_TIMEOUT"
+    }
+  ],
+  "errors": [],
+  "apiForwarded": 0,
+  "databaseWrites": 0,
+  "postRequests": 0,
+  "automaticRetries": 0,
+  "date": "2026-12-04T13:08:16.304Z"
+}

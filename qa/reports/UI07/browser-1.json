@@ -1,0 +1,37 @@
+{
+  "feature": "UI07",
+  "attempt": 1,
+  "startedAt": "2026-12-02T09:07:06.216Z",
+  "finishedAt": "2026-12-02T09:07:11.746Z",
+  "result": "PASS",
+  "scope": "isolated-synthetic-api-browser",
+  "retries": 0,
+  "apiForwarded": 0,
+  "realApi": false,
+  "captures": [
+    {
+      "path": "qa/artifacts/UI07/central-building-light-1440.png",
+      "noOverflow": true,
+      "inputsLabeled": true
+    },
+    {
+      "path": "qa/artifacts/UI07/central-space-dark-360.png",
+      "noOverflow": true,
+      "inputsLabeled": true
+    }
+  ],
+  "observations": [
+    {
+      "centralTab": true,
+      "shortcutTarget": true,
+      "switchTarget": true,
+      "keyboard": true,
+      "noDuplicateForms": true,
+      "focusDraft": true,
+      "memberReadonly": true,
+      "realDatabaseWrites": 0
+    }
+  ],
+  "failures": [],
+  "cancelled": 3
+}

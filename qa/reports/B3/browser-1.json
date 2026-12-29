@@ -1,0 +1,72 @@
+{
+  "attempt": "1",
+  "passed": true,
+  "viewport": "1440x900 light",
+  "observations": [
+    {
+      "step": "menu -> upcoming list 20 + more",
+      "result": "PASS",
+      "first": 20,
+      "afterMore": 27
+    },
+    {
+      "step": "tabs past/cancelled/upcoming + role filter",
+      "result": "PASS",
+      "past": 2,
+      "cancelled": 1,
+      "url": "?role=organizer"
+    },
+    {
+      "step": "item -> detail -> back keeps tab/filter via URL",
+      "result": "PASS",
+      "href": "/reservations/:id"
+    }
+  ],
+  "proxied": [
+    {
+      "method": "GET",
+      "path": "/api/me/reservations",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/me/reservations",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/me/reservations",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/me/reservations",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/me/reservations",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/me/reservations",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/me/reservations",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/reservations/:id",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/me/reservations",
+      "status": 200
+    }
+  ]
+}

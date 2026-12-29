@@ -1,0 +1,79 @@
+{
+  "feature": "F15",
+  "scope": "concurrency",
+  "attempt": 1,
+  "timestamp": "2026-11-23T08:37:56.618Z",
+  "retry": 0,
+  "results": [
+    {
+      "group": "concurrency",
+      "result": "PASS"
+    },
+    {
+      "group": "concurrency",
+      "result": "CLEANUP_BASELINE_PASS"
+    }
+  ],
+  "observations": [
+    {
+      "group": "concurrency",
+      "stage": "legacy-budget-before",
+      "resetAt": "2026-11-23T08:45:00.000Z",
+      "start": {
+        "count": 0,
+        "remaining": 10,
+        "limit": 10
+      },
+      "callback": {
+        "count": 0,
+        "remaining": 30,
+        "limit": 30
+      },
+      "finish": {
+        "count": 0,
+        "remaining": 30,
+        "limit": 30
+      },
+      "bootstrap": {
+        "count": 0,
+        "remaining": 100,
+        "limit": 100
+      },
+      "signup": {
+        "count": 0,
+        "remaining": 10,
+        "limit": 10
+      },
+      "mfa": {
+        "count": 0,
+        "remaining": 100,
+        "limit": 100
+      },
+      "passwordLogin": {
+        "count": 0,
+        "remaining": 100,
+        "limit": 100
+      },
+      "f15BudgetNotIncluded": true
+    },
+    {
+      "group": "concurrency",
+      "simultaneousRequests": true,
+      "oneRemovalOnly": true,
+      "atLeastOneMethodRemains": true,
+      "sameSubjectOneWinner": true,
+      "orderingNotAssumed": true
+    },
+    {
+      "group": "concurrency",
+      "methodStartAndReauthRequests": 7,
+      "sharedIpLimit": 10,
+      "quotaExhaustion": false,
+      "logsFixedSchema": true,
+      "rawSecretsInLogs": false
+    }
+  ],
+  "remoteGoogle": false,
+  "signedOidc": true,
+  "realTestDatabase": true
+}

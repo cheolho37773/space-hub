@@ -1,0 +1,21 @@
+{
+  "attempt": 4,
+  "status": "FAIL",
+  "stage": "reservation-versus-uncommitted-block-concurrent-insert",
+  "observations": [
+    {
+      "stage": "reservation-versus-uncommitted-block-concurrent-insert",
+      "status": "FAIL",
+      "errorCode": "ERR_ASSERTION",
+      "message": "ASSERTION_FAILED"
+    },
+    {
+      "pendingRequestsSettled": 1,
+      "pendingStatuses": [
+        401
+      ]
+    }
+  ],
+  "retries": 0,
+  "date": "2026-12-04T05:57:27.139Z"
+}

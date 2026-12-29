@@ -1,0 +1,83 @@
+{
+  "feature": "F11",
+  "scope": "independent-real-http-test-db",
+  "attempt": 1,
+  "retry": 0,
+  "timestamp": "2026-11-23T01:44:18.228Z",
+  "results": [
+    {
+      "name": "self-processing-and-mfa-boundaries",
+      "result": "PASS"
+    },
+    {
+      "name": "response-discard-operation-replay-and-explicit-reissue",
+      "result": "PASS"
+    },
+    {
+      "name": "temporary-capability-reissue-and-concurrent-first-change",
+      "result": "PASS"
+    },
+    {
+      "name": "explicit-rejection-preserves-normal-credential-and-session",
+      "result": "PASS"
+    },
+    {
+      "name": "concurrent-approvals-commit-one-credential-and-one-audit",
+      "result": "PASS"
+    },
+    {
+      "name": "none-and-recovery-factor-states-survive-reset-and-first-change",
+      "result": "PASS"
+    },
+    {
+      "name": "scope-lock-wait-rechecks-current-actor",
+      "result": "PASS"
+    },
+    {
+      "name": "owned-cleanup-baseline-preserved",
+      "result": "PASS"
+    }
+  ],
+  "observations": [
+    {
+      "name": "shared-ip-budget-before",
+      "resetAt": "2026-11-23T01:45:00.000Z",
+      "requestIpCount": 0,
+      "requestIpRemaining": 30,
+      "actionIpCount": 0,
+      "actionIpRemaining": 30,
+      "changeIpCount": 0,
+      "changeIpRemaining": 30,
+      "quotaExhaustionScenario": false
+    },
+    {
+      "name": "post-change-mfa-state",
+      "factorState": "NONE",
+      "newProofRequired": true,
+      "preserved": true
+    },
+    {
+      "name": "post-change-mfa-state",
+      "factorState": "RECOVERY_REQUIRED",
+      "newProofRequired": true,
+      "preserved": true
+    },
+    {
+      "name": "owned-advisory-wait-observed",
+      "waiting": true,
+      "latestActorDenied": true
+    },
+    {
+      "name": "shared-ip-budget-after",
+      "resetAt": "2026-11-23T01:45:00.000Z",
+      "requestIpCount": 8,
+      "requestIpRemaining": 22,
+      "actionIpCount": 13,
+      "actionIpRemaining": 17,
+      "changeIpCount": 5,
+      "changeIpRemaining": 25
+    }
+  ],
+  "syntheticOwnedOnly": true,
+  "secretsPersisted": false
+}

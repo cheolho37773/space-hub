@@ -1,0 +1,55 @@
+{
+  "attempt": 1,
+  "passed": false,
+  "stage": "detail-shows-guests-with-badge-and-no-storage-leak",
+  "substep": "reservation-modal-ready",
+  "autoRetries": 0,
+  "syntheticOnly": true,
+  "observations": [
+    {
+      "stage": "search-empty-then-guest-input-duplicate-warning-badges-create-real-api",
+      "status": "PASS"
+    }
+  ],
+  "realObservations": [
+    {
+      "path": "create",
+      "status": 201,
+      "reservationId": "8cc90da0-d091-4791-8705-f5ccd72aa8b8"
+    },
+    {
+      "path": "detail",
+      "status": 200,
+      "access": "FULL",
+      "guestKinds": 2
+    }
+  ],
+  "errors": [],
+  "diagnostics": [
+    {
+      "kind": "stderr"
+    },
+    {
+      "kind": "stderr"
+    },
+    {
+      "kind": "stderr"
+    },
+    {
+      "kind": "stderr"
+    },
+    {
+      "kind": "stderr"
+    },
+    {
+      "kind": "owned-page-state",
+      "path": "/reservations/8cc90da0-d091-4791-8705-f5ccd72aa8b8",
+      "rooms": 0,
+      "dialogOpen": false,
+      "pickerPresent": false,
+      "alerts": []
+    }
+  ],
+  "searchRequests": 1,
+  "cleanup": "owned Chrome closed/profile removed by CDP helper"
+}

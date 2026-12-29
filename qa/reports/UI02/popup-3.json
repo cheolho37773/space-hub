@@ -1,0 +1,212 @@
+{
+  "feature": "UI02",
+  "scope": "popup",
+  "captureOnly": false,
+  "authTail": false,
+  "headerOnly": true,
+  "attempt": 3,
+  "timestamp": "2026-11-25T03:31:19.248Z",
+  "result": "PASS",
+  "retry": 0,
+  "observations": [
+    {
+      "headerWidth": 1440,
+      "theme": "light",
+      "closed": {
+        "noSummaryWhenClosed": true,
+        "noVisualTriggerEmail": true,
+        "fullAccessibleName": true,
+        "rawNameUnchanged": true,
+        "ellipsis": true,
+        "themeIconOnly": true,
+        "themeAccessibleTitle": true,
+        "iconWidth": 44,
+        "heights": [
+          44,
+          44,
+          44
+        ],
+        "radii": [
+          "9px",
+          "9px",
+          "9px"
+        ],
+        "transparentTriggerBorder": true,
+        "logoutLineBorder": true,
+        "insideViewport": true,
+        "overflow": false
+      },
+      "opened": {
+        "fullSummaryName": true,
+        "fullSummaryEmail": true,
+        "wrapping": true,
+        "summaryNoHorizontalOverflow": true,
+        "popupInside": true,
+        "currentAccountOnly": true,
+        "open": true
+      },
+      "hoverAndNativeFocus": true,
+      "escapeReturnsTrigger": true,
+      "outsidePreservesTargetFocus": true
+    },
+    {
+      "headerWidth": 1440,
+      "theme": "dark",
+      "closed": {
+        "noSummaryWhenClosed": true,
+        "noVisualTriggerEmail": true,
+        "fullAccessibleName": true,
+        "rawNameUnchanged": true,
+        "ellipsis": true,
+        "themeIconOnly": true,
+        "themeAccessibleTitle": true,
+        "iconWidth": 44,
+        "heights": [
+          44,
+          44,
+          44
+        ],
+        "radii": [
+          "9px",
+          "9px",
+          "9px"
+        ],
+        "transparentTriggerBorder": true,
+        "logoutLineBorder": true,
+        "insideViewport": true,
+        "overflow": false
+      },
+      "opened": {
+        "fullSummaryName": true,
+        "fullSummaryEmail": true,
+        "wrapping": true,
+        "summaryNoHorizontalOverflow": true,
+        "popupInside": true,
+        "currentAccountOnly": true,
+        "open": true
+      },
+      "hoverAndNativeFocus": true,
+      "escapeReturnsTrigger": true,
+      "outsidePreservesTargetFocus": true
+    },
+    {
+      "headerWidth": 360,
+      "theme": "light",
+      "closed": {
+        "noSummaryWhenClosed": true,
+        "noVisualTriggerEmail": true,
+        "fullAccessibleName": true,
+        "rawNameUnchanged": true,
+        "ellipsis": true,
+        "themeIconOnly": true,
+        "themeAccessibleTitle": true,
+        "iconWidth": 44,
+        "heights": [
+          44,
+          44,
+          44
+        ],
+        "radii": [
+          "9px",
+          "9px",
+          "9px"
+        ],
+        "transparentTriggerBorder": true,
+        "logoutLineBorder": true,
+        "insideViewport": true,
+        "overflow": false
+      },
+      "opened": {
+        "fullSummaryName": true,
+        "fullSummaryEmail": true,
+        "wrapping": true,
+        "summaryNoHorizontalOverflow": true,
+        "popupInside": true,
+        "currentAccountOnly": true,
+        "open": true
+      },
+      "hoverAndNativeFocus": true,
+      "escapeReturnsTrigger": true,
+      "outsidePreservesTargetFocus": true
+    },
+    {
+      "headerWidth": 360,
+      "theme": "dark",
+      "closed": {
+        "noSummaryWhenClosed": true,
+        "noVisualTriggerEmail": true,
+        "fullAccessibleName": true,
+        "rawNameUnchanged": true,
+        "ellipsis": true,
+        "themeIconOnly": true,
+        "themeAccessibleTitle": true,
+        "iconWidth": 44,
+        "heights": [
+          44,
+          44,
+          44
+        ],
+        "radii": [
+          "9px",
+          "9px",
+          "9px"
+        ],
+        "transparentTriggerBorder": true,
+        "logoutLineBorder": true,
+        "insideViewport": true,
+        "overflow": false
+      },
+      "opened": {
+        "fullSummaryName": true,
+        "fullSummaryEmail": true,
+        "wrapping": true,
+        "summaryNoHorizontalOverflow": true,
+        "popupInside": true,
+        "currentAccountOnly": true,
+        "open": true
+      },
+      "hoverAndNativeFocus": true,
+      "escapeReturnsTrigger": true,
+      "outsidePreservesTargetFocus": true
+    },
+    {
+      "previousAuthMatrixAndThemeAndFortyRoutesReused": true,
+      "backendAndCsrfNotRun": true
+    }
+  ],
+  "captures": [
+    {
+      "file": "header-r3/header-1440-light.png",
+      "syntheticData": true,
+      "emailMasked": true,
+      "popupFocusPreserved": true,
+      "headerRevisionOnly": true
+    },
+    {
+      "file": "header-r3/header-1440-dark.png",
+      "syntheticData": true,
+      "emailMasked": true,
+      "popupFocusPreserved": true,
+      "headerRevisionOnly": true
+    },
+    {
+      "file": "header-r3/header-360-light.png",
+      "syntheticData": true,
+      "emailMasked": true,
+      "popupFocusPreserved": true,
+      "headerRevisionOnly": true
+    },
+    {
+      "file": "header-r3/header-360-dark.png",
+      "syntheticData": true,
+      "emailMasked": true,
+      "popupFocusPreserved": true,
+      "headerRevisionOnly": true
+    }
+  ],
+  "blocked": 0,
+  "fixtureFault": false,
+  "realApiWrites": 0,
+  "remoteGoogle": false,
+  "realDatabase": false
+}

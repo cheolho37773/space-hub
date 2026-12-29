@@ -1,0 +1,82 @@
+{
+  "name": "@space-hub/backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.22.2",
+    "pnpm": "10.34.9"
+  },
+  "packageManager": "pnpm@10.34.9",
+  "scripts": {
+    "typecheck": "node scripts/backend.mjs typecheck",
+    "build": "node scripts/backend.mjs build",
+    "test": "node scripts/backend.mjs test",
+    "test:unit": "node scripts/backend.mjs test-unit",
+    "start": "node scripts/backend.mjs start dev",
+    "start:dev": "node scripts/backend.mjs watch dev",
+    "start:test": "node scripts/backend.mjs start test",
+    "start:debug": "node scripts/backend.mjs debug dev",
+    "db:prepare": "node scripts/db.mjs prepare",
+    "db:migrate:create": "node scripts/db.mjs create dev",
+    "db:migrate": "node scripts/db.mjs deploy",
+    "db:status": "node scripts/db.mjs status",
+    "db:generate": "node scripts/db.mjs generate dev",
+    "test:f05": "node scripts/backend.mjs test dist/tests/f05.test.js tests/f05-settings.test.mjs",
+    "bootstrap:prepare": "node scripts/bootstrap-admin.mjs prepare",
+    "bootstrap:admin": "node scripts/bootstrap-admin.mjs run",
+    "qa:f05": "node scripts/f05-qa-driver.mjs",
+    "db:seed": "node scripts/backend.mjs seed",
+    "auth:prepare": "node scripts/auth-prepare.mjs",
+    "test:f06": "node scripts/backend.mjs test dist/tests/f06.test.js tests/f06-settings.test.mjs",
+    "qa:f06": "node scripts/f06-qa-driver.mjs",
+    "test:f07": "node scripts/backend.mjs test dist/tests/f07.test.js",
+    "qa:f07": "node scripts/f07-qa-driver.mjs",
+    "slack:prepare": "node scripts/slack-prepare.mjs",
+    "mfa:prepare": "node scripts/mfa-prepare.mjs",
+    "mfa:recovery": "node scripts/mfa-recovery.mjs",
+    "test:f17": "node scripts/backend.mjs test dist/tests/f17.test.js tests/f17-settings.test.mjs",
+    "qa:f17": "node scripts/f17-qa-driver.mjs",
+    "test:f08": "node scripts/backend.mjs test dist/tests/f08.test.js",
+    "qa:f08": "node scripts/f08-qa-driver.mjs",
+    "test:f09": "node scripts/backend.mjs test dist/tests/f09.test.js",
+    "qa:f09": "node scripts/f09-qa-driver.mjs",
+    "test:f10": "node scripts/backend.mjs test dist/tests/f10.test.js",
+    "qa:f10": "node scripts/f10-qa-driver.mjs",
+    "test:f11": "node scripts/backend.mjs test dist/tests/f11-policy.test.js dist/tests/f11-service.test.js",
+    "qa:f11": "node scripts/f11-qa-driver.mjs"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "3.1197.0",
+    "@nestjs/common": "12.5.1",
+    "@nestjs/core": "12.5.1",
+    "@nestjs/platform-express": "12.5.1",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "class-transformer": "0.5.1",
+    "class-validator": "0.15.1",
+    "helmet": "8.3.0",
+    "openid-client": "6.9.1",
+    "otplib": "13.5.0",
+    "pg": "8.23.1",
+    "prisma": "7.10.1",
+    "qrcode": "1.5.4",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2",
+    "sharp": "0.35.5"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "12.0.13",
+    "@nestjs/testing": "12.5.1",
+    "@types/express": "5.0.5",
+    "@types/node": "24.10.1",
+    "@types/pg": "8.15.6",
+    "@types/qrcode": "1.5.2",
+    "typescript": "6.0.3"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@prisma/engines"
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "attempt": 2,
+  "stage": "new-public-intent-private-default-consultation-and-idempotency",
+  "passed": true,
+  "cleanup": true,
+  "observations": [
+    {
+      "name": "FULL-organizer-attendee-and-exact-allowlist",
+      "result": "REUSED_PASS",
+      "evidence": "api-1.json"
+    },
+    {
+      "name": "PUBLIC-SUMMARY-and-admin-has-no-private-bypass",
+      "result": "REUSED_PASS",
+      "evidence": "api-1.json"
+    },
+    {
+      "name": "auth-invalid-unknown-parent-and-legacy-status",
+      "result": "REUSED_PASS",
+      "evidence": "api-1.json"
+    },
+    {
+      "name": "timetable-default-optin-privacy-clipping-cursor-scope",
+      "result": "REUSED_PASS",
+      "evidence": "api-1.json"
+    },
+    {
+      "name": "current-participation-parent-state-and-account-revocation",
+      "result": "PASS"
+    },
+    {
+      "name": "new-public-intent-private-default-consultation-and-idempotency",
+      "result": "PASS"
+    }
+  ],
+  "actualApi": true,
+  "sharedDatabase": true,
+  "fixtureLifecycle": "backend owner",
+  "timestamp": "2026-12-06T00:29:47.734Z"
+}

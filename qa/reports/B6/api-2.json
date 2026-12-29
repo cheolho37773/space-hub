@@ -1,0 +1,1107 @@
+{
+  "summary": {
+    "pass": 216,
+    "fail": 0,
+    "total": 216,
+    "fatal": null,
+    "cleanup": {
+      "eventsDeleted": 112,
+      "dependentRowsDeleted": 102,
+      "leftoverBuildingsDeleted": 0
+    },
+    "closeProblems": [],
+    "restored": true,
+    "countsSame": true,
+    "scopeEvents": 113
+  },
+  "failures": [],
+  "results": [
+    {
+      "scenario": "setup",
+      "name": "prefs p2 off",
+      "ok": true
+    },
+    {
+      "scenario": "setup",
+      "name": "setup spaces",
+      "ok": true
+    },
+    {
+      "scenario": "setup",
+      "name": "slack check connects",
+      "ok": true
+    },
+    {
+      "scenario": "S1 create: expansion, channels, dedupe, message",
+      "name": "create stores 1 PENDING event",
+      "ok": true
+    },
+    {
+      "scenario": "S1 create: expansion, channels, dedupe, message",
+      "name": "deliveries = 5 DM + public + admin",
+      "ok": true
+    },
+    {
+      "scenario": "S1 create: expansion, channels, dedupe, message",
+      "name": "organizer DM deduped (1)",
+      "ok": true
+    },
+    {
+      "scenario": "S1 create: expansion, channels, dedupe, message",
+      "name": "org DM SENT",
+      "ok": true
+    },
+    {
+      "scenario": "S1 create: expansion, channels, dedupe, message",
+      "name": "p1 DM SENT",
+      "ok": true
+    },
+    {
+      "scenario": "S1 create: expansion, channels, dedupe, message",
+      "name": "p2 dm-off SKIPPED",
+      "ok": true
+    },
+    {
+      "scenario": "S1 create: expansion, channels, dedupe, message",
+      "name": "p3 unlinked SKIPPED",
+      "ok": true
+    },
+    {
+      "scenario": "S1 create: expansion, channels, dedupe, message",
+      "name": "building channel preferred",
+      "ok": true
+    },
+    {
+      "scenario": "S1 create: expansion, channels, dedupe, message",
+      "name": "admin channel",
+      "ok": true
+    },
+    {
+      "scenario": "S1 create: expansion, channels, dedupe, message",
+      "name": "default public channel unused when building channel set",
+      "ok": true
+    },
+    {
+      "scenario": "S1 create: expansion, channels, dedupe, message",
+      "name": "DM posts: org,p1,p4 once each (no p2/p3/guest)",
+      "ok": true
+    },
+    {
+      "scenario": "S1 create: expansion, channels, dedupe, message",
+      "name": "DM has escaped title",
+      "ok": true
+    },
+    {
+      "scenario": "S1 create: expansion, channels, dedupe, message",
+      "name": "DM has no raw <!channel>",
+      "ok": true
+    },
+    {
+      "scenario": "S1 create: expansion, channels, dedupe, message",
+      "name": "DM has detail link",
+      "ok": true
+    },
+    {
+      "scenario": "S1 create: expansion, channels, dedupe, message",
+      "name": "DM has no description/guest",
+      "ok": true
+    },
+    {
+      "scenario": "S1 create: expansion, channels, dedupe, message",
+      "name": "channel CQAB6BLD01 one post",
+      "ok": true
+    },
+    {
+      "scenario": "S1 create: expansion, channels, dedupe, message",
+      "name": "channel CQAB6BLD01 no title/names/description/guest",
+      "ok": true
+    },
+    {
+      "scenario": "S1 create: expansion, channels, dedupe, message",
+      "name": "channel CQAB6BLD01 no raw control chars",
+      "ok": true
+    },
+    {
+      "scenario": "S1 create: expansion, channels, dedupe, message",
+      "name": "channel CQAB6ADM01 one post",
+      "ok": true
+    },
+    {
+      "scenario": "S1 create: expansion, channels, dedupe, message",
+      "name": "channel CQAB6ADM01 no title/names/description/guest",
+      "ok": true
+    },
+    {
+      "scenario": "S1 create: expansion, channels, dedupe, message",
+      "name": "channel CQAB6ADM01 no raw control chars",
+      "ok": true
+    },
+    {
+      "scenario": "S1 create: expansion, channels, dedupe, message",
+      "name": "channel has event headline and location/time",
+      "ok": true
+    },
+    {
+      "scenario": "S1 create: expansion, channels, dedupe, message",
+      "name": "time has no zone label",
+      "ok": true
+    },
+    {
+      "scenario": "S1 create: expansion, channels, dedupe, message",
+      "name": "events state EXPANDED",
+      "ok": true
+    },
+    {
+      "scenario": "S1 create: expansion, channels, dedupe, message",
+      "name": "all Slack calls used the fake token only",
+      "ok": true
+    },
+    {
+      "scenario": "S1b default channel fallback + same channel dedupe (building 2)",
+      "name": "only PUBLIC to default channel (admin same channel merged)",
+      "ok": true
+    },
+    {
+      "scenario": "S1b default channel fallback + same channel dedupe (building 2)",
+      "name": "one channel post",
+      "ok": true
+    },
+    {
+      "scenario": "S2 private / consultation DM has no title",
+      "name": "4 DMs sent",
+      "ok": true
+    },
+    {
+      "scenario": "S2 private / consultation DM has no title",
+      "name": "no private/consult title in DM",
+      "ok": true
+    },
+    {
+      "scenario": "S2 private / consultation DM has no title",
+      "name": "DM links present",
+      "ok": true
+    },
+    {
+      "scenario": "S2 private / consultation DM has no title",
+      "name": "no titles in channels",
+      "ok": true
+    },
+    {
+      "scenario": "S3 change events (time/title/description/roster)",
+      "name": "patch time 200",
+      "ok": true
+    },
+    {
+      "scenario": "S3 change events (time/title/description/roster)",
+      "name": "CHANGED: 5 DM + public + admin",
+      "ok": true
+    },
+    {
+      "scenario": "S3 change events (time/title/description/roster)",
+      "name": "CHANGED sent org/p1/p4 DM + 2 channels",
+      "ok": true
+    },
+    {
+      "scenario": "S3 change events (time/title/description/roster)",
+      "name": "patch description 200",
+      "ok": true
+    },
+    {
+      "scenario": "S3 change events (time/title/description/roster)",
+      "name": "description-only event SKIPPED, no deliveries, no posts",
+      "ok": true
+    },
+    {
+      "scenario": "S3 change events (time/title/description/roster)",
+      "name": "event count grew by 1",
+      "ok": true
+    },
+    {
+      "scenario": "S3 change events (time/title/description/roster)",
+      "name": "patch guests-only 200",
+      "ok": true
+    },
+    {
+      "scenario": "S3 change events (time/title/description/roster)",
+      "name": "direct-input only change sends nothing",
+      "ok": true
+    },
+    {
+      "scenario": "S3 change events (time/title/description/roster)",
+      "name": "patch roster+title 200",
+      "ok": true
+    },
+    {
+      "scenario": "S3 change events (time/title/description/roster)",
+      "name": "event added/removed ids exact",
+      "ok": true
+    },
+    {
+      "scenario": "S3 change events (time/title/description/roster)",
+      "name": "CHANGED DMs: existing members only (not a1/removed)",
+      "ok": true
+    },
+    {
+      "scenario": "S3 change events (time/title/description/roster)",
+      "name": "ADDED DM: a1 only",
+      "ok": true
+    },
+    {
+      "scenario": "S3 change events (time/title/description/roster)",
+      "name": "REMOVED DMs: p2,p4",
+      "ok": true
+    },
+    {
+      "scenario": "S3 change events (time/title/description/roster)",
+      "name": "a1 got exactly 1 DM (added only)",
+      "ok": true
+    },
+    {
+      "scenario": "S3 change events (time/title/description/roster)",
+      "name": "a1 DM is the added message",
+      "ok": true
+    },
+    {
+      "scenario": "S3 change events (time/title/description/roster)",
+      "name": "p4 removed DM 1",
+      "ok": true
+    },
+    {
+      "scenario": "S3 change events (time/title/description/roster)",
+      "name": "removed DM has no link and no title",
+      "ok": true
+    },
+    {
+      "scenario": "S3 change events (time/title/description/roster)",
+      "name": "title with <!here> escaped in p1 DM",
+      "ok": true
+    },
+    {
+      "scenario": "S3 change events (time/title/description/roster)",
+      "name": "public channel: changed + added + removed (3 posts), admin: changed only",
+      "ok": true
+    },
+    {
+      "scenario": "S3 change events (time/title/description/roster)",
+      "name": "channel removed/added headline has no names",
+      "ok": true
+    },
+    {
+      "scenario": "S4 cancel: self, admin (mandatory DM), channel has no reason",
+      "name": "self cancel 200",
+      "ok": true
+    },
+    {
+      "scenario": "S4 cancel: self, admin (mandatory DM), channel has no reason",
+      "name": "CANCELLED DM to org,p1,p3,a1 + 2 channels",
+      "ok": true
+    },
+    {
+      "scenario": "S4 cancel: self, admin (mandatory DM), channel has no reason",
+      "name": "DMs sent org,p1,a1",
+      "ok": true
+    },
+    {
+      "scenario": "S4 cancel: self, admin (mandatory DM), channel has no reason",
+      "name": "no reason in any cancel text",
+      "ok": true
+    },
+    {
+      "scenario": "S4 cancel: self, admin (mandatory DM), channel has no reason",
+      "name": "admin cancel 200",
+      "ok": true
+    },
+    {
+      "scenario": "S4 cancel: self, admin (mandatory DM), channel has no reason",
+      "name": "mandatory DMs SENT despite DM off (org2 linked, p2 dm-off)",
+      "ok": true
+    },
+    {
+      "scenario": "S4 cancel: self, admin (mandatory DM), channel has no reason",
+      "name": "DM includes escaped reason",
+      "ok": true
+    },
+    {
+      "scenario": "S4 cancel: self, admin (mandatory DM), channel has no reason",
+      "name": "admin cancel channels 2 posts",
+      "ok": true
+    },
+    {
+      "scenario": "S4 cancel: self, admin (mandatory DM), channel has no reason",
+      "name": "channel has no reason/title/names",
+      "ok": true
+    },
+    {
+      "scenario": "S4 cancel: self, admin (mandatory DM), channel has no reason",
+      "name": "mandatory DM cannot be disabled via settings",
+      "ok": true
+    },
+    {
+      "scenario": "S5 block: per-recipient DM + single channel summary",
+      "name": "preview 200 with 2 conflicts",
+      "ok": true
+    },
+    {
+      "scenario": "S5 block: per-recipient DM + single channel summary",
+      "name": "block created",
+      "ok": true
+    },
+    {
+      "scenario": "S5 block: per-recipient DM + single channel summary",
+      "name": "both cancel events share batchId",
+      "ok": true
+    },
+    {
+      "scenario": "S5 block: per-recipient DM + single channel summary",
+      "name": "channel summaries: exactly 1 PUBLIC + 1 ADMIN for the batch",
+      "ok": true
+    },
+    {
+      "scenario": "S5 block: per-recipient DM + single channel summary",
+      "name": "DM rows: org,p1,org2,p3",
+      "ok": true
+    },
+    {
+      "scenario": "S5 block: per-recipient DM + single channel summary",
+      "name": "DM sent to org,p1,org2 (p3 unlinked)",
+      "ok": true
+    },
+    {
+      "scenario": "S5 block: per-recipient DM + single channel summary",
+      "name": "one summary per channel",
+      "ok": true
+    },
+    {
+      "scenario": "S5 block: per-recipient DM + single channel summary",
+      "name": "summary says 2건",
+      "ok": true
+    },
+    {
+      "scenario": "S5 block: per-recipient DM + single channel summary",
+      "name": "public summary has NO operator link",
+      "ok": true
+    },
+    {
+      "scenario": "S5 block: per-recipient DM + single channel summary",
+      "name": "admin summary has operator link",
+      "ok": true
+    },
+    {
+      "scenario": "S5 block: per-recipient DM + single channel summary",
+      "name": "summaries: no reason/title/names",
+      "ok": true
+    },
+    {
+      "scenario": "S6 membership events + business rollback paths",
+      "name": "signup 1 201",
+      "ok": true
+    },
+    {
+      "scenario": "S6 membership events + business rollback paths",
+      "name": "signup 2 201",
+      "ok": true
+    },
+    {
+      "scenario": "S6 membership events + business rollback paths",
+      "name": "2 MEMBERSHIP_SUBMITTED PENDING stored",
+      "ok": true
+    },
+    {
+      "scenario": "S6 membership events + business rollback paths",
+      "name": "2 admin posts",
+      "ok": true
+    },
+    {
+      "scenario": "S6 membership events + business rollback paths",
+      "name": "submitted message: no name/email, has review link",
+      "ok": true
+    },
+    {
+      "scenario": "S6 membership events + business rollback paths",
+      "name": "no other channel/DM",
+      "ok": true
+    },
+    {
+      "scenario": "S6 membership events + business rollback paths",
+      "name": "applications found",
+      "ok": true
+    },
+    {
+      "scenario": "S6 membership events + business rollback paths",
+      "name": "approve 200",
+      "ok": true
+    },
+    {
+      "scenario": "S6 membership events + business rollback paths",
+      "name": "reject 200",
+      "ok": true
+    },
+    {
+      "scenario": "S6 membership events + business rollback paths",
+      "name": "failing business calls rejected",
+      "ok": true
+    },
+    {
+      "scenario": "S6 membership events + business rollback paths",
+      "name": "failed business calls left no outbox events (AC-N11)",
+      "ok": true
+    },
+    {
+      "scenario": "S6 membership events + business rollback paths",
+      "name": "idempotent replay creates one event",
+      "ok": true
+    },
+    {
+      "scenario": "S6 membership events + business rollback paths",
+      "name": "decided: 2 admin posts, no applicant DM (not linked)",
+      "ok": true
+    },
+    {
+      "scenario": "S6 membership events + business rollback paths",
+      "name": "decided messages: no names/reason",
+      "ok": true
+    },
+    {
+      "scenario": "S6 membership events + business rollback paths",
+      "name": "decided DM rows skipped NOT_LINKED",
+      "ok": true
+    },
+    {
+      "scenario": "S6 membership events + business rollback paths",
+      "name": "decided admin rows SENT",
+      "ok": true
+    },
+    {
+      "scenario": "D1 two workers in parallel: each delivery sent once",
+      "name": "4 deliveries SENT attempts=1",
+      "ok": true
+    },
+    {
+      "scenario": "D1 two workers in parallel: each delivery sent once",
+      "name": "exactly 4 posts",
+      "ok": true
+    },
+    {
+      "scenario": "D1 two workers in parallel: each delivery sent once",
+      "name": "second pass no more posts",
+      "ok": true
+    },
+    {
+      "scenario": "D2 interrupted worker: lease expiry recovery",
+      "name": "live lease not taken",
+      "ok": true
+    },
+    {
+      "scenario": "D2 interrupted worker: lease expiry recovery",
+      "name": "expired lease reclaimed, sent once, attempts=2",
+      "ok": true
+    },
+    {
+      "scenario": "D2 interrupted worker: lease expiry recovery",
+      "name": "5th attempt interrupted => FAILED OTHER, no post",
+      "ok": true
+    },
+    {
+      "scenario": "D3 lease lost before send => not sent (no duplicate)",
+      "name": "v1: old worker did not post on its lost lease; reclaimed in a later round, exactly one post, attempts=2",
+      "ok": true
+    },
+    {
+      "scenario": "D3 lease lost before send => not sent (no duplicate)",
+      "name": "v2: exactly one post, SENT by second worker",
+      "ok": true
+    },
+    {
+      "scenario": "D4 5xx: backoff 30s/2m/10m/30m +-20%, max 5 attempts, then FAILED + one notice",
+      "name": "attempt 1 => RETRY_WAIT ~24,36s",
+      "ok": true
+    },
+    {
+      "scenario": "D4 5xx: backoff 30s/2m/10m/30m +-20%, max 5 attempts, then FAILED + one notice",
+      "name": "attempt 1 not retried before due",
+      "ok": true
+    },
+    {
+      "scenario": "D4 5xx: backoff 30s/2m/10m/30m +-20%, max 5 attempts, then FAILED + one notice",
+      "name": "attempt 2 => RETRY_WAIT ~96,144s",
+      "ok": true
+    },
+    {
+      "scenario": "D4 5xx: backoff 30s/2m/10m/30m +-20%, max 5 attempts, then FAILED + one notice",
+      "name": "attempt 2 not retried before due",
+      "ok": true
+    },
+    {
+      "scenario": "D4 5xx: backoff 30s/2m/10m/30m +-20%, max 5 attempts, then FAILED + one notice",
+      "name": "attempt 3 => RETRY_WAIT ~480,720s",
+      "ok": true
+    },
+    {
+      "scenario": "D4 5xx: backoff 30s/2m/10m/30m +-20%, max 5 attempts, then FAILED + one notice",
+      "name": "attempt 3 not retried before due",
+      "ok": true
+    },
+    {
+      "scenario": "D4 5xx: backoff 30s/2m/10m/30m +-20%, max 5 attempts, then FAILED + one notice",
+      "name": "attempt 4 => RETRY_WAIT ~1440,2160s",
+      "ok": true
+    },
+    {
+      "scenario": "D4 5xx: backoff 30s/2m/10m/30m +-20%, max 5 attempts, then FAILED + one notice",
+      "name": "attempt 4 not retried before due",
+      "ok": true
+    },
+    {
+      "scenario": "D4 5xx: backoff 30s/2m/10m/30m +-20%, max 5 attempts, then FAILED + one notice",
+      "name": "5 attempts => FAILED UNREACHABLE",
+      "ok": true
+    },
+    {
+      "scenario": "D4 5xx: backoff 30s/2m/10m/30m +-20%, max 5 attempts, then FAILED + one notice",
+      "name": "5 main post calls + 1 notice post, never 6th retry",
+      "ok": true
+    },
+    {
+      "scenario": "D4 5xx: backoff 30s/2m/10m/30m +-20%, max 5 attempts, then FAILED + one notice",
+      "name": "one failure notice, sent to admin channel",
+      "ok": true
+    },
+    {
+      "scenario": "D4 5xx: backoff 30s/2m/10m/30m +-20%, max 5 attempts, then FAILED + one notice",
+      "name": "notice has no reservation info; only /admin/slack link",
+      "ok": true
+    },
+    {
+      "scenario": "D4 5xx: backoff 30s/2m/10m/30m +-20%, max 5 attempts, then FAILED + one notice",
+      "name": "info: delays",
+      "ok": true,
+      "detail": [
+        35,
+        115,
+        571,
+        1448
+      ]
+    },
+    {
+      "scenario": "D4b failure notices do not repeat; failing notice makes no new notice",
+      "name": "3 failures within window => 1 notice (or 1 per 10-min bucket)",
+      "ok": true
+    },
+    {
+      "scenario": "D4b failure notices do not repeat; failing notice makes no new notice",
+      "name": "main deliveries FAILED CHANNEL_NOT_FOUND attempts=1",
+      "ok": true
+    },
+    {
+      "scenario": "D4b failure notices do not repeat; failing notice makes no new notice",
+      "name": "notice itself FAILED (4th scripted error) and made no new notice",
+      "ok": true
+    },
+    {
+      "scenario": "D4b failure notices do not repeat; failing notice makes no new notice",
+      "name": "no further notices after more passes",
+      "ok": true
+    },
+    {
+      "scenario": "D5 429 waits for Retry-After; counts as an attempt",
+      "name": "RETRY_WAIT RATE_LIMITED ~7s attempts=1",
+      "ok": true
+    },
+    {
+      "scenario": "D5 429 waits for Retry-After; counts as an attempt",
+      "name": "not retried before the wait",
+      "ok": true
+    },
+    {
+      "scenario": "D5 429 waits for Retry-After; counts as an attempt",
+      "name": "after wait: SENT attempts=2",
+      "ok": true
+    },
+    {
+      "scenario": "D5 429 waits for Retry-After; counts as an attempt",
+      "name": "429 without header waits ~30s",
+      "ok": true
+    },
+    {
+      "scenario": "D5 429 waits for Retry-After; counts as an attempt",
+      "name": "5th attempt 429 => FAILED RATE_LIMITED attempts=5",
+      "ok": true
+    },
+    {
+      "scenario": "D6 permanent errors fail immediately (no retry)",
+      "name": "channel_not_found => FAILED CHANNEL_NOT_FOUND attempts=1, 1 call",
+      "ok": true
+    },
+    {
+      "scenario": "D6 permanent errors fail immediately (no retry)",
+      "name": "not_in_channel => FAILED NOT_IN_CHANNEL attempts=1, 1 call",
+      "ok": true
+    },
+    {
+      "scenario": "D6 permanent errors fail immediately (no retry)",
+      "name": "is_archived => FAILED ARCHIVED attempts=1, 1 call",
+      "ok": true
+    },
+    {
+      "scenario": "D6 permanent errors fail immediately (no retry)",
+      "name": "missing_scope => FAILED SCOPE_MISSING attempts=1, 1 call",
+      "ok": true
+    },
+    {
+      "scenario": "D6 permanent errors fail immediately (no retry)",
+      "name": "weird_error => FAILED OTHER attempts=1, 1 call",
+      "ok": true
+    },
+    {
+      "scenario": "D6 permanent errors fail immediately (no retry)",
+      "name": "invalid_auth => FAILED TOKEN_INVALID attempts=1, 1 call",
+      "ok": true
+    },
+    {
+      "scenario": "D6 permanent errors fail immediately (no retry)",
+      "name": "invalid_auth marks workspace TOKEN_INVALID",
+      "ok": true
+    },
+    {
+      "scenario": "D6 permanent errors fail immediately (no retry)",
+      "name": "gate TOKEN_INVALID: FAILED, 0 Slack calls",
+      "ok": true
+    },
+    {
+      "scenario": "D6 permanent errors fail immediately (no retry)",
+      "name": "slack check restores CONNECTED",
+      "ok": true
+    },
+    {
+      "scenario": "D7 disconnect during send => no later sends; disconnected => 0 Slack calls",
+      "name": "no message posted after disconnect",
+      "ok": true
+    },
+    {
+      "scenario": "D7 disconnect during send => no later sends; disconnected => 0 Slack calls",
+      "name": "all deliveries SKIPPED SLACK_DISCONNECTED",
+      "ok": true
+    },
+    {
+      "scenario": "D7 disconnect during send => no later sends; disconnected => 0 Slack calls",
+      "name": "disconnected: event SKIPPED, no deliveries, 0 Slack calls",
+      "ok": true
+    },
+    {
+      "scenario": "D7 disconnect during send => no later sends; disconnected => 0 Slack calls",
+      "name": "reconnect 200",
+      "ok": true
+    },
+    {
+      "scenario": "D7 disconnect during send => no later sends; disconnected => 0 Slack calls",
+      "name": "old skipped events not sent after reconnect",
+      "ok": true
+    },
+    {
+      "scenario": "D7 disconnect during send => no later sends; disconnected => 0 Slack calls",
+      "name": "new events after reconnect are sent",
+      "ok": true
+    },
+    {
+      "scenario": "D7 disconnect during send => no later sends; disconnected => 0 Slack calls",
+      "name": "status connected",
+      "ok": true
+    },
+    {
+      "scenario": "D8 Slack not configured (SLACK_ENABLED=false): 0 Slack calls, events SKIPPED",
+      "name": "event SKIPPED",
+      "ok": true
+    },
+    {
+      "scenario": "D8 Slack not configured (SLACK_ENABLED=false): 0 Slack calls, events SKIPPED",
+      "name": "no deliveries, 0 Slack requests",
+      "ok": true
+    },
+    {
+      "scenario": "D8 Slack not configured (SLACK_ENABLED=false): 0 Slack calls, events SKIPPED",
+      "name": "expanded deliveries SKIPPED SLACK_DISABLED, 0 Slack requests",
+      "ok": true
+    },
+    {
+      "scenario": "D9 skip rules: stale 24h, closed, superseded, rule/channel/pref changes",
+      "name": ">24h pending event SKIPPED, no posts",
+      "ok": true
+    },
+    {
+      "scenario": "D9 skip rules: stale 24h, closed, superseded, rule/channel/pref changes",
+      "name": "23h59m event sent",
+      "ok": true
+    },
+    {
+      "scenario": "D9 skip rules: stale 24h, closed, superseded, rule/channel/pref changes",
+      "name": "expanded then >24h => SKIPPED STALE_EVENT",
+      "ok": true
+    },
+    {
+      "scenario": "D9 skip rules: stale 24h, closed, superseded, rule/channel/pref changes",
+      "name": "created => SKIPPED RESERVATION_CLOSED; cancelled => SENT",
+      "ok": true
+    },
+    {
+      "scenario": "D9 skip rules: stale 24h, closed, superseded, rule/channel/pref changes",
+      "name": "only the cancel message posted",
+      "ok": true
+    },
+    {
+      "scenario": "D9 skip rules: stale 24h, closed, superseded, rule/channel/pref changes",
+      "name": "ended reservation => RESERVATION_CLOSED, no post",
+      "ok": true
+    },
+    {
+      "scenario": "D9 skip rules: stale 24h, closed, superseded, rule/channel/pref changes",
+      "name": "older change (3 rows) SUPERSEDED, latest (3 rows) sent",
+      "ok": true
+    },
+    {
+      "scenario": "D9 skip rules: stale 24h, closed, superseded, rule/channel/pref changes",
+      "name": "3 posts (org DM, public, admin) only for latest",
+      "ok": true
+    },
+    {
+      "scenario": "D9 skip rules: stale 24h, closed, superseded, rule/channel/pref changes",
+      "name": "DM rule off after expansion => RULE_OFF; channel changed => CHANNEL_CHANGED",
+      "ok": true
+    },
+    {
+      "scenario": "D9 skip rules: stale 24h, closed, superseded, rule/channel/pref changes",
+      "name": "a1 DM off, p1 unlinked, p4 suspended => skipped, 0 posts",
+      "ok": true
+    },
+    {
+      "scenario": "R01 recheck right before posting (DM opened slowly)",
+      "name": "a: DM still sent once",
+      "ok": true
+    },
+    {
+      "scenario": "R01 recheck right before posting (DM opened slowly)",
+      "name": "a: no title after public->private",
+      "ok": true
+    },
+    {
+      "scenario": "R01 recheck right before posting (DM opened slowly)",
+      "name": "a: control (public) keeps the title",
+      "ok": true
+    },
+    {
+      "scenario": "R01 recheck right before posting (DM opened slowly)",
+      "name": "b: created not sent to removed member",
+      "ok": true
+    },
+    {
+      "scenario": "R01 recheck right before posting (DM opened slowly)",
+      "name": "b: changed not sent to removed member",
+      "ok": true
+    },
+    {
+      "scenario": "R01 recheck right before posting (DM opened slowly)",
+      "name": "b: added not sent to removed member",
+      "ok": true
+    },
+    {
+      "scenario": "R01 recheck right before posting (DM opened slowly)",
+      "name": "c: ordinary DM skipped DM_OFF",
+      "ok": true
+    },
+    {
+      "scenario": "R01 recheck right before posting (DM opened slowly)",
+      "name": "c: mandatory admin cancel still sent with DM off",
+      "ok": true
+    },
+    {
+      "scenario": "R01 recheck right before posting (DM opened slowly)",
+      "name": "d: no post after disconnect",
+      "ok": true
+    },
+    {
+      "scenario": "R01 recheck right before posting (DM opened slowly)",
+      "name": "e: no post for cancelled reservation",
+      "ok": true
+    },
+    {
+      "scenario": "R02 disconnect/reconnect clears queued work (only own scope)",
+      "name": "a: event of the disconnected period never sent",
+      "ok": true
+    },
+    {
+      "scenario": "R02 disconnect/reconnect clears queued work (only own scope)",
+      "name": "b: RETRY_WAIT after 5xx",
+      "ok": true
+    },
+    {
+      "scenario": "R02 disconnect/reconnect clears queued work (only own scope)",
+      "name": "b: not sent after reconnect, SKIPPED SLACK_DISCONNECTED",
+      "ok": true
+    },
+    {
+      "scenario": "R02 disconnect/reconnect clears queued work (only own scope)",
+      "name": "c1: no post, closed as SKIPPED (no RETRY_WAIT/PROCESSING)",
+      "ok": true
+    },
+    {
+      "scenario": "R02 disconnect/reconnect clears queued work (only own scope)",
+      "name": "c1: nothing sent later",
+      "ok": true
+    },
+    {
+      "scenario": "R02 disconnect/reconnect clears queued work (only own scope)",
+      "name": "c2: first sent, second (paced) not sent, no RETRY_WAIT",
+      "ok": true
+    },
+    {
+      "scenario": "R02 disconnect/reconnect clears queued work (only own scope)",
+      "name": "c2: nothing sent later",
+      "ok": true
+    },
+    {
+      "scenario": "R02 disconnect/reconnect clears queued work (only own scope)",
+      "name": "d: check during processing keeps RETRY_WAIT",
+      "ok": true
+    },
+    {
+      "scenario": "R02 disconnect/reconnect clears queued work (only own scope)",
+      "name": "d: sent after the retry",
+      "ok": true
+    },
+    {
+      "scenario": "R02 disconnect/reconnect clears queued work (only own scope)",
+      "name": "e: setup has a RETRY_WAIT delivery",
+      "ok": true
+    },
+    {
+      "scenario": "R02 disconnect/reconnect clears queued work (only own scope)",
+      "name": "e: reconnect 200 CONNECTED",
+      "ok": true
+    },
+    {
+      "scenario": "R02 disconnect/reconnect clears queued work (only own scope)",
+      "name": "e: queued event stays PENDING, RETRY_WAIT stays",
+      "ok": true
+    },
+    {
+      "scenario": "R02 disconnect/reconnect clears queued work (only own scope)",
+      "name": "e: all three eventually SENT",
+      "ok": true
+    },
+    {
+      "scenario": "R02 disconnect/reconnect clears queued work (only own scope)",
+      "name": "f: 22 rounds finished (no deadlock) within 150s",
+      "ok": true
+    },
+    {
+      "scenario": "R02 disconnect/reconnect clears queued work (only own scope)",
+      "name": "f: no 5xx from disconnect/reconnect, no worker errors",
+      "ok": true
+    },
+    {
+      "scenario": "R02 disconnect/reconnect clears queued work (only own scope)",
+      "name": "f: no worker error logs",
+      "ok": true
+    },
+    {
+      "scenario": "R02 disconnect/reconnect clears queued work (only own scope)",
+      "name": "f: ends connected",
+      "ok": true
+    },
+    {
+      "scenario": "R02 disconnect/reconnect clears queued work (only own scope)",
+      "name": "f: no stuck PROCESSING deliveries",
+      "ok": true
+    },
+    {
+      "scenario": "R02 disconnect/reconnect clears queued work (only own scope)",
+      "name": "rows outside eventIds untouched by disconnect/reconnect cleanup",
+      "ok": true
+    },
+    {
+      "scenario": "R03 roster restored to the time of each event",
+      "name": "a: v1 CREATED to org,p1 only",
+      "ok": true
+    },
+    {
+      "scenario": "R03 roster restored to the time of each event",
+      "name": "a: v2 CHANGED to org,p1 only (a1 not yet a member)",
+      "ok": true
+    },
+    {
+      "scenario": "R03 roster restored to the time of each event",
+      "name": "a: v3 ADDED to a1 only",
+      "ok": true
+    },
+    {
+      "scenario": "R03 roster restored to the time of each event",
+      "name": "a: a1 received exactly 1 DM (the add notice)",
+      "ok": true
+    },
+    {
+      "scenario": "R03 roster restored to the time of each event",
+      "name": "b: CREATED has no a1; ADDED only a1",
+      "ok": true
+    },
+    {
+      "scenario": "R03 roster restored to the time of each event",
+      "name": "b: a1 got 1 DM",
+      "ok": true
+    },
+    {
+      "scenario": "R03 roster restored to the time of each event",
+      "name": "c: v1 CREATED org,p1; v2 REMOVED p1; v3 ADDED p1",
+      "ok": true
+    },
+    {
+      "scenario": "R03 roster restored to the time of each event",
+      "name": "c: no CHANGED rows (roster-only)",
+      "ok": true
+    },
+    {
+      "scenario": "R03 roster restored to the time of each event",
+      "name": "c: p1 got 3 DMs (created, removed, added)",
+      "ok": true
+    },
+    {
+      "scenario": "R03 roster restored to the time of each event",
+      "name": "d: v1 CREATED includes a1 (member then); v2 REMOVED a1; v3 CHANGED org,p1 only",
+      "ok": true
+    },
+    {
+      "scenario": "V summary API",
+      "name": "anonymous 401",
+      "ok": true
+    },
+    {
+      "scenario": "V summary API",
+      "name": "member 403",
+      "ok": true
+    },
+    {
+      "scenario": "V summary API",
+      "name": "admin without MFA denied",
+      "ok": true
+    },
+    {
+      "scenario": "V summary API",
+      "name": "query => 400 VALIDATION_FAILED",
+      "ok": true
+    },
+    {
+      "scenario": "V summary API",
+      "name": "200 + no-store",
+      "ok": true
+    },
+    {
+      "scenario": "V summary API",
+      "name": "exact keys",
+      "ok": true
+    },
+    {
+      "scenario": "V summary API",
+      "name": "counts match DB (24h window)",
+      "ok": true
+    },
+    {
+      "scenario": "V summary API",
+      "name": "since ~24h ago",
+      "ok": true
+    },
+    {
+      "scenario": "V summary API",
+      "name": "failures sorted",
+      "ok": true
+    },
+    {
+      "scenario": "V summary API",
+      "name": "failure reasons include scripted ones",
+      "ok": true
+    },
+    {
+      "scenario": "V summary API",
+      "name": "lastSentAt set",
+      "ok": true
+    },
+    {
+      "scenario": "V summary API",
+      "name": "no recipient/reservation/channel/token info",
+      "ok": true
+    },
+    {
+      "scenario": "V summary API",
+      "name": "app account privileges as designed",
+      "ok": true
+    },
+    {
+      "scenario": "X leak scan (DB rows, responses, logs, posts)",
+      "name": "DB rows: no title/name/email/reason text",
+      "ok": true
+    },
+    {
+      "scenario": "X leak scan (DB rows, responses, logs, posts)",
+      "name": "DB rows: no token",
+      "ok": true
+    },
+    {
+      "scenario": "X leak scan (DB rows, responses, logs, posts)",
+      "name": "logs: no token/title/name/email",
+      "ok": true
+    },
+    {
+      "scenario": "X leak scan (DB rows, responses, logs, posts)",
+      "name": "API responses: no token/body text",
+      "ok": true
+    },
+    {
+      "scenario": "X leak scan (DB rows, responses, logs, posts)",
+      "name": "posts contain no token",
+      "ok": true
+    },
+    {
+      "scenario": "X leak scan (DB rows, responses, logs, posts)",
+      "name": "every post escapes angle brackets from user text",
+      "ok": true
+    },
+    {
+      "scenario": "X leak scan (DB rows, responses, logs, posts)",
+      "name": "worker log lines only fixed codes",
+      "ok": true
+    },
+    {
+      "scenario": "X leak scan (DB rows, responses, logs, posts)",
+      "name": "info: posts total",
+      "ok": true,
+      "detail": 54
+    },
+    {
+      "scenario": "R building deletion with outbox/delivery rows (regression)",
+      "name": "preview 200",
+      "ok": true
+    },
+    {
+      "scenario": "R building deletion with outbox/delivery rows (regression)",
+      "name": "preview impact: 1 reservation, outboxEvents = its events (deliveries not counted)",
+      "ok": true
+    },
+    {
+      "scenario": "R building deletion with outbox/delivery rows (regression)",
+      "name": "deliveries exist for that building events",
+      "ok": true
+    },
+    {
+      "scenario": "R building deletion with outbox/delivery rows (regression)",
+      "name": "delete 204",
+      "ok": true
+    },
+    {
+      "scenario": "R building deletion with outbox/delivery rows (regression)",
+      "name": "events and deliveries cascaded away",
+      "ok": true
+    },
+    {
+      "scenario": "Z outside data",
+      "name": "other outbox/delivery rows unchanged (counts by state)",
+      "ok": true
+    }
+  ]
+}

@@ -1,0 +1,228 @@
+{
+  "feature": "UI03",
+  "scope": "capture",
+  "attempt": 2,
+  "timestamp": "2026-11-26T05:24:27.128Z",
+  "result": "PASS",
+  "retry": 0,
+  "results": [
+    {
+      "scope": "capture",
+      "result": "PASS"
+    }
+  ],
+  "observations": [
+    {
+      "frameNavigation": {
+        "sameOrigin": true,
+        "adminRoute": true,
+        "loginRoute": false
+      }
+    },
+    {
+      "v12LayoutWidth": 1440,
+      "layout": {
+        "twoCards": true,
+        "addressOnce": true,
+        "locationOnce": true,
+        "locationPlain": true,
+        "addressValue": true,
+        "noSeparateDeleteCard": true,
+        "order": true,
+        "insideOperationCard": true,
+        "flexWrap": true,
+        "gap": "12px",
+        "heights": [
+          44,
+          44,
+          44
+        ],
+        "tops": [
+          1715.0625,
+          1715.0625,
+          1715.0625
+        ],
+        "lineCount": 1,
+        "buttonsInside": true,
+        "dangerClass": true,
+        "dangerColor": "rgb(131, 43, 35)",
+        "noOverflow": true
+      }
+    },
+    {
+      "captureGeometry": "v12-basic",
+      "geometry": {
+        "width": 1440,
+        "height": 1100,
+        "scrollX": 0,
+        "scrollY": 0,
+        "rect": {
+          "left": 240,
+          "top": 368.09375,
+          "right": 1408,
+          "bottom": 1803.0625,
+          "width": 1168,
+          "height": 1434.96875
+        },
+        "noOverflow": true,
+        "modalInside": true,
+        "modalContentsVisible": true
+      }
+    },
+    {
+      "frameNavigation": {
+        "sameOrigin": true,
+        "adminRoute": true,
+        "loginRoute": false
+      }
+    },
+    {
+      "v12LayoutWidth": 360,
+      "layout": {
+        "twoCards": true,
+        "addressOnce": true,
+        "locationOnce": true,
+        "locationPlain": true,
+        "addressValue": true,
+        "noSeparateDeleteCard": true,
+        "order": true,
+        "insideOperationCard": true,
+        "flexWrap": true,
+        "gap": "12px",
+        "heights": [
+          44,
+          44,
+          44
+        ],
+        "tops": [
+          2336.46875,
+          2336.46875,
+          2392.46875
+        ],
+        "lineCount": 2,
+        "buttonsInside": true,
+        "dangerClass": true,
+        "dangerColor": "rgb(255, 183, 173)",
+        "noOverflow": true
+      }
+    },
+    {
+      "v12FormLabels": "전체 층 활성화",
+      "initial": {
+        "form": true,
+        "title": true,
+        "reasonLabel": true,
+        "previewLabel": true,
+        "cancelLabel": true,
+        "warning": true
+      }
+    },
+    {
+      "v12PreviewDisplay": "전체 층 활성화",
+      "preview": {
+        "fourCounts": true,
+        "targetLabel": true,
+        "cancelFocus": true,
+        "tokenAbsent": true,
+        "noOldLabel": true
+      }
+    },
+    {
+      "captureGeometry": "v12-building-preview",
+      "geometry": {
+        "width": 360,
+        "height": 1100,
+        "scrollX": 0,
+        "scrollY": 2202,
+        "rect": {
+          "left": 20,
+          "top": -1618.859375,
+          "right": 340,
+          "bottom": 1063.921875,
+          "width": 320,
+          "height": 2682.78125
+        },
+        "noOverflow": true,
+        "modalInside": true,
+        "modalContentsVisible": true
+      }
+    },
+    {
+      "accordionTarget": 1,
+      "expectedRowExpandedAndRegionReady": true
+    },
+    {
+      "v12FormLabels": "전체 공간 활성화",
+      "initial": {
+        "form": true,
+        "title": true,
+        "reasonLabel": true,
+        "previewLabel": true,
+        "cancelLabel": true,
+        "warning": true
+      }
+    },
+    {
+      "v12PreviewDisplay": "전체 공간 활성화",
+      "preview": {
+        "fourCounts": true,
+        "targetLabel": true,
+        "cancelFocus": true,
+        "tokenAbsent": true,
+        "noOldLabel": true
+      }
+    },
+    {
+      "captureGeometry": "v12-floor-preview",
+      "geometry": {
+        "width": 360,
+        "height": 1100,
+        "scrollX": 0,
+        "scrollY": 2005,
+        "rect": {
+          "left": 20,
+          "top": -1421.859375,
+          "right": 340,
+          "bottom": 1322.609375,
+          "width": 320,
+          "height": 2744.46875
+        },
+        "noOverflow": true,
+        "modalInside": true,
+        "modalContentsVisible": true
+      }
+    },
+    {
+      "v12VisualOnly": true,
+      "confirmationPosts": 0,
+      "deletes": 0,
+      "originalFunctionalScopesReused": true,
+      "ownedOrigin5175": true
+    }
+  ],
+  "captures": [
+    {
+      "file": "v12-basic-2-1440-light.png",
+      "syntheticOnly": true,
+      "emailMasked": true,
+      "tokenAndSecretsAbsent": true
+    },
+    {
+      "file": "v12-building-preview-2-360-dark.png",
+      "syntheticOnly": true,
+      "emailMasked": true,
+      "tokenAndSecretsAbsent": true
+    },
+    {
+      "file": "v12-floor-preview-2-360-light.png",
+      "syntheticOnly": true,
+      "emailMasked": true,
+      "tokenAndSecretsAbsent": true
+    }
+  ],
+  "blocked": 0,
+  "fixtureFault": false,
+  "realApiWrites": 0,
+  "realDatabase": false,
+  "remoteGoogle": false
+}

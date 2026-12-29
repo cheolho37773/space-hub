@@ -15,7 +15,21 @@ coverage/
 *.log
 *.tsbuildinfo
 
+# Role-local generated client and transient QA artifacts
+backend/src/generated/
+qa/artifacts/
+
 # Local IDE and operating system files
 .idea/
 *.iml
 .DS_Store
+
+# Local agent reference skills and editor integrations
+/backend/.agents/
+/backend/.claude/
+/backend/.windsurf/
+/backend/skills-lock.json
+
+# Claude Code personal settings (team settings in .claude/settings.json are tracked)
+.claude/settings.local.json
+CLAUDE.local.md

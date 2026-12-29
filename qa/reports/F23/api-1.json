@@ -1,0 +1,31 @@
+{
+  "attempt": 1,
+  "date": "2026-12-03T03:22:48.336Z",
+  "scope": "real shared PostgreSQL + isolated API listener + real auth",
+  "stage": "bounded-200-scan-empty-page-continues-without-skips",
+  "observations": [
+    {
+      "name": "filters-across-floors-types-capacity-and-amenities",
+      "result": "PASS"
+    },
+    {
+      "name": "authorization-inactive-hierarchy-and-strict-input",
+      "result": "PASS"
+    },
+    {
+      "name": "signed-cursor-exhaustion-and-filter-binding",
+      "result": "PASS"
+    },
+    {
+      "name": "floor-hours-intersection-and-upper-closures",
+      "result": "PASS"
+    },
+    {
+      "name": "bounded-200-scan-empty-page-continues-without-skips",
+      "result": "PASS"
+    }
+  ],
+  "passed": true,
+  "cleanup": true,
+  "status": "PASS"
+}

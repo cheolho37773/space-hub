@@ -1,0 +1,32 @@
+{
+  "scope": "ip-limit",
+  "at": "2026-11-18T03:46:39.698Z",
+  "retry": 0,
+  "results": [
+    {
+      "name": "budget-evidence",
+      "result": "PASS",
+      "signupInitial": 0,
+      "preBoundaryAllowed": 8,
+      "concurrentAllowed": 2,
+      "concurrentBlocked": 2,
+      "resetAt": "2026-11-18T04:00:00.000Z",
+      "loginDomainUnaffected": true
+    },
+    {
+      "name": "signup-ip-concurrent-boundary-and-login-isolation",
+      "result": "PASS"
+    },
+    {
+      "name": "cleanup-existing-baseline-preserved",
+      "result": "PASS",
+      "budget": {
+        "signupIpCount": 11,
+        "signupIpRemaining": 0,
+        "loginIpCount": 1,
+        "loginIpRemaining": 99,
+        "resetAt": "2026-11-18T04:00:00.000Z"
+      }
+    }
+  ]
+}

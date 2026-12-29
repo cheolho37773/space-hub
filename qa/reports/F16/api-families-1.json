@@ -1,0 +1,38 @@
+{
+  "feature": "F16",
+  "scope": "families",
+  "attempt": 1,
+  "timestamp": "2026-11-24T05:50:02.230Z",
+  "result": "PASS",
+  "retry": 0,
+  "observations": [
+    {
+      "initialGateBeforeRotation": true,
+      "selectedPreRotationFamilyRevokedIncludingNewRow": true,
+      "actualOverlapWithGate": true,
+      "postgresWaitNotClaimed": true
+    },
+    {
+      "simultaneousRotationAndRevoke": true,
+      "rotationStatus": 401,
+      "noLiveTargetFamily": true,
+      "exactLockOrderNotObserved": true
+    },
+    {
+      "simultaneousLoginAndRevokeAll": true,
+      "newFamilySurvivesAccordingToSerializedResult": true,
+      "postStateMatchesAuthentication": true,
+      "exactLockOrderNotObserved": true
+    },
+    {
+      "accountReadRequests": 2,
+      "accountWriteRequests": 3,
+      "sharedWriteIpLimit": 20,
+      "quotaExhaustion": false,
+      "logSchemaAndSecretGuard": true
+    }
+  ],
+  "ownedCleanupAndBaseline": true,
+  "realTestDatabase": true,
+  "remoteGoogle": false
+}

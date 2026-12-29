@@ -1,0 +1,30 @@
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { createOperatingFixture } from './f22-qa-fixture.mjs';
+import { BACKEND } from './settings.mjs';
+let fixture;
+try {
+  const attempt = process.argv[2];
+  if (!['1', '2', '3'].includes(attempt) || process.argv.length !== 3) throw new Error('INVALID_ARGUMENTS');
+  fixture = await createOperatingFixture({ floorExceptions: true });
+  const child = spawn(process.execPath, [join(BACKEND, '../qa/scripts/f22-floor-api.mjs'), attempt, fixture.manifestPath, fixture.baseUrl], {
+    cwd: join(BACKEND, '../qa'), stdio: ['ignore', 'ignore', 'ignore']
+  });
+  const timer = setTimeout(() => child.kill('SIGTERM'), 90000);
+  let code;
+  try { [code] = await once(child, 'exit'); } finally { clearTimeout(timer); }
+  const report = JSON.parse(readFileSync(join(BACKEND, `../qa/reports/F22-FLOOR/api-${attempt}.json`), 'utf8'));
+  console.log(JSON.stringify({ event: 'F22_FLOOR_API', attempt: Number(attempt), result: report.result,
+    stage: report.stage, requestCount: report.requests.length, observations: report.observations, values: 'hidden' }));
+  if (code !== 0 || report.result !== 'PASS') process.exitCode = 1;
+} catch (error) {
+  console.error(JSON.stringify({ event: 'F22_FLOOR_API_FAILED', classification: error.code === 'ERR_ASSERTION' ? 'FIXTURE_ASSERTION' : 'SAFE_FAILURE', values: 'hidden' }));
+  process.exitCode = 1;
+} finally {
+  if (fixture) {
+    try { await fixture.close(); console.log(JSON.stringify({ event: 'F22_FLOOR_CLEANUP', complete: true, values: 'hidden' })); }
+    catch { console.error(JSON.stringify({ event: 'F22_FLOOR_CLEANUP_FAILED', values: 'hidden' })); process.exitCode = 1; }
+  }
+}

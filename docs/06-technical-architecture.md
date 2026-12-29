@@ -8,7 +8,7 @@
 | Backend | Node.js + NestJS | REST API, OpenAPI 문서 |
 | ORM·Migration | Prisma + Prisma Migrate | 호환 버전 고정, PostgreSQL 전용 SQL을 동일 이력에서 관리 |
 | DB | PostgreSQL | DB 버전·호스팅·백업 방식 결정 |
-| 인증 | 직접 로그인 + Google/Kakao/Naver OAuth | 서버 세션과 HttpOnly 쿠키 권장 |
+| 인증 | 초기: 직접 로그인 + Google OAuth. Kakao/Naver는 고도화 | 서버 세션과 HttpOnly 쿠키 권장 |
 | 저장소 | TypeScript 모노레포, frontend/backend/qa 역할 분리 | 각 역할별 독립 패키지·잠금·설정, 공통 버전 조율 |
 | 서비스 구조 | 모듈형 모놀리식 | 초기 API·알림 작업을 한 코드베이스에서 운영 |
 | 알림 | Slack | Slack App + Bot API 권장 |
@@ -19,10 +19,11 @@ Flyway는 사용하지 않는다. 마이크로서비스·메시지 브로커·Re
 
 ## 2. 확정 저장소 기본 구조
 
-폴더 구조·역할별 쓰기 경계·동일 파일 동시 수정 금지의 기준은 [AGENTS.md](../AGENTS.md)다. 최상위 역할 폴더를 분리하며 현재는 역할 지침만 존재한다. 소스·실행 설정은 상세 계획 승인 후 생성한다.
+폴더 구조·역할별 쓰기 경계·동일 파일 동시 수정 금지의 기준은 [CLAUDE.md](../CLAUDE.md)와 `.claude/agents/` 정의다(2026-12-27 이전 기준은 [Codex 시기 지침 보관본](archive/codex-AGENTS-2026-12.md)). 루트 `AGENTS.md`는 현재 Codex 검수자 지침이다. 최상위 역할 폴더를 분리하며 소스·실행 설정은 상세 계획 승인 후 생성한다. 현재 F01 로컬 DB와 F02 백엔드 기반을 완료했다. [CLAUDE.md](../CLAUDE.md) · [체크리스트](11-implementation-checklist.md)
 
 ```text
 space-hub/
+├─ CLAUDE.md                     # Claude 상시 지침 (AGENTS.md는 Codex 검수자 지침)
 ├─ AGENTS.md
 ├─ frontend/                     # frontend 역할 전용 쓰기 영역
 │  ├─ AGENTS.md
@@ -103,7 +104,7 @@ TypeScript 모노레포·모듈형 모놀리식은 유지한다. 역할별 독�
 flowchart LR
     Browser[React 웹] --> API[NestJS API]
     API --> DB[(PostgreSQL)]
-    API --> OAuth[Google / Kakao / Naver]
+    API --> OAuth[Google OAuth]
     DB --> Jobs[알림 작업 처리기]
     Jobs --> Slack[Slack API]
     Jobs --> DB

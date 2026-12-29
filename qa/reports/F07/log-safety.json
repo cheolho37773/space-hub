@@ -1,0 +1,10 @@
+{
+  "at": "2026-11-18T03:47:22.621Z",
+  "scope": "F07-independent-actual-signup-log-schema",
+  "retry": 0,
+  "signupLogs": 37,
+  "allRequestKeysAllowed": true,
+  "rawSensitiveLabelsAbsent": true,
+  "rawLogCopied": false,
+  "passed": true
+}

@@ -1,0 +1,48 @@
+{
+  "feature": "F22",
+  "attempt": 3,
+  "startedAt": "2026-12-02T02:05:46.449Z",
+  "finishedAt": "2026-12-02T02:05:56.101Z",
+  "result": "FAIL",
+  "scope": "isolated-synthetic-api-browser",
+  "retries": 0,
+  "apiForwarded": 0,
+  "realApi": false,
+  "captures": [],
+  "observations": [],
+  "failures": [
+    {
+      "stage": "pointer:운영 시간 편집 취소",
+      "flow": "keyboard-edit-cancel",
+      "diagnostics": {
+        "focused": true,
+        "editors": 0,
+        "buttons": [
+          {
+            "text": "최신 운영 정보 다시 확인",
+            "disabled": false,
+            "visible": true
+          },
+          {
+            "text": "선택 날짜 확인",
+            "disabled": false,
+            "visible": true
+          },
+          {
+            "text": "운영 시간 수정",
+            "disabled": false,
+            "visible": true
+          },
+          {
+            "text": "2026-12-02 휴무 등록",
+            "disabled": false,
+            "visible": true
+          }
+        ],
+        "alerts": []
+      },
+      "classification": "WAIT_TIMEOUT"
+    }
+  ],
+  "cancelled": 0
+}

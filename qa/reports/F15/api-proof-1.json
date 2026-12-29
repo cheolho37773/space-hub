@@ -1,0 +1,85 @@
+{
+  "feature": "F15",
+  "scope": "proof",
+  "attempt": 1,
+  "timestamp": "2026-11-23T08:35:23.242Z",
+  "retry": 0,
+  "results": [
+    {
+      "group": "proof",
+      "result": "PASS"
+    },
+    {
+      "group": "proof",
+      "result": "CLEANUP_BASELINE_PASS"
+    }
+  ],
+  "observations": [
+    {
+      "group": "proof",
+      "stage": "legacy-budget-before",
+      "resetAt": "2026-11-23T08:45:00.000Z",
+      "start": {
+        "count": 0,
+        "remaining": 10,
+        "limit": 10
+      },
+      "callback": {
+        "count": 0,
+        "remaining": 30,
+        "limit": 30
+      },
+      "finish": {
+        "count": 0,
+        "remaining": 30,
+        "limit": 30
+      },
+      "bootstrap": {
+        "count": 0,
+        "remaining": 100,
+        "limit": 100
+      },
+      "signup": {
+        "count": 0,
+        "remaining": 10,
+        "limit": 10
+      },
+      "mfa": {
+        "count": 0,
+        "remaining": 100,
+        "limit": 100
+      },
+      "passwordLogin": {
+        "count": 0,
+        "remaining": 100,
+        "limit": 100
+      },
+      "f15BudgetNotIncluded": true
+    },
+    {
+      "group": "proof",
+      "actualDatabasePayloadCleared": true,
+      "passwordProofPreserved": true,
+      "operationStillLive": true,
+      "observedWithinSeconds": 6,
+      "schedulerNotForced": true
+    },
+    {
+      "group": "proof",
+      "syntheticConfigOnly": true,
+      "disabledGoogleCannotRemovePassword": true,
+      "unlinkRetainsPassword": true
+    },
+    {
+      "group": "proof",
+      "methodStartAndReauthRequests": 9,
+      "sharedIpLimit": 10,
+      "quotaExhaustion": false,
+      "logsFixedSchema": true,
+      "rawSecretsInLogs": false
+    }
+  ],
+  "remoteGoogle": false,
+  "signedOidc": true,
+  "realTestDatabase": true
+}

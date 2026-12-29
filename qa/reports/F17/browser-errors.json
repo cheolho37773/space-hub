@@ -1,0 +1,20 @@
+{
+  "scope": "errors",
+  "at": "2026-11-18T08:40:30.629Z",
+  "retry": 0,
+  "results": [
+    {
+      "name": "mfa-fixed-errors-no-auto-post-network-csrf-503-429",
+      "result": "PASS"
+    },
+    {
+      "name": "cleanup-preservation-no-secret-console-external-requests",
+      "result": "PASS",
+      "budget": {
+        "mfaIpCount": 64,
+        "mfaIpRemaining": 36,
+        "resetAt": "2026-11-18T08:45:00.000Z"
+      }
+    }
+  ]
+}

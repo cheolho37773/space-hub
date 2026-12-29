@@ -1,0 +1,20 @@
+# B4 독립 QA 실행 기록
+
+## 회차 1/3 (대상 HEAD cfeb347, 브랜치 feat/109-blocks-admin-reservations)
+- 준비: backend/scripts/b4-qa-server.mjs(공용 DB, 접두어 f22-<uuid>, adminReservations) + 프런트 HEAD 빌드(scratch outDir, vite preview 43122). DB 스키마 변경 없음.
+- API `qa/scripts/f32-api.mjs` → `api-1.json`(전체 15개 중 12 PASS, 3건은 하네스 단언 오류) → `api-2.json`(수정 후 해당 시나리오만 재실행: permissions·counts PASS). 필터의 잘못된 쿼리 11종은 `.cache` 임시 호출로 모두 400 확인.
+  - 하네스 오류(제품 결함 아님): non-UUID spaceId·buildingId 누락은 fixture 범위 게이트가 404로 먼저 막음, expired 세션은 401이 맞음, 건수 API 결합 오류 확인 위치.
+- 통과 범위: 운영자 목록 최소 필드(PRIVATE·상담실 title null, 설명·명단 없음), 필터(공간·이름 부분일치·상태·정지), 92일 OK/93일 400, 커서 30(32건 -> [30,2]), 취소(진행 중 200, 재요청 200 version 불변, 종료/SELF 취소 409 RESERVATION_NOT_EDITABLE, version 409, 사유 누락·공백·201자·제어문자·여분 키 400, 없는 id 404), 권한(일반 회원 6개 API 403, 비인증 401, noMfa MFA_REQUIRED 403, recovery 403, CSRF/Origin 누락·불일치 403, 쿼리 400), 사유 노출(ADMIN·BLOCK은 예약자·참석 회원, 처리자 이름·id 없음, SELF는 예약자만, 비관계자 404), 차단 preview(conflicts 최소 필드, blockedAlready), 생성(집합 불일치 4종 + 늦게 생긴 예약 409 BLOCK_CONFLICTS_CHANGED·DB 무변경, 성공 201 cancelSource BLOCK·그룹·사유, 겹침 BLOCK_OVERLAP, 인접 허용, 과거/30분 아님/30일 초과/타 건물 400), 시간표 BLOCKED·사유 미노출, 해제(200, 재요청 200, version 409, 해제 후 재예약 201, 종료 차단 BLOCK_NOT_RELEASABLE), 건수 API=DB(건물·층·공간), 정지 회원 필터·배지.
+- AC-B09: 12라운드(예약 vs 차단 동시) 공존 0, DB 겹침 0, 한쪽만 201(예약 승 -> 차단 BLOCK_CONFLICTS_CHANGED, 차단 승 -> 예약 SPACE_TIME_CONFLICT). 6요청 burst(예약3+차단3)에서 승자 정확히 1.
+- 브라우저(1440 라이트) `f32-browser.mjs` → `browser-1c.json` PASS(1·1b는 하네스 문제: 날짜 중복 예약, 세션 mock 필드, DB 단언 범위, 네비게이션 경합). 차단 폼 -> 미리보기(겹침 1건·확인 전 버튼 비활성) -> 확인 체크 -> 생성 -> 시간표 `timetable-event--blocked` "점검·공사" -> 예약 관리 취소 dialog(사유 필수 안내) -> 예약자(운영자 취소+사유)·차단 취소 예약자(점검·공사로 취소+사유), 운영자 이름 없음. 건물·층 목록(/api/buildings, floors)만 fixture 행으로 mock, 나머지는 실제 API. 증거 qa/artifacts/B4/*.png.
+- 미검증: MFA 5분 경과 후 쓰기 403(이 환경 runtime이 DEV_SESSION이라 10분 경과 쓰기가 200, 정책은 설정 의존), 회원 상세 upcomingReservations·비활성화 확인 건수 UI·회원 정지 링크(fixture가 /api/admin/members 미노출, 건수 API 자체는 검증), 390·다크(B8).
+- 정리: fixture close cleanupComplete=true, preview 종료(43122 listener 없음), 임시 Chrome 프로필·scratch 제거.
+
+## 회차 2/3 (대상 HEAD 53312ef, 계약 v1.2, 수정 후 재검증)
+- 준비: b4-qa-server(공용 DB, 합성 접두어) + 프런트 HEAD 빌드(scratch outDir, preview 43122). 스키마 변경 없음.
+- R07 하네스 수정(`qa/scripts/f32-api.mjs`): 이력·outbox를 실제 `app.reservation_changes`·`app.outbox_events`(reservationId, action/kind, version)로 조회, 쿼리 오류는 시나리오 실패. 운영자 취소·차단 취소는 CANCELLED v2 각 1건(+CREATED v1)을 단언, 재요청(200 재시도·다른 사유·차단 재요청 BLOCK_OVERLAP)에서 건수·사유 불변을 단언.
+- API 전체 → `api-3.json`: 15개 기존 시나리오 + 그룹 조회·휴무 공간 차단 PASS. 신규 2건은 하네스 오류로 FAIL 후 해당 시나리오만 재실행: DB 제약(`api-6.json` PASS), 비활성 건물(`api-5.json` PASS). (api-4는 하네스 날짜 충돌·outbox 기대값 오류.)
+- 추가 API: DB 제약 — cancel_shape 열을 모두 채운 상태에서 CANCELLED+cancelSource NULL → `reservations_cancel_source_shape`(23514) 거절, 잘못된 값·CONFIRMED+source도 거절, 양성 대조(ADMIN) 통과, 전부 ROLLBACK 후 상태 CONFIRMED v1. 그룹 조회 — `?buildingId&groupId` 200(ACTIVE·RELEASED 모두, startAt·id 정렬, nextCursor null), from/to/status/spaceId/floorId/cursor/limit/알 수 없는 키/중복 groupId/비UUID/빈 값 → 400 ADMIN_RESERVATIONS_INPUT_INVALID, 없는 그룹 200 빈 목록. 비활성 건물 — fixture 소유 비활성 건물 공간에 합성 예약 INSERT(자기 생성, 종료 후 삭제) → 운영자 목록 노출·건수 1·취소 200·CANCELLED/ADMIN v2·이력·outbox. 오늘 휴무 공간(실 API closure PUT) → 내일 차단 미리보기 200·생성 201 ACTIVE, closure는 DELETE로 원복.
+- 브라우저(1440 라이트) `qa/scripts/f32-browser2.mjs` → `browser-2a.json` PASS. 오늘 휴무 공간이 선택 목록 3개 중 포함 → 3개 선택 그룹 차단(DB 3 ACTIVE·groupId 1) → "그룹 전체 해제"(2단계) → DB 3 RELEASED, 화면 "성공 3건·실패 0건". 예약 관리: 32건 시드, 더 보기 2페이지 예약(B4R2-32) 취소 dialog에서 다른 경로로 version 변경 → 중립 안내("다른 곳에서 예약이 변경되었습니다…", 코드 미노출), 사유 유지 → 목록 새로 불러오기 → "더 보기로 찾아 다시 열면 사유가 복원" 안내 → 더 보기로 다시 열면 사유 복원, 예약은 CONFIRMED·version+1 유지. 증거 `qa/artifacts/B4/r2-*.png`.
+- 미검증/한계: 브라우저의 운영자 건물·층·공간 목록(`/api/admin/buildings…`)은 fixture 허용 목록이 GET을 막아 fixture 소유 DB 행으로 mock(나머지 API는 실제). 따라서 "오늘 운영 시간과 무관하게 활성 공간 전부"인 서버 응답 자체는 UI로 증명하지 못함(휴무 공간 차단 가능은 API로 확인). MFA 5분 경과 쓰기 403(DEV_SESSION), 390·다크(B8)는 이전과 동일하게 미검증.
+- 정리: fixture close cleanupComplete=true, preview(43122) 종료, scratch 빌드·임시 프로필 제거. 비활성 건물 합성 예약은 스크립트가 삭제.

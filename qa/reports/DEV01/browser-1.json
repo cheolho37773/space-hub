@@ -1,0 +1,63 @@
+{
+  "feature": "DEV01",
+  "scope": "native-browser-synthetic-policy",
+  "attempt": 1,
+  "retry": 0,
+  "timestamp": "2026-11-20T08:23:06.638Z",
+  "result": "PASS",
+  "observations": [
+    {
+      "name": "dev-notice-no-repeat-form-current-password-preserved",
+      "result": "PASS"
+    },
+    {
+      "name": "recent-strict-default-form-visible",
+      "result": "PASS"
+    },
+    {
+      "name": "missing-strict-default-form-visible",
+      "result": "PASS"
+    },
+    {
+      "name": "dev-unverified-still-needs-first-mfa",
+      "result": "PASS"
+    },
+    {
+      "name": "dev-recovery-not-elevated",
+      "result": "PASS"
+    },
+    {
+      "name": "unknown-auth-response-fails-closed",
+      "result": "PASS"
+    },
+    {
+      "name": "mismatch-auth-response-fails-closed",
+      "result": "PASS"
+    },
+    {
+      "name": "unknown-security-summary-error-not-success",
+      "result": "PASS"
+    }
+  ],
+  "captures": [
+    {
+      "file": "dev-session-1440.png",
+      "syntheticApi": true,
+      "signedInEmailHidden": true,
+      "privateValues": false
+    },
+    {
+      "file": "recent-policy-1440.png",
+      "syntheticApi": true,
+      "signedInEmailHidden": true,
+      "privateValues": false
+    }
+  ],
+  "apiRequests": 18,
+  "forwardedApiRequests": 0,
+  "blockedRequests": 0,
+  "realPosts": 0,
+  "realDatabase": false,
+  "realMfaClaim": false,
+  "webOrigin": "http://127.0.0.1:5173"
+}

@@ -1,0 +1,76 @@
+{
+  "scope": "browser-real",
+  "attempt": 3,
+  "timestamp": "2026-11-19T05:10:14.211Z",
+  "retry": 0,
+  "screenshots": 0,
+  "har": 0,
+  "clipboardAccess": 0,
+  "results": [
+    {
+      "name": "wait-first-pending-record",
+      "phase": "first-pending-login",
+      "result": "FAIL",
+      "reason": "Browser condition timed out",
+      "diagnostics": [
+        {
+          "route": "/admin/membership-applications",
+          "currentUser": true,
+          "fields": [],
+          "blockedSignup": false,
+          "authUncertain": false,
+          "sessionError": false,
+          "selfHeading": false,
+          "reviewError": true,
+          "reviewLoading": false,
+          "reviewRecords": 0,
+          "pendingRecord": false,
+          "listButtons": 0,
+          "responses": [
+            {
+              "kind": "auth",
+              "status": 200
+            }
+          ]
+        },
+        {
+          "route": "/account-status",
+          "currentUser": true,
+          "fields": [],
+          "blockedSignup": false,
+          "authUncertain": false,
+          "sessionError": false,
+          "selfHeading": true,
+          "reviewError": true,
+          "reviewLoading": false,
+          "reviewRecords": 0,
+          "pendingRecord": false,
+          "listButtons": 0,
+          "responses": [
+            {
+              "kind": "auth",
+              "status": 200
+            },
+            {
+              "kind": "auth",
+              "status": 201
+            },
+            {
+              "kind": "auth",
+              "status": 200
+            },
+            {
+              "kind": "auth",
+              "status": 200
+            }
+          ]
+        }
+      ],
+      "values": "hidden"
+    },
+    {
+      "name": "own-fixtures-cleaned-baseline-preserved-profiles-removed",
+      "result": "PASS"
+    }
+  ]
+}

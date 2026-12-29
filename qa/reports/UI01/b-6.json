@@ -1,0 +1,297 @@
+{
+  "stage": "B-card-alignment-only",
+  "attempt": 6,
+  "timestamp": "2026-11-20T06:44:45.904Z",
+  "retry": 0,
+  "syntheticApiFixture": true,
+  "databaseAccess": 0,
+  "backendFixtureImports": 0,
+  "realAuthIntegrationClaim": false,
+  "webOrigin": "http://127.0.0.1:5173",
+  "results": [
+    {
+      "name": "layout6-membership-empty-selected",
+      "result": "PASS"
+    },
+    {
+      "name": "layout6-security-collapsed-expanded",
+      "result": "PASS"
+    }
+  ],
+  "measurements": [],
+  "captures": [
+    {
+      "file": "layout6-membership-empty-1440.png",
+      "syntheticApiFixture": true,
+      "signedInEmailSuppressed": true,
+      "detailRegionOnly": false,
+      "maxHeight": 2600
+    },
+    {
+      "file": "layout6-security-verified-1440.png",
+      "syntheticApiFixture": true,
+      "signedInEmailSuppressed": true,
+      "detailRegionOnly": false,
+      "maxHeight": 2600
+    }
+  ],
+  "unexpectedApi": [],
+  "mutationAttempts": [],
+  "apiReads": [],
+  "roleChecks": [],
+  "bChecks": [
+    {
+      "checkpoint": "outer-card-alignment",
+      "kind": "membership",
+      "state": "empty",
+      "width": 1440,
+      "viewport": 1440,
+      "pageWidth": 1440,
+      "columnCount": 2,
+      "outerCards": true,
+      "rightHeadingInside": true,
+      "rects": [
+        {
+          "top": 393.984375,
+          "bottom": 656.484375,
+          "left": 240,
+          "right": 698.390625,
+          "width": 458.390625
+        },
+        {
+          "top": 393.984375,
+          "bottom": 799.484375,
+          "left": 720.390625,
+          "right": 1408,
+          "width": 687.609375
+        }
+      ],
+      "topDifference": 0,
+      "sideBySide": true,
+      "stacked": false
+    },
+    {
+      "checkpoint": "outer-card-alignment",
+      "kind": "membership",
+      "state": "empty",
+      "width": 360,
+      "viewport": 360,
+      "pageWidth": 360,
+      "columnCount": 1,
+      "outerCards": true,
+      "rightHeadingInside": true,
+      "rects": [
+        {
+          "top": 435.828125,
+          "bottom": 690.328125,
+          "left": 20,
+          "right": 340,
+          "width": 320
+        },
+        {
+          "top": 712.328125,
+          "bottom": 1113.828125,
+          "left": 20,
+          "right": 340,
+          "width": 320
+        }
+      ],
+      "topDifference": 276.5,
+      "sideBySide": false,
+      "stacked": true
+    },
+    {
+      "checkpoint": "outer-card-alignment",
+      "kind": "membership",
+      "state": "selected",
+      "width": 1440,
+      "viewport": 1440,
+      "pageWidth": 1440,
+      "columnCount": 2,
+      "outerCards": true,
+      "rightHeadingInside": true,
+      "rects": [
+        {
+          "top": 393.984375,
+          "bottom": 656.484375,
+          "left": 240,
+          "right": 698.390625,
+          "width": 458.390625
+        },
+        {
+          "top": 393.984375,
+          "bottom": 995.234375,
+          "left": 720.390625,
+          "right": 1408,
+          "width": 687.609375
+        }
+      ],
+      "topDifference": 0,
+      "sideBySide": true,
+      "stacked": false
+    },
+    {
+      "checkpoint": "outer-card-alignment",
+      "kind": "membership",
+      "state": "selected",
+      "width": 360,
+      "viewport": 360,
+      "pageWidth": 360,
+      "columnCount": 1,
+      "outerCards": true,
+      "rightHeadingInside": true,
+      "rects": [
+        {
+          "top": 435.828125,
+          "bottom": 690.328125,
+          "left": 20,
+          "right": 340,
+          "width": 320
+        },
+        {
+          "top": 712.328125,
+          "bottom": 1327.9375,
+          "left": 20,
+          "right": 340,
+          "width": 320
+        }
+      ],
+      "topDifference": 276.5,
+      "sideBySide": false,
+      "stacked": true
+    },
+    {
+      "checkpoint": "outer-card-alignment",
+      "kind": "security",
+      "state": "collapsed",
+      "width": 1440,
+      "viewport": 1440,
+      "pageWidth": 1440,
+      "columnCount": 2,
+      "outerCards": true,
+      "rightHeadingInside": true,
+      "rects": [
+        {
+          "top": 271.28125,
+          "bottom": 790.21875,
+          "left": 306,
+          "right": 862.59375,
+          "width": 556.59375
+        },
+        {
+          "top": 271.28125,
+          "bottom": 631.15625,
+          "left": 886.59375,
+          "right": 1342,
+          "width": 455.40625
+        }
+      ],
+      "topDifference": 0,
+      "sideBySide": true,
+      "stacked": false
+    },
+    {
+      "checkpoint": "outer-card-alignment",
+      "kind": "security",
+      "state": "collapsed",
+      "width": 360,
+      "viewport": 360,
+      "pageWidth": 360,
+      "columnCount": 1,
+      "outerCards": true,
+      "rightHeadingInside": true,
+      "rects": [
+        {
+          "top": 363.625,
+          "bottom": 900,
+          "left": 20,
+          "right": 340,
+          "width": 320
+        },
+        {
+          "top": 920,
+          "bottom": 1286.015625,
+          "left": 20,
+          "right": 340,
+          "width": 320
+        }
+      ],
+      "topDifference": 556.375,
+      "sideBySide": false,
+      "stacked": true
+    },
+    {
+      "checkpoint": "outer-card-alignment",
+      "kind": "security",
+      "state": "expanded",
+      "width": 1440,
+      "viewport": 1440,
+      "pageWidth": 1440,
+      "columnCount": 2,
+      "outerCards": true,
+      "rightHeadingInside": true,
+      "rects": [
+        {
+          "top": 271.28125,
+          "bottom": 790.21875,
+          "left": 306,
+          "right": 862.59375,
+          "width": 556.59375
+        },
+        {
+          "top": 271.28125,
+          "bottom": 959.4375,
+          "left": 886.59375,
+          "right": 1342,
+          "width": 455.40625
+        }
+      ],
+      "topDifference": 0,
+      "sideBySide": true,
+      "stacked": false
+    },
+    {
+      "checkpoint": "outer-card-alignment",
+      "kind": "security",
+      "state": "expanded",
+      "width": 360,
+      "viewport": 360,
+      "pageWidth": 360,
+      "columnCount": 1,
+      "outerCards": true,
+      "rightHeadingInside": true,
+      "rects": [
+        {
+          "top": 363.625,
+          "bottom": 900,
+          "left": 20,
+          "right": 340,
+          "width": 320
+        },
+        {
+          "top": 920,
+          "bottom": 1632.4375,
+          "left": 20,
+          "right": 340,
+          "width": 320
+        }
+      ],
+      "topDifference": 556.375,
+      "sideBySide": false,
+      "stacked": true
+    },
+    {
+      "checkpoint": "layout6-final-boundary",
+      "realBackendRequests": 0,
+      "posts": 0,
+      "mockedApiRequests": 7,
+      "forwardedApiRequests": 0,
+      "blockedRequests": 0,
+      "externalRequests": 0,
+      "requestStageBlocker": true,
+      "persistedStorage": 0,
+      "secretsInArtifacts": 0
+    }
+  ],
+  "externalRequests": false
+}

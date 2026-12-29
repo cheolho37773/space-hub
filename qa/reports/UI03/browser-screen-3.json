@@ -1,0 +1,84 @@
+{
+  "feature": "UI03",
+  "scope": "screen",
+  "attempt": 3,
+  "timestamp": "2026-11-26T04:14:08.269Z",
+  "result": "FAIL",
+  "retry": 0,
+  "results": [
+    {
+      "scope": "screen",
+      "result": "FAIL"
+    }
+  ],
+  "observations": [
+    {
+      "frameNavigation": {
+        "sameOrigin": true,
+        "adminRoute": true,
+        "loginRoute": false
+      }
+    },
+    {
+      "accordionTarget": 2,
+      "expectedRowExpandedAndRegionReady": true
+    },
+    {
+      "previousLatestHeaderAndAccordionStructurePassReused": true
+    },
+    {
+      "explicitNativeHeaderFocusPreparation": {
+        "initiallyFocused": false,
+        "enabled": true,
+        "visible": true,
+        "targetFocused": true,
+        "documentFocused": true
+      }
+    },
+    {
+      "floorCollapseNative": {
+        "trustedKey": true,
+        "trustedClick": true,
+        "clickCount": 1
+      }
+    },
+    {
+      "frameNavigation": {
+        "sameOrigin": true,
+        "adminRoute": true,
+        "loginRoute": false
+      }
+    },
+    {
+      "syntheticSelectSetup": "spaceFloorId",
+      "result": {
+        "ready": true,
+        "valueMatched": false,
+        "optionIndex": 3,
+        "scope": true
+      },
+      "nativeSelectKeyboardClaimed": false
+    },
+    {
+      "failureStage": "select-setup-spaceFloorId",
+      "classification": "BOOLEAN_ASSERTION",
+      "cdpMethod": null
+    },
+    {
+      "readiness": {
+        "basicCards": 0,
+        "accordion": 0,
+        "spaceSelect": true,
+        "bulk": false,
+        "dialog": false,
+        "account": true
+      }
+    }
+  ],
+  "captures": [],
+  "blocked": 0,
+  "fixtureFault": false,
+  "realApiWrites": 0,
+  "realDatabase": false,
+  "remoteGoogle": false
+}

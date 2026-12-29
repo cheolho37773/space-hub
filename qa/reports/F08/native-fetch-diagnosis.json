@@ -1,0 +1,11 @@
+{
+  "scope": "engine-only-cause-analysis",
+  "timestamp": "2026-11-19T05:10:51.440Z",
+  "productFlowExecutions": 0,
+  "apiRequests": 0,
+  "postRequests": 0,
+  "result": {
+    "memberReceiver": "TypeError: Illegal invocation",
+    "plainFunctionStatus": 200
+  }
+}

@@ -1,0 +1,312 @@
+{
+  "feature": "F20",
+  "scope": "remaining",
+  "attempt": 4,
+  "timestamp": "2026-11-26T02:04:32.486Z",
+  "result": "PASS",
+  "retry": 0,
+  "results": [
+    {
+      "scope": "deletion",
+      "result": "PASS"
+    },
+    {
+      "scope": "errors",
+      "result": "PASS"
+    },
+    {
+      "scope": "late",
+      "result": "PASS"
+    }
+  ],
+  "observations": [
+    {
+      "frameNavigation": {
+        "sameOrigin": true,
+        "adminRoute": true,
+        "loginRoute": false
+      }
+    },
+    {
+      "dialogSummary": {
+        "modal": true,
+        "cancelFocused": true,
+        "titleLinked": true,
+        "descriptionLinked": true,
+        "targetMatches": true,
+        "exactSevenCounts": true,
+        "relatedWarning": true,
+        "tokenAbsent": true
+      }
+    },
+    {
+      "dialogTabNumber": 1,
+      "sessionGetsBefore": 1,
+      "sessionGetsAfter": 1,
+      "focus": {
+        "dialogPresent": true,
+        "modal": true,
+        "focusInside": true,
+        "activeTag": "BUTTON",
+        "cancelFocused": false,
+        "finalFocused": true,
+        "accountPresent": true,
+        "adminRoute": true,
+        "rootHasChildren": true,
+        "ready": true,
+        "documentFocused": true,
+        "visible": true,
+        "focusEvents": {
+          "focus": 1,
+          "blur": 0,
+          "visibility": 0
+        },
+        "authBootstrap": false,
+        "authNotice": false
+      }
+    },
+    {
+      "dialogTabNumber": 2,
+      "sessionGetsBefore": 1,
+      "sessionGetsAfter": 1,
+      "focus": {
+        "dialogPresent": true,
+        "modal": true,
+        "focusInside": true,
+        "activeTag": "BUTTON",
+        "cancelFocused": true,
+        "finalFocused": false,
+        "accountPresent": true,
+        "adminRoute": true,
+        "rootHasChildren": true,
+        "ready": true,
+        "documentFocused": true,
+        "visible": true,
+        "focusEvents": {
+          "focus": 1,
+          "blur": 0,
+          "visibility": 0
+        },
+        "authBootstrap": false,
+        "authNotice": false
+      }
+    },
+    {
+      "dialogTabNumber": 3,
+      "sessionGetsBefore": 1,
+      "sessionGetsAfter": 1,
+      "focus": {
+        "dialogPresent": true,
+        "modal": true,
+        "focusInside": true,
+        "activeTag": "BUTTON",
+        "cancelFocused": false,
+        "finalFocused": true,
+        "accountPresent": true,
+        "adminRoute": true,
+        "rootHasChildren": true,
+        "ready": true,
+        "documentFocused": true,
+        "visible": true,
+        "focusEvents": {
+          "focus": 1,
+          "blur": 0,
+          "visibility": 0
+        },
+        "authBootstrap": false,
+        "authNotice": false
+      }
+    },
+    {
+      "dialogTabNumber": 4,
+      "sessionGetsBefore": 1,
+      "sessionGetsAfter": 1,
+      "focus": {
+        "dialogPresent": true,
+        "modal": true,
+        "focusInside": true,
+        "activeTag": "BUTTON",
+        "cancelFocused": true,
+        "finalFocused": false,
+        "accountPresent": true,
+        "adminRoute": true,
+        "rootHasChildren": true,
+        "ready": true,
+        "documentFocused": true,
+        "visible": true,
+        "focusEvents": {
+          "focus": 1,
+          "blur": 0,
+          "visibility": 0
+        },
+        "authBootstrap": false,
+        "authNotice": false
+      }
+    },
+    {
+      "nativeShiftFirstToLastAndLastToFirst": {
+        "cancelFocused": true,
+        "dialogModal": true,
+        "documentFocused": true,
+        "focusEvents": {
+          "focus": 1,
+          "blur": 0,
+          "visibility": 0
+        },
+        "authBootstrap": false
+      },
+      "authGetsUnchangedAcrossBoundary": true
+    },
+    {
+      "nativeModalInitialCancelAndTabTrap": true,
+      "escapeCancelBackdropDeleteZero": true,
+      "finalNativeEnterDeleteOne204": true,
+      "parentAndChildSelectionCleared": true
+    },
+    {
+      "frameNavigation": {
+        "sameOrigin": true,
+        "adminRoute": true,
+        "loginRoute": false
+      }
+    },
+    {
+      "inactiveParentFloorDeletionAllowed": true,
+      "floorDeleteOne204": true
+    },
+    {
+      "frameNavigation": {
+        "sameOrigin": true,
+        "adminRoute": true,
+        "loginRoute": false
+      }
+    },
+    {
+      "syntheticSelect": "spaceFloorId",
+      "expectedIndex": 1,
+      "optionCount": 4,
+      "applied": {
+        "changedOnce": true,
+        "valueMatched": true,
+        "selectedIndex": 1,
+        "enabled": true,
+        "focused": true,
+        "parentScope": true
+      },
+      "nativeSelectKeyboardClaimed": false
+    },
+    {
+      "frameNavigation": {
+        "sameOrigin": true,
+        "adminRoute": true,
+        "loginRoute": false
+      }
+    },
+    {
+      "frameNavigation": {
+        "sameOrigin": true,
+        "adminRoute": true,
+        "loginRoute": false
+      }
+    },
+    {
+      "syntheticSelect": "spaceFloorId",
+      "expectedIndex": 1,
+      "optionCount": 4,
+      "applied": {
+        "changedOnce": true,
+        "valueMatched": true,
+        "selectedIndex": 1,
+        "enabled": true,
+        "focused": true,
+        "parentScope": true
+      },
+      "nativeSelectKeyboardClaimed": false
+    },
+    {
+      "frameNavigation": {
+        "sameOrigin": true,
+        "adminRoute": false,
+        "loginRoute": false
+      }
+    },
+    {
+      "syntheticSelect": "spaceFloorId",
+      "expectedIndex": 1,
+      "optionCount": 4,
+      "applied": {
+        "changedOnce": true,
+        "valueMatched": true,
+        "selectedIndex": 1,
+        "enabled": true,
+        "focused": true,
+        "parentScope": true
+      },
+      "nativeSelectKeyboardClaimed": false
+    },
+    {
+      "spaceErrorsAndUncertainNoRetry": true,
+      "parentChangedSurvivesReload": true,
+      "deleteStaleRequiresNewPreview": true,
+      "deleteLostOnlyExplicitListCheck": true,
+      "inactiveSpaceReadOnlyAndPublicThreeTabs": true
+    },
+    {
+      "frameNavigation": {
+        "sameOrigin": true,
+        "adminRoute": true,
+        "loginRoute": false
+      }
+    },
+    {
+      "syntheticSelect": "spaceFloorId",
+      "expectedIndex": 1,
+      "optionCount": 4,
+      "applied": {
+        "changedOnce": true,
+        "valueMatched": true,
+        "selectedIndex": 1,
+        "enabled": true,
+        "focused": true,
+        "parentScope": true
+      },
+      "nativeSelectKeyboardClaimed": false
+    },
+    {
+      "lateDetailFulfillRejectedAfterActualCancel": true
+    },
+    {
+      "frameNavigation": {
+        "sameOrigin": true,
+        "adminRoute": false,
+        "loginRoute": true
+      }
+    },
+    {
+      "buildingDetailAndPreviewActualCancel": true,
+      "logout204AnonymousReadyThenOtherAccount": true,
+      "latePreviewFulfillAccepted": false,
+      "rejectedFulfillNotDomDelivery": true,
+      "previousFormAndTokenAbsent": true
+    }
+  ],
+  "captures": [
+    {
+      "file": "delete-dialog-4-1440-light.png",
+      "syntheticData": true,
+      "emailMasked": true,
+      "tokenAndSecretsAbsent": true
+    },
+    {
+      "file": "delete-dialog-4-360-dark.png",
+      "syntheticData": true,
+      "emailMasked": true,
+      "tokenAndSecretsAbsent": true
+    }
+  ],
+  "blocked": 0,
+  "fixtureFault": false,
+  "realApiWrites": 0,
+  "realDatabase": false,
+  "remoteGoogle": false
+}

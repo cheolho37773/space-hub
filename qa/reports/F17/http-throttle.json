@@ -1,0 +1,33 @@
+{
+  "scope": "throttle",
+  "at": "2026-11-18T08:41:41.156Z",
+  "retry": 0,
+  "results": [
+    {
+      "name": "atomic-account-five-limit-and-failure-audit",
+      "result": "PASS"
+    },
+    {
+      "name": "ip-budget-evidence",
+      "result": "PASS",
+      "initialCount": 78,
+      "preBoundary": 20,
+      "concurrentAllowed": 2,
+      "concurrentBlocked": 2,
+      "resetAt": "2026-11-18T08:45:00.000Z"
+    },
+    {
+      "name": "mfa-ip-concurrent-boundary-with-separate-account-budgets",
+      "result": "PASS"
+    },
+    {
+      "name": "synthetic-cleanup-preservation",
+      "result": "PASS",
+      "budget": {
+        "mfaIpCount": 101,
+        "mfaIpRemaining": 0,
+        "resetAt": "2026-11-18T08:45:00.000Z"
+      }
+    }
+  ]
+}

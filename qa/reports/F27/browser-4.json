@@ -1,0 +1,78 @@
+{
+  "attempt": 4,
+  "passed": true,
+  "stage": "search-input:f22-0acb1057-9e8b-42d1-8a3b-c16abfc5f2b1",
+  "substep": "reservation-modal-ready",
+  "autoRetries": 0,
+  "syntheticOnly": true,
+  "observations": [
+    {
+      "stage": "keyboard-open-fixed-organizer-permission-notice-debounce",
+      "status": "REUSED_PASS",
+      "evidence": "browser-2.json"
+    },
+    {
+      "stage": "keyboard-select-page-dedupe-cap-remove-focus",
+      "status": "REUSED_PASS",
+      "evidence": "browser-2.json"
+    },
+    {
+      "stage": "desktop-light-and-mobile-dark-layout",
+      "status": "PASS"
+    },
+    {
+      "stage": "empty-error-rate-and-retry-separated",
+      "status": "PASS"
+    },
+    {
+      "stage": "stale-response-cancel-close-and-memory-clear",
+      "status": "PASS"
+    },
+    {
+      "stage": "real-api-search-select-create-through-built-UI",
+      "status": "PASS"
+    }
+  ],
+  "realObservations": [
+    {
+      "path": "search",
+      "status": 200
+    },
+    {
+      "path": "create",
+      "status": 201,
+      "reservationId": "5dd4fd3c-5858-420f-8ab6-50ed3649da0f"
+    }
+  ],
+  "errors": [],
+  "diagnostics": [
+    {
+      "kind": "stderr"
+    },
+    {
+      "kind": "stderr"
+    },
+    {
+      "kind": "stderr"
+    },
+    {
+      "kind": "stderr"
+    },
+    {
+      "kind": "stderr"
+    },
+    {
+      "kind": "mobile-layout-geometry",
+      "pickerWidth": 328,
+      "pickerScrollWidth": 328,
+      "dialogWidth": 366,
+      "bodyClientHeight": 737,
+      "bodyScrollHeight": 2412,
+      "scrollBefore": 476,
+      "scrollAfter": 0,
+      "theme": "dark"
+    }
+  ],
+  "searchRequests": 10,
+  "cleanup": "owned Chrome closed/profile removed by CDP helper"
+}

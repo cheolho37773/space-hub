@@ -1,0 +1,20 @@
+{
+  "scope": "late",
+  "at": "2026-11-18T08:41:03.236Z",
+  "retry": 0,
+  "results": [
+    {
+      "name": "mfa-late-seed-response-canceled-and-not-rendered",
+      "result": "PASS"
+    },
+    {
+      "name": "cleanup-preservation-no-secret-console-external-requests",
+      "result": "PASS",
+      "budget": {
+        "mfaIpCount": 64,
+        "mfaIpRemaining": 36,
+        "resetAt": "2026-11-18T08:45:00.000Z"
+      }
+    }
+  ]
+}

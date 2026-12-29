@@ -1,0 +1,29 @@
+{
+  "feature": "UI03",
+  "scope": "relations",
+  "attempt": 3,
+  "timestamp": "2026-11-26T04:04:23.827Z",
+  "result": "PASS",
+  "retry": 0,
+  "observations": [
+    {
+      "sameImpactCountsDifferentSpaceIdStale": true,
+      "floorStatusAndUserOperationAuditStalesSpacePreview": true,
+      "concurrentSpaceEditDeleteSerialOutcome": true,
+      "spaceOnlyDeleteParentAndSiblingPreserved": true,
+      "actualSpaceWaitAndAbsoluteExpiryRollback": true,
+      "systemMigrationSnapshotStaticAndOwnerEvidenceOnly": true
+    },
+    {
+      "businessWrites": 17,
+      "businessReads": 4,
+      "limit": 20,
+      "noQuotaExhaustion": true,
+      "rawLogGuard": true
+    }
+  ],
+  "ownedCleanupAndBaseline": true,
+  "realTestDatabase": true,
+  "realDevMutation": false,
+  "remoteGoogle": false
+}

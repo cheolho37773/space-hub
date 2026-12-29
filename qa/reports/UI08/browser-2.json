@@ -1,0 +1,141 @@
+{
+  "feature": "UI08",
+  "attempt": 2,
+  "startedAt": "2026-12-02T12:26:42.661Z",
+  "finishedAt": "2026-12-02T12:26:49.233Z",
+  "result": "FAIL",
+  "scope": "isolated-synthetic-api-browser",
+  "retries": 0,
+  "apiForwarded": 0,
+  "realApi": false,
+  "captures": [
+    {
+      "path": "qa/artifacts/UI08/member-floor-details.png"
+    }
+  ],
+  "observations": [],
+  "failures": [
+    {
+      "stage": "pointer:.floor-accordion-trigger",
+      "flow": "member-floor-keyboard",
+      "diagnostics": {
+        "focused": true,
+        "editors": 0,
+        "events": [
+          {
+            "type": "focus",
+            "key": null,
+            "tag": null,
+            "button": null
+          },
+          {
+            "type": "focus",
+            "key": null,
+            "tag": "BUTTON",
+            "button": "합성 운영 시간 건물합성 주소 · 실제 장소 아님"
+          },
+          {
+            "type": "click",
+            "key": null,
+            "tag": "BUTTON",
+            "button": "합성 운영 시간 건물합성 주소 · 실제 장소 아님"
+          },
+          {
+            "type": "blur",
+            "key": null,
+            "tag": "BUTTON",
+            "button": "합성 운영 시간 건물합성 주소 · 실제 장소 아님"
+          },
+          {
+            "type": "focus",
+            "key": null,
+            "tag": "BUTTON",
+            "button": "층"
+          },
+          {
+            "type": "click",
+            "key": null,
+            "tag": "BUTTON",
+            "button": "층"
+          },
+          {
+            "type": "blur",
+            "key": null,
+            "tag": "BUTTON",
+            "button": "층"
+          },
+          {
+            "type": "focus",
+            "key": null,
+            "tag": "BUTTON",
+            "button": "합성 1층표시 순서 0+"
+          },
+          {
+            "type": "click",
+            "key": null,
+            "tag": "SPAN",
+            "button": null
+          },
+          {
+            "type": "blur",
+            "key": null,
+            "tag": "BUTTON",
+            "button": "합성 1층표시 순서 0+"
+          },
+          {
+            "type": "focus",
+            "key": null,
+            "tag": "BUTTON",
+            "button": "합성 1층표시 순서 0−"
+          },
+          {
+            "type": "click",
+            "key": null,
+            "tag": "SPAN",
+            "button": null
+          },
+          {
+            "type": "keydown",
+            "key": "Enter",
+            "tag": "BUTTON",
+            "button": "합성 1층표시 순서 0+"
+          },
+          {
+            "type": "click",
+            "key": null,
+            "tag": "BUTTON",
+            "button": "합성 1층표시 순서 0+"
+          },
+          {
+            "type": "keyup",
+            "key": "Enter",
+            "tag": "BUTTON",
+            "button": "합성 1층표시 순서 0+"
+          },
+          {
+            "type": "blur",
+            "key": null,
+            "tag": "BUTTON",
+            "button": "합성 1층표시 순서 0+"
+          },
+          {
+            "type": "keydown",
+            "key": " ",
+            "tag": "BODY",
+            "button": null
+          },
+          {
+            "type": "keyup",
+            "key": " ",
+            "tag": "BODY",
+            "button": null
+          }
+        ],
+        "buttons": [],
+        "alerts": []
+      },
+      "classification": "WAIT_TIMEOUT"
+    }
+  ],
+  "cancelled": 0
+}

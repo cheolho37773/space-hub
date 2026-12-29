@@ -1,0 +1,36 @@
+{
+  "attempt": 2,
+  "passed": false,
+  "ranAt": "2026-12-27T12:29:46.165Z",
+  "createdReservationIds": [
+    "32d93950-68c6-44ce-92f9-2cbfdf3fdcb9",
+    "a51db010-8de4-4045-89a0-d20376f9b40d",
+    "c836b25b-13dd-420b-a486-1b89c5473aa2",
+    "466b7ba8-5fa1-4412-b2c4-9c03b6a72e00",
+    "d427efed-45b8-4ec4-a952-f2374d9e65d4",
+    "d6a64c5c-2b21-4d49-9290-6b9870c92905"
+  ],
+  "observations": [
+    {
+      "name": "success: time change, version+1, history UPDATED, outbox 1, occupancy follows",
+      "result": "PASS"
+    },
+    {
+      "name": "detail-after-roster-clear",
+      "participants": 1
+    },
+    {
+      "name": "success: same-building other space (floor change) + roster replace + clear description",
+      "result": "PASS"
+    },
+    {
+      "name": "conflict: 409 SPACE_TIME_CONFLICT, original reservation/occupancy/roster untouched",
+      "result": "PASS"
+    },
+    {
+      "name": "stale version 409 RESERVATION_VERSION_CONFLICT, nothing changed; duplicate submit same version",
+      "result": "FAIL",
+      "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'HTTP_ERROR'\n- 'RESERVATION_VERSION_CONFLICT'\n"
+    }
+  ]
+}

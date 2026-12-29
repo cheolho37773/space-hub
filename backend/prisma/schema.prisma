@@ -1,0 +1,1012 @@
+generator client {
+  provider = "prisma-client"
+  output = "../src/generated/prisma"
+  moduleFormat = "esm"
+  generatedFileExtension = "ts"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+  schemas = ["app"]
+}
+
+model FoundationProbe {
+  id String @id @db.VarChar(64)
+  marker String @db.VarChar(64)
+
+  @@map("foundation_probe")
+  @@schema("app")
+}
+
+enum MemberStatus {
+  PENDING
+  ACTIVE
+  REJECTED
+  SUSPENDED
+  WITHDRAWN
+  @@schema("app")
+}
+
+enum MemberRole {
+  MEMBER
+  SUPER_ADMIN
+  @@schema("app")
+}
+
+enum MemberSecurityEventKind {
+  MEMBER_CREATED
+  BOOTSTRAP_COMPLETED
+  @@schema("app")
+}
+
+model User {
+  id String @id @default(uuid()) @db.Uuid
+  email String @unique @db.VarChar(254)
+  name String @db.VarChar(100)
+  department String? @db.VarChar(100)
+  status MemberStatus @default(PENDING)
+  role MemberRole @default(MEMBER)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  authVersion Int @default(0)
+  profileVersion Int @default(1)
+  buildingEvents BuildingEvent[]
+  operatingPolicyEvents OperatingPolicyEvent[]
+  floorEvents FloorEvent[]
+  spaceEvents SpaceEvent[]
+  statusVersion Int @default(1)
+  sessions Session[]
+  mfaFactor MfaFactor?
+  mfaEnrollment MfaEnrollment?
+  mfaRecoveryCodes MfaRecoveryCode[]
+  offlineMfaRequests OfflineMfaRecoveryRequest[]
+  mfaEvents MfaSecurityEvent[]
+  membershipReviews MembershipReview[] @relation("MembershipApplicant")
+  reviewedMemberships MembershipReview[] @relation("MembershipReviewer")
+  membershipReviewEvents MembershipReviewEvent[] @relation("MembershipEventSubject")
+  performedMembershipEvents MembershipReviewEvent[] @relation("MembershipEventActor")
+  statusEvents MemberStatusEvent[] @relation("MemberStatusSubject")
+  performedStatusEvents MemberStatusEvent[] @relation("MemberStatusActor")
+  roleEvents MemberRoleEvent[] @relation("MemberRoleSubject")
+  performedRoleEvents MemberRoleEvent[] @relation("MemberRoleActor")
+  passwordResetRequests PasswordResetRequest[] @relation("PasswordResetSubject")
+  decidedPasswordResets PasswordResetRequest[] @relation("PasswordResetReviewer")
+  passwordResetEvents PasswordResetEvent[] @relation("PasswordResetEventSubject")
+  performedPasswordResetEvents PasswordResetEvent[] @relation("PasswordResetEventActor")
+  loginMethodOperations LoginMethodOperation[]
+  loginMethodEvents LoginMethodEvent[]
+  accountEvents AccountEvent[]
+  reservations Reservation[] @relation("ReservationOrganizer")
+  cancelledReservations Reservation[] @relation("ReservationCancelledBy")
+  reservationParticipants ReservationParticipant[]
+  reservationChanges ReservationChange[]
+  slackLink SlackMemberLink?
+  notificationDeliveries NotificationDelivery[]
+  slackChallenge SlackLinkChallenge?
+  notificationPref MemberNotificationPref?
+  spaceBlocks SpaceBlock[] @relation("SpaceBlockCreatedBy")
+  releasedBlocks SpaceBlock[] @relation("SpaceBlockReleasedBy")
+  identities ProviderIdentity[]
+  credential PasswordCredential?
+  events MemberSecurityEvent[] @relation("SubjectEvents")
+  performedEvents MemberSecurityEvent[] @relation("ActorEvents")
+  bootstrap BootstrapState?
+  @@map("users")
+  @@schema("app")
+}
+
+model PasswordCredential {
+  userId String @id @db.Uuid
+  passwordHash String @db.VarChar(256)
+  changedAt DateTime @default(now()) @db.Timestamptz(3)
+  mustChangePassword Boolean @default(false)
+  temporaryExpiresAt DateTime? @db.Timestamptz(3)
+  resetRequestId String? @db.Uuid
+  bootstrapTemporary Boolean @default(false)
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  resetRequest PasswordResetRequest? @relation("CurrentResetCredential", fields: [resetRequestId, userId], references: [id, userId], onDelete: Restrict)
+  @@unique([resetRequestId, userId])
+  @@map("password_credentials")
+  @@schema("app")
+}
+
+model MemberSecurityEvent {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  actorId String? @db.Uuid
+  kind MemberSecurityEventKind
+  previousStatus MemberStatus?
+  nextStatus MemberStatus
+  reasonCode String @db.VarChar(64)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  user User @relation("SubjectEvents", fields: [userId], references: [id], onDelete: Restrict)
+  actor User? @relation("ActorEvents", fields: [actorId], references: [id], onDelete: Restrict)
+  @@index([userId, createdAt])
+  @@map("member_security_events")
+  @@schema("app")
+}
+
+model BootstrapState {
+  id String @id @db.VarChar(32)
+  initializedAt DateTime? @db.Timestamptz(3)
+  initialUserId String? @unique @db.Uuid
+  initialUser User? @relation(fields: [initialUserId], references: [id], onDelete: Restrict)
+  @@map("bootstrap_state")
+  @@schema("app")
+}
+
+model Session {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  reservationRequests ReservationRequest[]
+  familyId String @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tokenHash String @unique @db.VarChar(64)
+  authVersion Int
+  authenticationMethod String @default("PASSWORD") @db.VarChar(16)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  lastSeenAt DateTime @db.Timestamptz(3)
+  idleExpiresAt DateTime @db.Timestamptz(3)
+  absoluteExpiresAt DateTime @db.Timestamptz(3)
+  revokedAt DateTime? @db.Timestamptz(3)
+  mfaVerifiedAt DateTime? @db.Timestamptz(3)
+  mfaFactorVersion String? @db.Uuid
+  mfaRecoveryUntil DateTime? @db.Timestamptz(3)
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  @@index([userId])
+  @@index([userId, familyId], map: "sessions_user_family_idx")
+  @@index([absoluteExpiresAt])
+  @@index([idleExpiresAt])
+  @@map("sessions")
+  @@schema("app")
+}
+model AuthThrottle {
+  key String @id @db.VarChar(64)
+  count Int
+  expiresAt DateTime @db.Timestamptz(3)
+  @@index([expiresAt])
+  @@map("auth_throttles")
+  @@schema("app")
+}
+
+model MfaFactor {
+ userId String @id @db.Uuid
+ state String @db.VarChar(32)
+ factorVersion String @db.Uuid
+ recoveryGeneration String @db.Uuid
+ ciphertext String
+ nonce String @db.VarChar(32)
+ tag String @db.VarChar(32)
+ keyId String @db.VarChar(64)
+ enabledAt DateTime @db.Timestamptz(3)
+ lastAcceptedStep Int
+ user User @relation(fields:[userId],references:[id],onDelete:Restrict)
+ @@map("mfa_factors")
+ @@schema("app")
+}
+model MfaEnrollment {
+ id String @id @db.Uuid
+ userId String @unique @db.Uuid
+ sessionHash String @db.VarChar(64)
+ authVersion Int
+ purpose String @db.VarChar(16)
+ ciphertext String
+ nonce String @db.VarChar(32)
+ tag String @db.VarChar(32)
+ keyId String @db.VarChar(64)
+ expiresAt DateTime @db.Timestamptz(3)
+ consumedAt DateTime? @db.Timestamptz(3)
+ cancelledAt DateTime? @db.Timestamptz(3)
+ user User @relation(fields:[userId],references:[id],onDelete:Restrict)
+ @@map("mfa_enrollments")
+ @@schema("app")
+}
+model MfaRecoveryCode {
+ id String @id @db.Uuid
+ userId String @db.Uuid
+ factorVersion String @db.Uuid
+ recoveryGeneration String @db.Uuid
+ codeHash String @unique @db.VarChar(64)
+ createdAt DateTime @default(now()) @db.Timestamptz(3)
+ usedAt DateTime? @db.Timestamptz(3)
+ revokedAt DateTime? @db.Timestamptz(3)
+ user User @relation(fields:[userId],references:[id],onDelete:Restrict)
+ @@index([userId])
+ @@map("mfa_recovery_codes")
+ @@schema("app")
+}
+model OfflineMfaRecoveryRequest {
+ id String @id @db.Uuid
+ userId String @db.Uuid
+ target String @db.VarChar(8)
+ factorVersion String @db.Uuid
+ preparedAuthVersion Int
+ approvedAuthVersion Int?
+ grantHash String @unique @db.VarChar(64)
+ createdAt DateTime @default(now()) @db.Timestamptz(3)
+ expiresAt DateTime @db.Timestamptz(3)
+ approvedAt DateTime? @db.Timestamptz(3)
+ usedAt DateTime? @db.Timestamptz(3)
+ actorType String @db.VarChar(32)
+ reasonCode String @db.VarChar(64)
+ user User @relation(fields:[userId],references:[id],onDelete:Restrict)
+ @@index([userId])
+ @@map("offline_mfa_recovery_requests")
+ @@schema("app")
+}
+model MfaSecurityEvent {
+ id String @id @default(uuid()) @db.Uuid
+ userId String @db.Uuid
+ kind String @db.VarChar(40)
+ reasonCode String @db.VarChar(64)
+ actorType String @db.VarChar(32)
+ requestId String @db.Uuid
+ createdAt DateTime @default(now()) @db.Timestamptz(3)
+ user User @relation(fields:[userId],references:[id],onDelete:Restrict)
+ @@index([userId,createdAt])
+ @@map("mfa_security_events")
+ @@schema("app")
+}
+
+model MembershipReview {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  round Int
+  version Int @default(1)
+  status String @db.VarChar(16)
+  snapshotName String @db.VarChar(100)
+  snapshotDepartment String? @db.VarChar(100)
+  source String @db.VarChar(20)
+  submittedAt DateTime? @db.Timestamptz(3)
+  importedAt DateTime? @db.Timestamptz(3)
+  sortAt DateTime @db.Timestamptz(3)
+  reviewerId String? @db.Uuid
+  reviewedAt DateTime? @db.Timestamptz(3)
+  rejectionReason String?
+  legacyDecisionUnknown Boolean @default(false)
+  applicant User @relation("MembershipApplicant", fields: [userId], references: [id], onDelete: Restrict)
+  reviewer User? @relation("MembershipReviewer", fields: [reviewerId], references: [id], onDelete: Restrict)
+  events MembershipReviewEvent[]
+  outboxEvents OutboxEvent[]
+
+  @@unique([userId, round])
+  @@unique([id, userId, round])
+  @@index([status, sortAt, id])
+  @@map("membership_reviews")
+  @@schema("app")
+}
+
+model MembershipReviewEvent {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  reviewId String @db.Uuid
+  round Int
+  kind String @db.VarChar(16)
+  previousStatus MemberStatus?
+  nextStatus MemberStatus
+  actorId String? @db.Uuid
+  requestId String @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  subject User @relation("MembershipEventSubject", fields: [userId], references: [id], onDelete: Restrict)
+  actor User? @relation("MembershipEventActor", fields: [actorId], references: [id], onDelete: Restrict)
+  review MembershipReview @relation(fields: [reviewId, userId, round], references: [id, userId, round], onDelete: Restrict)
+
+  @@index([userId, createdAt])
+  @@map("membership_review_events")
+  @@schema("app")
+}
+
+model MemberStatusEvent {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  actorId String @db.Uuid
+  action String @db.VarChar(16)
+  previousStatus MemberStatus
+  nextStatus MemberStatus
+  previousVersion Int
+  nextVersion Int
+  reason String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  requestId String @db.Uuid
+  subject User @relation("MemberStatusSubject", fields: [userId], references: [id], onDelete: Restrict)
+  actor User @relation("MemberStatusActor", fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, nextVersion])
+  @@index([userId, createdAt, id])
+  @@map("member_status_events")
+  @@schema("app")
+}
+
+model MemberRoleEvent {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  actorId String @db.Uuid
+  action String @db.VarChar(16)
+  previousRole MemberRole
+  nextRole MemberRole
+  memberStatusAtChange MemberStatus
+  previousVersion Int
+  nextVersion Int
+  reason String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  requestId String @db.Uuid
+  subject User @relation("MemberRoleSubject", fields: [userId], references: [id], onDelete: Restrict)
+  actor User @relation("MemberRoleActor", fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, nextVersion])
+  @@index([userId, createdAt, id])
+  @@map("member_role_events")
+  @@schema("app")
+}
+
+model PasswordResetRequest {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  version Int @default(1)
+  status String @db.VarChar(16)
+  credentialAuthVersionSnapshot Int
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  decidedAt DateTime? @db.Timestamptz(3)
+  reviewerId String? @db.Uuid
+  reason String?
+  issuedAt DateTime? @db.Timestamptz(3)
+  expiresAt DateTime? @db.Timestamptz(3)
+  subject User @relation("PasswordResetSubject", fields: [userId], references: [id], onDelete: Restrict)
+  reviewer User? @relation("PasswordResetReviewer", fields: [reviewerId], references: [id], onDelete: Restrict)
+  currentCredential PasswordCredential? @relation("CurrentResetCredential")
+  events PasswordResetEvent[]
+
+  @@unique([id, userId])
+  @@index([status, createdAt, id])
+  @@map("password_reset_requests")
+  @@schema("app")
+}
+
+model PasswordResetEvent {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  resetRequestId String? @db.Uuid
+  requestVersion Int?
+  actorId String? @db.Uuid
+  action String @db.VarChar(24)
+  operationId String? @db.Uuid
+  reason String?
+  requestTraceId String @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  subject User @relation("PasswordResetEventSubject", fields: [userId], references: [id], onDelete: Restrict)
+  actor User? @relation("PasswordResetEventActor", fields: [actorId], references: [id], onDelete: Restrict)
+  request PasswordResetRequest? @relation(fields: [resetRequestId, userId], references: [id, userId], onDelete: Restrict)
+
+  @@unique([actorId, operationId])
+  @@index([resetRequestId, createdAt, id])
+  @@map("password_reset_events")
+  @@schema("app")
+}
+
+model ProviderIdentity {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  provider String @db.VarChar(16)
+  subject String @db.VarChar(255)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  @@unique([provider, subject])
+  @@unique([userId, provider])
+  @@map("provider_identities")
+  @@schema("app")
+}
+model AuthBrowserContext {
+  bindingHash String @id @db.VarChar(64)
+  generation Int @default(1)
+  phase String @default("OPEN") @db.VarChar(16)
+  expiresAt DateTime @db.Timestamptz(3)
+  @@index([expiresAt])
+  @@map("auth_browser_contexts")
+  @@schema("app")
+}
+model GoogleAuthFlow {
+  stateHash String @id @db.VarChar(64)
+  bindingHash String @db.VarChar(64)
+  generation Int
+  sealed String
+  phase String @default("STARTED") @db.VarChar(16)
+  expiresAt DateTime @db.Timestamptz(3)
+  @@index([bindingHash])
+  @@index([expiresAt])
+  @@map("google_auth_flows")
+  @@schema("app")
+}
+model GoogleSignupProof {
+  tokenHash String @id @db.VarChar(64)
+  bindingHash String @db.VarChar(64)
+  generation Int
+  sealed String
+  phase String @default("VERIFIED") @db.VarChar(20)
+  expiresAt DateTime @db.Timestamptz(3)
+  @@index([bindingHash])
+  @@index([expiresAt])
+  @@map("google_signup_proofs")
+  @@schema("app")
+}
+
+model LoginMethodOperation {
+  id String @id @default(uuid()) @db.Uuid
+  tokenHash String @unique @db.VarChar(64)
+  userId String @db.Uuid
+  sessionHash String @db.VarChar(64)
+  authVersion Int
+  bindingHash String @db.VarChar(64)
+  generation Int
+  operation String @db.VarChar(20)
+  passwordUntil DateTime? @db.Timestamptz(3)
+  googleUntil DateTime? @db.Timestamptz(3)
+  sealedClaims String?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  expiresAt DateTime @db.Timestamptz(3)
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  flows LoginMethodFlow[]
+  @@index([bindingHash])
+  @@index([expiresAt])
+  @@map("login_method_operations")
+  @@schema("app")
+}
+model LoginMethodFlow {
+  stateHash String @id @db.VarChar(64)
+  operationId String @db.Uuid
+  purpose String @db.VarChar(8)
+  sealed String
+  phase String @default("STARTED") @db.VarChar(16)
+  expiresAt DateTime @db.Timestamptz(3)
+  operation LoginMethodOperation @relation(fields: [operationId], references: [id], onDelete: Cascade)
+  @@index([expiresAt])
+  @@map("login_method_flows")
+  @@schema("app")
+}
+model LoginMethodEvent {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  operation String @db.VarChar(20)
+  operationId String @unique @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  @@index([userId, createdAt])
+  @@map("login_method_events")
+  @@schema("app")
+}
+
+model AccountEvent {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  operation String @db.VarChar(32)
+  fields String[] @default([])
+  revokedCount Int @default(0)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  @@index([userId, createdAt])
+  @@map("account_events")
+  @@schema("app")
+}
+
+model Building {
+  id String @id @default(uuid()) @db.Uuid
+  name String @db.VarChar(100)
+  nameKey String @unique @db.VarChar(100)
+  address String? @db.VarChar(300)
+  locationGuide String? @db.VarChar(1000)
+  timeZone String @default("Asia/Seoul") @db.VarChar(32)
+  status String @default("ACTIVE") @db.VarChar(8)
+  version Int @default(1)
+  operatingRevision Int @default(0)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  events BuildingEvent[]
+  floors Floor[]
+  operatingPolicy OperatingPolicy?
+  slackChannel BuildingSlackChannel?
+
+  @@index([createdAt, id], map: "buildings_page_idx")
+  @@map("buildings")
+  @@schema("app")
+}
+
+model BuildingEvent {
+  id String @id @default(uuid()) @db.Uuid
+  buildingId String @db.Uuid
+  actorUserId String @db.Uuid
+  action String @db.VarChar(16)
+  previousVersion Int?
+  nextVersion Int
+  changedFields String[]
+  reason String? @db.VarChar(500)
+  operationId String? @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  building Building @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+  actor User @relation(fields: [actorUserId], references: [id], onDelete: Restrict)
+
+  @@index([buildingId, createdAt, id], map: "building_events_page_idx")
+  @@map("building_events")
+  @@schema("app")
+}
+
+model Floor {
+  operatingRevision Int @default(0)
+  operatingPolicy OperatingPolicy?
+  id String @id @default(uuid()) @db.Uuid
+  buildingId String @db.Uuid
+  name String @db.VarChar(100)
+  nameKey String @db.VarChar(100)
+  sortOrder Int @default(0)
+  status String @default("ACTIVE") @db.VarChar(8)
+  version Int @default(1)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  building Building @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+  events FloorEvent[]
+  spaces Space[]
+
+  @@unique([buildingId, nameKey], map: "floors_building_name_key")
+  @@index([buildingId, status], map: "floors_status_idx")
+  @@index([buildingId, sortOrder, createdAt, id], map: "floors_page_idx")
+  @@map("floors")
+  @@schema("app")
+}
+
+model FloorEvent {
+  id String @id @default(uuid()) @db.Uuid
+  floorId String @db.Uuid
+  actorUserId String? @db.Uuid
+  action String @db.VarChar(16)
+  previousVersion Int?
+  nextVersion Int
+  changedFields String[]
+  reason String? @db.VarChar(500)
+  source String @default(dbgenerated("'USER'::character varying")) @db.VarChar(24)
+  migrationKey String? @db.VarChar(64)
+  operationId String? @db.Uuid
+  cause String? @db.VarChar(24)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  floor Floor @relation(fields: [floorId], references: [id], onDelete: Cascade)
+  actor User? @relation(fields: [actorUserId], references: [id], onDelete: Restrict)
+
+  @@index([floorId, createdAt, id], map: "floor_events_page_idx")
+  @@map("floor_events")
+  @@schema("app")
+}
+
+model Space {
+  id String @id @default(uuid()) @db.Uuid
+  floorId String @db.Uuid
+  name String @db.VarChar(100)
+  nameKey String @db.VarChar(100)
+  type String @db.VarChar(24)
+  capacity Int
+  guide String? @db.VarChar(1000)
+  status String @default("ACTIVE") @db.VarChar(8)
+  amenitySet String @default("") @db.VarChar(147)
+  photoSet String @default("") @db.VarChar(184)
+  version Int @default(1)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  floor Floor @relation(fields: [floorId], references: [id], onDelete: Cascade)
+  reservations Reservation[]
+  blocks SpaceBlock[]
+  photos SpacePhoto[]
+  operatingRevision Int @default(0)
+  operatingPolicy OperatingPolicy?
+  amenities SpaceAmenity[]
+  events SpaceEvent[]
+
+  @@unique([floorId, nameKey], map: "spaces_floor_name_key")
+  @@index([floorId, status, createdAt, id], map: "spaces_page_idx")
+  @@map("spaces")
+  @@schema("app")
+  occupancies SpaceOccupancy[]
+}
+
+model OperatingPolicy {
+  floorId String? @unique @db.Uuid
+  floor Floor? @relation(fields: [floorId], references: [id], onDelete: Cascade)
+  id String @id @default(uuid()) @db.Uuid
+  buildingId String? @unique @db.Uuid
+  spaceId String? @unique @db.Uuid
+  mode String @db.VarChar(8)
+  version Int @default(1)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  building Building? @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+  space Space? @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  windows OperatingWindow[]
+  closures OperatingClosure[]
+  events OperatingPolicyEvent[]
+
+  @@map("operating_policies")
+  @@schema("app")
+}
+
+model OperatingWindow {
+  policyId String @db.Uuid
+  weekday Int
+  startMinute Int
+  endMinute Int
+  policy OperatingPolicy @relation(fields: [policyId], references: [id], onDelete: Cascade)
+
+  @@id([policyId, weekday, startMinute])
+  @@map("operating_windows")
+  @@schema("app")
+}
+
+model OperatingClosure {
+  policyId String @db.Uuid
+  date DateTime @db.Date
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  policy OperatingPolicy @relation(fields: [policyId], references: [id], onDelete: Cascade)
+
+  @@id([policyId, date])
+  @@map("operating_closures")
+  @@schema("app")
+}
+
+model OperatingPolicyEvent {
+  id String @id @default(uuid()) @db.Uuid
+  policyId String @db.Uuid
+  actorUserId String @db.Uuid
+  action String @db.VarChar(24)
+  previousVersion Int
+  nextVersion Int
+  changedFields String[]
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  policy OperatingPolicy @relation(fields: [policyId], references: [id], onDelete: Cascade)
+  actor User @relation(fields: [actorUserId], references: [id], onDelete: Restrict)
+
+  @@index([policyId, createdAt, id], map: "operating_policy_events_page_idx")
+  @@map("operating_policy_events")
+  @@schema("app")
+}
+
+model Amenity {
+  id String @id @db.Uuid
+  code String @unique @db.VarChar(32)
+  name String @db.VarChar(100)
+  sortOrder Int
+  spaces SpaceAmenity[]
+
+  @@map("amenities")
+  @@schema("app")
+}
+
+model SpaceAmenity {
+  spaceId String @db.Uuid
+  amenityId String @db.Uuid
+  space Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  amenity Amenity @relation(fields: [amenityId], references: [id], onDelete: Restrict)
+
+  @@id([spaceId, amenityId])
+  @@map("space_amenities")
+  @@schema("app")
+}
+
+model SpaceEvent {
+  id String @id @default(uuid()) @db.Uuid
+  spaceId String @db.Uuid
+  actorUserId String? @db.Uuid
+  action String @db.VarChar(16)
+  previousVersion Int?
+  nextVersion Int
+  changedFields String[]
+  reason String? @db.VarChar(500)
+  source String @default(dbgenerated("'USER'::character varying")) @db.VarChar(24)
+  migrationKey String? @db.VarChar(64)
+  operationId String? @db.Uuid
+  cause String? @db.VarChar(24)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  space Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  actor User? @relation(fields: [actorUserId], references: [id], onDelete: Restrict)
+
+  @@index([spaceId, createdAt, id], map: "space_events_page_idx")
+  @@map("space_events")
+  @@schema("app")
+}
+
+model SpacePhoto {
+  id String @id @default(uuid()) @db.Uuid
+  spaceId String @db.Uuid
+  storageObjectId String @unique @db.Uuid
+  position Int
+  width Int
+  height Int
+  byteSize Int
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  space Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  storageObject PhotoStorageObject @relation(fields: [storageObjectId], references: [id], onDelete: Restrict)
+
+  @@unique([spaceId, position], map: "space_photos_position_key")
+  @@map("space_photos")
+  @@schema("app")
+}
+
+model PhotoStorageObject {
+  id String @id @db.Uuid
+  keyId String @db.VarChar(32)
+  cipherSha256 String? @db.VarChar(64)
+  cipherByteSize Int?
+  state String @default("STAGED") @db.VarChar(16)
+  leaseUntil DateTime @db.Timestamptz(3)
+  attempts Int @default(0)
+  retryAt DateTime @default(now()) @db.Timestamptz(3)
+  lastErrorCode String? @db.VarChar(32)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  publishStartedAt DateTime? @db.Timestamptz(3)
+  photo SpacePhoto?
+
+  @@index([state, retryAt, leaseUntil], map: "photo_storage_cleanup_idx")
+  @@map("photo_storage_objects")
+  @@schema("app")
+}
+
+// F25 creation foundation; legacy F24 rows have no title/description.
+model Reservation {
+  id String @id @default(uuid()) @db.Uuid
+  spaceId String @db.Uuid
+  organizerId String @db.Uuid
+  startAt DateTime @db.Timestamptz(3)
+  endAt DateTime @db.Timestamptz(3)
+  status String @default("CONFIRMED") @db.VarChar(16)
+  version Int @default(1)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  space Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  organizer User @relation("ReservationOrganizer", fields: [organizerId], references: [id], onDelete: Restrict)
+  cancelledAt DateTime? @db.Timestamptz(3)
+  cancelledById String? @db.Uuid
+  cancelReason String? @db.VarChar(200)
+  cancelSource String? @db.VarChar(8)
+  cancelledBy User? @relation("ReservationCancelledBy", fields: [cancelledById], references: [id], onDelete: Restrict)
+
+  @@index([spaceId, startAt, endAt], map: "reservations_day_idx")
+  @@index([organizerId, startAt], map: "reservations_organizer_start_idx")
+  @@map("reservations")
+  @@schema("app")
+  title String? @db.VarChar(100)
+  description String? @db.VarChar(1000)
+  visibility String @default("PRIVATE") @db.VarChar(16)
+  participants ReservationParticipant[]
+  changes ReservationChange[]
+  outboxEvents OutboxEvent[]
+  occupancy SpaceOccupancy?
+  requests ReservationRequest[]
+
+}
+
+model SpaceBlock {
+  id String @id @default(uuid()) @db.Uuid
+  spaceId String @db.Uuid
+  createdById String @db.Uuid
+  startAt DateTime @db.Timestamptz(3)
+  endAt DateTime @db.Timestamptz(3)
+  status String @default("ACTIVE") @db.VarChar(16)
+  version Int @default(1)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  reason String @db.VarChar(200)
+  groupId String @db.Uuid
+  releasedAt DateTime? @db.Timestamptz(3)
+  releasedById String? @db.Uuid
+  space Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  createdBy User @relation("SpaceBlockCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  releasedBy User? @relation("SpaceBlockReleasedBy", fields: [releasedById], references: [id], onDelete: Restrict)
+
+  @@index([spaceId, startAt, endAt], map: "space_blocks_day_idx")
+  @@index([groupId], map: "space_blocks_group_idx")
+  @@map("space_blocks")
+  @@schema("app")
+  occupancy SpaceOccupancy?
+
+}
+
+model ReservationParticipant {
+  id String @id @default(uuid()) @db.Uuid
+  reservationId String @db.Uuid
+  memberId String? @db.Uuid
+  kind String @default("MEMBER") @db.VarChar(16)
+  displayName String? @db.VarChar(50)
+  affiliation String? @db.VarChar(50)
+  version Int @default(1)
+  reservation Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  member User? @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  @@unique([reservationId, memberId])
+  @@index([memberId], map: "reservation_participants_member_idx")
+  @@map("reservation_participants")
+  @@schema("app")
+}
+
+model ReservationChange {
+  id String @id @default(uuid()) @db.Uuid
+  reservationId String @db.Uuid
+  actorId String @db.Uuid
+  action String @default("CREATED") @db.VarChar(16)
+  version Int @default(1)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  reservation Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  actor User @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  @@unique([reservationId, version])
+  @@map("reservation_changes")
+  @@schema("app")
+}
+
+model OutboxEvent {
+  id String @id @default(uuid()) @db.Uuid
+  reservationId String? @db.Uuid
+  reviewId String? @db.Uuid
+  version Int @default(1)
+  kind String @default("RESERVATION_CREATED") @db.VarChar(32)
+  state String @default("PENDING") @db.VarChar(16)
+  addedMemberIds String[] @db.Uuid @default([])
+  removedMemberIds String[] @db.Uuid @default([])
+  notifyChanged Boolean @default(false)
+  batchId String? @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  reservation Reservation? @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  review MembershipReview? @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  deliveries NotificationDelivery[]
+  @@unique([reservationId, version, kind])
+  @@unique([reviewId, version, kind])
+  @@index([state, createdAt], map: "outbox_events_state_created_idx")
+  @@map("outbox_events")
+  @@schema("app")
+}
+
+model NotificationDelivery {
+  id String @id @default(uuid()) @db.Uuid
+  eventId String @db.Uuid
+  event String @db.VarChar(32)
+  route String @db.VarChar(8)
+  recipientUserId String? @db.Uuid
+  channelId String? @db.VarChar(32)
+  dedupeKey String @unique @db.VarChar(160)
+  state String @default("PENDING") @db.VarChar(16)
+  attempts Int @default(0)
+  nextAttemptAt DateTime @default(now()) @db.Timestamptz(3)
+  leaseUntil DateTime? @db.Timestamptz(3)
+  reasonCode String? @db.VarChar(24)
+  sentAt DateTime? @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  outbox OutboxEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  recipient User? @relation(fields: [recipientUserId], references: [id], onDelete: Cascade)
+
+  @@index([state, nextAttemptAt], map: "notification_deliveries_due_idx")
+  @@index([createdAt], map: "notification_deliveries_created_idx")
+  @@index([eventId], map: "notification_deliveries_event_idx")
+  @@map("notification_deliveries")
+  @@schema("app")
+}
+
+model SpaceOccupancy {
+  id String @id @default(uuid()) @db.Uuid
+  spaceId String @db.Uuid
+  reservationId String? @unique @db.Uuid
+  blockId String? @unique @db.Uuid
+  startAt DateTime @db.Timestamptz(3)
+  endAt DateTime @db.Timestamptz(3)
+  version Int @default(1)
+  space Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  reservation Reservation? @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  block SpaceBlock? @relation(fields: [blockId], references: [id], onDelete: Cascade)
+  @@map("space_occupancies")
+  @@schema("app")
+}
+
+model ReservationRequest {
+  id String @id @default(uuid()) @db.Uuid
+  sessionId String @db.Uuid
+  key String @db.Uuid
+  fingerprint String @db.VarChar(64)
+  reservationId String? @db.Uuid
+  warnings String[]
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  reservation Reservation? @relation(fields: [reservationId], references: [id], onDelete: SetNull)
+  @@unique([sessionId, key])
+  @@map("reservation_requests")
+  @@schema("app")
+}
+
+model SlackWorkspaceState {
+  id Int @id @default(1)
+  status String @default("NOT_CONFIGURED") @db.VarChar(24)
+  teamId String? @db.VarChar(32)
+  teamName String? @db.VarChar(100)
+  botUserId String? @db.VarChar(32)
+  missingScopes String[] @default([])
+  disconnected Boolean @default(false)
+  checkedAt DateTime? @db.Timestamptz(3)
+  version Int @default(1)
+
+  @@map("slack_workspace_state")
+  @@schema("app")
+}
+
+model SlackMemberLink {
+  userId String @id @db.Uuid
+  slackUserId String @unique @db.VarChar(32)
+  slackTeamId String @db.VarChar(32)
+  linkedAt DateTime @default(now()) @db.Timestamptz(3)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("slack_member_links")
+  @@schema("app")
+}
+
+model SlackLinkChallenge {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @unique @db.Uuid
+  slackUserId String @db.VarChar(32)
+  codeHash String @db.VarChar(64)
+  expiresAt DateTime @db.Timestamptz(3)
+  failedAttempts Int @default(0)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("slack_link_challenges")
+  @@schema("app")
+}
+
+model NotificationSettings {
+  id Int @id @default(1)
+  defaultPublicChannelId String? @db.VarChar(32)
+  defaultPublicChannelName String? @db.VarChar(100)
+  defaultPublicChannelExtShared Boolean @default(false)
+  adminChannelId String? @db.VarChar(32)
+  adminChannelName String? @db.VarChar(100)
+  adminChannelExtShared Boolean @default(false)
+  version Int @default(1)
+  updatedBy String? @db.Uuid
+  updatedAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@map("notification_settings")
+  @@schema("app")
+}
+
+model NotificationEventRule {
+  event String @id @db.VarChar(32)
+  dm Boolean
+  publicChannel Boolean
+  adminChannel Boolean
+
+  @@map("notification_event_rules")
+  @@schema("app")
+}
+
+model BuildingSlackChannel {
+  buildingId String @id @db.Uuid
+  channelId String @db.VarChar(32)
+  channelName String @db.VarChar(100)
+  extShared Boolean @default(false)
+  updatedAt DateTime @default(now()) @db.Timestamptz(3)
+  building Building @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+
+  @@map("building_slack_channels")
+  @@schema("app")
+}
+
+model NotificationSettingEvent {
+  id String @id @default(uuid()) @db.Uuid
+  actorUserId String @db.Uuid
+  kind String @db.VarChar(32)
+  before Json
+  after Json
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([createdAt], map: "notification_setting_events_created_idx")
+  @@map("notification_setting_events")
+  @@schema("app")
+}
+
+model MemberNotificationPref {
+  userId String @id @db.Uuid
+  dmEnabled Boolean @default(true)
+  updatedAt DateTime @default(now()) @db.Timestamptz(3)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("member_notification_prefs")
+  @@schema("app")
+}

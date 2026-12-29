@@ -1,0 +1,20 @@
+{
+  "scope": "race-timer",
+  "at": "2026-11-18T02:26:00.008Z",
+  "retry": 0,
+  "results": [
+    {
+      "name": "real-expiry-timer-readonly-no-heartbeat",
+      "result": "PASS"
+    },
+    {
+      "name": "late-login-response-cannot-restore-private-ui",
+      "result": "FAIL",
+      "values": "hidden"
+    },
+    {
+      "name": "cleanup-markers-and-no-secret-console",
+      "result": "PASS"
+    }
+  ]
+}

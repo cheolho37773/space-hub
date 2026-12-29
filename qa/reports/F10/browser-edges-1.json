@@ -1,0 +1,42 @@
+{
+  "scope": "browser-edges",
+  "attempt": 1,
+  "timestamp": "2026-11-19T09:02:49.116Z",
+  "retry": 0,
+  "screenshots": 0,
+  "har": 0,
+  "clipboardAccess": 0,
+  "observations": {
+    "cookieMetadataNamePathDomainAndCountCorrect": true,
+    "lastReasonRendering": {
+      "exactText": true,
+      "positiveRectCount": true,
+      "computedDisplayVisible": true,
+      "computedVisibilityVisible": true
+    },
+    "actualNetworkCancelAndOtherAccountReady": true,
+    "lateDisposition": "FULFILL_REJECTED_AFTER_OBSERVED_CANCELLATION"
+  },
+  "results": [
+    {
+      "name": "role-history-explicit-loading-and-synthetic-empty",
+      "result": "PASS"
+    },
+    {
+      "name": "role-post-503-single-attempt-not-success-and-db-unchanged",
+      "result": "PASS"
+    },
+    {
+      "name": "actual-role409-refreshes-latest-no-automatic-post",
+      "result": "PASS"
+    },
+    {
+      "name": "role-history-late-cancel-account-switch-and-no-persistence",
+      "result": "PASS"
+    },
+    {
+      "name": "own-fixtures-cleaned-baselines-preserved-profiles-removed",
+      "result": "PASS"
+    }
+  ]
+}
