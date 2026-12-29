@@ -90,7 +90,23 @@ try {
   writeFileSync(join(stateDir, 'state.json'), JSON.stringify(state), { mode: 0o600 });
   assert.equal((await run('reissued', ...base, ...file)).code, 0);
 
-  for (const stage of ['mfa', 'booking', 'photos', 'limits']) assert.equal((await run(stage, ...base)).code, 0, stage);
+  assert.equal((await run('mfa', ...base)).code, 0, 'mfa');
+
+  // 5분을 기다리는 대신 운영자 세션의 MFA 확인 시각을 과거로 옮긴다. 단계가 끝난 뒤 시각이 다시 최신이면 재인증한 것이다.
+  const operatorSessions = `"userId" = (SELECT id FROM app.users WHERE role = 'SUPER_ADMIN') AND "revokedAt" IS NULL AND "mfaVerifiedAt" IS NOT NULL`;
+  const reauthenticates = async stage => {
+    const aged = env.ownerSql(`UPDATE app.sessions SET "mfaVerifiedAt" = "mfaVerifiedAt" - interval '6 minutes' WHERE ${operatorSessions} RETURNING 'aged'`);
+    assert.ok(aged.includes('aged'), `${stage}: 운영자 세션을 찾지 못함`);
+    assert.equal((await run(stage, ...base)).code, 0, `${stage}: 재인증 실패`);
+  };
+  const freshSessions = () => env.ownerSql(`SELECT count(*) FROM app.sessions WHERE ${operatorSessions} AND "mfaVerifiedAt" > now() - interval '4 minutes'`).trim();
+
+  console.log('--- MFA 확인 뒤 5분이 지나면 재인증하고 이어 감');
+  for (const stage of ['booking', 'photos']) {
+    await reauthenticates(stage);
+    assert.equal(freshSessions(), '1', `${stage}: 재인증하지 않음`);
+  }
+  assert.equal((await run('limits', ...base)).code, 0, 'limits');
 
   console.log('--- IP 헤더를 덮어쓰는 앞단에서는 통과가 아니라 확인 불가(3)');
   const over = await run('limits', '--base', overwriting, '--state', stateDir);
@@ -99,7 +115,7 @@ try {
 
   console.log('--- 정리는 이 실행이 만든 건물만 지움');
   const before = env.ownerSql(`INSERT INTO app.buildings(id,name,"nameKey","updatedAt") SELECT gen_random_uuid(),v,lower(v),now() FROM (SELECT 'KEEP-${hex(3)}' AS v) AS x RETURNING name`).trim().split('\n')[0];
-  assert.equal((await run('cleanup', ...base)).code, 0);
+  await reauthenticates('cleanup');
   const left = env.ownerSql('SELECT name FROM app.buildings').trim().split('\n');
   assert.deepEqual(left, [before]);
 
