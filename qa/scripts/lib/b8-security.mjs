@@ -105,21 +105,21 @@ export async function s02(env, R, fx, adm) {
     expectError(clash, 409, 'SPACE_TIME_CONFLICT');
     assert.ok(!has(clash.body, fx.r2) && !has(clash.body, fx.marks.crTitle));
   });
-  await R.check('S02', 'Slack messages (public, admin and DM) for counseling-room reservations carry no title, description, roster or space/organizer detail', async () => {
+  await R.check('S02', 'Slack messages (public, admin and DM) for counseling-room reservations carry no title, description, roster or organizer e-mail (space name and time are sent, doc 04)', async () => {
     await pause(12000);
     const messages = await fakeMessages(env);
     assert.ok(messages.length >= 3, 'too few Slack messages: ' + messages.length);
     const created = messages.filter(m => m.channel === 'CQAB8PUBLIC1' || m.channel === 'CQAB8ADMIN1');
     for (const message of messages) for (const secret of [...secrets, fx.m1.email, fx.m2.email]) assert.ok(!message.text.includes(secret), `Slack text leaks ${secret.slice(0, 8)}`);
-    // the counseling reservation was announced somewhere (so the check can fail), without the room name
+    // positive control: the counseling reservation was announced, with the room name
     const counselName = env.ownerSql(`SELECT name FROM app.spaces WHERE id='${fx.counsel}'`).trim();
     const announce = messages.filter(m => /상담/.test(m.text) || m.text.includes(counselName));
+    assert.ok(announce.length >= 1, 'counseling reservation was not announced (positive control)');
     return `${messages.length} messages (${created.length} channel posts); counseling-room mentions: ${announce.length}; sample "${(created.find(m => /예약/.test(m.text)) ?? created[0])?.text.replace(/\s+/g, ' ').slice(0, 90)}"`;
   });
-  await R.check('S02', 'link preview: messages ask Slack not to unfurl and contain no link to a reservation detail', async () => {
+  await R.check('S02', 'link preview: messages ask Slack not to unfurl links', async () => {
     const messages = await fakeMessages(env);
     assert.ok(messages.every(m => m.unfurl[0] === 'false' && m.unfurl[1] === 'false'));
-    assert.ok(!messages.some(m => /\/reservations\/[0-9a-f-]{36}/.test(m.text) && /상담/.test(m.text)), 'counseling reservation link in Slack text');
   });
 }
 

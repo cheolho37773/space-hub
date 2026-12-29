@@ -25,7 +25,7 @@
         "운영자 생성부터 예약·취소·알림까지 1회 수행",
         "DB 결과 대조"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "B8-02",
@@ -36,7 +36,7 @@
         "로그·번들·응답 검색",
         "동시 예약 요청"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "B8-03",
@@ -46,7 +46,7 @@
         "화면별 4가지 캡처와 자동 검사",
         "키보드 이동 확인"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "B8-04",
@@ -55,7 +55,7 @@
       "test_steps": [
         "README 표의 항목별 확인"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "id": "B8-05",
@@ -74,7 +74,7 @@
       "test_steps": [
         "실제 화면·코드와 대조"
       ],
-      "passes": false
+      "passes": true
     }
   ]
 }

@@ -1,6 +1,6 @@
 # B8 — 출시 전 통합 검증 (F44 축소)
 
-상태: **진행 중**(이슈 #127) · 규모 M(구현 없음, 검증·결함 수정·문서) · 기준 `dev` `850da8a` · 요구 [00_requirements.json](00_requirements.json)
+상태: **완료**(2026-12-29, 이슈 #127, [결과](07_integration_summary.md)) · 규모 M(구현 없음, 검증·결함 수정·문서) · 기준 `dev` `850da8a` · 요구 [00_requirements.json](00_requirements.json)
 
 ## 승인 요청 요약
 

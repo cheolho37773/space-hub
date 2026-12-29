@@ -34,7 +34,7 @@ export async function s06(env, R, fx, adm) {
     const suspended = fx.suspended ? await api.login(env.web(api.nextIp()), fx.suspended.email, `wrong-${hex(6)}`) : null;
     return `existing ${a.status} ${a.code}; unknown ${b.status} ${b.code}; suspended account with wrong password ${suspended?.status} ${suspended?.code}`;
   });
-  await R.check('S06', 'sign-up and password-reset do not reveal whether an e-mail is registered (same status and code)', async () => {
+  await R.check('S06', 'password-reset hides whether an e-mail is registered; sign-up does reveal it (201 vs 409 SIGNUP_UNAVAILABLE, accepted design PLAN-008)', async () => {
     const fresh = api.person(env, 'probe'), existing = { ...api.person(env, 'probe2'), email: fx.m2.email };
     const send = async who => { const c = env.web(api.nextIp()); await c.request('auth/session'); return c.request('auth/signup', 'POST', { email: who.email, name: who.name, password: who.password, noticeVersion: 'local-signup-v1' }); };
     const a = await send(fresh), b = await send(existing);
