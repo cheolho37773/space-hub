@@ -2388,6 +2388,8 @@ button.timetable-event:hover, button.timetable-event:focus-visible { z-index: 3;
 .booking-steps li + li::before { content: "→"; margin-right: 12px; color: var(--icon); font-weight: 400; }
 .booking-steps span { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 750; }
 .discovery-card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+/* 공간 이름이 버튼 글자에 들어가므로 긴 이름은 버튼 안에서 줄바꿈한다. */
+.discovery-card-actions .button { max-width: 100%; padding-block: 8px; overflow-wrap: anywhere; }
 @media (max-width: 640px) {
   .booking-steps { flex-direction: column; gap: 6px; }
   .booking-steps li + li::before { content: none; }
@@ -2458,7 +2460,7 @@ button.timetable-event:hover, button.timetable-event:focus-visible { z-index: 3;
 .slack-env { padding: 2px 8px; border: 1px solid var(--line); border-radius: 6px; font-size: 12px; font-weight: 700; color: var(--text-secondary); }
 .slack-account { display: grid; gap: 14px; align-content: start; }
 .slack-channel { display: grid; gap: 8px; padding: 14px; border: 1px solid var(--line); border-radius: 10px; }
-.slack-channel-label { margin: 0; font-weight: 700; }
+.slack-channel-label { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
 .slack-channel-current { margin: 0; overflow-wrap: anywhere; }
 .slack-id { color: var(--muted); font-size: 12px; }
 .slack-channel-input { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
