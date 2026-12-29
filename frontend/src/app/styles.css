@@ -564,6 +564,8 @@ h1, h2, h3, p { margin: 0; }
 .member-role-scope dt { font-size: 11px; color: var(--muted); }
 .member-role-scope dd { margin: 5px 0 0; font-size: 13px; font-weight: 600; }
 .member-detail-panel .auth-help { font-size: 12px; }
+/* 확정 문구에 회원 이름이 들어가므로 긴 이름은 줄바꿈한다. */
+.member-detail-panel [role="status"] { overflow-wrap: anywhere; }
 .member-protection-notices { display: grid; gap: 8px; margin-top: 14px; padding: 14px 16px; border: 1px solid var(--warning-border); border-radius: 8px; background: var(--warning-bg); color: var(--warning-text); }
 .member-protection-notices p { display: flex; align-items: flex-start; gap: 8px; font-size: 11px; line-height: 1.7; }
 .member-protection-notices svg { flex: 0 0 auto; margin-top: 2px; }
@@ -2355,7 +2357,8 @@ button.timetable-event:hover, button.timetable-event:focus-visible { z-index: 3;
 .admin-filters > button[type="submit"] { grid-column: -2 / -1; min-width: 120px; }
 .admin-filters select, .admin-filters input[type="date"], .admin-filters input[type="search"], .admin-block-form select, .admin-block-form input[type="date"] { min-height: 44px; }
 .admin-filters--compact { margin-bottom: 12px; }
-.admin-check { display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--ink); }
+.admin-preview .field-error { overflow-wrap: anywhere; }
+.admin-check { display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--ink); overflow-wrap: anywhere; }
 .admin-check input { width: 22px; height: 22px; flex: 0 0 auto; accent-color: var(--action); }
 .admin-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .admin-list--nested { margin-top: 8px; }
