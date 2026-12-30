@@ -8,7 +8,7 @@ import type { Prisma } from '../../generated/prisma/client.js';
 import { normalizeEmail } from '../members/member-policy.js';
 import { verifyPassword } from './password.service.js';
 import { AUTH_CONFIG, AuthError, AuthSecurity, tokenHash, type AuthConfig } from './auth-security.js';
-import { APP_CONFIG, type RuntimeConfig } from '../../common/config/runtime.js';
+import { APP_CONFIG, isDemo, type RuntimeConfig } from '../../common/config/runtime.js';
 import { mfaFreshUntil, requireFreshMfa, validMfa, type MfaFreshnessPolicy } from './mfa-freshness.js';
 import { AuthBrowserContextService } from './auth-browser-context.js';
 import { requireAuthCapability, type AuthCapability } from './auth-capability.js';
@@ -67,12 +67,16 @@ export class AuthService {
     this.freshnessPolicy = runtime?.mfaFreshnessPolicy ?? 'RECENT';
     this.runtimeTarget = runtime?.target;
     if (runtime && (runtime.target !== config.target
-      || !['RECENT', 'DEV_SESSION'].includes(this.freshnessPolicy))) {
+      || !['RECENT', 'DEV_SESSION', 'DEMO_SESSION'].includes(this.freshnessPolicy))) {
       throw new Error('Authentication runtime policy mismatch; values hidden');
     }
     if (this.freshnessPolicy === 'DEV_SESSION'
       && (runtime?.target !== 'dev' || runtime.host !== '127.0.0.1' || runtime.port !== Number(TARGETS.dev.apiPort))) {
       throw new Error('Session MFA freshness requires loopback development; values hidden');
+    }
+    // The demo profile and its relaxed MFA policy only ever appear together.
+    if ((this.freshnessPolicy === 'DEMO_SESSION') !== isDemo(runtime) || isDemo(runtime) !== (config.profile === 'demo')) {
+      throw new Error('Demo MFA freshness requires the demo profile; values hidden');
     }
   }
 

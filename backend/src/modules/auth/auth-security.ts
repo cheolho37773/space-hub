@@ -1,9 +1,11 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { HttpException } from '@nestjs/common';
 import type { Request, Response } from 'express';
+import { PROFILES } from '../../../scripts/prod-settings.mjs';
 export const AUTH_CONFIG = Symbol('AUTH_CONFIG');
 export type AuthConfig = Readonly<{
   target: 'dev' | 'test' | 'prod';
+  profile?: 'live' | 'demo';
   secret: string;
   origin: string;
   secure: boolean
@@ -24,10 +26,10 @@ export class AuthSecurity {
   readonly sessionName: string;
   readonly csrfName: string;
   constructor(readonly config: AuthConfig) {
-    // dev/test support HTTP loopback only; prod supports the single HTTPS origin with Secure cookies only.
+    // dev/test support HTTP loopback only; prod supports the HTTPS origin of its profile with Secure cookies only.
     const url = new URL(config.origin);
     const expectedOrigin = config.target === 'prod'
-      ? 'https://space-hub.jsnspace.com'
+      ? PROFILES[config.profile ?? 'live']?.origin
       : `http://127.0.0.1:${config.target === 'dev' ? '43122' : '5174'}`;
     if (!['dev', 'test', 'prod'].includes(config.target) || !/^[A-Za-z0-9_-]{43}$/.test(config.secret)
       || url.origin !== expectedOrigin || config.origin !== expectedOrigin

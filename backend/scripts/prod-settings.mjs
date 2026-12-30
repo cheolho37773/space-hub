@@ -1,6 +1,12 @@
 // Production settings (B7-a). Values come only from environment variables; no .env* or .private file is opened.
 // Errors carry variable NAMES only, never values or URLs.
-export const PROD_ORIGIN = 'https://space-hub.jsnspace.com';
+// live and demo run the same image (B9). They differ only by this table, their secrets and their own database server.
+// Database and role names are equal on purpose (migrations name the roles), so the server name tells them apart.
+export const PROFILES = Object.freeze({
+  live: Object.freeze({ origin: 'https://space-hub.jsnspace.com', databaseHost: 'space-hub-postgres' }),
+  demo: Object.freeze({ origin: 'https://space-hub-demo.jsnspace.com', databaseHost: 'space-hub-demo-postgres' })
+});
+export const PROD_ORIGIN = PROFILES.live.origin;
 export const PROD_HOST = '0.0.0.0';
 export const PROD_PORT = 8080;
 export const SLACK_PROD_BASE = 'https://slack.com/api';
@@ -25,11 +31,18 @@ export const isProduction = env => env?.NODE_ENV === 'production';
 const canonicalKey = value => typeof value === 'string' && KEY43.test(value) && Buffer.from(value, 'base64url').toString('base64url') === value;
 const present = value => value !== undefined;
 
-function databaseOk(value) {
+// Missing means live; any other unknown value is refused (null), never guessed.
+export function profileOf(env) {
+  const value = env?.APP_PROFILE;
+  if (value === undefined) return 'live';
+  return typeof value === 'string' && Object.hasOwn(PROFILES, value) ? value : null;
+}
+
+function databaseOk(value, host) {
   let url;
   try {
     url = new URL(value);
-    if (!['postgres:', 'postgresql:'].includes(url.protocol) || url.hostname !== 'space-hub-postgres' || url.port !== '5432'
+    if (!['postgres:', 'postgresql:'].includes(url.protocol) || url.hostname !== host || url.port !== '5432'
       || decodeURIComponent(url.username) !== 'space_hub_app' || decodeURIComponent(url.pathname.slice(1)) !== 'space_hub'
       || url.pathname !== '/space_hub' || url.hash || url.searchParams.size !== 1 || url.searchParams.get('schema') !== 'app') return false;
     const password = decodeURIComponent(url.password);
@@ -40,11 +53,16 @@ function databaseOk(value) {
 }
 
 export function prodSettings(env = process.env) {
-  const bad = [];
-  const need = (name, ok) => { if (!ok) bad.push(name); };
+  const profile = profileOf(env);
+  if (!profile) throw new ProdSettingsError(['APP_PROFILE']);
+  return profile === 'demo' ? demoSettings(env) : liveSettings(env);
+}
+
+// Checks shared by both profiles.
+function commonProblems(env, profile, need, bad) {
   need('NODE_ENV', env.NODE_ENV === 'production');
-  need('APP_ORIGIN', env.APP_ORIGIN === PROD_ORIGIN);
-  need('DATABASE_URL', databaseOk(env.DATABASE_URL));
+  need('APP_ORIGIN', env.APP_ORIGIN === PROFILES[profile].origin);
+  need('DATABASE_URL', databaseOk(env.DATABASE_URL, PROFILES[profile].databaseHost));
   need('PORT', !present(env.PORT) || env.PORT === String(PROD_PORT));
   for (const name of FORBIDDEN) if (present(env[name])) bad.push(name);
 
@@ -52,6 +70,61 @@ export function prodSettings(env = process.env) {
   need('MFA_KEY_ID', env.MFA_KEY_ID === 'prod-v1');
   need('MFA_ENCRYPTION_KEY', canonicalKey(env.MFA_ENCRYPTION_KEY));
   need('MFA_RECOVERY_SECRET', canonicalKey(env.MFA_RECOVERY_SECRET));
+}
+
+function reportReusedSecrets(secrets, bad) {
+  const valid = secrets.filter(([, value]) => canonicalKey(value));
+  valid.forEach(([name, value], index) => {
+    if (valid.some(([, candidate], other) => other !== index && candidate === value)) bad.push(name);
+  });
+}
+
+function commonConfig(env, profile) {
+  return {
+    runtime: Object.freeze({
+      target: 'prod',
+      profile,
+      host: PROD_HOST,
+      port: PROD_PORT,
+      databaseUrl: env.DATABASE_URL,
+      marker: 'F02-prod',
+      mfaFreshnessPolicy: profile === 'demo' ? 'DEMO_SESSION' : 'RECENT',
+      disableResourceRateLimit: false
+    }),
+    auth: Object.freeze({ target: 'prod', profile, secret: env.AUTH_SECRET, origin: PROFILES[profile].origin, secure: true }),
+    mfa: Object.freeze({
+      target: 'prod', keyId: env.MFA_KEY_ID, encryptionKey: env.MFA_ENCRYPTION_KEY, recoverySecret: env.MFA_RECOVERY_SECRET
+    })
+  };
+}
+
+// The demo never reaches Google, Slack or the photo bucket. The platform injects S3_* anyway, so S3_* and PHOTO_* are ignored.
+function demoSettings(env) {
+  const bad = [];
+  const need = (name, ok) => { if (!ok) bad.push(name); };
+  commonProblems(env, 'demo', need, bad);
+  for (const name of ['GOOGLE_OAUTH_ENABLED', 'SLACK_ENABLED']) need(name, !present(env[name]) || env[name] === 'false');
+  for (const name of ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'SLACK_BOT_TOKEN', 'SLACK_TEAM_ID']) need(name, !env[name]);
+  reportReusedSecrets([
+    ['AUTH_SECRET', env.AUTH_SECRET], ['MFA_ENCRYPTION_KEY', env.MFA_ENCRYPTION_KEY], ['MFA_RECOVERY_SECRET', env.MFA_RECOVERY_SECRET]
+  ], bad);
+  if (bad.length) throw new ProdSettingsError(bad);
+
+  return Object.freeze({
+    ...commonConfig(env, 'demo'),
+    google: Object.freeze({
+      target: 'prod', profile: 'demo', enabled: false, clientId: '', clientSecret: '',
+      redirectUri: `${PROFILES.demo.origin}/api/auth/google/callback`, encryptionKey: ''
+    }),
+    slack: Object.freeze({ target: 'prod', enabled: false, botToken: '', teamId: '', envLabel: 'PROD', apiBase: SLACK_PROD_BASE }),
+    photo: Object.freeze({ enabled: false })
+  });
+}
+
+function liveSettings(env) {
+  const bad = [];
+  const need = (name, ok) => { if (!ok) bad.push(name); };
+  commonProblems(env, 'live', need, bad);
 
   const googleEnabled = env.GOOGLE_OAUTH_ENABLED ?? 'false';
   need('GOOGLE_OAUTH_ENABLED', ['true', 'false'].includes(googleEnabled));
@@ -104,32 +177,18 @@ export function prodSettings(env = process.env) {
     need('SLACK_ENV_LABEL', env.SLACK_ENV_LABEL === 'PROD');
   }
 
-  const secrets = [
+  reportReusedSecrets([
     ['AUTH_SECRET', env.AUTH_SECRET], ['MFA_ENCRYPTION_KEY', env.MFA_ENCRYPTION_KEY], ['MFA_RECOVERY_SECRET', env.MFA_RECOVERY_SECRET],
     ['GOOGLE_FLOW_ENCRYPTION_KEY', flowKey], ['PHOTO_ENCRYPTION_KEY', env.PHOTO_ENCRYPTION_KEY],
     ...Object.values(readKeys).map(value => ['PHOTO_READ_KEYS', value])
-  ].filter(([, value]) => canonicalKey(value));
-  secrets.forEach(([name, value], index) => {
-    if (secrets.some(([, candidate], other) => other !== index && candidate === value)) bad.push(name);
-  });
+  ], bad);
   if (bad.length) throw new ProdSettingsError(bad);
 
   return Object.freeze({
-    runtime: Object.freeze({
-      target: 'prod',
-      host: PROD_HOST,
-      port: PROD_PORT,
-      databaseUrl: env.DATABASE_URL,
-      marker: 'F02-prod',
-      mfaFreshnessPolicy: 'RECENT',
-      disableResourceRateLimit: false
-    }),
-    auth: Object.freeze({ target: 'prod', secret: env.AUTH_SECRET, origin: PROD_ORIGIN, secure: true }),
-    mfa: Object.freeze({
-      target: 'prod', keyId: env.MFA_KEY_ID, encryptionKey: env.MFA_ENCRYPTION_KEY, recoverySecret: env.MFA_RECOVERY_SECRET
-    }),
+    ...commonConfig(env, 'live'),
     google: Object.freeze({
       target: 'prod',
+      profile: 'live',
       enabled: googleEnabled === 'true',
       clientId: env.GOOGLE_CLIENT_ID ?? '',
       clientSecret: env.GOOGLE_CLIENT_SECRET ?? '',
