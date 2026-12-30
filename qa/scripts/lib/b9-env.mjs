@@ -22,7 +22,7 @@ export function createB9(backend) {
   }
 
   const apiEnv = side => side.profile === 'live' ? { ...prodEnv(side.secrets, side.keys), APP_PROFILE: 'live' } : {
-    NODE_ENV: 'production', PORT: '8080', APP_PROFILE: 'demo', APP_ORIGIN: DEMO_ORIGIN, DATABASE_URL: side.appUrl,
+    NODE_ENV: 'production', PORT: '8080', APP_PROFILE: 'demo', APP_ORIGIN: DEMO_ORIGIN, RETENTION_CLEANUP_ENABLED: 'true', DATABASE_URL: side.appUrl,
     AUTH_SECRET: side.keys.auth, MFA_KEY_ID: 'prod-v1', MFA_ENCRYPTION_KEY: side.keys.mfa, MFA_RECOVERY_SECRET: side.keys.recovery,
     // The chart injects these without keys even though the demo never uses them.
     S3_ENDPOINT: 'http://garage.storage.svc.cluster.local:3900', S3_REGION: 'garage', S3_BUCKET: 'space-hub-demo-media'
@@ -62,6 +62,19 @@ export function createB9(backend) {
       docker(['network', 'connect', NET, edge]);
       docker(['start', edge]);
       return { port, spki, host };
+    },
+    // Plain HTTP front like a port-forward to the cluster ingress: it overwrites X-Real-IP.
+    async startIngress(side, frontend, work) {
+      const host = new URL(side.profile === 'live' ? ORIGIN : DEMO_ORIGIN).host, name = run.name(`pf-${side.profile}`), web = run.name('web-pf');
+      if (!run.names.containers.has(web)) { run.track(web); docker(['run', '-d', '--name', web, '--network', NET, '--network-alias', 'web-pf', ...hardened, frontend]); }
+      writeFileSync(join(work, `${name}.conf`), ingressConfig.replaceAll(HOST, host).replace('http://api:8080', `http://api-${side.profile}:8080`).replace('http://web:8080', 'http://web-pf:8080')
+        .replace('listen 8443 ssl;', 'listen 8080;').replace(/ +ssl_certificate(_key)? .*\n/g, ''), { mode: 0o644 });
+      const port = await freePort();
+      run.track(name);
+      docker(['create', '--name', name, '--network', EDGE, '-p', `127.0.0.1:${port}:8080`, ...hardened, '-v', `${work}:/qa:ro`, '--entrypoint', 'nginx', frontend, '-c', `/qa/${name}.conf`, '-g', 'daemon off;']);
+      docker(['network', 'connect', NET, name]);
+      docker(['start', name]);
+      return `http://127.0.0.1:${port}`;
     },
     client: (side, ip, session) => makeClient(side.target, ip, session),
     logs: side => { const out = dockerRun(['logs', side.api]); return out.stdout + out.stderr; }
