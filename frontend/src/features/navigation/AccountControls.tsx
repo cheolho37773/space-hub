@@ -9,6 +9,7 @@ export function accountLinks(auth: AuthState): AccountLink[] {
   if (!auth.user) {
     return [];
   }
+  if (auth.demo) return [{ to: '/account', label: '내 계정' }];
   const links: AccountLink[] = [];
   if (auth.access !== 'PASSWORD_CHANGE_ONLY') {
     links.push({ to: '/account', label: '내 계정' });

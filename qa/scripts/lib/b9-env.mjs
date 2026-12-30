@@ -1,9 +1,11 @@
 // Disposable environment for the demo service (B9): one PostgreSQL per profile, the same backend image started as demo and as live.
 // Only space-hub-b9-* containers and networks are created, and only those are removed.
 import { spawn } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { makeClient } from '../../acceptance/lib.mjs';
 import { ORIGIN, PG_ALIAS, createRun, docker, dockerRun, envFlags, hardened, hex, newKeys, newSecrets, prodEnv, psql, startPostgres, until } from './b7-containers.mjs';
-import { freePort } from './b7-platform-infra.mjs';
+import { HOST, freePort, ingressConfig, makeCertificates } from './b7-platform-infra.mjs';
 
 export const DEMO_ORIGIN = 'https://space-hub-demo.jsnspace.com';
 export const DEMO_PG = 'space-hub-demo-postgres';
@@ -43,11 +45,23 @@ export function createB9(backend) {
       const port = await freePort();
       run.track(side.api);
       docker(['create', '--name', side.api, '--network', EDGE, '-p', `127.0.0.1:${port}:8080`, ...hardened, ...envFlags(apiEnv(side)), backend]);
-      docker(['network', 'connect', NET, side.api]);
+      docker(['network', 'connect', '--alias', `api-${side.profile}`, NET, side.api]);
       docker(['start', side.api]);
       const origin = side.profile === 'live' ? ORIGIN : DEMO_ORIGIN;
       side.target = { port, host: new URL(origin).host, origin, ipHeader: 'X-Real-IP' };
       await until(`API_${side.profile}`, async () => (await makeClient(side.target, '203.0.113.1').request('health/ready')).status === 200, 40);
+    },
+    // HTTPS front (stand-in for Cloudflare and the ingress) with the real frontend image, for browser checks.
+    async startEdge(side, frontend, work) {
+      const { spki } = makeCertificates(work), host = new URL(DEMO_ORIGIN).host, web = run.name('web'), edge = run.name('ingress');
+      writeFileSync(join(work, 'ingress.conf'), ingressConfig.replaceAll(HOST, host).replace('http://api:8080', `http://api-${side.profile}:8080`), { mode: 0o644 });
+      for (const name of [web, edge]) run.track(name);
+      docker(['run', '-d', '--name', web, '--network', NET, '--network-alias', 'web', ...hardened, frontend]);
+      const port = await freePort();
+      docker(['create', '--name', edge, '--network', EDGE, '-p', `127.0.0.1:${port}:8443`, ...hardened, '-v', `${work}:/qa:ro`, '--entrypoint', 'nginx', frontend, '-c', '/qa/ingress.conf', '-g', 'daemon off;']);
+      docker(['network', 'connect', NET, edge]);
+      docker(['start', edge]);
+      return { port, spki, host };
     },
     client: (side, ip, session) => makeClient(side.target, ip, session),
     logs: side => { const out = dockerRun(['logs', side.api]); return out.stdout + out.stderr; }
