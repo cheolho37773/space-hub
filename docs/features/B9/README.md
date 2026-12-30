@@ -1,6 +1,6 @@
 # B9 — 데모 서비스(게스트 체험)
 
-상태: **구현 중(a 완료)** · 이슈 #140 · 규모 L · [설계](01_design.md) · [요구](00_requirements.json) · 결정 D-95 · 인프라 소통 `1_infra/docs/comms/space-hub.md` [space-hub-12]
+상태: **구현 중(a~c 완료, 화면 남음)** · 이슈 #140 · 규모 L · [설계](01_design.md) · [요구](00_requirements.json) · 결정 D-95 · 인프라 소통 `1_infra/docs/comms/space-hub.md` [space-hub-12]
 
 ## 승인 요청 요약
 
@@ -32,3 +32,8 @@
 ## 진행 기록
 
 - a 설정 분리(2026-12-30): `APP_PROFILE`별 상수표를 `prod-settings.mjs` 한 곳에 두었다. 프로필·주소·DB 서버를 섞은 12개 조합 중 맞는 3개만 시작한다. Job은 다른 프로필이면 종료 코드 3. backend 단위 253/253.
+- b 게스트 입장(2026-12-30): `POST /api/demo/enter`와 전체 API 분류표(`demo-routes.ts`). 표에 없는 API는 단위 시험이 실패하고 데모에서 차단된다.
+- c 샘플·초기화(2026-12-30): `demo-migrate`·`demo-reset`. 삭제를 막는 트리거는 없음을 일회용 DB에서 확인했다. 초기화는 표 전체를 쓰기 잠금하고 행을 지워 다시 넣으므로, 읽기는 막히지 않는다.
+  - 설계와 다른 점: 샘플 회원의 최초 운영자 상태(`bootstrap_state`)는 비워 둔다. 데모에서는 가입이 닫혀 있어 쓰이지 않는다.
+- 검증: 단위 261/261, `qa/scripts/b9-demo-check.mjs` 18개 통과(일회용 DB 2개, 같은 이미지를 live·demo로 실행). CI `images` 검사에 추가했다.
+- 함께 고친 것: F12 암호문 변조 시험이 64번 중 1번꼴로 실패하던 문제(시험 코드만).

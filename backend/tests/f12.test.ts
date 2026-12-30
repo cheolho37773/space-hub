@@ -30,7 +30,7 @@ test('F12 encrypted flow/proof is canonical and bound to target AAD; tamper fail
   const value = { nonce: 'Synthetic nonce', verifier: 'Synthetic verifier' };
   const sealed = sealGoogle(value, key, 'flow:test');
   assert.equal(JSON.stringify(openGoogle(sealed, key, 'flow:test')) === JSON.stringify(value), true);
-  for (const [candidate, aad] of [[sealed + '=', 'flow:test'], [sealed, 'proof:test'], ['A' + sealed.slice(1), 'flow:test']]) {
+  for (const [candidate, aad] of [[sealed + '=', 'flow:test'], [sealed, 'proof:test'], [(sealed.startsWith('A') ? 'B' : 'A') + sealed.slice(1), 'flow:test']]) {
     assert.throws(() => openGoogle(candidate!, key, aad!));
   }
 });

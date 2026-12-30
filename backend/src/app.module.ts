@@ -36,7 +36,12 @@ import { AccountSlackController, AdminNotificationSettingsController, AdminSlack
 import { DEFAULT_NOTIFICATION_WORKER, NOTIFICATION_WORKER, NotificationDeliveryService, type NotificationWorkerConfig } from './modules/notifications/notification-delivery.service.js';
 import { DeliverySummaryController, DeliverySummaryService } from './modules/notifications/delivery-summary.service.js';
 import { Module, type DynamicModule } from '@nestjs/common';
-import { APP_CONFIG, type RuntimeConfig } from './common/config/runtime.js';
+import { APP_GUARD } from '@nestjs/core';
+import { DemoController } from './modules/demo/demo.controller.js';
+import { DemoRouteGuard } from './modules/demo/demo.guard.js';
+import { DemoPhotoStorageService } from './modules/demo/demo-photo-storage.service.js';
+import { DemoService } from './modules/demo/demo.service.js';
+import { APP_CONFIG, isDemo, type RuntimeConfig } from './common/config/runtime.js';
 import { RetentionCleanupService, RETENTION_CLEANUP_ENABLED } from './modules/maintenance/retention-cleanup.service.js';
 import { PrismaService } from './common/prisma/prisma.service.js';
 import { MembersService } from './modules/members/members.service.js';
@@ -74,6 +79,7 @@ export class AppModule {
     return {
       module: AppModule,
       controllers: [
+        ...(isDemo(config) ? [DemoController] : []),
         AdminSlackController,
         DeliverySummaryController,
         AdminNotificationSettingsController,
@@ -112,6 +118,8 @@ export class AppModule {
         AdminPasswordResetController
       ],
       providers: [
+        // The guard blocks every route that is not cleared for guests. Neither provider exists in the live service.
+        ...(isDemo(config) ? [DemoService, { provide: APP_GUARD, useClass: DemoRouteGuard }] : []),
         { provide: SLACK_CONFIG, useValue: slackConfig },
         { provide: SLACK_CLIENT, useFactory: (cfg: SlackConfig) => new HttpSlackClient(cfg), inject: [SLACK_CONFIG] },
         SlackWorkspaceService,
@@ -134,9 +142,11 @@ export class AppModule {
         {
           provide: PhotoStorageService,
           inject: [PrismaService, PHOTO_CONFIG],
-          useFactory: (db: PrismaService, config: PhotoConfig) => config.enabled && config.target === 'prod'
-            ? new S3PhotoStorageService(db, config, new S3PhotoObjectStore(config.s3))
-            : new PhotoStorageService(db, config)
+          useFactory: (db: PrismaService, photos: PhotoConfig) => isDemo(config)
+            ? new DemoPhotoStorageService(db)
+            : photos.enabled && photos.target === 'prod'
+              ? new S3PhotoStorageService(db, photos, new S3PhotoObjectStore(photos.s3))
+              : new PhotoStorageService(db, photos)
         },
         PhotoUploadGuard,
         PhotoMultipartInterceptor,
