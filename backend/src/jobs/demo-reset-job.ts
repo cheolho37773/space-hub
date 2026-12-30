@@ -7,6 +7,7 @@ import { runMigrate } from './migrate-job.js';
 // Shared by both demo Jobs so a deployment and the hourly reset never overlap. Different from the lock Prisma uses.
 const DEMO_LOCK = 7_309_170_922;
 const MIGRATE_WAIT = 90_000;
+const LOCK_WAIT = 40_000;
 const RETRYABLE = new Set(['40P01', '55P03', '40001']);
 
 // Every table is either kept or cleared; an unlisted table stops the reset. Cleared tables are ordered child first.
@@ -48,10 +49,12 @@ async function insert(client: pg.Client, step: SampleStep): Promise<void> {
 
 async function resetOnce(client: pg.Client, sizes: number[], now: Date): Promise<number> {
   return inTransaction(client, async () => {
-    await client.query("SET LOCAL lock_timeout='5s'");
+    // Guests may be in the middle of a request that holds some rows and needs others. Waiting while holding table locks would
+    // deadlock with them, so each attempt waits far less than the server's one-second deadlock check and then lets everything go.
+    // EXCLUSIVE also keeps out row locks (SELECT ... FOR UPDATE); plain reads keep seeing the previous state until the commit.
+    await client.query("SET LOCAL lock_timeout='200ms'");
     await client.query("SET LOCAL statement_timeout='20s'");
-    // Writers wait, readers keep seeing the previous state until the commit.
-    await client.query(`LOCK TABLE ${[...CLEARED_TABLES].reverse().map(name => `app.${name}`).join(',')} IN SHARE ROW EXCLUSIVE MODE`);
+    await client.query(`LOCK TABLE ${[...CLEARED_TABLES].reverse().map(name => `app.${name}`).join(',')} IN EXCLUSIVE MODE`);
     await requireSyntheticMembers(client);
     let removed = 0;
     for (const table of CLEARED_TABLES) removed += (await client.query(`DELETE FROM app.${table}`)).rowCount ?? 0;
@@ -65,11 +68,19 @@ export async function resetDemo(client: pg.Client, now = () => new Date()): Prom
   await requireSyntheticMembers(client);
   const sizes: number[] = [];
   for (const id of SAMPLE_PHOTO_IDS) sizes.push((await samplePhoto(id))!.length);
+  const until = Date.now() + LOCK_WAIT;
   for (let attempt = 1; ; attempt++) {
     try {
       return { code: 'RESET', removed: await resetOnce(client, sizes, now()), attempts: attempt };
     } catch (error) {
-      if (attempt >= 3 || !RETRYABLE.has(String((error as { code?: unknown })?.code))) throw error;
+      if (error instanceof JobExit) throw error;
+      const state = String((error as { code?: unknown })?.code ?? '');
+      if (Date.now() >= until || !RETRYABLE.has(state)) {
+        // The five-character SQLSTATE names the kind of failure and carries no data.
+        console.log(JSON.stringify({ step: 'demo-reset', state: 'failed', attempts: attempt, sqlState: /^[0-9A-Z]{5}$/.test(state) ? state : 'NONE' }));
+        throw error;
+      }
+      await new Promise(resolve => setTimeout(resolve, 50 + Math.random() * 200));
     }
   }
 }

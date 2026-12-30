@@ -7,6 +7,9 @@ import { createB9 } from './lib/b9-env.mjs';
 const at = process.argv.indexOf('--backend');
 const env = createB9(at > 0 ? process.argv[at + 1] : 'space-hub-backend:b9');
 const { live, demo } = env.sides;
+// --load <guests> and --rounds <resets> make the concurrent part harder than the CI default.
+const number = (name, fallback) => { const at = process.argv.indexOf(`--${name}`); return at > 0 ? Number(process.argv[at + 1]) : fallback; };
+const LOAD = number('load', 6), ROUNDS = number('rounds', 4);
 let passed = 0, ipTail = 0;
 const check = async (name, work) => { await work(); passed++; console.log(`PASS ${name}`); };
 const freshIp = () => `198.51.100.${++ipTail}`;
@@ -146,7 +149,7 @@ async function main() {
 
   await resetChecks(member, operator);
 
-  await check('entry is limited to 30 per address in 15 minutes', async () => {
+  if (LOAD <= 6) await check('entry is limited to 30 per address in 15 minutes', async () => {
     const left = 900_000 - Date.now() % 900_000;
     if (left < 60_000) await new Promise(resolve => setTimeout(resolve, left + 1000));
     const ip = freshIp();
@@ -170,7 +173,7 @@ const SAMPLE = {
 };
 const demoJob = { DATABASE_URL: demo.ownerUrl, APP_PROFILE: 'demo' };
 const reset = () => env.job('dist/scripts/demo-reset.js', demoJob);
-const expectJob = (result, status, code) => { assert.deepEqual([result.status, lastJson(result.stdout).code], [status, code], env.run.scrub(result.stdout.slice(-300))); return lastJson(result.stdout); };
+const expectJob = (result, status, code) => { assert.deepEqual([result.status, lastJson(result.stdout).code], [status, code], env.run.scrub(result.stdout.slice(-400))); return lastJson(result.stdout); };
 const expectReset = result => expectJob(result, 0, 'RESET');
 
 // Everything a visitor can change, without the moving dates.
@@ -246,28 +249,35 @@ async function resetChecks(member, operator) {
   await check('guests keep working while resets run; the service recovers and ends in the sample state', async () => {
     let stop = false;
     const seen = new Map();
-    const work = Array.from({ length: 6 }, async (_, index) => {
+    const work = Array.from({ length: LOAD }, async (_, index) => {
+      const client = env.client(demo, `192.0.2.${index + 1}`);
       while (!stop) {
-        const client = env.client(demo, `192.0.2.${index + 1}`);
+        // Enters only when the reset has ended the visit, as a person would.
+        const inside = (await client.request('auth/session')).body?.user;
         const steps = [
-          () => client.request('auth/session'), () => client.request('demo/enter', 'POST', { role: index % 2 ? 'OPERATOR' : 'MEMBER' }), () => client.request('buildings'),
+          ...(inside ? [] : [() => client.request('demo/enter', 'POST', { role: index % 2 ? 'OPERATOR' : 'MEMBER' })]), () => client.request('buildings'),
           () => reserve(client, SAMPLE.space, { title: 'load', ...slot(`${String(17 + index % 3).padStart(2, '0')}:00`, `${String(17 + index % 3).padStart(2, '0')}:30`) }),
           ...(index % 2 ? [() => client.request('admin/buildings', 'POST', { name: `LOAD-${hex(4)}` })] : [])
         ];
         for (const step of steps) { const { status } = await step(); seen.set(status, (seen.get(status) ?? 0) + 1); }
-        await new Promise(resolve => setTimeout(resolve, 400));
+        await new Promise(resolve => setTimeout(resolve, LOAD > 6 ? 20 : 400));
       }
     });
-    for (let round = 0; round < 4; round++) expectReset(await env.jobAsync('dist/scripts/demo-reset.js', demoJob));
-    stop = true;
-    await Promise.all(work);
-    console.log('  answers during resets', JSON.stringify(Object.fromEntries(seen)));
+    const attempts = [];
+    try {
+      for (let round = 0; round < ROUNDS; round++) attempts.push(expectReset(await env.jobAsync('dist/scripts/demo-reset.js', demoJob)).attempts);
+    } finally {
+      stop = true;
+      await Promise.all(work);
+    }
+    console.log('  answers during resets', JSON.stringify(Object.fromEntries(seen)), 'lock attempts', attempts.join(','));
     assert.equal(seen.has(500), false);
     expectReset(reset());
     const sample = state();
     expectReset(reset());
     assert.equal(state(), sample);
-    await guest('OPERATOR');
+    // The heavy mode uses up the entry limit, which the default mode checks on its own.
+    if (LOAD <= 6) await guest('OPERATOR');
   });
 }
 
