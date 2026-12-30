@@ -12,6 +12,7 @@ import { APP_CONFIG, isDemo, type RuntimeConfig } from '../../common/config/runt
 import { mfaFreshUntil, requireFreshMfa, validMfa, type MfaFreshnessPolicy } from './mfa-freshness.js';
 import { AuthBrowserContextService } from './auth-browser-context.js';
 import { requireAuthCapability, type AuthCapability } from './auth-capability.js';
+import { nextResetAt } from '../demo/demo-policy.js';
 import { TARGETS } from '../../../scripts/settings.mjs';
 
 type Tx = Prisma.TransactionClient;
@@ -48,12 +49,13 @@ const IDLE = 1800000,
   WINDOW = 900000;
 
 // A valid PHC with the identical F05 work factors; never represents an account.
-const DUMMY = '$argon2id$v=19$m=19456,t=2,p=1$AAAAAAAAAAAAAAAAAAAAAA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
+export const UNUSABLE_PASSWORD_HASH = '$argon2id$v=19$m=19456,t=2,p=1$AAAAAAAAAAAAAAAAAAAAAA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
 
 @Injectable()
 export class AuthService {
   readonly security: AuthSecurity;
   readonly freshnessPolicy: MfaFreshnessPolicy;
+  private readonly demo: boolean;
   private readonly runtimeTarget?: RuntimeConfig["target"];
   readonly browser: AuthBrowserContextService;
 
@@ -66,6 +68,7 @@ export class AuthService {
     this.browser = new AuthBrowserContextService(db, config);
     this.freshnessPolicy = runtime?.mfaFreshnessPolicy ?? 'RECENT';
     this.runtimeTarget = runtime?.target;
+    this.demo = isDemo(runtime);
     if (runtime && (runtime.target !== config.target
       || !['RECENT', 'DEV_SESSION', 'DEMO_SESSION'].includes(this.freshnessPolicy))) {
       throw new Error('Authentication runtime policy mismatch; values hidden');
@@ -161,6 +164,11 @@ export class AuthService {
   }
 
   private state(actor: Actor | null, csrfToken: string) {
+    const state = this.authState(actor, csrfToken);
+    return this.demo ? { ...state, demo: { nextResetAt: nextResetAt() } } : state;
+  }
+
+  private authState(actor: Actor | null, csrfToken: string) {
     if (actor) requireAuthCapability(actor, 'SESSION_READ');
     const required = actor?.status === 'ACTIVE' && actor.role === 'SUPER_ADMIN',
       recovery = Boolean(actor?.mfaRecoveryUntil);
@@ -468,7 +476,7 @@ export class AuthService {
       authVersion: number
     }[]>`SELECT u.id,u."authVersion",c."passwordHash" FROM app.users u JOIN app.password_credentials c ON c."userId"=u.id WHERE u.email=${email}`);
     const found = rows[0];
-    const valid = await verifyPassword(data.password, found?.passwordHash ?? DUMMY);
+    const valid = await verifyPassword(data.password, found?.passwordHash ?? UNUSABLE_PASSWORD_HASH);
 
     if (!found || !valid)
       throw new AuthError('INVALID_CREDENTIALS', 401);

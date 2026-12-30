@@ -48,6 +48,7 @@ Phase 0 요구 JSON → 1 설계 → ★계획 승인 → 2·3 구현+경계 검
 - 경로는 이 저장소 하나. 새 clone·worktree 금지. 다른 변경을 stash/reset/덮어쓰지 않는다.
 - GitHub: 이슈 → 최신 `origin/dev`에서 `feat|fix|chore/<이슈>-<주제>` → 커밋 → push → PR(base `dev`, `Closes #n`) → CI 통과 → 병합 → 이슈 종료 확인.
 - 비밀은 역할별 비추적 `.env*`에만. 값을 읽거나 출력·커밋하지 않는다. frontend env에는 공개 값만.
+- 기능 추가·수정은 데모와 실서비스에 같은 버전으로 반영한다(D-95). 새 API는 `backend/src/modules/demo/demo-routes.ts`, 새 표는 `backend/src/jobs/demo-reset-job.ts`에 분류하고, 필요하면 샘플 데이터도 고친다. 분류하지 않으면 단위 시험이 실패한다.
 - 가독성: 2칸 들여쓰기, 한 줄 한 문장, 처리 단계 사이 빈 줄, 긴 props·조건은 여러 줄. 범위 밖 리팩터링 금지.
 - 완료 보고: 변경 파일·실행 명령·결과·미검증, README 갱신 여부, IntelliJ 실행·수동 확인 절차(`/handoff-report`), 캐시 정리 결과.
 - 작업 캐시(`.cache/runs/`, 브라우저 임시 프로필 등)는 완료 시 정리. 소스·의존성·env·DB·QA 기록은 보존.

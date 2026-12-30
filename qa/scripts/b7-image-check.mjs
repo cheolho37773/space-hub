@@ -47,7 +47,7 @@ async function main() {
   const rootEnv = dockerRun(['run', '--rm', '--entrypoint', 'find', BACKEND, '/', '-xdev', '(', '-name', '.env*', '-o', '-name', '.private', ')', '-not', '-path', '*/node_modules/*', '-print']).stdout.trim();
   assert.equal(rootEnv, '', 'backend image has .env*/.private anywhere outside node_modules');
   const distScripts = dockerRun(['run', '--rm', '--entrypoint', 'ls', BACKEND, '/app/dist/scripts']).stdout.split('\n').filter(f => f && !f.endsWith('.map'));
-  for (const file of distScripts) assert.match(file, /^(prod-(migrate|bootstrap|mfa-recovery)\.js|(auth|google|mfa|photo|prod|settings|slack)[a-z-]*\.mjs)$/, `unexpected script in image: ${file}`);
+  for (const file of distScripts) assert.match(file, /^(prod-(migrate|bootstrap|mfa-recovery)\.js|demo-(migrate|reset)\.js|(auth|google|mfa|photo|prod|settings|slack)[a-z-]*\.mjs)$/, `unexpected script in image: ${file}`);
   const distDirs = dockerRun(['run', '--rm', '--entrypoint', 'ls', BACKEND, '/app/dist']).stdout.split('\n').filter(Boolean);
   assert.ok(!distDirs.includes('tests') && !distDirs.includes('prisma'));
   note('no .env*, .private, tests, QA scripts, keys or git data in either image; dist holds only src and the prod-* Jobs', `${distScripts.length} script files`);

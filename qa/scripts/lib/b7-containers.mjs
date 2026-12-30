@@ -58,9 +58,9 @@ export function createRun(prefix) {
 }
 
 // Disposable PostgreSQL 18.7 with the platform chart's roles; reachable only through the network alias.
-export async function startPostgres(run, network, secrets, name, { persist = false } = {}) {
+export async function startPostgres(run, network, secrets, name, { persist = false, aliases = [PG_ALIAS] } = {}) {
   run.track(name);
-  docker(['run', '-d', '--name', name, '--network', network, '--network-alias', PG_ALIAS, ...(persist ? [] : ['--tmpfs', '/var/lib/postgresql']),
+  docker(['run', '-d', '--name', name, '--network', network, ...aliases.flatMap(alias => ['--network-alias', alias]), ...(persist ? [] : ['--tmpfs', '/var/lib/postgresql']),
     '-e', 'POSTGRES_DB=space_hub', '-e', `POSTGRES_PASSWORD=${secrets.superPw}`, 'postgres:18.7']);
   await until('PG', () => docker(['exec', name, 'pg_isready', '-h', '127.0.0.1', '-U', 'postgres', '-d', 'space_hub']).includes('accepting'), 90);
   await pause(2500);

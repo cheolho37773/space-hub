@@ -17,7 +17,9 @@ import { SlackAdminPage } from '../features/slack/SlackAdminPage.tsx';
 import { SpaceBlocksPage } from '../features/admin-reservations/SpaceBlocksPage.tsx';
 import { AdminMembershipPage } from '../features/membership/ReviewPages.tsx';
 import { useEffect, useRef, useState } from 'react';
-import { matchPath, Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router';
+import { matchPath, Navigate, NavLink, Outlet, Route, Routes, useLocation, useOutletContext } from 'react-router';
+import { DemoBanner, DemoEntry } from '../features/demo/DemoPages.tsx';
+import { demoPathClosed, maybeDemo, rememberDemo } from '../features/demo/demo.ts';
 import { StatusPage } from '../features/status/StatusPage.tsx';
 import { LinkButton } from '../shared/ui/Button.tsx';
 import { Feedback } from '../shared/ui/Feedback.tsx';
@@ -36,6 +38,9 @@ function Shell() {
   const main = useRef<HTMLElement>(null);
   const previousPath = useRef(pathname);
   const [menuOpen, setMenuOpen] = useState(false);
+  const guest = useRef(false);
+  const leaving = useRef(false);
+  const [ended, setEnded] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
 
   useEffect(
@@ -82,6 +87,20 @@ function Shell() {
     [pathname]
   );
 
+  // A guest session that disappears without '나가기' ended by a reset or by the idle limit.
+  useEffect(() => {
+    rememberDemo(auth);
+    if (!ready || !auth?.demo) return;
+    if (auth.user) {
+      guest.current = true;
+      setEnded(false);
+    } else if (guest.current) {
+      guest.current = false;
+      setEnded(!leaving.current);
+    }
+    leaving.current = false;
+  }, [auth, ready]);
+
   useEffect(() => {
     setMenuOpen(false);
   }, [pathname]);
@@ -98,6 +117,10 @@ function Shell() {
     return () => window.removeEventListener('keydown', closeOnEscape);
   }, [menuOpen]);
 
+  const leave = () => {
+    leaving.current = true;
+    void controller.logout();
+  };
   const publicPath = ['/', '/login', '/forgot-password', '/signup', '/signup-complete', '/status',
     '/auth/google/complete', '/auth/google/failed', '/signup/google', '/privacy'].includes(pathname);
   if ((!ready || busy || logoutUncertain) && !publicPath) {
@@ -112,6 +135,8 @@ function Shell() {
       </div>
     </div>;
   }
+
+  if (demoPathClosed(auth, pathname)) return <Navigate replace to="/" />;
 
   if (auth?.access === 'PASSWORD_CHANGE_ONLY' && !['/password-change-required', '/privacy'].includes(pathname)) {
     return <Navigate replace to="/password-change-required" />;
@@ -228,19 +253,25 @@ function Shell() {
               logoutUncertain={logoutUncertain}
               mobileOpen={menuOpen}
               onOpen={() => setMenuOpen(false)}
-              onLogout={() => { void controller.logout(); }}
+              onLogout={leave}
             />
           </div>
         </div>
+        <DemoBanner onLeave={leave} />
         <AuthNotice />
-        <Outlet />
+        <Outlet context={{ ended }} />
       </main>
     </div>
   );
 }
 
 function Home() {
-  const { auth } = useAuth();
+  const { auth, ready, message } = useAuth();
+  const { ended } = useOutletContext<{ ended: boolean }>();
+  if (auth?.demo && !auth.user) return <DemoEntry ended={ended} />;
+  if (!auth && !ready && !message && maybeDemo()) {
+    return <div className="page"><p className="auth-help" role="status">체험을 준비하고 있습니다…</p></div>;
+  }
   const actions: {
     to: string;
     title: string;
@@ -260,7 +291,12 @@ function Home() {
           description: '회원 정보와 이용 상태, 운영자 권한을 관리하세요.',
           icon: 'users',
         },
-        {
+        auth?.demo ? {
+          to: '/admin/buildings',
+          title: '건물 관리',
+          description: '건물·층·공간을 등록하고 수정하거나 삭제해 보세요.',
+          icon: 'spaces',
+        } : {
           to: '/security/mfa',
           title: '계정 보안',
           description: '추가 인증과 계정 보안 설정을 확인하세요.',
@@ -343,7 +379,9 @@ function Home() {
       <div>
         <p className="section-kicker">SPACE-HUB</p>
         <h2>좋은 협업은, 함께하는 공간에서.</h2>
-        <p>회사 계정으로 가입하고 승인 상태를 확인하세요. 승인된 회원은 모든 건물을 이용할 수 있습니다.</p>
+        <p>{auth?.demo
+          ? '샘플 건물 두 곳의 회의실과 상담실로 예약과 관리를 자유롭게 해 보세요.'
+          : '회사 계정으로 가입하고 승인 상태를 확인하세요. 승인된 회원은 모든 건물을 이용할 수 있습니다.'}</p>
       </div>
     </section>
     <section
@@ -373,7 +411,7 @@ function Home() {
         </NavLink>)}
       </div>
     </section>
-    <div className="home-guide">
+    {!auth?.demo && <div className="home-guide">
       <span className="home-guide-icon"><Icon
         name="shield"
         size={22}
@@ -382,7 +420,7 @@ function Home() {
         <h2>회사 계정으로 안전하게 이용하세요</h2>
         <p>모든 가입 신청은 운영자 승인 후 이용할 수 있습니다. 운영 업무에는 추가 인증이 필요합니다.</p>
       </div>
-    </div>
+    </div>}
   </div>;
 }
 

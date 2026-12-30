@@ -32,7 +32,9 @@
     },
     {
       "id": "B9-Q3",
-      "question": "현재 비공개 svc-space-hub를 유지할지(사용자). 메모리는 충분함([A-16] 3), 유지 권장"
+      "question": "현재 비공개 svc-space-hub를 유지할지(사용자). 메모리는 충분함([A-16] 3), 유지 권장",
+      "answer": "유지(설계 v0.2 승인에 포함)",
+      "answered_at": "2026-12-30"
     },
     {
       "id": "B9-Q4",
@@ -53,7 +55,8 @@
         "demo에서 S3·PHOTO 변수가 있거나 없어도 시작",
         "APP_PROFILE이 빠진 데모 backend는 시작 실패"
       ],
-      "passes": false
+      "passes": true,
+      "evidence": "docs/features/B9/07_integration_summary.md"
     },
     {
       "id": "B9-02",
@@ -66,7 +69,8 @@
         "잘못된 Origin·CSRF 거부",
         "입장 횟수 제한 429"
       ],
-      "passes": false
+      "passes": true,
+      "evidence": "docs/features/B9/07_integration_summary.md"
     },
     {
       "id": "B9-03",
@@ -77,7 +81,8 @@
         "임시 API를 추가하면 분류 시험 실패",
         "다른 게스트 정지·역할 변경 거부"
       ],
-      "passes": false
+      "passes": true,
+      "evidence": "docs/features/B9/07_integration_summary.md"
     },
     {
       "id": "B9-04",
@@ -95,7 +100,8 @@
         "DB에 모르는 표가 있으면 무변경 종료",
         "Job을 강제 종료한 뒤 다음 실행이 잠금을 얻음"
       ],
-      "passes": false
+      "passes": true,
+      "evidence": "docs/features/B9/07_integration_summary.md"
     },
     {
       "id": "B9-05",
@@ -107,7 +113,8 @@
         "live 응답에서는 데모 요소가 전혀 보이지 않음",
         "예정 시각이 지나도 서버가 초기화하기 전에는 화면이 유지됨"
       ],
-      "passes": false
+      "passes": true,
+      "evidence": "docs/features/B9/07_integration_summary.md"
     },
     {
       "id": "B9-06",
@@ -118,7 +125,8 @@
         "배포 조건 시험 통과",
         "데모 쿠키로 live 요청 시 401"
       ],
-      "passes": false
+      "passes": false,
+      "evidence": "CI 두 프로필 통과. 배포 job 변경은 관리자 새 워크플로 SHA 대기"
     }
   ]
 }

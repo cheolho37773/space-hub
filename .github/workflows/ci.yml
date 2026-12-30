@@ -97,6 +97,10 @@ jobs:
       - name: Check images under platform conditions
         run: node qa/scripts/b7-image-check.mjs --backend space-hub-backend:ci --frontend space-hub-frontend:ci
 
+      # The same backend image as the guest demo and as the live service, each with its own disposable database (B9).
+      - name: Check the demo profile and its reset
+        run: node qa/scripts/b9-demo-check.mjs --backend space-hub-backend:ci
+
   deploy:
     name: deploy
     # Pull requests and branch pushes never deploy, even when every check passes.

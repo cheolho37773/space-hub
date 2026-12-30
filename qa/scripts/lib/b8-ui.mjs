@@ -8,13 +8,13 @@ import { createBrowser } from './cdp.mjs';
 import { freshCode } from './b7-platform-infra.mjs';
 // B8 copy of the B7 browser helper: adds a fake-Google port, viewport and colour scheme options.
 
-export async function openBrowser({ port, fakePort, spki, artifacts, width = 1440, height = 900, scheme = 'light', mobile = false }) {
+export async function openBrowser({ port, fakePort, spki, artifacts, width = 1440, height = 900, scheme = 'light', mobile = false, host = 'space-hub.jsnspace.com' }) {
   mkdirSync(artifacts, { recursive: true });
   const diagnostics = [];
   const browser = await createBrowser(mkdtempSync(join(artifacts, 'chrome-')), {
     timeoutMs: 20000,
     onDiagnostic: item => { if (item.kind === 'exit') diagnostics.push(item); },
-    extraArgs: [`--host-resolver-rules=MAP space-hub.jsnspace.com 127.0.0.1:${port}${fakePort ? `, MAP accounts.google.com 127.0.0.1:${fakePort}` : ''}`, `--ignore-certificate-errors-spki-list=${spki}`, `--window-size=${width},${height}`]
+    extraArgs: [`--host-resolver-rules=MAP ${host} 127.0.0.1:${port}${fakePort ? `, MAP accounts.google.com 127.0.0.1:${fakePort}` : ''}`, `--ignore-certificate-errors-spki-list=${spki}`, `--window-size=${width},${height}`]
   });
   await browser.attach();
   const problems = { csp: [], console: [], exceptions: [], network: [] };
@@ -59,7 +59,7 @@ export async function openBrowser({ port, fakePort, spki, artifacts, width = 144
     };
   });
   const goUrl = async url => { await browser.send('Page.navigate', { url }); await delay(400); await waitFor(() => document.readyState === 'complete', `load ${url}`); };
-  const go = async path => { await browser.send('Page.navigate', { url: `https://space-hub.jsnspace.com${path}` }); await delay(400); await waitFor(() => document.readyState === 'complete' && !!document.querySelector('#root > *'), `load ${path}`); };
+  const go = async path => { await browser.send('Page.navigate', { url: `https://${host}${path}` }); await delay(400); await waitFor(() => document.readyState === 'complete' && !!document.querySelector('#root > *'), `load ${path}`); };
   const click = async (text, { scope = 'button,a,[role=button],summary', exact = true, nth = 0 } = {}) => {
     await waitFor((text, scope, exact, nth) => [...document.querySelectorAll(scope)].filter(node => node.getClientRects().length && !node.disabled
       && (exact ? (node.getAttribute('aria-label') || node.textContent).trim() === text : (node.getAttribute('aria-label') || node.textContent).includes(text))).length > nth, `button ${text}`, [text, scope, exact, nth]);

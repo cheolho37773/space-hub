@@ -13,14 +13,14 @@ import { Icon } from '../../shared/ui/Icon.tsx';
 import { Feedback, StatusBadge } from '../../shared/ui/Feedback.tsx';
 
 export function AuthNotice() {
-  const { busy, message, logoutUncertain, ready, controller } = useAuth();
+  const { auth, busy, message, logoutUncertain, ready, controller } = useAuth();
 
   if (!message && (ready || busy)) return null;
 
   return <div className="auth-notice" role="status" aria-live="polite">
     <Feedback
       tone="warning"
-      title={logoutUncertain ? '로그아웃 확인 필요' : '로그인 상태 확인 필요'}
+      title={logoutUncertain ? '로그아웃 확인 필요' : auth?.demo ? '체험 안내' : '로그인 상태 확인 필요'}
       description={message || '로그인 상태를 확인해 주세요.'}
     >
       <Button
@@ -241,6 +241,7 @@ export function AuthNavigation() {
   }
 
   if (!auth?.user) {
+    if (auth?.demo) return null;
     return <nav className="navigation" aria-label="로그인 메뉴">
       <NavLink to="/login">
         <Icon name="login" />
@@ -274,13 +275,13 @@ export function AuthNavigation() {
       <Icon name="users" />
       <span>회원 관리</span>
     </NavLink>
-    <NavLink to="/admin/slack">
+    {!auth.demo && <NavLink to="/admin/slack">
       <Icon name="bell" />
       <span>Slack 알림 설정</span>
-    </NavLink>
-    <NavLink to="/admin/password-reset-requests">
+    </NavLink>}
+    {!auth.demo && <NavLink to="/admin/password-reset-requests">
       <Icon name="key" />
       <span>비밀번호 초기화 요청</span>
-    </NavLink>
+    </NavLink>}
   </nav> : null;
 }

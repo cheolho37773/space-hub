@@ -95,7 +95,30 @@ export function AccountLoginItem({ item, disabled, onRevoke }: {
   </article>;
 }
 
+function DemoPrivacyPage() {
+  return <div className="page account-privacy-page">
+    <div className="page-heading">
+      <div>
+        <h1>개인정보 안내</h1>
+        <p>가입 없이 이용하는 체험판입니다. 실제 개인정보를 입력하지 마세요.</p>
+      </div>
+    </div>
+    <div className="account-privacy-grid">
+      <section className="auth-card">
+        <h2>저장하는 정보</h2>
+        <p>체험용 이름은 자동으로 만듭니다. 입력한 예약·건물·공간 정보는 다른 체험자에게도 보이며 매시 정각에 모두 지웁니다. 제때 지우지 못하면 다음 초기화 때 지웁니다.</p>
+      </section>
+      <section className="auth-card">
+        <h2>쿠키와 접속 제한</h2>
+        <p>체험 상태를 유지하기 위한 쿠키를 사용합니다. 과도한 접속을 막기 위해 접속 주소를 알아볼 수 없는 값으로 바꾸어 잠시 보관합니다.</p>
+      </section>
+    </div>
+  </div>;
+}
+
 export function PrivacyPage() {
+  const { auth } = useAuth();
+  if (auth?.demo) return <DemoPrivacyPage />;
   return <div className="page account-privacy-page">
     <div className="page-heading">
       <div>
@@ -162,7 +185,7 @@ export function AccountPage() {
     <div className="page-heading">
       <div>
         <h1>내 계정</h1>
-        <p>기본 정보·보안 설정과 로그인 목록을 확인합니다.</p>
+        <p>{auth?.demo ? '체험용 이름과 부서를 확인하고 바꿔 볼 수 있습니다.' : '기본 정보·보안 설정과 로그인 목록을 확인합니다.'}</p>
       </div>
     </div>
     {!allowed
@@ -191,7 +214,7 @@ export function AccountPage() {
           <LinkButton to="/security/mfa">계정 보안으로 이동</LinkButton>
         </Feedback>}
         <p role="status" aria-live="polite" className="account-settings-message">
-          {view.message || (view.busy ? '계정 정보를 확인하고 있습니다…' : '가입 이메일은 조회 전용입니다. 로그인 목록 확인은 유휴 기한을 연장하지 않습니다.')}
+          {view.message || (view.busy ? '계정 정보를 확인하고 있습니다…' : auth?.demo ? '실제 이름을 입력하지 마세요.' : '가입 이메일은 조회 전용입니다. 로그인 목록 확인은 유휴 기한을 연장하지 않습니다.')}
         </p>
         <div className="account-settings-columns">
           <section className="auth-card account-settings-card" aria-label="계정 기본 정보">
@@ -227,7 +250,7 @@ export function AccountPage() {
               onClick={() => { void controller.load(); }}
             >계정 정보 새로 확인</Button>
           </section>
-          <section className="auth-card account-settings-card" aria-label="계정 보안 설정">
+          {!auth?.demo && <section className="auth-card account-settings-card" aria-label="계정 보안 설정">
             <h2>보안 설정</h2>
             <p>기존 보안 화면에서 로그인 수단과 인증 정보를 관리합니다.</p>
             {auth?.loginMethods.password && <LinkButton to="/account/password">비밀번호 변경</LinkButton>}
@@ -235,9 +258,9 @@ export function AccountPage() {
               {auth?.loginMethods.password ? '로그인 수단 관리' : '비밀번호 추가·로그인 수단 관리'}
             </LinkButton>
             {auth?.mfa.required && <LinkButton to="/security/mfa">계정 보안·추가 인증</LinkButton>}
-          </section>
+          </section>}
         </div>
-        <SlackAccountSection />
+        {!auth?.demo && <SlackAccountSection />}
         {view.uncertain && <Feedback
           tone="warning"
           title="변경 결과를 먼저 확인해 주세요"
@@ -245,7 +268,7 @@ export function AccountPage() {
         >
           <Button onClick={() => { void session.controller.refresh(); }}>로그인 상태 다시 확인</Button>
         </Feedback>}
-        <section className="auth-card account-sessions" aria-label="로그인 목록 관리">
+        {!auth?.demo && <section className="auth-card account-sessions" aria-label="로그인 목록 관리">
           <div className="account-sessions-heading">
             <div>
               <h2>로그인 목록</h2>
@@ -315,10 +338,10 @@ export function AccountPage() {
             disabled={view.busy}
             onClick={() => { void controller.sessions(true); }}
           >로그인 목록 더 보기</Button>}
-        </section>
+        </section>}
         <section className="auth-card account-privacy-link">
           <h2>개인정보 안내</h2>
-          <p>수집 항목·목적과 로컬 검증 단계의 미확정 정책을 확인할 수 있습니다.</p>
+          <p>{auth?.demo ? '체험판에서 저장하는 정보와 지우는 시점을 확인할 수 있습니다.' : '수집 항목·목적과 로컬 검증 단계의 미확정 정책을 확인할 수 있습니다.'}</p>
           <LinkButton to="/privacy">개인정보 안내 열기</LinkButton>
         </section>
       </>}
