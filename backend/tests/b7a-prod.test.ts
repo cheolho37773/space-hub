@@ -66,6 +66,7 @@ test('B7a prod settings: valid environment builds every config from env only', (
   assert.deepEqual([all.auth.origin, all.auth.secure], ['https://space-hub.jsnspace.com', true]);
   assert.equal(all.google.redirectUri, 'https://space-hub.jsnspace.com/api/auth/google/callback');
   assert.equal(all.slack.envLabel, 'PROD');
+  assert.ok(all.photo.enabled);
   assert.deepEqual([all.photo.enabled, all.photo.target, all.photo.keyId, all.photo.s3.bucket], [true, 'prod', 'photos-prod-v1', 'space-hub-media']);
   assert.equal(prodSettings(prodEnv({ DATABASE_URL: DB.replace('postgresql:', 'postgres:') })).runtime.target, 'prod');
   // Individual loaders take the prod path without opening any .env*/.private file.

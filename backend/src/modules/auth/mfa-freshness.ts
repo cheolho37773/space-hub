@@ -1,7 +1,7 @@
 import type { Actor } from './auth.service.js';
 import { AuthError } from './auth-security.js';
 
-export type MfaFreshnessPolicy = 'RECENT' | 'DEV_SESSION';
+export type MfaFreshnessPolicy = 'RECENT' | 'DEV_SESSION' | 'DEMO_SESSION';
 
 function liveSession(actor: Actor, now: number): boolean {
   return !actor.revokedAt
@@ -31,7 +31,7 @@ export function mfaFreshUntil(
   now = Date.now()
 ): Date | null {
   if (!actor || !validMfa(actor, now)) return null;
-  return new Date(policy === 'DEV_SESSION'
+  return new Date(policy === 'DEV_SESSION' || policy === 'DEMO_SESSION'
     ? actor.absoluteExpiresAt.getTime()
     : Math.min(actor.mfaVerifiedAt!.getTime() + 300000, actor.absoluteExpiresAt.getTime()));
 }

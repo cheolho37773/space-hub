@@ -2,14 +2,20 @@ import { runtimeConfig, TARGETS, validateUrl } from '../../../scripts/settings.m
 
 export type RuntimeConfig = Readonly<{
   target: 'dev' | 'test' | 'prod';
+  // Production only: 'demo' is the guest demo service (B9).
+  profile?: 'live' | 'demo';
   host: string;
   port: number;
   databaseUrl: string;
   marker: string;
-  mfaFreshnessPolicy: 'RECENT' | 'DEV_SESSION';
+  mfaFreshnessPolicy: 'RECENT' | 'DEV_SESSION' | 'DEMO_SESSION';
   disableResourceRateLimit?: boolean;
 }>;
 export const APP_CONFIG = Symbol('APP_CONFIG');
+export function isDemo(config?: RuntimeConfig): boolean {
+  return config?.target === 'prod' && config.profile === 'demo';
+}
+
 export function readRuntimeConfig(input: NodeJS.ProcessEnv): RuntimeConfig {
   return runtimeConfig(input) as RuntimeConfig;
 }

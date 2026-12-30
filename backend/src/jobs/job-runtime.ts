@@ -1,4 +1,5 @@
 import pg from 'pg';
+import { PROFILES, profileOf } from '../../scripts/prod-settings.mjs';
 
 // Exit codes shared by the production Jobs: 0 success, 1 other failure, 2 input error, 3 refused by policy.
 export type JobExitCode = 0 | 1 | 2 | 3;
@@ -12,10 +13,13 @@ export class JobExit extends Error {
   }
 }
 
-export const OWNER_DATABASE = Object.freeze({ host: 'space-hub-postgres', port: '5432', user: 'space_hub_owner', database: 'space_hub' });
+export type JobProfile = 'live' | 'demo';
+export const OWNER_DATABASE = Object.freeze({ port: '5432', user: 'space_hub_owner', database: 'space_hub' });
 
 // The owner URL must match the platform values exactly; nothing from it is ever printed.
-export function ownerDatabaseConfig(env: JobEnv): pg.ClientConfig {
+// Each Job belongs to one profile: a live Job refuses the demo database and the other way round.
+export function ownerDatabaseConfig(env: JobEnv, profile: JobProfile = 'live'): pg.ClientConfig {
+  if (profileOf(env) !== profile) throw new JobExit(3, 'PROFILE_MISMATCH');
   let url: URL;
   let user: string;
   let password: string;
@@ -26,7 +30,7 @@ export function ownerDatabaseConfig(env: JobEnv): pg.ClientConfig {
   } catch {
     throw new JobExit(2, 'DATABASE_URL_INVALID');
   }
-  if (!['postgres:', 'postgresql:'].includes(url.protocol) || url.hostname !== OWNER_DATABASE.host || url.port !== OWNER_DATABASE.port
+  if (!['postgres:', 'postgresql:'].includes(url.protocol) || url.hostname !== PROFILES[profile].databaseHost || url.port !== OWNER_DATABASE.port
     || user !== OWNER_DATABASE.user || url.pathname !== `/${OWNER_DATABASE.database}`
     || url.hash || url.searchParams.size !== 1 || url.searchParams.get('schema') !== 'app'
     || !password || /REPLACE_|CHANGE_ME|[\r\n\0]/i.test(password)) throw new JobExit(2, 'DATABASE_URL_INVALID');
@@ -45,8 +49,8 @@ export function ownerDatabaseConfig(env: JobEnv): pg.ClientConfig {
 
 export type JobContext = { client?: pg.Client; child?: { kill(signal?: NodeJS.Signals): unknown }; terminated: boolean };
 
-export async function connectOwner(env: JobEnv, context: JobContext): Promise<pg.Client> {
-  const client = new pg.Client(ownerDatabaseConfig(env));
+export async function connectOwner(env: JobEnv, context: JobContext, profile: JobProfile = 'live'): Promise<pg.Client> {
+  const client = new pg.Client(ownerDatabaseConfig(env, profile));
   client.on('error', () => { /* a dropped connection surfaces on the pending query */ });
   context.client = client;
   try {
