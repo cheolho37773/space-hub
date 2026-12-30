@@ -1,0 +1,65 @@
+{
+  "feature": "B9",
+  "scope": "같은 코드로 띄우는 데모 서비스: 게스트 입장, 샘플 데이터, 매시 초기화, 기능 차단, 두 프로필 시험",
+  "out_of_scope": [
+    "게스트별 분리된 데이터 공간",
+    "실제 Google·Slack 체험, 사진 올리기",
+    "실서비스 공개",
+    "성능 시험"
+  ],
+  "team": {
+    "size": "L",
+    "reason": "인증·권한·설정·운영 Job이 함께 바뀌고 실서비스 보호가 중요함. 스키마 변경은 없음",
+    "roles": ["backend-impl", "frontend-impl", "boundary-verifier", "test-suite"]
+  },
+  "open_questions": [
+    { "id": "B9-Q1", "question": "데모 DB의 DB·역할 이름을 실서비스와 같게 만들 수 있는가(관리자)" },
+    { "id": "B9-Q2", "question": "매시 초기화 CronJob을 차트가 지원할 수 있는가(관리자)" },
+    { "id": "B9-Q3", "question": "메모리 여유와 현재 비공개 svc-space-hub의 유지 여부(관리자·사용자)" },
+    { "id": "B9-Q4", "question": "데모 주소 space-hub-demo.jsnspace.com 사용 여부(사용자·관리자)" }
+  ],
+  "items": [
+    {
+      "id": "B9-01",
+      "category": "backend",
+      "description": "APP_PROFILE로 live·demo 설정을 분리하고 섞인 설정은 시작을 거부한다. 값이 없으면 live다.",
+      "test_steps": ["live 설정의 기존 시험이 그대로 통과", "주소·DB 서버·Google·Slack을 섞은 조합마다 시작 실패", "오류에 값이 나오지 않음"],
+      "passes": false
+    },
+    {
+      "id": "B9-02",
+      "category": "backend",
+      "description": "게스트가 회원 또는 운영자로 입장한다. live에는 이 API가 없다.",
+      "test_steps": ["두 역할로 입장 후 핵심 API 성공", "live에서 404", "live에서 DEMO_SESSION 설정 시 시작 거부", "잘못된 Origin·CSRF 거부", "입장 횟수 제한 429"],
+      "passes": false
+    },
+    {
+      "id": "B9-03",
+      "category": "backend",
+      "description": "모든 API를 허용·차단으로 분류하고 미분류 API는 시험 실패 및 차단으로 처리한다. 다른 게스트와 샘플 운영자는 관리 대상에서 제외한다.",
+      "test_steps": ["차단 API 전부 403 DEMO_DISABLED", "임시 API를 추가하면 분류 시험 실패", "다른 게스트 정지·역할 변경 거부"],
+      "passes": false
+    },
+    {
+      "id": "B9-04",
+      "category": "db",
+      "description": "초기화 Job이 트랜잭션 하나로 샘플 상태를 복원한다. 데모가 아니거나 합성이 아닌 회원이 있으면 아무것도 지우지 않는다.",
+      "test_steps": ["변경 후 초기화하면 샘플 수와 내용이 기대값과 같음", "중간 실패 시 이전 상태 유지", "일반 이메일 회원이 있으면 종료 코드 3과 무변경", "live 설정에서 종료 코드 3", "auth_throttles 유지", "요청이 들어오는 중에 초기화해도 앱이 회복"],
+      "passes": false
+    },
+    {
+      "id": "B9-05",
+      "category": "frontend",
+      "description": "첫 화면의 체험 버튼, 안내 띠, 역할 전환, 초기화 안내, 차단 기능 숨김.",
+      "test_steps": ["1440·390, 밝은·어두운 화면 확인", "초기화 뒤 첫 화면으로 이동", "live 응답에서는 데모 요소가 전혀 보이지 않음"],
+      "passes": false
+    },
+    {
+      "id": "B9-06",
+      "category": "qa",
+      "description": "같은 이미지를 두 프로필로 띄워 CI에서 확인하고, 배포 job은 데모만 배포한다.",
+      "test_steps": ["CI images 검사가 두 프로필 통과", "배포 조건 시험 통과", "데모 쿠키로 live 요청 시 401"],
+      "passes": false
+    }
+  ]
+}
