@@ -1,6 +1,6 @@
 # B9 — 데모 서비스(게스트 체험)
 
-상태: **구현 중(a~d 완료, 검수 남음)** · 이슈 #140 · 규모 L · [설계](01_design.md) · [요구](00_requirements.json) · 결정 D-95 · 인프라 소통 `1_infra/docs/comms/space-hub.md` [space-hub-12]
+상태: **구현 완료, 배포 준비 대기(f~g)** · 이슈 #140 · 규모 L · [설계](01_design.md) · [요구](00_requirements.json) · [결과](07_integration_summary.md) · 결정 D-95 · 인프라 소통 `1_infra/docs/comms/space-hub.md` [space-hub-12]
 
 ## 승인 요청 요약
 

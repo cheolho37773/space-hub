@@ -246,6 +246,16 @@ async function resetChecks(member, operator) {
     expectReset(reset());
   });
 
+  await check('a deployment that loses its lock connection fails clearly, and its retry succeeds', async () => {
+    const running = env.jobAsync('dist/scripts/demo-migrate.js', demoJob);
+    const holder = "SELECT pid FROM pg_locks WHERE locktype='advisory' AND granted AND objid=(7309170922 & 4294967295)::bigint::oid";
+    await until('MIGRATE_LOCK', () => env.sql(demo, holder) !== '', 100, 50);
+    env.sql(demo, `SELECT pg_terminate_backend(pid) FROM (${holder}) AS owner`);
+    expectJob(await running, 1, 'DEMO_LOCK_LOST');
+    expectJob(env.job('dist/scripts/demo-migrate.js', demoJob), 0, 'NO_CHANGE');
+    assert.equal(env.sql(demo, 'SELECT count(*) FROM app._prisma_migrations WHERE finished_at IS NULL'), '0');
+  });
+
   await check('guests keep working while resets run; the service recovers and ends in the sample state', async () => {
     let stop = false;
     const seen = new Map();

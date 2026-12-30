@@ -217,7 +217,7 @@ F25·UI12 사용자 수용 완료. 구현 커밋9ed20df/12feffb는 PR #87로 dev
 | 6 | B6 | F38 이벤트 알림 + 유한 자동 재시도(✅ 2026-12-28 [B6](features/B6/07_integration_summary.md), 실제 Slack·사용자 수동 확인 대기) | ✅ Slack 마감 |
 | 7 | B7 | 운영 전환 S1~S9 + F42 최소 정리 작업(D-94로 F43 개발계 배포 대체, ✅ 2026-12-28 [B7](features/B7/07_integration_summary.md), 배포는 사용자 지시 대기) | — |
 | 8 | B8 | F44 출시 통합 검증(축소, ✅ 2026-12-29 [B8](features/B8/07_integration_summary.md), 성능 측정 제외, 사용자 수동 확인 대기) | ✅ 최종 |
-| 9 | B9 | 데모 서비스: 게스트 체험·매시 초기화(D-95, [B9](features/B9/README.md), 구현 중) | ✅ 데모 공개 전 |
+| 9 | B9 | 데모 서비스: 게스트 체험·매시 초기화(D-95, ✅ 구현 2026-12-30 [B9](features/B9/07_integration_summary.md), 배포 대기) | ✅ 데모 공개 전 |
 
 - UI13 화면 디자인 보완(B4 뒤, 이슈 #111, [계획·결과](features/UI13/00_plan.md)) — 2026-12-28 완료. 시간대 표기 제거는 D-92.
 - UI14 "시간표" → "공간 예약" 메뉴·안내 정리(이슈 #113, [계획·결과](features/UI14/00_plan.md)) — 2026-12-28 완료.

@@ -105,6 +105,10 @@ export async function runDemoMigrate(env: JobEnv, context: JobContext, wait = MI
     await new Promise(resolve => setTimeout(resolve, 1000));
   }
   const migrated = await runMigrate(env, context, { profile: 'demo' });
+  // Losing the lock connection cannot stop Prisma safely: a killed migration stays recorded as failed and blocks every later one.
+  // The migration is allowed to finish, the Job then fails here and its retry finds nothing to migrate and resets.
+  // An hourly reset that slipped in meanwhile is harmless: it is one transaction and refuses tables it does not know.
+  await client.query('SELECT 1').catch(() => { throw new JobExit(1, 'DEMO_LOCK_LOST'); });
   const reset = await resetDemo(client);
   return { ...reset, code: migrated.code, applied: migrated.applied! };
 }
