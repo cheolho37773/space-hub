@@ -88,7 +88,8 @@ export function SpacePhotos({ space, admin, active, onSpace }: {
         </button>
       </li>)}
     </ol>}
-    {admin && <>
+    {admin && session.auth?.demo && <p className="auth-help">체험판에서는 샘플 사진만 볼 수 있습니다.</p>}
+    {admin && !session.auth?.demo && <>
       <Button className="button--secondary" aria-expanded={expanded} aria-controls={`${id}-manage`}
         onClick={() => {
           setExpanded(!expanded);

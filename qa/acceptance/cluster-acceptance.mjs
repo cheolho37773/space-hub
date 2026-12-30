@@ -49,7 +49,7 @@ async function operator() {
   const withReauth = async send => {
     const first = await send();
     if (first.code !== 'MFA_FRESH_REQUIRED') return first;
-    const again = await client.request('auth/mfa/reauth', 'POST', { code: await freshCode(state) });
+    const again = await client.request('auth/mfa/reauth', 'POST', { password: data.operator.password, code: await freshCode(state) });
     if (again.status !== 200) throw new Stop(`운영자 재인증 실패(${again.status})`);
     return send();
   };
@@ -326,8 +326,12 @@ const stages = {
       const path = `admin/buildings/${data.ids.building}`;
       const current = see(await admin.request(path), 200);
       must((current.body.name ?? current.body.building?.name ?? '').startsWith(`P7A-${data.runId}-`), '이름이 이 실행의 것이 아니라 삭제하지 않음');
-      const preview = see(await admin.request(`${path}/deletion-preview`), 200);
-      see(await admin.request(path, 'DELETE', { confirmationToken: preview.body.confirmationToken }), 204);
+      // 확인 토큰은 세션에 묶여 있고 재인증하면 세션이 바뀌므로, 재인증 뒤에는 미리보기부터 다시 받는다.
+      const removed = await admin.withReauth(async () => {
+        const preview = see(await admin.once(`${path}/deletion-preview`), 200);
+        return admin.once(path, 'DELETE', { confirmationToken: preview.body.confirmationToken });
+      });
+      see(removed, 204);
       see(await admin.request(path), 404);
       data.ids = {};
       data.done.booking = false;

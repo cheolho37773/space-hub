@@ -2,7 +2,7 @@ import { spawn as nodeSpawn, type SpawnOptions, type ChildProcess } from 'node:c
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { JobExit, ownerDatabaseConfig, type JobContext, type JobEnv, type JobResult } from './job-runtime.js';
+import { JobExit, ownerDatabaseConfig, type JobContext, type JobEnv, type JobProfile, type JobResult } from './job-runtime.js';
 
 export type Spawn = (command: string, args: string[], options: SpawnOptions) => ChildProcess;
 
@@ -49,9 +49,9 @@ function prismaCli(root: string): string {
 export async function runMigrate(
   env: JobEnv,
   context: JobContext,
-  options: { spawn?: Spawn; root?: string; cli?: string } = {}
+  options: { spawn?: Spawn; root?: string; cli?: string; profile?: JobProfile } = {}
 ): Promise<JobResult> {
-  ownerDatabaseConfig(env);
+  ownerDatabaseConfig(env, options.profile);
   const root = options.root ?? backendRoot();
   const spawn = options.spawn ?? nodeSpawn;
   const cli = options.cli ?? prismaCli(root);

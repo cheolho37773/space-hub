@@ -1,4 +1,4 @@
-export type FreshnessPolicy = 'RECENT' | 'DEV_SESSION';
+export type FreshnessPolicy = 'RECENT' | 'DEV_SESSION' | 'DEMO_SESSION';
 
 export type AuthState = {
   user: null | {
@@ -23,6 +23,8 @@ export type AuthState = {
     freshnessPolicy: FreshnessPolicy;
   };
   csrfToken: string;
+  // Present only on the guest demo service.
+  demo?: { nextResetAt: string };
 };
 export type AuthView = { auth: AuthState | null; busy: boolean; ready: boolean; message: string; logoutUncertain: boolean };
 export class AuthError extends Error {
@@ -47,6 +49,7 @@ const messages: Record<string, string> = {
   CSRF_INVALID: '로그인 상태를 다시 준비했습니다. 직접 다시 시도해 주세요.',
   ORIGIN_FORBIDDEN: '허용된 서비스 주소에서 다시 시도해 주세요.',
   FORBIDDEN: '이 작업을 수행할 권한이 없습니다.',
+  DEMO_DISABLED: '체험판에서는 사용할 수 없습니다.',
   MFA_REQUIRED: '운영자 업무에는 추가 인증이 필요합니다.',
   SERVICE_NOT_READY: '인증 서비스에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.',
 };
@@ -70,7 +73,7 @@ export function parseFreshnessPolicy(value: object): FreshnessPolicy {
   if (!Object.hasOwn(value, 'freshnessPolicy')) return 'RECENT';
 
   const policy = (value as { freshnessPolicy: unknown }).freshnessPolicy;
-  if (policy !== 'RECENT' && policy !== 'DEV_SESSION') {
+  if (policy !== 'RECENT' && policy !== 'DEV_SESSION' && policy !== 'DEMO_SESSION') {
     throw new Error('Invalid MFA freshness policy');
   }
   return policy;
@@ -86,6 +89,8 @@ export function parseAuth(value: unknown): AuthState {
     || ![null, 'PASSWORD', 'GOOGLE'].includes(state.authenticationMethod)) {
     throw new Error('Invalid authentication response');
   }
+  if (Object.hasOwn(state, 'demo') && !(state.demo && typeof state.demo === 'object' && typeof state.demo.nextResetAt === 'string'
+    && Number.isFinite(Date.parse(state.demo.nextResetAt)))) throw new Error('Invalid authentication response');
   const mfa = state.mfa;
   if (!mfa || typeof mfa !== 'object' || typeof mfa.required !== 'boolean' || typeof mfa.verified !== 'boolean'
     || !['NONE', 'ACTIVE', 'RECOVERY_REQUIRED'].includes(mfa.factorState)
@@ -143,7 +148,7 @@ export function parseAuth(value: unknown): AuthState {
     || (mfa.verified && (!admin || !['PASSWORD_TOTP', 'GOOGLE_TOTP'].includes(state.assurance)
       || mfa.factorState !== 'ACTIVE' || mfa.freshUntil === null))
     || (!mfa.verified && mfa.freshUntil !== null)
-    || (mfa.verified && freshnessPolicy === 'DEV_SESSION'
+    || (mfa.verified && freshnessPolicy !== 'RECENT'
       && (mfa.freshUntil === null
         || Date.parse(mfa.freshUntil) !== Date.parse(session.absoluteExpiresAt)))
     || (['PASSWORD_TOTP', 'GOOGLE_TOTP'].includes(state.assurance) && !mfa.verified)
@@ -194,6 +199,18 @@ function authBoundary(state: AuthState): string {
     state.mfa.required, state.mfa.factorState, state.mfa.verified,
     state.mfa.freshUntil, state.mfa.freshnessPolicy, state.csrfToken,
   ]);
+}
+
+// Keeps the demo look while entering, without showing the previous guest.
+const anonymousDemo = (csrfToken: string): AuthState => ({
+  user: null, session: null, access: 'ANONYMOUS', passwordChangeRequired: false, passwordChangeExpiresAt: null, authenticationMethod: null,
+  loginMethods: { password: false, google: false }, assurance: 'NONE',
+  mfa: { required: false, factorState: 'NONE', verified: false, freshUntil: null, freshnessPolicy: 'DEMO_SESSION' }, csrfToken
+});
+function demoMessage(error: unknown): string {
+  if (error instanceof AuthError && error.status === 429) return '지금은 체험을 시작할 수 없습니다. 잠시 후 다시 눌러 주세요.';
+  if (error instanceof AuthError && error.status === 503) return '체험 데이터를 초기화하고 있습니다. 잠시 후 다시 눌러 주세요.';
+  return authMessage(error);
 }
 
 /** All authentication data is transient. Every replacement cancels older requests. */
@@ -345,6 +362,32 @@ export class SessionController {
       await this.refresh(true);
       if (this.generation === run.generation + 1) this.update({ ...this.view, message });
       return null;
+    }
+  }
+  // Guest entry and role change on the demo service. The previous guest session ends on the server.
+  async enterDemo(role: 'MEMBER' | 'OPERATOR'): Promise<boolean> {
+    if (this.view.busy || !this.view.auth?.demo || this.view.logoutUncertain) return false;
+    const { csrfToken, demo } = this.view.auth;
+    const run = this.begin();
+    this.update({ auth: { ...anonymousDemo(csrfToken), demo }, busy: true, ready: false, message: '', logoutUncertain: false });
+    try {
+      // Called as a plain function: the browser's fetch refuses to run as a method of another object.
+      const transport = this.transport;
+      const response = await authResponse((_path, init) => transport('/api/demo/enter', init), '', {
+        method: 'POST', signal: run.signal,
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken }, body: JSON.stringify({ role })
+      });
+      const auth = parseAuth(await response.json());
+      if (run.generation !== this.generation) return false;
+      this.update({ auth, busy: false, ready: true, message: '', logoutUncertain: false });
+      this.changed();
+      return true;
+    } catch (error) {
+      if (run.generation !== this.generation) return false;
+      const message = demoMessage(error);
+      await this.refresh(true);
+      if (this.generation === run.generation + 1 && this.view.ready) this.update({ ...this.view, message });
+      return false;
     }
   }
   async logout() {

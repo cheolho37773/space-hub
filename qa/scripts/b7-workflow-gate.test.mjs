@@ -9,6 +9,15 @@ import { fileURLToPath } from 'node:url';
 const CI_PATH = join(dirname(fileURLToPath(import.meta.url)), '../../.github/workflows/ci.yml');
 const source = readFileSync(CI_PATH, 'utf8');
 
+// The single deploy target (B9 design, admin notice A-18). Change it only together with the platform admin.
+const DEPLOY_USES = 'cheolho37773/infra/.github/workflows/deploy-mono.yml@ce65ecf3f1536e7e346e8484febb9d646369cf7d';
+const DEPLOY_WITH = {
+  service: 'space-hub-demo',
+  'image-name': 'space-hub',
+  'backend-dockerfile': 'backend/Dockerfile',
+  'frontend-dockerfile': 'frontend/Dockerfile'
+};
+
 const stripComment = line => line.replace(/(^|\s)#.*$/, '');
 const indentOf = line => line.length - line.trimStart().length;
 
@@ -57,6 +66,19 @@ function jobPermissions(lines) {
   const out = {};
   for (const line of lines.slice(at + 1)) {
     const item = /^ {6}([a-z-]+):\s*(\S+)/.exec(line);
+    if (!item) break;
+    out[item[1]] = item[2];
+  }
+  return out;
+}
+
+function jobInputs(lines) {
+  const at = lines.findIndex(item => /^ {4}with:\s*$/.test(item));
+  if (at < 0) return {};
+
+  const out = {};
+  for (const line of lines.slice(at + 1)) {
+    const item = /^ {6}([a-z-]+):\s*(.*?)\s*$/.exec(line);
     if (!item) break;
     out[item[1]] = item[2];
   }
@@ -148,6 +170,18 @@ export function inspect(text) {
 
   const uses = jobKey(deploy, 'uses') ?? '';
   if (!/@[0-9a-f]{40}$/.test(uses)) problems.push('DEPLOY_USES_NOT_SHA_PINNED');
+  if (uses !== DEPLOY_USES) problems.push(`DEPLOY_USES_UNEXPECTED: ${uses}`);
+
+  const inputs = jobInputs(deploy);
+  for (const key of new Set([...Object.keys(DEPLOY_WITH), ...Object.keys(inputs)])) {
+    if (inputs[key] !== DEPLOY_WITH[key]) problems.push(`DEPLOY_INPUT_UNEXPECTED: ${key}=${inputs[key]}`);
+  }
+
+  // A job that calls a reusable workflow could deploy somewhere else, whatever its name is.
+  for (const name of required) {
+    if (jobKey(jobs[name], 'uses') !== undefined) problems.push(`SECOND_WORKFLOW_CALL: ${name}`);
+  }
+
   for (const name of names) {
     for (const line of jobs[name]) {
       const used = /^\s*(?:- )?uses:\s*(\S+)/.exec(line);
@@ -204,6 +238,20 @@ test('only the deploy job holds the deploy key and write permission', () => {
   }
 });
 
+test('the only deploy job targets the demo with the shared images', () => {
+  const { jobs } = readWorkflow(source);
+  const callers = Object.keys(jobs).filter(name => jobKey(jobs[name], 'uses') !== undefined);
+
+  assert.deepEqual(callers, ['deploy']);
+  assert.equal(jobKey(jobs.deploy, 'uses'), DEPLOY_USES);
+  assert.deepEqual(jobInputs(jobs.deploy), DEPLOY_WITH);
+});
+
+const secondDeployJob = text => {
+  const job = text.slice(text.indexOf('  deploy:\n'));
+  return `${text.trimEnd()}\n${job.replace('  deploy:', '  deploy-live:').replace('space-hub-demo', 'space-hub')}`;
+};
+
 const replaceOnce = (text, from, to) => { assert.ok(text.includes(from), `fixture missing: ${from}`); return text.replace(from, to); };
 const variants = {
   'if line removed': text => text.replace(/^ {4}if: .*\n/m, ''),
@@ -219,7 +267,13 @@ const variants = {
   'needs: verify removed': text => replaceOnce(text, 'needs: [verify, images]', 'needs: [images]'),
   'needs removed': text => text.replace(/^ {4}needs: .*\n/m, ''),
   'uses pinned to a tag': text => text.replace(/(deploy-mono\.yml)@[0-9a-f]{40}/, '$1@main'),
-  'uses pinned to a short SHA': text => text.replace(/(deploy-mono\.yml)@[0-9a-f]{40}/, '$1@4027e63'),
+  'uses pinned to a short SHA': text => text.replace(/(deploy-mono\.yml)@[0-9a-f]{40}/, '$1@ce65ecf'),
+  'uses pinned to another SHA': text => text.replace(/(deploy-mono\.yml)@[0-9a-f]{40}/, `$1@${'0'.repeat(40)}`),
+  'deploy target is the real service': text => replaceOnce(text, 'service: space-hub-demo', 'service: space-hub'),
+  'image name removed': text => replaceOnce(text, '      image-name: space-hub\n', ''),
+  'image name changed to the demo': text => replaceOnce(text, 'image-name: space-hub\n', 'image-name: space-hub-demo\n'),
+  'second deploy job for the real service': secondDeployJob,
+  'second deploy job that deploy waits for': text => replaceOnce(secondDeployJob(text), 'needs: [verify, images]', 'needs: [verify, images, deploy-live]'),
   'secret in the images job': text => replaceOnce(text, 'name: Check images under platform conditions', 'name: Check images under platform conditions\n        env:\n          K: ${{ secrets.DEPLOY_BOT_PRIVATE_KEY }}'),
   'write permission in the images job': text => replaceOnce(text, '    name: images\n', '    name: images\n    permissions:\n      packages: write\n'),
   'write permission at the top': text => replaceOnce(text, 'permissions:\n  contents: read\n\nconcurrency', 'permissions:\n  contents: write\n\nconcurrency'),

@@ -1,0 +1,23 @@
+{
+  "feature": "B9",
+  "limit": 3,
+  "problems": [
+    {
+      "id": "RESET-DEADLOCK",
+      "title": "게스트 요청 중 초기화가 교착(40P01)으로 실패",
+      "attempts": [
+        {
+          "n": 1,
+          "date": "2026-12-30",
+          "result": "CI images 실패(PR #142). 게스트 24명 부하로 로컬 재현"
+        },
+        {
+          "n": 2,
+          "date": "2026-12-30",
+          "result": "잠금 대기 200ms·EXCLUSIVE·재시도로 변경. 게스트 24명·초기화 20회 모두 성공"
+        }
+      ],
+      "status": "해결(CI 통과)"
+    }
+  ]
+}

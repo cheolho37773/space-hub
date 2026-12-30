@@ -50,6 +50,7 @@ export function configureHttp(app: NestExpressApplication, sink: LogSink = jsonL
       '/api/admin/slack',
       '/api/admin/notification-settings',
       '/api/account',
+      '/api/demo',
       '/api/admin/password-reset-requests'
     ];
     if (privatePrefixes.some(prefix => request.path === prefix || request.path.startsWith(prefix + '/'))) {

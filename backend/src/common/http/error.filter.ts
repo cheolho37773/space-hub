@@ -81,6 +81,7 @@ const AUTH_ERRORS: Record<string, [number, string]> = {
   CSRF_INVALID: [403, 'CSRF validation failed'],
   ORIGIN_FORBIDDEN: [403, 'Origin forbidden'],
   FORBIDDEN: [403, 'Access forbidden'],
+  DEMO_DISABLED: [403, 'Not available in the demo'],
   MFA_REQUIRED: [403, 'MFA required'],
   AUTH_RATE_LIMITED: [429, 'Authentication rate limited'],
   PASSWORD_POLICY_FAILED: [400, 'Password policy requirements not met'],
