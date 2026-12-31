@@ -61,7 +61,7 @@ Phase 0 요구 JSON → 1 설계 → ★계획 승인 → 2·3 구현+경계 검
 
 | 항목 | 값 |
 |---|---|
-| 배포 방식 | 방식 2 — 태그 하나로 backend·frontend, 커밋 `deploy(space-hub): vX.Y.Z` |
+| 배포 방식 | 방식 2 — 태그 하나로 backend·frontend. **지금 태그는 데모(`space-hub-demo`)에만 배포된다**, 커밋 `deploy(space-hub-demo): vX.Y.Z`. 실서비스(`space-hub`)는 v0.1.0 그대로이며 배포 job이 없다 |
 | 상태 확인 경로 | backend live `/api/health/live`·ready `/api/health/ready`, frontend `/` |
 | backend로 가는 경로 | `/api` |
 | 업로드 한도 | NGINX 8MiB, 앱 사진 1장 5,000,000B·요청 6,000,000B(`PHOTO_TOO_LARGE`) |
@@ -71,12 +71,13 @@ Phase 0 요구 JSON → 1 설계 → ★계획 승인 → 2·3 구현+경계 검
 | SSR·내부 통신 | 없음(정적 SPA). frontend ↔ backend 통신 없음, frontend 비밀값 없음 |
 | migration | `node dist/scripts/prod-migrate.js`(Prisma `migrate deploy`), 이력 `app._prisma_migrations` |
 | DB 조회 | 에이전트용 조회 계정 없음(U5). port-forward 권한은 있어도 인증할 계정이 없음 |
+| 데모 | namespace `svc-space-hub-demo`, DB 서버 `space-hub-demo-postgres`(DB·역할 이름은 실서비스와 같음), migration `node dist/scripts/demo-migrate.js`, 매시 정각 CronJob `space-hub-demo-cron`(`demo-reset.js`), S3·백업·인터넷 없음, 업로드 한도 NGINX 1MiB |
 
 ### 하지 말 것
 
 - `~/.infra-secrets/`, `~/.ssh/`, `~/.kube/u-server.yaml`, `~/.config/gh/`를 읽거나 열거나 복사하지 않는다.
 - `ssh`·`scp`·`sudo`로 서버(u-server)에 접속하지 않는다.
-- `kubectl`은 기본 설정 파일(`~/.kube/config`)의 `--context agent-space-hub`로만 쓴다. `--kubeconfig`, `--token`, `--server`, `KUBECONFIG`를 쓰지 않는다.
+- `kubectl`은 기본 설정 파일(`~/.kube/config`)의 `--context agent-space-hub`로만 쓴다. `--kubeconfig`, `--token`, `--server`, `KUBECONFIG`를 쓰지 않는다. 데모는 같은 context에 `-n svc-space-hub-demo`를 붙여 읽는다(읽기·port-forward만).
 - kubectl 작업 전에 `kubectl --context agent-space-hub auth whoami`가 `system:serviceaccount:svc-space-hub:agent-space-hub`인지 확인한다. 다르면 **즉시 멈추고 사용자에게 알린다.**
 - `kubectl apply/edit/patch/delete`, `helm`, `argocd`로 클러스터를 직접 바꾸지 않는다. 바꿀 것은 git(태그·PR)으로만 한다.
 - `infra` 저장소는 수정하지 않는다. 예외는 `docs/comms/space-hub.md` 하나이며 git 명령 없이 파일만 고친다.
