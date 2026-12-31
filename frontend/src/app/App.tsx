@@ -2,6 +2,7 @@ import { ReservationDetailPage } from '../features/buildings/ReservationDetail.t
 import { TimetablePage } from '../features/buildings/TimetablePage.tsx';
 import { MyReservationsPage } from '../features/buildings/MyReservationsPage.tsx';
 import { DiscoveryPage } from '../features/buildings/DiscoveryPage.tsx';
+import { pageTitle } from './page-title.ts';
 import { ThemeSwitch } from './ThemeSwitch.tsx';
 import { AccountControls } from '../features/navigation/AccountControls.tsx';
 import { BuildingsPage } from '../features/buildings/BuildingPages.tsx';
@@ -17,7 +18,7 @@ import { SlackAdminPage } from '../features/slack/SlackAdminPage.tsx';
 import { SpaceBlocksPage } from '../features/admin-reservations/SpaceBlocksPage.tsx';
 import { AdminMembershipPage } from '../features/membership/ReviewPages.tsx';
 import { useEffect, useRef, useState } from 'react';
-import { matchPath, Navigate, NavLink, Outlet, Route, Routes, useLocation, useOutletContext } from 'react-router';
+import { Navigate, NavLink, Outlet, Route, Routes, useLocation, useOutletContext } from 'react-router';
 import { DemoBanner, DemoEntry } from '../features/demo/DemoPages.tsx';
 import { demoPathClosed, maybeDemo, rememberDemo } from '../features/demo/demo.ts';
 import { StatusPage } from '../features/status/StatusPage.tsx';
@@ -45,40 +46,7 @@ function Shell() {
 
   useEffect(
     () => {
-      const name = matchPath('/reservations/:reservationId', pathname) ? '예약 상세'
-        : pathname === '/my-reservations' ? '내 예약'
-        : pathname === '/buildings' ? '건물 안내'
-        : pathname === '/admin/buildings' ? '건물 관리'
-        : pathname === '/admin/reservations' ? '예약 관리'
-        : pathname === '/admin/space-blocks' ? '점검·공사 차단'
-        : pathname === '/admin/slack' ? 'Slack 알림 설정'
-        : pathname === '/account' ? '내 계정'
-        : pathname === '/privacy' ? '개인정보 안내'
-        : pathname.startsWith('/security/login-methods') ? '로그인 수단 관리'
-        : ['/auth/google/complete', '/signup/google'].includes(pathname) ? 'Google 인증 확인'
-        : pathname === '/auth/google/failed' ? 'Google 인증 안내'
-        : matchPath('/forgot-password', pathname) ? '비밀번호 찾기'
-        : matchPath('/account/password', pathname) ? '비밀번호 변경'
-        : matchPath('/password-change-required', pathname) ? '비밀번호 최초 변경'
-        : matchPath('/admin/password-reset-requests', pathname) ? '비밀번호 초기화 요청'
-        : matchPath('/admin/members', pathname)
-        ? '회원 관리'
-        : matchPath('/admin/membership-applications', pathname)
-        ? '가입 신청 심사'
-        : matchPath('/', pathname)
-        ? '홈'
-        : matchPath('/status', pathname)
-          ? '서비스 상태'
-          : matchPath('/login', pathname)
-            ? '로그인'
-            : pathname.startsWith('/security/')
-              ? '계정 보안'
-              : matchPath('/signup', pathname)
-                ? '회원가입'
-                : matchPath('/signup-complete', pathname)
-                  ? '가입 신청 안내'
-                  : matchPath('/account-status', pathname) ? '내 계정 상태' : '페이지를 찾을 수 없음';
-      document.title = `${name} · space-hub`;
+      document.title = pageTitle(pathname);
       if (previousPath.current !== pathname) {
         previousPath.current = pathname;
         main.current?.focus();
