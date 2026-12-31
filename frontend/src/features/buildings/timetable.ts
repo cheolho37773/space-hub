@@ -6,6 +6,29 @@ export type TimetableRow = { space: DiscoverySpace; operatingIntervals: TimeRang
 export type TimetablePage = { date: string; timeZone: 'Asia/Seoul'; asOf: string; items: TimetableRow[]; nextCursor: string | null };
 const exact = (row: Record<string, unknown>, keys: string[]) => Object.keys(row).length === keys.length && Object.keys(row).every(key => keys.includes(key));
 export const dayStart = (date: string) => Date.parse(date + 'T00:00:00+09:00');
+const WORKDAY_START = 480;
+
+// The first minute to show: 30 minutes before the earliest opening. A space that is already open at midnight counts from 08:00,
+// so one round-the-clock space does not push the working day out of view.
+export function firstVisibleMinute(page: Pick<TimetablePage, 'date' | 'items'>, now: number): number {
+  const start = dayStart(page.date);
+  const minute = (now - start) / 60000;
+  const isToday = minute >= 0 && minute < 1440;
+  const open = page.items.flatMap(row => row.operatingIntervals.map(range => ({
+    from: (Date.parse(range.startAt) - start) / 60000,
+    to: (Date.parse(range.endAt) - start) / 60000,
+  })));
+
+  const openings = open.map(range => (range.from === 0 && range.to > WORKDAY_START ? WORKDAY_START : range.from));
+  const first = openings.length ? Math.max(0, Math.min(...openings) - 30) : 0;
+  if (!isToday) return first;
+
+  // Before the working day, keep the current time in view when a space is open right now.
+  const recent = Math.max(0, minute - 120);
+  const openNow = open.some(range => range.from <= minute && minute < range.to);
+  return openNow && minute < first ? recent : Math.max(first, recent);
+}
+
 export function timetableParams(fields: DiscoveryFilters) { return discoveryParams({ ...fields, start: '', end: '' }); }
 export function timeLabel(value: string, date: string) {
   if (Date.parse(value) === dayStart(date) + 86400000) return '24:00';

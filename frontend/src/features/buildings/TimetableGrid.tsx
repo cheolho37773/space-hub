@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { CSSProperties, MouseEvent } from 'react';
 import { todaySeoul, type DiscoverySpace } from './discovery.ts';
-import { dayStart, intervalLabel, layoutBusy, outsideRanges, type TimetablePage, type TimeRange } from './timetable.ts';
+import { dayStart, firstVisibleMinute, intervalLabel, layoutBusy, outsideRanges, type TimetablePage, type TimeRange } from './timetable.ts';
 import { freeSlots, minuteLabel } from './reservation.ts';
 import { spaceTypes } from './spaces.ts';
 import { useTimetableSlotHint } from './TimetableSlotHint.tsx';
@@ -28,9 +28,7 @@ export function TimetableGrid({ page, queryKey, scrollNode, scrollMemory, onSpac
     if (!node) return;
     const saved = scrollMemory.current;
     // UI15: 처음에는 가장 이른 운영 시작 30분 전부터 보여준다(오늘은 지금 2시간 전과 비교해 늦은 쪽).
-    const opens = page.items.flatMap(row => row.operatingIntervals.map(range => (Date.parse(range.startAt) - dayStart(page.date)) / 60000));
-    const firstOpen = opens.length ? Math.max(0, Math.min(...opens) - 30) : 0;
-    node.scrollTop = saved?.key === queryKey ? saved.top : today ? Math.max(firstOpen, minute - 120) : firstOpen;
+    node.scrollTop = saved?.key === queryKey ? saved.top : firstVisibleMinute(page, clock);
     node.scrollLeft = saved?.key === queryKey ? saved.left : 0;
     remember(node);
     return () => { if (node.isConnected) remember(node); };
