@@ -2339,6 +2339,17 @@ button.timetable-event:hover, button.timetable-event:focus-visible { z-index: 3;
   .segmented { display: flex; margin-bottom: 0; }
   .segmented > button { flex: 1 1 0; }
 }
+.my-reservations__error {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.my-reservations__error > p { margin: 0; }
 .my-reservations__list { display: grid; gap: 12px; margin: 16px 0; padding: 0; list-style: none; }
 .my-reservation__link { display: grid; gap: 6px; min-height: 44px; padding: 16px; border: 1px solid var(--line); border-radius: 12px;
   background: var(--surface); color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
