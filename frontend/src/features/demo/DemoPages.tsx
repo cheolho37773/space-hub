@@ -19,7 +19,6 @@ export function DemoEntry({ ended }: { ended: boolean }) {
   return <div className="page home-page">
     <div className="page-heading">
       <div>
-        <p className="eyebrow">DEMO</p>
         <h1>가입 없이<br />바로 체험해 보세요.</h1>
         <p>회의실과 상담실을 예약하고 관리하는 서비스입니다. 샘플 데이터로 주요 기능을 써 볼 수 있습니다.</p>
       </div>

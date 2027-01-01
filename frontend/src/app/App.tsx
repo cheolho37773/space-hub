@@ -5,6 +5,8 @@ import { pageTitle } from './page-title.ts';
 import { ThemeSwitch } from './ThemeSwitch.tsx';
 import { BottomTabs } from './BottomTabs.tsx';
 import { AccountControls } from '../features/navigation/AccountControls.tsx';
+import { BuildingGuide } from '../features/guide/BuildingGuide.tsx';
+import { MemberHome } from '../features/home/MemberHome.tsx';
 import { BuildingsPage } from '../features/buildings/BuildingPages.tsx';
 import { canReadBuildings } from '../features/buildings/buildings.ts';
 import { AccountPage, PrivacyPage } from '../features/account/AccountPages.tsx';
@@ -234,6 +236,7 @@ function Home() {
   if (!auth && !ready && !message && maybeDemo()) {
     return <div className="page"><p className="auth-help" role="status">체험을 준비하고 있습니다…</p></div>;
   }
+  if (canReadBuildings(auth) && !canManage(auth)) return <MemberHome />;
   const actions: {
     to: string;
     title: string;
@@ -265,27 +268,6 @@ function Home() {
           icon: 'shield',
         },
       ]
-    : canReadBuildings(auth)
-      ? [
-          {
-            to: '/timetable',
-            title: '공간 예약',
-            description: '오늘 비어 있는 시간을 보고 바로 예약하세요.',
-            icon: 'calendar',
-          },
-          {
-            to: '/my-reservations',
-            title: '내 예약',
-            description: '내가 만들었거나 참석하는 예약을 확인하고 변경·취소하세요.',
-            icon: 'bookmark',
-          },
-          {
-            to: '/timetable?view=find',
-            title: '빈 곳 찾기',
-            description: '시간과 인원을 고르면 비어 있는 공간만 보여 드립니다.',
-            icon: 'search',
-          },
-        ]
     : auth?.user
       ? [
           {
@@ -325,34 +307,16 @@ function Home() {
   return <div className="page home-page">
     <div className="page-heading">
       <div>
-        <p className="eyebrow">YOUR TEAM. YOUR SPACE.</p>
         <h1>함께 쓰는 공간,<br />하나의 워크스페이스.</h1>
         <p>회의실과 상담실을 더 편리하게 이용하기 위한 우리 회사의 공간 서비스입니다.</p>
       </div>
     </div>
-    <section
-      className="home-introduction"
-      aria-label="이용 안내"
-    >
-      <div className="home-introduction-icon"><Icon
-        name="spaces"
-        size={32}
-      /></div>
-      <div>
-        <p className="section-kicker">SPACE-HUB</p>
-        <h2>좋은 협업은, 함께하는 공간에서.</h2>
-        <p>{auth?.demo
-          ? '샘플 건물 두 곳의 회의실과 상담실로 예약과 관리를 자유롭게 해 보세요.'
-          : '회사 계정으로 가입하고 승인 상태를 확인하세요. 승인된 회원은 모든 건물을 이용할 수 있습니다.'}</p>
-      </div>
-    </section>
     <section
       className="home-shortcuts"
       aria-labelledby="shortcut-heading"
     >
       <div className="section-heading">
         <h2 id="shortcut-heading">{canManage(auth) ? '운영 업무 바로가기' : '지금 이용할 수 있어요'}</h2>
-        <span>필요한 기능을 빠르게 찾아보세요</span>
       </div>
       <div className="shortcut-grid">
         {actions.map((action) => <NavLink
@@ -412,8 +376,8 @@ export function App() {
                 <Route path="my-reservations" element={<MyReservationsPage />} />
                 <Route path="timetable" element={<BookingPage />} />
                 <Route path="spaces" element={<FinderRedirect />} />
-                <Route path="buildings" element={<BuildingsPage key="public-buildings" />} />
-                <Route path="admin/buildings" element={<BuildingsPage key="admin-buildings" admin />} />
+                <Route path="buildings" element={<BuildingGuide />} />
+                <Route path="admin/buildings" element={<BuildingsPage />} />
                 <Route path="admin/reservations" element={<AdminReservationsPage />} />
                 <Route path="admin/space-blocks" element={<SpaceBlocksPage />} />
                 <Route path="admin/slack" element={<SlackAdminPage />} />

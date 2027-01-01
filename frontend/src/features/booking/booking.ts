@@ -1,5 +1,5 @@
 import { todaySeoul } from '../buildings/discovery.ts';
-import { addDays, covers, freeSlots } from '../buildings/reservation.ts';
+import { addDays, covers, freeSlots, minuteLabel } from '../buildings/reservation.ts';
 import { dayStart, type BusyRange, type TimetableRow } from '../buildings/timetable.ts';
 
 export const DURATIONS = [30, 60, 90, 120] as const;
@@ -34,6 +34,7 @@ export function dayAxis(rows: TimetableRow[], date: string): Axis {
 }
 export const axisPercent = (minute: number, axis: Axis) => `${(Math.min(Math.max(minute, axis.start), axis.end) - axis.start) / (axis.end - axis.start) * 100}%`;
 
+// Basement floors come first, so the list climbs the building.
 function floorRank(name: string): number {
   const level = Number(/\d+/.exec(name)?.[0] ?? Number.NaN);
   if (Number.isNaN(level)) return 1_000;
@@ -64,6 +65,30 @@ export function freeUntil(row: TimetableRow, date: string, minute: number): { mi
   if (!range) return null;
   return { minute: minuteOf(range.endAt, date), booked: row.busyIntervals.some(item => item.startAt === range.endAt) };
 }
+
+export type SpaceStatus = { free: boolean; text: string };
+// What a visitor at the door needs: is it empty now, and until when.
+export function statusNow(row: TimetableRow, now: number): SpaceStatus {
+  const date = todaySeoul(now), minute = (now - dayStart(date)) / 60_000;
+  const time = (value: number) => value === DAY ? '24:00' : minuteLabel(value);
+  const until = freeUntil(row, date, minute);
+  if (until) return { free: true, text: until.booked ? `지금 비어 있음 · ${time(until.minute)}까지` : '지금 비어 있음' };
+
+  const entry = (at: number) => row.busyIntervals.find(range => minuteOf(range.startAt, date) <= at && at < minuteOf(range.endAt, date));
+  const current = entry(minute);
+  if (current) {
+    // Back-to-back entries count as one stay.
+    let end = minuteOf(current.endAt, date);
+    for (let next = entry(end); next; next = entry(end)) end = minuteOf(next.endAt, date);
+    return { free: false, text: `${current.kind === 'BLOCKED' ? '점검 중' : '사용 중'} · ${time(end)}에 끝남` };
+  }
+
+  const opening = row.operatingIntervals.map(range => minuteOf(range.startAt, date)).filter(start => start > minute).sort((a, b) => a - b)[0];
+  if (opening !== undefined) return { free: false, text: `운영 시간 아님 · ${time(opening)} 시작` };
+  return { free: false, text: row.operatingIntervals.length ? '오늘 운영 끝남' : '오늘 운영하지 않음' };
+}
+
+export const bookingLink = (space: { id: string; buildingId: string }) => `/timetable?${new URLSearchParams({ buildingId: space.buildingId, space: space.id })}`;
 
 export type FindQuery = { start: number; duration: number; capacity: number; type: string; amenities: string[] };
 export type FindResult = { open: TimetableRow[]; near: { row: TimetableRow; start: number }[] };

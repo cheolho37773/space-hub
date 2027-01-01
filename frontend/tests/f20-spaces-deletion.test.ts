@@ -265,7 +265,7 @@ test('F20 계정/부모 해제는 공간·preview 후기응답을 버리고 toke
   assert.equal(spaces.getSnapshot().items, null);
 });
 
-test('F20 폼/평문/삭제summary는 서버소유·token·예약PII를 노출하지 않고 현행5/4탭을 연결한다', async () => {
+test('F20 폼/평문/삭제summary는 서버소유·token·예약PII를 노출하지 않고 현행5탭을 연결한다', async () => {
   const vite = await createServer({ configFile: false, appType: 'custom', cacheDir: '.cache/f20/ssr',
     server: { middlewareMode: true, ws: false, watch: null } });
   const parent = new BuildingsController(session(), true);
@@ -298,11 +298,8 @@ test('F20 폼/평문/삭제summary는 서버소유·token·예약PII를 노출�
 
     const { AuthProvider } = await vite.ssrLoadModule('/src/features/auth/AuthProvider.tsx') as typeof import('../src/features/auth/AuthProvider.tsx');
     const managed = renderToStaticMarkup(createElement(AuthProvider, null, createElement(pages.ManagedBuildingDetail, { building, controller: parent, writable: true, view: parent.getSnapshot() })));
-    const general = renderToStaticMarkup(createElement(AuthProvider, null, createElement(pages.PublicBuildingDetail, { building })));
     assert.equal((managed.match(/role="tab"/g) || []).length, 5);
-    assert.equal((general.match(/role="tab"/g) || []).length, 4);
     assert.match(managed, /운영 시간·휴무/);
-    assert.match(general, /운영 시간·휴무/);
     assert.doesNotMatch(managed, /<dialog|name="spaceName"/);
   } finally {
     parent.dispose();
