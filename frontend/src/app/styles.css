@@ -147,7 +147,7 @@ h1, h2, h3, p { margin: 0; }
 .home-shortcuts { margin-top: 36px; }
 .shortcut-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .shortcut-card { display: flex; flex-direction: column; min-width: 0; padding: 24px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); text-decoration: none; transition: border-color .15s ease, box-shadow .15s ease; }
-.shortcut-card:hover { border-color: var(--accent-border); box-shadow: 0 4px 16px var(--shadow); }
+@media (hover: hover) { .shortcut-card:hover { border-color: var(--accent-border); box-shadow: 0 4px 16px var(--shadow); } }
 .shortcut-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); }
 .shortcut-card:nth-child(2) .shortcut-icon { color: var(--warning-text); background: var(--warning-bg); }
 .shortcut-card h3 { margin-top: 20px; font-size: 17px; letter-spacing: -.4px; }
@@ -174,12 +174,12 @@ h1, h2, h3, p { margin: 0; }
   text-decoration: none;
   cursor: pointer;
 }
-.button:hover { background: var(--action-hover); }
+@media (hover: hover) { .button:hover { background: var(--action-hover); } }
 .button--secondary { background: var(--surface); color: var(--accent-deep); border-color: var(--control-border); }
 /* UI13: 목록 안의 보조 동작(전체 선택 등)은 테두리 없는 글자 버튼으로 둔다. */
 .button--ghost { min-height: 44px; padding-inline: 10px; border-color: transparent; background: transparent; color: var(--accent); font-size: 14px; }
-.button--ghost:hover { background: var(--accent-soft); }
-.button--secondary:hover { background: var(--accent-soft); }
+@media (hover: hover) { .button--ghost:hover { background: var(--accent-soft); } }
+@media (hover: hover) { .button--secondary:hover { background: var(--accent-soft); } }
 .button[aria-disabled="true"], .button:disabled { opacity: .7; cursor: default; }
 .refresh-icon { font-size: 1.15em; line-height: 1; }
 
@@ -373,7 +373,7 @@ h1, h2, h3, p { margin: 0; }
 .members-list-heading > span { color: var(--muted); font-size: 13px; }
 .member-page .review-list > .auth-help { margin: 32px 20px; font-size: 14px; }
 .member-page .review-list-item { grid-template-columns: 36px minmax(0, 1fr) auto; align-items: start; justify-content: start; gap: 12px; width: 100%; padding: 20px 16px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; color: var(--ink); background: var(--surface); }
-.member-page .review-list-item:hover { background: var(--hover-surface); }
+@media (hover: hover) { .member-page .review-list-item:hover { background: var(--hover-surface); } }
 .member-page .review-list-item[aria-pressed="true"] { background: var(--selected-surface); }
 .member-avatar { display: grid; place-items: center; flex: 0 0 auto; width: 36px; height: 36px; border: 1px solid var(--accent-border); border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 14px; font-weight: 650; }
 .member-row-copy { display: grid; gap: 5px; min-width: 0; }
@@ -467,7 +467,7 @@ h1, h2, h3, p { margin: 0; }
 .member-detail-tabs > button:first-child { border-bottom-left-radius: 12px; }
 .member-detail-tabs > button:last-child { border-bottom-right-radius: 12px; }
 .member-detail-tabs > button[aria-selected="true"] { background: var(--surface); color: var(--accent); box-shadow: inset 0 -2px var(--accent); font-weight: 750; }
-.member-detail-tabs > button:hover { color: var(--accent); background: var(--hover-surface); }
+@media (hover: hover) { .member-detail-tabs > button:hover { color: var(--accent); background: var(--hover-surface); } }
 .member-detail-tabs > button:focus-visible { z-index: 1; outline-offset: -4px; }
 .member-detail-tabs > button:disabled { cursor: default; opacity: .65; }
 .member-detail-panel { min-width: 0; margin-top: 16px; padding: 24px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
@@ -490,7 +490,7 @@ h1, h2, h3, p { margin: 0; }
 .member-reservation-note p { margin-top: 5px; font-size: 13px; line-height: 1.8; color: var(--muted); }
 .member-operation-entry { display: flex; flex-wrap: wrap; gap: 12px; padding-top: 4px; }
 .button--danger { background: var(--surface); border-color: var(--error-border); color: var(--error-text); }
-.button--danger:hover { background: var(--error-bg); color: var(--error-text); }
+@media (hover: hover) { .button--danger:hover { background: var(--error-bg); color: var(--error-text); } }
 .member-operation-form { gap: 16px; padding: 20px; border: 1px solid var(--accent-border); border-radius: 10px; background: var(--raised-surface); }
 .member-operation-form h4 { margin: 0; font-size: 15px; font-weight: 700; }
 .member-operation-form .auth-help { font-size: 13px; }
@@ -513,7 +513,7 @@ h1, h2, h3, p { margin: 0; }
 .member-history-tabs > button { position: relative; min-width: 0; min-height: 44px; padding: 10px 2px 13px; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 13px; font-weight: 550; cursor: pointer; }
 .member-history-tabs > button[aria-selected="true"] { color: var(--accent); font-weight: 750; }
 .member-history-tabs > button[aria-selected="true"]::after { content: ""; position: absolute; right: 0; bottom: -1px; left: 0; height: 2px; background: var(--action); }
-.member-history-tabs > button:hover { color: var(--accent); }
+@media (hover: hover) { .member-history-tabs > button:hover { color: var(--accent); } }
 .member-history-tabs > button:disabled { opacity: .65; cursor: default; }
 .member-section-content > [role="tabpanel"][hidden] { display: none !important; }
 .member-history-list { display: grid; gap: 16px; min-width: 0; }
@@ -616,7 +616,7 @@ h1, h2, h3, p { margin: 0; }
 .application-history { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
 .application-history > summary { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 54px; padding: 15px 18px; border-radius: 10px; color: var(--text-secondary); font-size: 14px; font-weight: 650; list-style: none; cursor: pointer; }
 .application-history > summary::-webkit-details-marker { display: none; }
-.application-history > summary:hover { background: var(--hover-surface); }
+@media (hover: hover) { .application-history > summary:hover { background: var(--hover-surface); } }
 .application-history > summary svg { color: var(--accent); }
 .application-history[open] > summary svg { transform: rotate(90deg); }
 .application-history-content { display: grid; gap: 16px; padding: 0 18px 18px; }
@@ -632,7 +632,7 @@ h1, h2, h3, p { margin: 0; }
 .membership-list-heading > span { font-size: 13px; color: var(--muted); }
 .membership-list > .auth-help { margin: 24px 20px; font-size: 13px; }
 .membership-page .membership-list-row { display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: start; gap: 12px; width: 100%; padding: 18px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: var(--surface); color: var(--ink); }
-.membership-page .membership-list-row:hover { background: var(--hover-surface); }
+@media (hover: hover) { .membership-page .membership-list-row:hover { background: var(--hover-surface); } }
 .membership-page .membership-list-row[aria-pressed="true"] { background: var(--selected-surface); }
 .application-row-avatar { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 14px; }
 .application-row-copy { display: grid; gap: 6px; min-width: 0; }
@@ -832,7 +832,7 @@ h1, h2, h3, p { margin: 0; }
 .google-signin .auth-help { max-width: 60ch; font-size: 13px; }
 .google-button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; padding: 10px 12px; border: 1px solid #747775; border-radius: 4px; background: #fff; color: #1F1F1F; font-family: 'Google Sans Local', var(--font); font-size: 15px; font-weight: 500; line-height: 20px; cursor: pointer; }
 .google-button img { flex: 0 0 20px; width: 20px; height: 20px; object-fit: contain; }
-.google-button:hover:not(:disabled) { background: #F8FAFD; }
+@media (hover: hover) { .google-button:hover:not(:disabled) { background: #F8FAFD; } }
 .google-button:disabled { cursor: default; opacity: .6; }
 .google-profile-page .field input[readonly] { background: var(--subtle-surface); }
 @media (max-width: 480px) {
@@ -1335,10 +1335,10 @@ input[type="checkbox"], input[type="radio"] {
   white-space: nowrap;
   font-size: 13px;
 }
-.space-list .space-accordion-trigger[aria-expanded="true"],
-.space-list .space-accordion-trigger:hover {
+.space-list .space-accordion-trigger[aria-expanded="true"] {
   background: var(--accent-soft);
 }
+@media (hover: hover) { .space-list .space-accordion-trigger:hover { background: var(--accent-soft); } }
 .space-list .space-accordion-trigger:focus-visible {
   outline-offset: -4px;
 }
@@ -1547,9 +1547,10 @@ input[type="checkbox"], input[type="radio"] {
   white-space: nowrap;
   font-size: 13px;
 }
-.floor-accordion-trigger[aria-expanded="true"], .floor-accordion-trigger:hover {
+.floor-accordion-trigger[aria-expanded="true"] {
   background: var(--accent-soft);
 }
+@media (hover: hover) { .floor-accordion-trigger:hover { background: var(--accent-soft); } }
 .floor-accordion-trigger:focus-visible {
   outline-offset: -4px;
 }
@@ -1946,7 +1947,7 @@ input[type="checkbox"], input[type="radio"] {
   font-weight: 600;
   cursor: pointer;
 }
-.underline-tabs > button:hover { color: var(--ink); }
+@media (hover: hover) { .underline-tabs > button:hover { color: var(--ink); } }
 .underline-tabs > button[aria-pressed="true"] { color: var(--accent); font-weight: 750; }
 .underline-tabs > button[aria-pressed="true"]::after {
   content: "";
@@ -1981,7 +1982,7 @@ input[type="checkbox"], input[type="radio"] {
   font-weight: 600;
   cursor: pointer;
 }
-.segmented > button:hover { color: var(--ink); }
+@media (hover: hover) { .segmented > button:hover { color: var(--ink); } }
 .segmented > button[aria-pressed="true"] { background: var(--surface); color: var(--accent); box-shadow: 0 1px 3px var(--shadow); }
 .segmented > button:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 @media (max-width: 640px) {

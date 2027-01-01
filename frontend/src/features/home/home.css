@@ -5,10 +5,10 @@
 .next-reservation > div:first-child { flex: 1 1 260px; min-width: 0; }
 .next-reservation h2 { margin: 4px 0; font-size: 24px; letter-spacing: -.02em; overflow-wrap: anywhere; }
 .next-reservation h2 a { color: inherit; text-decoration: none; }
-.next-reservation h2 a:hover { text-decoration: underline; text-underline-offset: 4px; }
+@media (hover: hover) { .next-reservation h2 a:hover { text-decoration: underline; text-underline-offset: 4px; } }
 .next-reservation .button { border-color: var(--on-brand); background: transparent; color: var(--on-brand); font-size: 15px; }
 .next-reservation .reservation-actions > .button:first-child { background: var(--on-brand); color: var(--brand); }
-.next-reservation .button:hover { text-decoration: underline; }
+@media (hover: hover) { .next-reservation .button:hover { text-decoration: underline; } }
 .next-reservation :focus-visible { outline-color: var(--selection); }
 .next-reservation--empty { background: var(--subtle-surface); color: var(--ink); }
 .next-reservation--empty h2 { font-size: 20px; }
@@ -24,7 +24,7 @@
 .home-section li > div { display: grid; flex: 1; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
 .home-section li strong { font-size: 16px; font-weight: 650; }
 .home-section li strong a { text-decoration: none; }
-.home-section li strong a:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) { .home-section li strong a:hover { text-decoration: underline; text-underline-offset: 3px; } }
 .home-section li > div span { color: var(--muted); font-size: 14px; }
 .free-text { color: var(--success-text); font-size: 14px; font-weight: 600; }
 .home-note { display: grid; justify-items: start; gap: 12px; padding: 20px 0; border-top: 1px solid var(--line); color: var(--muted); }
@@ -43,7 +43,7 @@
 .my-day ul { margin: 0; padding: 0; list-style: none; }
 .my-reservation { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 0; }
 .my-reservation__link { display: grid; flex: 1 1 320px; grid-template-columns: 148px minmax(0, 1fr) auto; align-items: center; gap: 0 12px; min-height: 56px; padding: 6px 10px; border-radius: 8px; text-decoration: none; overflow-wrap: anywhere; }
-.my-reservation__link:hover { background: var(--hover-surface); }
+@media (hover: hover) { .my-reservation__link:hover { background: var(--hover-surface); } }
 .my-reservation__time { grid-row: 1 / 3; font-size: 16px; font-weight: 650; font-variant-numeric: tabular-nums; }
 .my-reservation__title { font-size: 16px; font-weight: 650; }
 .my-reservation__place { grid-column: 2; color: var(--muted); font-size: 14px; }

@@ -38,7 +38,8 @@
 .admin-group .admin-list > .admin-row:last-child { padding-bottom: 0; border-bottom: 0; }
 
 .admin-page .page-heading { margin-bottom: 0; }
-.building-detail-tabs > button[aria-selected="true"], .building-detail-tabs > button[aria-selected="true"]:hover { background: var(--surface); color: var(--accent); box-shadow: 0 1px 3px var(--shadow); }
+.building-detail-tabs > button[aria-selected="true"] { background: var(--surface); color: var(--accent); box-shadow: 0 1px 3px var(--shadow); }
+@media (hover: hover) { .building-detail-tabs > button[aria-selected="true"]:hover { background: var(--surface); color: var(--accent); box-shadow: 0 1px 3px var(--shadow); } }
 
 @media (min-width: 901px) {
   .admin-page > div > .admin-list > .admin-row > .admin-row__main { grid-template-columns: 230px minmax(0, 1fr) 150px; gap: 2px 16px; align-items: center; }
