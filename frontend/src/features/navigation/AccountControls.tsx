@@ -171,7 +171,7 @@ export function AccountControls({ auth, ready, busy, logoutUncertain, mobileOpen
         <span className="top-account-copy">
           <strong>{auth.user.name}</strong>
         </span>
-        <span className="account-chevron" aria-hidden="true">⌄</span>
+        <span className="account-chevron" aria-hidden="true"><Icon name="chevron" size={18} /></span>
       </button>
       <div
         id={`${id}-account-links`}

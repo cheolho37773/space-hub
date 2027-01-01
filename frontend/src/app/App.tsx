@@ -4,6 +4,7 @@ import { MyReservationsPage } from '../features/buildings/MyReservationsPage.tsx
 import { DiscoveryPage } from '../features/buildings/DiscoveryPage.tsx';
 import { pageTitle } from './page-title.ts';
 import { ThemeSwitch } from './ThemeSwitch.tsx';
+import { BottomTabs } from './BottomTabs.tsx';
 import { AccountControls } from '../features/navigation/AccountControls.tsx';
 import { BuildingsPage } from '../features/buildings/BuildingPages.tsx';
 import { canReadBuildings } from '../features/buildings/buildings.ts';
@@ -116,8 +117,10 @@ function Shell() {
       to="/security/mfa"
     />;
 
+  const tabs = canReadBuildings(auth);
+
   return (
-    <div className="shell">
+    <div className={tabs ? 'shell shell--tabs' : 'shell'}>
       <a
         className="skip-link"
         href="#main-content"
@@ -141,7 +144,7 @@ function Shell() {
               <i />
               <i />
             </span>
-            <span>space-hub<small>WORKSPACE</small></span>
+            <span>space-hub</span>
           </NavLink>
           <button
             className="menu-toggle"
@@ -167,7 +170,6 @@ function Shell() {
             className="navigation"
             aria-label="주 메뉴"
           >
-            <p className="navigation-label">워크스페이스</p>
             <NavLink
               to="/"
               end
@@ -188,20 +190,29 @@ function Shell() {
             className="navigation navigation--support"
             aria-label="지원 메뉴"
           >
-            <p className="navigation-label">도움말 및 지원</p>
             <NavLink
               to="/status"
               end
             >
-              <Icon name="activity" />
               <span>서비스 상태</span>
             </NavLink>
             <NavLink to="/privacy">
-              <Icon name="shield" />
               <span>개인정보 안내</span>
             </NavLink>
           </nav>
-          <p className="sidebar-footer">우리 팀을 위한 공간, space-hub</p>
+        </div>
+        <DemoBanner onLeave={leave} />
+        <div className="workspace-actions">
+          <AccountControls
+            auth={auth}
+            ready={ready}
+            busy={busy}
+            logoutUncertain={logoutUncertain}
+            mobileOpen={menuOpen}
+            onOpen={() => setMenuOpen(false)}
+            onLogout={leave}
+          />
+          <ThemeSwitch />
         </div>
       </header>
       <main
@@ -210,25 +221,10 @@ function Shell() {
         ref={main}
         tabIndex={-1}
       >
-        <div className="workspace-bar">
-          <span><span className="workspace-dot" />회사 워크스페이스</span>
-          <div className="workspace-actions">
-            <ThemeSwitch />
-            <AccountControls
-              auth={auth}
-              ready={ready}
-              busy={busy}
-              logoutUncertain={logoutUncertain}
-              mobileOpen={menuOpen}
-              onOpen={() => setMenuOpen(false)}
-              onLogout={leave}
-            />
-          </div>
-        </div>
-        <DemoBanner onLeave={leave} />
         <AuthNotice />
         <Outlet context={{ ended }} />
       </main>
+      {tabs && <BottomTabs />}
     </div>
   );
 }
