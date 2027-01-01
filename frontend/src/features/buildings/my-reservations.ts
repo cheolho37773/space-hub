@@ -99,6 +99,31 @@ export function myTimeRange(item: Pick<MyItem, 'startAt' | 'endAt'>): string {
   return sameDay ? `${day(item.startAt)} ${clock(item.startAt)}~${clock(item.endAt)}`
     : `${myDateTime(item.startAt)} ~ ${myDateTime(item.endAt)}`;
 }
+// "오늘 · 1월 4일 월요일". The year shows only when it is not this year.
+export function dayHeading(value: string, now = Date.now()): string {
+  const date = new Date(value), seoul = (time: Date | number) => new Date(time).toLocaleDateString('en-CA', { timeZone: 'Asia/Seoul' });
+  const near = { [seoul(now)]: '오늘 · ', [seoul(now + 86_400_000)]: '내일 · ' }[seoul(date)] ?? '';
+  return near + date.toLocaleDateString('ko-KR', {
+    timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', weekday: 'long', ...(seoul(date).slice(0, 4) === seoul(now).slice(0, 4) ? {} : { year: 'numeric' })
+  });
+}
+export const clockRange = (item: Pick<MyItem, 'startAt' | 'endAt'>) => `${clock(item.startAt)}~${day(item.startAt) === day(item.endAt) ? '' : '다음날 '}${clock(item.endAt)}`;
+export function groupByDay(items: MyItem[], now = Date.now()): { day: string; items: MyItem[] }[] {
+  const groups: { day: string; items: MyItem[] }[] = [];
+  for (const item of items) {
+    const name = dayHeading(item.startAt, now);
+    if (groups.at(-1)?.day === name) groups.at(-1)!.items.push(item);
+    else groups.push({ day: name, items: [item] });
+  }
+  return groups;
+}
+// "2시간 40분 뒤". Days are counted only from tomorrow on.
+export function untilStart(startAt: string, now = Date.now()): string {
+  const minutes = Math.ceil((Date.parse(startAt) - now) / 60_000);
+  if (minutes < 60) return `${Math.max(1, minutes)}분 뒤`;
+  if (minutes < 1440) return `${Math.floor(minutes / 60)}시간${minutes % 60 ? ` ${minutes % 60}분` : ''} 뒤`;
+  return dayHeading(startAt, now);
+}
 export function itemStatus(item: Pick<MyItem, 'status' | 'startAt' | 'endAt'>, now = Date.now()): '취소됨' | '진행 중' | null {
   if (item.status === 'CANCELLED') return '취소됨';
   return Date.parse(item.startAt) <= now && now < Date.parse(item.endAt) ? '진행 중' : null;

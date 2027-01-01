@@ -147,6 +147,10 @@ export function useMedia(query: string): boolean {
   return matches;
 }
 
+const BUILDING_KEY = 'space-hub.building';
+export const lastBuilding = () => { try { return window.localStorage.getItem(BUILDING_KEY); } catch { return null; } };
+export const rememberBuilding = (id: string) => { try { window.localStorage.setItem(BUILDING_KEY, id); } catch { /* The first building opens next time. */ } };
+
 // The screen's own clock, so passed times and the "now" line move without a reload.
 export function useClock(): number {
   const [now, setNow] = useState(() => Date.now());

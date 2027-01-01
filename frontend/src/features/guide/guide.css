@@ -1,0 +1,65 @@
+/* UI16: a building drawn floor by floor. */
+.guide-page { max-width: 1480px; }
+.guide-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-bottom: 20px; }
+.guide-head .segmented { margin: 0; }
+.guide-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px 32px; margin: 0 0 28px; }
+.guide-facts dt { color: var(--muted); font-size: 13px; }
+.guide-facts dd { margin: 2px 0 0; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.guide-facts dd span { display: block; }
+.guide-text { white-space: pre-line; }
+.guide-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; align-items: start; gap: 24px; }
+.guide-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-bottom: 14px; }
+.guide-title h2 { font-size: 18px; }
+.guide-title span { color: var(--muted); font-size: 14px; }
+.guide-note { margin-top: 12px; color: var(--muted); font-size: 13px; }
+
+.building { position: relative; display: grid; gap: 10px; margin-top: 30px; padding: 14px; border-bottom: 6px solid var(--accent-border); border-radius: 10px 10px 0 0; background: var(--neutral-soft); }
+.building::before { content: ""; position: absolute; right: 28px; bottom: 100%; left: 28px; height: 14px; border-radius: 8px 8px 0 0; background: var(--accent-border); }
+.building-floor { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 8px; }
+.building-floor > h3 { align-self: start; padding-top: 46px; color: var(--accent); font-size: 17px; text-align: center; overflow-wrap: anywhere; }
+.building-rooms { display: flex; flex-wrap: wrap; gap: 10px; min-width: 0; }
+.building-room { display: flex; flex: 1 1 172px; flex-direction: column; gap: 2px; min-width: 0; min-height: 118px; padding: 12px 14px; border: 2px solid transparent; border-radius: 8px; background: var(--subtle-surface); color: var(--ink); text-align: left; cursor: pointer; }
+.building-room[data-free="true"] { background: var(--surface); }
+.building-room:hover { border-color: var(--accent-border); }
+.building-room[aria-pressed="true"] { border-color: var(--accent); }
+.building-room__name { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.building-room__name strong { min-width: 0; font-size: 16px; overflow-wrap: anywhere; }
+.building-room__name span { flex: 0 0 auto; font-size: 14px; }
+.building-room__tools { color: var(--muted); font-size: 13px; }
+.building-room__status { margin-top: auto; color: var(--muted); font-size: 13px; font-weight: 600; }
+.building-room[data-free="true"] .building-room__status { color: var(--success-text); }
+
+.guide-side { position: sticky; top: 20px; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 24px var(--shadow); }
+.space-info { background: var(--surface); }
+.space-info .space-cover { height: 180px; }
+.space-info__body { display: grid; gap: 14px; padding: 18px; }
+.space-info h3 { font-size: 20px; overflow-wrap: anywhere; }
+.space-info__body > div:first-child p { color: var(--muted); font-size: 14px; }
+.space-info .free-text, .busy-text { font-size: 15px; font-weight: 600; }
+.busy-text { color: var(--muted); }
+.space-day { position: relative; height: 12px; overflow: hidden; border-radius: 4px; background: var(--success-bg); }
+.space-day i { position: absolute; top: 0; bottom: 0; background: var(--icon); }
+.space-day i[data-kind="BLOCKED"] { background: var(--warning-border); }
+.space-day b { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--error-border); }
+.space-day__ends { display: flex; justify-content: space-between; margin-top: 4px; color: var(--muted); font-size: 12px; }
+.space-info dl { display: grid; gap: 8px; margin: 0; font-size: 14px; }
+.space-info dl > div { display: grid; grid-template-columns: 48px minmax(0, 1fr); }
+.space-info dt { color: var(--muted); }
+.space-info dd { margin: 0; overflow-wrap: anywhere; }
+.space-info__actions { display: grid; gap: 4px; }
+.space-info__actions .button:first-child { min-height: 48px; font-size: 16px; }
+
+@media (max-width: 1100px) {
+  .guide-layout { grid-template-columns: minmax(0, 1fr); }
+  .building-rooms > .space-info .space-cover { height: 140px; }
+  .building-rooms > .space-info { flex: 1 0 100%; scroll-margin-bottom: 76px; overflow: hidden; border-radius: 8px; }
+}
+@media (max-width: 640px) {
+  .guide-head .segmented { flex: 1 0 100%; }
+  .guide-facts { gap: 12px 20px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 20px; }
+  .building { margin-inline: -8px; padding: 10px 8px; }
+  .building-floor { grid-template-columns: 40px minmax(0, 1fr); gap: 6px; }
+  .building-floor > h3 { padding-top: 34px; font-size: 15px; }
+  .building-rooms { gap: 8px; }
+  .building-room { flex-basis: 128px; min-height: 96px; padding: 10px; }
+}

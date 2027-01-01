@@ -5,7 +5,7 @@ import { Icon } from '../../shared/ui/Icon.tsx';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { canReadBuildings } from '../buildings/buildings.ts';
 import { todaySeoul, type DiscoverySpace } from '../buildings/discovery.ts';
-import { addDays, minuteLabel, type ReservationResult } from '../buildings/reservation.ts';
+import { addDays, freeSlots, minuteLabel, type ReservationResult } from '../buildings/reservation.ts';
 import { ReservationDetailDialog } from '../buildings/ReservationDetail.tsx';
 import { SpaceDetailDialog } from '../buildings/SpaceDetailDialog.tsx';
 import { amenityNames, spaceTypes } from '../buildings/spaces.ts';
@@ -14,11 +14,7 @@ import { dateLabel, DURATIONS, freeUntil, isFree, MAX_DAYS_AHEAD, minuteOf, sear
 import { BookingForm, BookingSheet, emptyDraft, isDirty, type Draft, type Lock } from './BookingPanel.tsx';
 import { DayTimeline, PhoneTimeline, type Selection } from './DayTimeline.tsx';
 import { capacityOptions, FinderForm, FinderResults, Select, typeOptions } from './SpaceFinder.tsx';
-import { useBuildings, useClock, useDay, useMedia } from './useBookingData.ts';
-
-const BUILDING_KEY = 'space-hub.building';
-const lastBuilding = () => { try { return window.localStorage.getItem(BUILDING_KEY); } catch { return null; } };
-const rememberBuilding = (id: string) => { try { window.localStorage.setItem(BUILDING_KEY, id); } catch { /* The first building opens next time. */ } };
+import { lastBuilding, rememberBuilding, useBuildings, useClock, useDay, useMedia } from './useBookingData.ts';
 
 // The old search address keeps working.
 export function FinderRedirect() {
@@ -100,6 +96,16 @@ function Booking({ identity }: { identity: string }) {
     if (node && chosen) node.scrollLeft = chosen.offsetLeft - (node.clientWidth - chosen.offsetWidth) / 2;
   }, [date, phone, finding]);
   useEffect(() => { if (done) doneHeading.current?.focus(); }, [done]);
+
+  // Links from the home page and the building guide open with the space's next empty time chosen.
+  const asked = params.get('space');
+  useEffect(() => {
+    if (!asked || !day.rows) return;
+    const row = day.rows.find(item => item.space.id === asked);
+    const minute = row && freeSlots(row, date, now)[0];
+    change({ space: '' });
+    if (row && minute !== undefined && heading.current) select(row, minute, heading.current);
+  }, [asked, day.rows]);
 
   // Nothing may replace the input while a request runs or while its answer is unknown.
   function free(): boolean {

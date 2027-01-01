@@ -6,7 +6,7 @@ import { applyTheme, normalizeTheme, readTheme, saveTheme, themeColors, themeKey
 
 const bootstrap = await readFile(new URL('../public/theme-init.js', import.meta.url), 'utf8');
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-const css = (await Promise.all(['app/styles.css', 'app/shell.css', 'features/booking/booking.css']
+const css = (await Promise.all(['app/styles.css', 'app/shell.css', 'features/booking/booking.css', 'features/home/home.css', 'features/guide/guide.css']
   .map(file => readFile(new URL(`../src/${file}`, import.meta.url), 'utf8')))).join('\n');
 
 function documentStub() {
