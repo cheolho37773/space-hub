@@ -6,7 +6,7 @@ export const PAGE_TITLES: Readonly<Record<string, string>> = {
   '/timetable': '공간 예약',
   '/my-reservations': '내 예약',
   '/reservations/:reservationId': '예약 상세',
-  '/spaces': '공간 찾기',
+  '/spaces': '공간 예약',
   '/buildings': '건물 안내',
   '/admin/buildings': '건물 관리',
   '/admin/reservations': '예약 관리',

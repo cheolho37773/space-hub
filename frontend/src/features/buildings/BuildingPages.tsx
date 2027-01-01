@@ -12,6 +12,7 @@ import { isFresh } from '../membership/review.ts';
 import { Button, LinkButton } from '../../shared/ui/Button.tsx';
 import { Input } from '../../shared/ui/Input.tsx';
 import { Feedback, StatusBadge } from '../../shared/ui/Feedback.tsx';
+import { useReveal } from '../../shared/ui/useReveal.ts';
 import { BuildingsController, buildingFieldsError, buildingQueryError, buildingReasonError, canReadBuildings } from './buildings.ts';
 import type { Building, BuildingEvent, BuildingFields, BuildingFilters, BuildingView, ManagedBuilding } from './buildings.ts';
 
@@ -445,97 +446,36 @@ export function ManagedBuildingDetail({ building, view, controller, writable }: 
   </>;
 }
 
-export function PublicBuildingDetail({ building, onParentRefresh, onParentMissing }: {
-  building: Building;
-  onParentRefresh?: (building: Building) => void;
-  onParentMissing?: () => void;
-}) {
-  const [tab, setTab] = useState(0);
-  const [operatingSpace, setOperatingSpace] = useState<Space | null>(null);
-  const buttons = useRef<(HTMLButtonElement | null)[]>([]);
-  const id = useId();
-  const labels = ['건물 안내', '층', '공간', '운영 시간·휴무'];
-  return <>
-    <header className="building-detail-heading"><h2>{building.name}</h2></header>
-    <div
-      className="building-detail-tabs building-public-tabs"
-      role="tablist"
-      aria-label="건물 안내 영역"
-    >
-      {labels.map((label, index) => <button
-        key={label}
-        type="button"
-        role="tab"
-        ref={(element) => { buttons.current[index] = element; }}
-        id={`${id}-tab-${index}`}
-        aria-controls={`${id}-panel-${index}`}
-        aria-selected={tab === index}
-        tabIndex={tab === index ? 0 : -1}
-        onClick={() => setTab(index)}
-        onKeyDown={(event) => {
-          const next = buildingTabIndex(index, event.key, labels.length);
-          if (next !== null) {
-            event.preventDefault();
-            event.stopPropagation();
-            setTab(next);
-            buttons.current[next]?.focus();
-          }
-        }}
-      >{label}</button>)}
-    </div>
-    {labels.map((label, index) => <section
-      key={label}
-      role="tabpanel"
-      id={`${id}-panel-${index}`}
-      aria-labelledby={`${id}-tab-${index}`}
-      hidden={tab !== index}
-      tabIndex={0}
-      className="building-tab-panel"
-    >
-      {tab === index && (index === 0
-        ? <><BuildingInformation building={building}>
-          <div>
-            <dt>위치 안내</dt>
-            <dd className="building-plain-text">{building.locationGuide || '등록된 위치 안내가 없습니다.'}</dd>
-          </div>
-        </BuildingInformation>
-        </>
-        : index === 1 ? <FloorsPanel building={building} /> : index === 2 ? <SpacesPanel
-          building={building}
-          onParentRefresh={onParentRefresh}
-          onParentMissing={onParentMissing}
-          onOperating={(space) => { setOperatingSpace(space); setTab(3); }}
-        /> : <OperatingPolicyPanel
-          key={building.id}
-          building={building}
-          initialSpace={operatingSpace}
-          admin={false}
-          onParentRefresh={onParentRefresh}
-          onParentMissing={onParentMissing}
-        />)}
-    </section>)}
-  </>;
-}
-
-export function BuildingsPage({ admin = false }: { admin?: boolean }) {
+// Operators only. Members see features/guide instead.
+export function BuildingsPage() {
   const session = useAuth();
-  const [controller] = useState(() => new BuildingsController(session.controller, admin));
+  const [controller] = useState(() => new BuildingsController(session.controller, true));
   const view = useSyncExternalStore(controller.subscribe, controller.getSnapshot, controller.getSnapshot);
   const [q, setQ] = useState('');
-  const [status, setStatus] = useState<BuildingFilters['status']>(admin ? 'ALL' : 'ACTIVE');
+  const [status, setStatus] = useState<BuildingFilters['status']>('ALL');
   const [creating, setCreating] = useState(false);
   const [, setClock] = useState(Date.now());
-  const allowed = canReadBuildings(session.auth, admin);
-  const writable = admin && isFresh(session.auth) && !view.uncertain;
+  const allowed = canReadBuildings(session.auth, true);
+  const writable = isFresh(session.auth) && !view.uncertain;
   const queryError = buildingQueryError(q);
+  const [picked, setPicked] = useState<string | null>(null);
+  const detail = useReveal<HTMLElement>(picked && picked === view.selected?.id ? picked : null);
+  const opened = useRef<unknown>(null);
 
   useEffect(() => () => controller.dispose(), [controller]);
   useEffect(() => {
     setQ('');
-    setStatus(admin ? 'ALL' : 'ACTIVE');
+    setStatus('ALL');
     setCreating(false);
-    if (allowed && session.ready && !session.busy) void controller.search({ q: '', status: admin ? 'ALL' : 'ACTIVE' });
-  }, [admin, allowed, controller, session.auth, session.ready, session.busy]);
+    if (allowed && session.ready && !session.busy) void controller.search({ q: '', status: 'ALL' });
+  }, [allowed, controller, session.auth, session.ready, session.busy]);
+  // A fresh list opens its first building, once. Anything the operator does afterwards wins.
+  useEffect(() => {
+    const first = view.list?.items[0];
+    if (!first || view.busy || view.selected || creating || view.uncertain || opened.current === view.list) return;
+    opened.current = view.list;
+    void controller.select(first.id);
+  }, [view, creating, controller]);
   useEffect(() => {
     const until = session.auth?.mfa.freshUntil;
     if (!until) {
@@ -557,10 +497,9 @@ export function BuildingsPage({ admin = false }: { admin?: boolean }) {
   return <div className="page building-page">
     <div className="page-heading">
       <div>
-        <h1>{admin ? '건물 관리' : '건물 안내'}</h1>
-        <p>{admin ? '건물 정보와 운영 상태를 관리합니다.' : '운영 중인 건물의 주소와 위치 안내를 확인하세요.'}</p>
+        <h1>건물 관리</h1>
       </div>
-      {allowed && admin && <Button
+      {allowed && <Button
         disabled={view.busy || !writable}
         onClick={() => {
           controller.clearSelection();
@@ -570,13 +509,13 @@ export function BuildingsPage({ admin = false }: { admin?: boolean }) {
     </div>
     {!allowed
       ? <Feedback
-        title={admin ? '운영자 추가 인증이 필요합니다' : '승인된 계정으로 로그인해 주세요'}
+        title="운영자 추가 인증이 필요합니다"
         description="현재 계정 상태에서 허용된 절차를 이용한 뒤 다시 확인하세요. 복구 전용·임시 비밀번호 세션에서는 건물 정보를 이용할 수 없습니다."
       >
-        <LinkButton to={session.auth?.user ? admin ? '/security/mfa' : '/account-status' : '/login'}>계정 확인</LinkButton>
+        <LinkButton to={session.auth?.user ? '/security/mfa' : '/login'}>계정 확인</LinkButton>
       </Feedback>
       : <>
-        {admin && !isFresh(session.auth) && <Feedback
+        {!isFresh(session.auth) && <Feedback
           tone="warning"
           title="건물 변경 전 추가 인증이 필요합니다"
           description="목록·상세·이력은 계속 확인할 수 있습니다. 계정 보안에서 현재 정책에 맞는 인증 후 직접 변경해 주세요."
@@ -595,19 +534,24 @@ export function BuildingsPage({ admin = false }: { admin?: boolean }) {
             disabled={view.busy}
             onChange={(event) => setQ(event.target.value)}
           />
-          {admin && <label className="field">
+          <label className="field">
             <span>운영 상태 필터</span>
             <select
               name="status"
               value={status}
               disabled={view.busy}
-              onChange={(event) => setStatus(event.target.value as BuildingFilters['status'])}
+              onChange={(event) => {
+                const next = event.target.value as BuildingFilters['status'];
+                setStatus(next);
+                setCreating(false);
+                if (!queryError) void controller.search({ q, status: next });
+              }}
             >
               <option value="ALL">전체</option>
               <option value="ACTIVE">운영 중</option>
               <option value="INACTIVE">운영 중지</option>
             </select>
-          </label>}
+          </label>
           <Button
             type="submit"
             disabled={view.busy || !!queryError}
@@ -630,7 +574,7 @@ export function BuildingsPage({ admin = false }: { admin?: boolean }) {
           aria-live="polite"
           className="building-message"
         >
-          {view.message || (view.busy ? '건물 정보를 확인하고 있습니다…' : admin ? '변경할 건물을 선택하거나 새 건물을 등록하세요.' : '목록에서 건물을 선택해 상세 안내를 확인하세요.')}
+          {view.message || (view.busy ? '건물 정보를 확인하고 있습니다…' : '')}
         </p>
         {view.uncertain && <Feedback
           tone="warning"
@@ -653,7 +597,7 @@ export function BuildingsPage({ admin = false }: { admin?: boolean }) {
             aria-label="건물 목록"
           >
             <div className="building-list-heading">
-              <h2>{admin ? '관리 건물' : '운영 건물'}</h2>
+              <h2>관리 건물</h2>
               {view.list && <span>{view.list.items.length}건 표시 중</span>}
             </div>
             {!view.list && <p className="auth-help">목록을 확인해 주세요.</p>}
@@ -665,6 +609,7 @@ export function BuildingsPage({ admin = false }: { admin?: boolean }) {
               aria-pressed={view.selected?.id === building.id}
               onClick={() => {
                 setCreating(false);
+                setPicked(building.id);
                 void controller.select(building.id);
               }}
             >
@@ -672,7 +617,7 @@ export function BuildingsPage({ admin = false }: { admin?: boolean }) {
                 <strong>{building.name}</strong>
                 <small>{building.address || '주소 안내 없음'}</small>
               </span>
-              {admin && 'status' in building && <StatusBadge tone={building.status === 'ACTIVE' ? 'success' : 'warning'}>
+              {'status' in building && <StatusBadge tone={building.status === 'ACTIVE' ? 'success' : 'warning'}>
                 {statusLabels[building.status]}
               </StatusBadge>}
             </Button>)}
@@ -684,26 +629,20 @@ export function BuildingsPage({ admin = false }: { admin?: boolean }) {
           </section>
           <section
             className="auth-card building-detail"
+            ref={detail}
             aria-label="선택한 건물 상세"
           >
             {!view.selected && <div className="building-detail-empty">
               <h2>건물 상세</h2>
               <p>목록에서 건물을 선택하면 안내를 확인할 수 있습니다.</p>
             </div>}
-            {view.selected && (admin
-              ? <ManagedBuildingDetail
-                key={`detail/${view.selected.id}`}
-                building={view.selected as ManagedBuilding}
-                view={view}
-                controller={controller}
-                writable={writable}
-              />
-              : <PublicBuildingDetail
-                key={`public/${view.selected.id}`}
-                building={view.selected}
-                onParentRefresh={(value) => controller.acceptRefreshed(value)}
-                onParentMissing={() => controller.clearSelection()}
-              />)}
+            {view.selected && <ManagedBuildingDetail
+              key={`detail/${view.selected.id}`}
+              building={view.selected as ManagedBuilding}
+              view={view}
+              controller={controller}
+              writable={writable}
+            />}
           </section>
         </div>
       </>}

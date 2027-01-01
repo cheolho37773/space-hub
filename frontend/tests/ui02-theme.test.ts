@@ -6,7 +6,8 @@ import { applyTheme, normalizeTheme, readTheme, saveTheme, themeColors, themeKey
 
 const bootstrap = await readFile(new URL('../public/theme-init.js', import.meta.url), 'utf8');
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-const css = await readFile(new URL('../src/app/styles.css', import.meta.url), 'utf8');
+const css = (await Promise.all(['app/styles.css', 'app/shell.css', 'features/booking/booking.css', 'features/home/home.css', 'features/guide/guide.css', 'app/operator.css']
+  .map(file => readFile(new URL(`../src/${file}`, import.meta.url), 'utf8')))).join('\n');
 
 function documentStub() {
   const meta = { content: '', setAttribute(_key: string, value: string) { this.content = value; } };
@@ -86,7 +87,7 @@ test('UI02 두 테마 대표 본문/보조/선택/작업/상태 조합은 4.5 �
       ['muted', 'raised-surface'], ['text-secondary', 'surface'], ['accent', 'accent-soft'],
       ['accent', 'selected-surface'], ['on-action', 'action'], ['on-action', 'action-hover'],
       ['selection-ink', 'selection'], ['success-text', 'success-bg'], ['warning-text', 'warning-bg'],
-      ['error-text', 'error-bg'], ['error-text', 'surface'], ['placeholder', 'surface'],
+      ['entry-ink', 'entry'], ['muted', 'neutral-soft'], ['muted', 'subtle-surface'], ['error-text', 'error-bg'], ['error-text', 'surface'], ['placeholder', 'surface'],
     ]) {
       assert.ok(contrast(palette[foreground!]!, palette[background!]!) >= 4.5, `${foreground}/${background}`);
     }

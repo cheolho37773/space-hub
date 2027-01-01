@@ -8,7 +8,7 @@
   } catch {
     // 저장소가 차단되면 라이트 기본값을 유지한다.
   }
-  var color = theme === 'dark' ? '#12151D' : '#F7F8FA';
+  var color = theme === 'dark' ? '#12151D' : '#FFFFFF';
   document.documentElement.dataset.theme = theme;
   document.documentElement.style.colorScheme = theme;
   document.documentElement.style.backgroundColor = color;

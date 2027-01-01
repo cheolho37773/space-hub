@@ -58,13 +58,12 @@ try {
         await ui.waitText('운영자로 전환');
         await shot('2-member-home');
         await ui.go('/timetable');
-        await pause(700);
+        await ui.waitText('새로고침');
         await ui.choose('건물', '한빛 본관');
         await ui.setDate('이용 날짜', tomorrow);
-        await ui.click('현황 보기', { scope: 'button' });
         await ui.waitText('가온 회의실');
         await shot('3-timetable');
-        for (const [path, text] of [['/spaces', '공간 찾기'], ['/my-reservations', '내 예약'], ['/buildings', '한빛 본관'], ['/account', '실제 이름을 입력하지 마세요'], ['/privacy', '저장하는 정보']]) {
+        for (const [path, text] of [['/spaces', '비어 있는 곳'], ['/my-reservations', '내 예약'], ['/buildings', '한빛 본관'], ['/account', '실제 이름을 입력하지 마세요'], ['/privacy', '저장하는 정보']]) {
           await ui.go(path);
           await ui.waitText(text);
           await shot(`4${path.replace('/', '-')}`);
@@ -75,12 +74,11 @@ try {
       await check(`${tag}: books and cancels through the screens`, async () => {
         const title = `체험 예약 ${tag}`;
         await ui.go('/timetable');
-        await pause(700);
+        await ui.waitText('새로고침');
         await ui.choose('건물', '한빛 본관');
         await ui.setDate('이용 날짜', tomorrow);
-        await ui.click('현황 보기', { scope: 'button' });
         await ui.waitText('가온 회의실');
-        await ui.click(width === 390 ? '13:00 이 시간 예약' : `가온 회의실 ${tomorrow} 13:00 예약`, { scope: 'button' });
+        await ui.click(`가온 회의실 ${tomorrow} 13:00 예약`, { scope: 'button' });
         await pause(700);
         await ui.fill('예약 제목', title);
         await ui.click('예약하기', { scope: 'button' });

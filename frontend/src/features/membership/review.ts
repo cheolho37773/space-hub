@@ -180,6 +180,12 @@ export function reviewMessage(error: unknown): string {
   return '처리 결과를 확인하지 못했습니다. 자동으로 다시 제출하지 않습니다. 최신 상태를 확인한 뒤 직접 다시 시도해 주세요.';
 }
 
+// First page only: the home screen needs "how many are waiting", not the whole list.
+export async function loadWaiting(signal: AbortSignal, transport: AuthTransport = fetch): Promise<Page<AdminApplication>> {
+  const response = await authResponse((_path, init) => transport(`${adminPath}?status=PENDING&limit=20`, init), '', { signal });
+  return page<AdminApplication>(await response.json(), true);
+}
+
 export class ReviewController {
   private view = empty();
   private listeners = new Set<() => void>();

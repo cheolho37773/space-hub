@@ -1,10 +1,13 @@
 import { ReservationDetailPage } from '../features/buildings/ReservationDetail.tsx';
-import { TimetablePage } from '../features/buildings/TimetablePage.tsx';
+import { BookingPage, FinderRedirect } from '../features/booking/BookingPage.tsx';
 import { MyReservationsPage } from '../features/buildings/MyReservationsPage.tsx';
-import { DiscoveryPage } from '../features/buildings/DiscoveryPage.tsx';
 import { pageTitle } from './page-title.ts';
 import { ThemeSwitch } from './ThemeSwitch.tsx';
+import { BottomTabs } from './BottomTabs.tsx';
 import { AccountControls } from '../features/navigation/AccountControls.tsx';
+import { BuildingGuide } from '../features/guide/BuildingGuide.tsx';
+import { OperatorHome } from '../features/home/OperatorHome.tsx';
+import { MemberHome } from '../features/home/MemberHome.tsx';
 import { BuildingsPage } from '../features/buildings/BuildingPages.tsx';
 import { canReadBuildings } from '../features/buildings/buildings.ts';
 import { AccountPage, PrivacyPage } from '../features/account/AccountPages.tsx';
@@ -116,8 +119,10 @@ function Shell() {
       to="/security/mfa"
     />;
 
+  const tabs = canReadBuildings(auth);
+
   return (
-    <div className="shell">
+    <div className={tabs ? 'shell shell--tabs' : 'shell'}>
       <a
         className="skip-link"
         href="#main-content"
@@ -141,7 +146,7 @@ function Shell() {
               <i />
               <i />
             </span>
-            <span>space-hub<small>WORKSPACE</small></span>
+            <span>space-hub</span>
           </NavLink>
           <button
             className="menu-toggle"
@@ -167,7 +172,6 @@ function Shell() {
             className="navigation"
             aria-label="주 메뉴"
           >
-            <p className="navigation-label">워크스페이스</p>
             <NavLink
               to="/"
               end
@@ -177,7 +181,6 @@ function Shell() {
             </NavLink>
             {canReadBuildings(auth) && <NavLink to="/timetable"><Icon name="calendar" /><span>공간 예약</span></NavLink>}
             {canReadBuildings(auth) && <NavLink to="/my-reservations"><Icon name="bookmark" /><span>내 예약</span></NavLink>}
-            {canReadBuildings(auth) && <NavLink to="/spaces"><Icon name="search" /><span>공간 찾기</span></NavLink>}
             {canReadBuildings(auth) && <NavLink to="/buildings">
               <Icon name="map" />
               <span>건물 안내</span>
@@ -188,20 +191,29 @@ function Shell() {
             className="navigation navigation--support"
             aria-label="지원 메뉴"
           >
-            <p className="navigation-label">도움말 및 지원</p>
             <NavLink
               to="/status"
               end
             >
-              <Icon name="activity" />
               <span>서비스 상태</span>
             </NavLink>
             <NavLink to="/privacy">
-              <Icon name="shield" />
               <span>개인정보 안내</span>
             </NavLink>
           </nav>
-          <p className="sidebar-footer">우리 팀을 위한 공간, space-hub</p>
+        </div>
+        <DemoBanner onLeave={leave} />
+        <div className="workspace-actions">
+          <AccountControls
+            auth={auth}
+            ready={ready}
+            busy={busy}
+            logoutUncertain={logoutUncertain}
+            mobileOpen={menuOpen}
+            onOpen={() => setMenuOpen(false)}
+            onLogout={leave}
+          />
+          <ThemeSwitch />
         </div>
       </header>
       <main
@@ -210,25 +222,10 @@ function Shell() {
         ref={main}
         tabIndex={-1}
       >
-        <div className="workspace-bar">
-          <span><span className="workspace-dot" />회사 워크스페이스</span>
-          <div className="workspace-actions">
-            <ThemeSwitch />
-            <AccountControls
-              auth={auth}
-              ready={ready}
-              busy={busy}
-              logoutUncertain={logoutUncertain}
-              mobileOpen={menuOpen}
-              onOpen={() => setMenuOpen(false)}
-              onLogout={leave}
-            />
-          </div>
-        </div>
-        <DemoBanner onLeave={leave} />
         <AuthNotice />
         <Outlet context={{ ended }} />
       </main>
+      {tabs && <BottomTabs />}
     </div>
   );
 }
@@ -240,59 +237,14 @@ function Home() {
   if (!auth && !ready && !message && maybeDemo()) {
     return <div className="page"><p className="auth-help" role="status">체험을 준비하고 있습니다…</p></div>;
   }
+  if (canManage(auth)) return <OperatorHome />;
+  if (canReadBuildings(auth)) return <MemberHome />;
   const actions: {
     to: string;
     title: string;
     description: string;
     icon: IconName;
-  }[] = canManage(auth)
-    ? [
-        {
-          to: '/admin/membership-applications',
-          title: '가입 신청 심사',
-          description: '새로운 가입 신청과 심사 이력을 확인하세요.',
-          icon: 'review',
-        },
-        {
-          to: '/admin/members',
-          title: '회원 관리',
-          description: '회원 정보와 이용 상태, 운영자 권한을 관리하세요.',
-          icon: 'users',
-        },
-        auth?.demo ? {
-          to: '/admin/buildings',
-          title: '건물 관리',
-          description: '건물·층·공간을 등록하고 수정하거나 삭제해 보세요.',
-          icon: 'spaces',
-        } : {
-          to: '/security/mfa',
-          title: '계정 보안',
-          description: '추가 인증과 계정 보안 설정을 확인하세요.',
-          icon: 'shield',
-        },
-      ]
-    : canReadBuildings(auth)
-      ? [
-          {
-            to: '/timetable',
-            title: '공간 예약',
-            description: '건물과 날짜를 고르고 빈 30분 칸을 눌러 바로 예약하세요.',
-            icon: 'calendar',
-          },
-          {
-            to: '/my-reservations',
-            title: '내 예약',
-            description: '내가 만들었거나 참석하는 예약을 확인하고 변경·취소하세요.',
-            icon: 'bookmark',
-          },
-          {
-            to: '/spaces',
-            title: '공간 찾기',
-            description: '인원·설비·시간 조건에 맞는 회의실과 상담실을 찾아보세요.',
-            icon: 'search',
-          },
-        ]
-    : auth?.user
+  }[] = auth?.user
       ? [
           {
             to: '/account-status',
@@ -331,34 +283,16 @@ function Home() {
   return <div className="page home-page">
     <div className="page-heading">
       <div>
-        <p className="eyebrow">YOUR TEAM. YOUR SPACE.</p>
         <h1>함께 쓰는 공간,<br />하나의 워크스페이스.</h1>
         <p>회의실과 상담실을 더 편리하게 이용하기 위한 우리 회사의 공간 서비스입니다.</p>
       </div>
     </div>
     <section
-      className="home-introduction"
-      aria-label="이용 안내"
-    >
-      <div className="home-introduction-icon"><Icon
-        name="spaces"
-        size={32}
-      /></div>
-      <div>
-        <p className="section-kicker">SPACE-HUB</p>
-        <h2>좋은 협업은, 함께하는 공간에서.</h2>
-        <p>{auth?.demo
-          ? '샘플 건물 두 곳의 회의실과 상담실로 예약과 관리를 자유롭게 해 보세요.'
-          : '회사 계정으로 가입하고 승인 상태를 확인하세요. 승인된 회원은 모든 건물을 이용할 수 있습니다.'}</p>
-      </div>
-    </section>
-    <section
       className="home-shortcuts"
       aria-labelledby="shortcut-heading"
     >
       <div className="section-heading">
-        <h2 id="shortcut-heading">{canManage(auth) ? '운영 업무 바로가기' : '지금 이용할 수 있어요'}</h2>
-        <span>필요한 기능을 빠르게 찾아보세요</span>
+        <h2 id="shortcut-heading">지금 이용할 수 있어요</h2>
       </div>
       <div className="shortcut-grid">
         {actions.map((action) => <NavLink
@@ -416,10 +350,10 @@ export function App() {
               <Route element={<Shell />}>
                 <Route path="reservations/:reservationId" element={<ReservationDetailPage />} />
                 <Route path="my-reservations" element={<MyReservationsPage />} />
-                <Route path="timetable" element={<TimetablePage />} />
-                <Route path="spaces" element={<DiscoveryPage />} />
-                <Route path="buildings" element={<BuildingsPage key="public-buildings" />} />
-                <Route path="admin/buildings" element={<BuildingsPage key="admin-buildings" admin />} />
+                <Route path="timetable" element={<BookingPage />} />
+                <Route path="spaces" element={<FinderRedirect />} />
+                <Route path="buildings" element={<BuildingGuide />} />
+                <Route path="admin/buildings" element={<BuildingsPage />} />
                 <Route path="admin/reservations" element={<AdminReservationsPage />} />
                 <Route path="admin/space-blocks" element={<SpaceBlocksPage />} />
                 <Route path="admin/slack" element={<SlackAdminPage />} />

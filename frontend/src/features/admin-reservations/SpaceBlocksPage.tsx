@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Link, useSearchParams } from 'react-router';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { Button } from '../../shared/ui/Button.tsx';
 import { StatusBadge } from '../../shared/ui/Feedback.tsx';
 import { canReadBuildings, type ManagedBuilding } from '../buildings/buildings.ts';
 import { isFresh } from '../membership/review.ts';
+import { rememberBuilding, startBuilding } from '../booking/useBookingData.ts';
 import { AdminReservationRow } from './AdminReservationsPage.tsx';
 import {
   blockOutcome, canCreate, createBlock, defaultListFilters, groupBlocks, groupByFloor, inputError, listBlockMessage, listRangeError, loadBlocks, loadGroupMembers, maxConflicts,
@@ -29,7 +30,7 @@ function ReleaseSummary({ result }: { result: GroupRelease }) {
   </div>;
 }
 
-function BlockList({ buildingId, spaces, refreshKey, fresh }: { buildingId: string; spaces: BlockSpace[]; refreshKey: number; fresh: boolean }) {
+function BlockList({ children, buildingId, spaces, refreshKey, fresh }: { children: ReactNode; buildingId: string; spaces: BlockSpace[]; refreshKey: number; fresh: boolean }) {
   const session = useAuth();
   const [filters, setFilters] = useState<BlockListFilters>(() => defaultListFilters(buildingId));
   const [items, setItems] = useState<BlockItem[]>([]);
@@ -102,9 +103,9 @@ function BlockList({ buildingId, spaces, refreshKey, fresh }: { buildingId: stri
   const groups = groupBlocks(items);
   const names = new Map(spaces.map(space => [space.id, space.name]));
 
-  return <section className="panel admin-blocks" aria-labelledby="block-list-title">
-    <h2 id="block-list-title">차단 목록</h2>
+  return <section className="admin-blocks" aria-label="차단 목록">
     <div className="admin-filters admin-filters--compact">
+      {children}
       <label className="field"><span>상태</span>
         <select value={filters.status} onChange={event => setFilters({ ...filters, status: event.target.value as BlockListFilters['status'] })}>
           <option value="active">활성</option><option value="released">해제됨</option><option value="all">전체</option>
@@ -118,7 +119,7 @@ function BlockList({ buildingId, spaces, refreshKey, fresh }: { buildingId: stri
     <div aria-busy={busy}>
       <p className="reservation-detail-loading" role="status">{busy ? '차단 목록 확인 중…' : ''}</p>
       {error && <div role="alert" className="my-reservations__error"><p>{error}</p><Button type="button" onClick={() => setRevision(value => value + 1)}>다시 시도</Button></div>}
-      {!busy && !error && !rangeInvalid && items.length === 0 && <p role="status">조건에 맞는 차단이 없습니다.</p>}
+      {!busy && !error && !rangeInvalid && items.length === 0 && <p className="empty-note" role="status">조건에 맞는 차단이 없습니다.</p>}
       <ul className="admin-list">
         {groups.map(group => {
           const active = group.blocks.filter(block => block.status === 'ACTIVE');
@@ -162,7 +163,9 @@ export function SpaceBlocksPage() {
   const fresh = isFresh(session.auth);
   const identity = `${session.auth?.user?.id}:${allowed}`;
   const [buildings, setBuildings] = useState<ManagedBuilding[]>([]);
-  const [buildingId, setBuildingId] = useState('');
+  const [params] = useSearchParams();
+  const [buildingId, setBuildingId] = useState(params.get('buildingId') ?? '');
+  const [creating, setCreating] = useState(false);
   const [floors, setFloors] = useState<{ id: string; name: string }[]>([]);
   const [spaces, setSpaces] = useState<BlockSpace[]>([]);
   const [input, setInput] = useState<BlockInput>(emptyInput);
@@ -186,7 +189,11 @@ export function SpaceBlocksPage() {
   useEffect(() => {
     if (!allowed) return;
     const request = new AbortController();
-    loadAllBuildings(request.signal).then(rows => { if (!request.signal.aborted) setBuildings(rows); },
+    loadAllBuildings(request.signal).then(rows => {
+      if (request.signal.aborted) return;
+      setBuildings(rows);
+      setBuildingId(current => rows.some(row => row.id === current) ? current : startBuilding(rows)?.id ?? '');
+    },
       () => { if (!request.signal.aborted) setLookupError('건물 목록을 불러오지 못했습니다.'); });
     return () => request.abort();
   }, [identity]);
@@ -240,6 +247,9 @@ export function SpaceBlocksPage() {
     try {
       const result = await createBlock(buildingId, input, preview, session.auth.csrfToken);
       setCreated(result);
+      setCreating(false);
+      setTouched(false);
+      setInput(emptyInput());
       setPreview(null);
       setConfirmed(false);
       setListRevision(value => value + 1);
@@ -260,21 +270,16 @@ export function SpaceBlocksPage() {
     <header className="page-heading">
       <div>
         <h1>점검·공사 차단</h1>
-        <p>선택한 공간·시간을 예약할 수 없게 막습니다. 겹치는 예약은 목록을 확인한 뒤 함께 운영자 취소됩니다.</p>
       </div>
+      {allowed && !creating && <Button disabled={!fresh || !active} onClick={() => { setCreated(null); setCreating(true); }}>차단 만들기</Button>}
     </header>
     {!allowed ? <p role="status">전체 운영자만 사용할 수 있습니다.</p> : <>
       {!fresh && <p className="panel" role="note">차단을 만들거나 해제하려면 추가 인증이 필요합니다. <Link to="/security/mfa">계정 보안에서 인증하기</Link></p>}
       {lookupError && <p role="alert" className="field-error">{lookupError}</p>}
-      <form className="panel auth-form admin-block-form" aria-label="차단 만들기" onSubmit={event => { event.preventDefault(); void runPreview(); }}>
-        <h2>차단 만들기</h2>
-        <label className="field"><span>건물</span>
-          <select value={buildingId} onChange={event => setBuildingId(event.target.value)}>
-            <option value="">건물 선택</option>
-            {buildings.map(building => <option key={building.id} value={building.id}>{buildingLabel(building)}</option>)}
-          </select>
-        </label>
-        {buildingId && !active && <p role="note" className="auth-help">비활성 건물에는 새 차단을 만들 수 없습니다. 아래 목록에서 기존 차단을 확인하거나 해제할 수 있습니다.</p>}
+      {buildingId && !active && buildings.length > 0 && <p role="note" className="auth-help">비활성 건물에는 새 차단을 만들 수 없습니다. 기존 차단은 아래에서 확인하거나 해제할 수 있습니다.</p>}
+      {creating && <form className="panel auth-form admin-block-form" aria-label="차단 만들기" onSubmit={event => { event.preventDefault(); void runPreview(); }}>
+        <h2>{buildings.find(building => building.id === buildingId)?.name} 차단 만들기</h2>
+        <p className="auth-help">고른 공간과 시간을 예약할 수 없게 막습니다. 겹치는 예약은 미리보기에서 확인한 뒤 함께 취소됩니다.</p>
         {buildingId && active && <fieldset className="admin-spaces" disabled={busy}>
           <legend>차단할 공간 · {input.spaceIds.length}개 선택</legend>
           <div className="admin-spaces__bulk">
@@ -314,8 +319,11 @@ export function SpaceBlocksPage() {
         </label>
         <p id="block-reason-help" className="auth-help">{[...input.reason].length}/{reasonLimit}자 · 겹치는 예약을 취소하면 이 사유가 예약자와 참석 회원에게 표시됩니다. 일반 회원의 공간 예약 화면에는 "점검·공사"만 보입니다.</p>
         {touched && problem && <p role="alert" className="field-error">{problem}</p>}
-        <Button type="submit" disabled={busy || !fresh || !active}>{busy ? '확인 중…' : '미리보기'}</Button>
-      </form>
+        <div className="review-actions">
+          <Button type="submit" disabled={busy || !fresh || !active}>{busy ? '확인 중…' : '미리보기'}</Button>
+          <Button className="button--secondary" disabled={busy} onClick={() => { setCreating(false); setPreview(null); setFailure(null); setTouched(false); }}>닫기</Button>
+        </div>
+      </form>}
       {failure && <p role="alert" className="field-error panel">{failure.message}{failure.kind === 'mfa' && <> <Link to="/security/mfa">추가 인증하러 가기</Link></>}</p>}
       {created && <div className="panel" role="status">
         <strong>차단을 만들었습니다.</strong>
@@ -340,7 +348,13 @@ export function SpaceBlocksPage() {
           {busy ? '처리 중…' : preview.conflicts.length ? `차단 생성 · 예약 ${preview.conflicts.length}건 취소` : '차단 생성'}
         </Button>
       </section>}
-      {buildingId && <BlockList buildingId={buildingId} spaces={spaces} refreshKey={listRevision} fresh={fresh} />}
+      {buildingId && <BlockList buildingId={buildingId} spaces={spaces} refreshKey={listRevision} fresh={fresh}>
+        <label className="field"><span>건물</span>
+          <select value={buildingId} disabled={busy} onChange={event => { rememberBuilding(event.target.value); setBuildingId(event.target.value); }}>
+            {buildings.map(building => <option key={building.id} value={building.id}>{buildingLabel(building)}</option>)}
+          </select>
+        </label>
+      </BlockList>}
       <span className="sr-only" role="status">{busy ? '요청을 처리하고 있습니다.' : ''}</span>
     </>}
   </section>;
