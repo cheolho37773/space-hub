@@ -254,7 +254,7 @@ export function AuthNavigation() {
     className="navigation navigation--admin"
     aria-label="운영 관리 메뉴"
   >
-    <p className="navigation-label">운영 관리</p>
+    <p className="navigation-label">운영</p>
     <NavLink to="/admin/membership-applications">
       <Icon name="review" />
       <span>가입 신청 심사</span>

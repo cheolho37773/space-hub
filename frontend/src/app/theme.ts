@@ -1,6 +1,6 @@
 export type Theme = 'light' | 'dark';
 export const themeKey = 'space-hub.theme';
-export const themeColors: Record<Theme, string> = { light: '#F7F8FA', dark: '#12151D' };
+export const themeColors: Record<Theme, string> = { light: '#FFFFFF', dark: '#12151D' };
 
 export function normalizeTheme(value: unknown): Theme {
   return value === 'dark' ? 'dark' : 'light';

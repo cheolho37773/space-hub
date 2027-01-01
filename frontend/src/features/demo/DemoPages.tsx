@@ -35,7 +35,7 @@ export function DemoEntry({ ended }: { ended: boolean }) {
         <span className="shortcut-icon"><Icon name={icon} size={24} /></span>
         <h2>{title}</h2>
         <p>{description}</p>
-        <Button disabled={!ready || busy || !auth} onClick={() => { void controller.enterDemo(role); }}>{busy ? '준비 중…' : title}</Button>
+        <Button disabled={!ready || busy || !auth} onClick={() => { void controller.enterDemo(role).then(entered => { if (entered) window.scrollTo(0, 0); }); }}>{busy ? '준비 중…' : title}</Button>
       </div>)}
     </section>
     <div className="home-guide">
@@ -64,12 +64,12 @@ export function DemoBanner({ onLeave }: { onLeave: () => void }) {
   const other: DemoRole = auth.user?.role === 'SUPER_ADMIN' ? 'MEMBER' : 'OPERATOR';
 
   return <aside className="demo-banner" aria-label="체험판 안내">
-    <p><strong>체험판</strong> 데이터는 매시 정각에 초기화됩니다. 실제 개인정보를 입력하지 마세요. <span>{resetText(auth.demo.nextResetAt)}</span></p>
+    <p><strong>체험판</strong><span>{resetText(auth.demo.nextResetAt)}</span><small>실제 개인정보를 입력하지 마세요.</small></p>
     {auth.user && <div className="demo-banner-actions">
       <Button
         className="button--secondary"
         disabled={busy}
-        onClick={() => { void controller.enterDemo(other).then(entered => { if (entered) navigate('/'); }); }}
+        onClick={() => { void controller.enterDemo(other).then(entered => { if (entered) { navigate('/'); window.scrollTo(0, 0); } }); }}
       >{other === 'OPERATOR' ? '운영자로 전환' : '회원으로 전환'}</Button>
       <Button className="button--secondary" disabled={busy} onClick={onLeave}>나가기</Button>
     </div>}
