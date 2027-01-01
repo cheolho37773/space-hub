@@ -29,7 +29,6 @@ function Page({ children, title = '운영자 추가 인증' }: { children: React
   return <div className="page security-page">
     <div className="page-heading">
       <div>
-        <p className="eyebrow">ACCOUNT SECURITY</p>
         <h1>
           {title}
         </h1>

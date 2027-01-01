@@ -7,6 +7,7 @@ import { StatusBadge } from '../../shared/ui/Feedback.tsx';
 import { canReadBuildings, type ManagedBuilding } from '../buildings/buildings.ts';
 import { spaceTypes } from '../buildings/spaces.ts';
 import { isFresh } from '../membership/review.ts';
+import { rememberBuilding, startBuilding } from '../booking/useBookingData.ts';
 import { AdminCancelDialog } from './AdminCancelDialog.tsx';
 import { isSessionProblem, rangeLabel } from './common.ts';
 import {
@@ -61,6 +62,12 @@ export function AdminReservationsPage() {
   const fresh = isFresh(session.auth);
 
   useEffect(() => { setDraft(filtersFromParams(params)); }, [appliedKey]);
+  // Open with a building already chosen: the last one used here or on the booking screen.
+  useEffect(() => {
+    const building = startBuilding(buildings);
+    if (applied.buildingId || !building) return;
+    setParams(paramsFromFilters({ ...applied, buildingId: building.id }), { replace: true });
+  }, [buildings, applied.buildingId]);
   useEffect(() => {
     if (!allowed) return;
     const request = new AbortController();
@@ -137,37 +144,46 @@ export function AdminReservationsPage() {
     setRevision(value => value + 1);
   }
   const change = (patch: Partial<ReservationFilters>) => setDraft(previous => ({ ...previous, ...patch }));
+  // Everything but the typed name applies at once.
+  function applyNow(patch: Partial<ReservationFilters>) {
+    const next = { ...draft, ...patch }, error = filtersError(next);
+    setDraft(next);
+    setFormError(error ?? '');
+    setNotice('');
+    if (error) return;
+    if (patch.buildingId) rememberBuilding(patch.buildingId);
+    setParams(paramsFromFilters(next), { replace: true });
+  }
   const current = state.key === key ? state : idle;
 
   return <section className="page admin-page admin-reservations-page">
     <header className="page-heading">
       <div>
         <h1>예약 관리</h1>
-        <p>건물별 예약을 최소 정보로 확인하고 필요하면 운영자 취소합니다.</p>
       </div>
     </header>
     {!allowed ? <p role="status">전체 운영자만 사용할 수 있습니다.</p> : <>
       <form className="panel admin-filters" onSubmit={submit} aria-label="예약 조회 조건">
-        <label className="field"><span>건물 · 필수</span>
-          <select value={draft.buildingId} required onChange={event => change({ buildingId: event.target.value, spaceId: '' })}>
-            <option value="">건물 선택</option>
+        <label className="field"><span>건물</span>
+          <select value={draft.buildingId} required onChange={event => applyNow({ buildingId: event.target.value, spaceId: '' })}>
+            {!draft.buildingId && <option value="">건물 선택</option>}
             {buildings.map(building => <option key={building.id} value={building.id}>{buildingLabel(building)}</option>)}
           </select>
         </label>
         <label className="field"><span>공간</span>
-          <select value={draft.spaceId} disabled={!draft.buildingId} onChange={event => change({ spaceId: event.target.value })}>
+          <select value={draft.spaceId} disabled={!draft.buildingId} onChange={event => applyNow({ spaceId: event.target.value })}>
             <option value="">전체 공간</option>
             {spaces.map(space => <option key={space.id} value={space.id}>{space.floorName} · {space.name}</option>)}
           </select>
         </label>
         <label className="field"><span>시작일</span>
-          <input type="date" value={draft.from} required onChange={event => change({ from: event.target.value })} />
+          <input type="date" value={draft.from} required onChange={event => applyNow({ from: event.target.value })} />
         </label>
-        <label className="field"><span>종료일 · 최대 92일</span>
-          <input type="date" value={draft.to} required onChange={event => change({ to: event.target.value })} />
+        <label className="field"><span>종료일</span>
+          <input type="date" value={draft.to} required onChange={event => applyNow({ to: event.target.value })} />
         </label>
         <label className="field"><span>상태</span>
-          <select value={draft.status} onChange={event => change({ status: event.target.value as StatusFilter })}>
+          <select value={draft.status} onChange={event => applyNow({ status: event.target.value as StatusFilter })}>
             {statusOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
           </select>
         </label>
@@ -175,10 +191,10 @@ export function AdminReservationsPage() {
           <input type="search" value={draft.organizer} maxLength={50} onChange={event => change({ organizer: event.target.value })} />
         </label>
         <label className="admin-check">
-          <input type="checkbox" checked={draft.suspendedOnly} onChange={event => change({ suspendedOnly: event.target.checked })} />
+          <input type="checkbox" checked={draft.suspendedOnly} onChange={event => applyNow({ suspendedOnly: event.target.checked })} />
           <span>정지 회원 예약만</span>
         </label>
-        <Button type="submit" disabled={current.busy}>조회</Button>
+        <Button type="submit" className="button--secondary" disabled={current.busy}>조회</Button>
       </form>
       {formError && <p role="alert" className="field-error">{formError}</p>}
       {lookupError && <p role="alert" className="field-error">{lookupError}</p>}
@@ -186,14 +202,14 @@ export function AdminReservationsPage() {
       {notice && <p className="panel" role="status">{notice}</p>}
       <div aria-busy={current.busy}>
         <p className="reservation-detail-loading" role="status">{current.busy ? '예약 확인 중…' : ''}</p>
-        {!applied.buildingId && <p className="panel" role="status">건물을 선택하고 조회해 주세요.</p>}
+        {!applied.buildingId && <p className="empty-note" role="status">{buildings.length || lookupError ? '' : '건물 확인 중…'}</p>}
         {applied.buildingId && invalid && <p className="panel" role="alert">{invalid}</p>}
         {current.error && <div role="alert" className="my-reservations__error">
           <p>{current.error}</p>
           <Button type="button" onClick={() => (current.items.length ? void loadMore() : setRevision(value => value + 1))}>다시 시도</Button>
         </div>}
         {!current.busy && !current.error && !invalid && applied.buildingId && current.key === key && current.items.length === 0
-          && <p className="panel" role="status">조건에 맞는 예약이 없습니다.</p>}
+          && <p className="empty-note" role="status">조건에 맞는 예약이 없습니다.</p>}
         {current.items.length > 0 && <ul className="admin-list">
           {current.items.map(item => <AdminReservationRow key={item.id} item={item} onCancel={fresh ? (row, trigger) => { setNotice(''); setTarget({ item: row, trigger }); } : undefined} />)}
         </ul>}

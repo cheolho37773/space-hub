@@ -151,6 +151,13 @@ const BUILDING_KEY = 'space-hub.building';
 export const lastBuilding = () => { try { return window.localStorage.getItem(BUILDING_KEY); } catch { return null; } };
 export const rememberBuilding = (id: string) => { try { window.localStorage.setItem(BUILDING_KEY, id); } catch { /* The first building opens next time. */ } };
 
+// Operator lists come newest first, so a new, still empty building must not become the opening one.
+export function startBuilding<T extends { id: string; name: string; status: string }>(buildings: T[]): T | undefined {
+  const last = lastBuilding();
+  const byName = [...buildings].sort((a, b) => a.name.localeCompare(b.name, 'ko', { numeric: true }));
+  return buildings.find(item => item.id === last) ?? byName.find(item => item.status === 'ACTIVE') ?? byName[0];
+}
+
 // The screen's own clock, so passed times and the "now" line move without a reload.
 export function useClock(): number {
   const [now, setNow] = useState(() => Date.now());

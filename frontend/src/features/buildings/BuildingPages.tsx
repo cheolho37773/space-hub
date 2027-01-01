@@ -12,6 +12,7 @@ import { isFresh } from '../membership/review.ts';
 import { Button, LinkButton } from '../../shared/ui/Button.tsx';
 import { Input } from '../../shared/ui/Input.tsx';
 import { Feedback, StatusBadge } from '../../shared/ui/Feedback.tsx';
+import { useReveal } from '../../shared/ui/useReveal.ts';
 import { BuildingsController, buildingFieldsError, buildingQueryError, buildingReasonError, canReadBuildings } from './buildings.ts';
 import type { Building, BuildingEvent, BuildingFields, BuildingFilters, BuildingView, ManagedBuilding } from './buildings.ts';
 
@@ -457,6 +458,9 @@ export function BuildingsPage() {
   const allowed = canReadBuildings(session.auth, true);
   const writable = isFresh(session.auth) && !view.uncertain;
   const queryError = buildingQueryError(q);
+  const [picked, setPicked] = useState<string | null>(null);
+  const detail = useReveal<HTMLElement>(picked && picked === view.selected?.id ? picked : null);
+  const opened = useRef<unknown>(null);
 
   useEffect(() => () => controller.dispose(), [controller]);
   useEffect(() => {
@@ -465,6 +469,13 @@ export function BuildingsPage() {
     setCreating(false);
     if (allowed && session.ready && !session.busy) void controller.search({ q: '', status: 'ALL' });
   }, [allowed, controller, session.auth, session.ready, session.busy]);
+  // A fresh list opens its first building, once. Anything the operator does afterwards wins.
+  useEffect(() => {
+    const first = view.list?.items[0];
+    if (!first || view.busy || view.selected || creating || view.uncertain || opened.current === view.list) return;
+    opened.current = view.list;
+    void controller.select(first.id);
+  }, [view, creating, controller]);
   useEffect(() => {
     const until = session.auth?.mfa.freshUntil;
     if (!until) {
@@ -487,7 +498,6 @@ export function BuildingsPage() {
     <div className="page-heading">
       <div>
         <h1>건물 관리</h1>
-        <p>건물 정보와 운영 상태를 관리합니다.</p>
       </div>
       {allowed && <Button
         disabled={view.busy || !writable}
@@ -530,7 +540,12 @@ export function BuildingsPage() {
               name="status"
               value={status}
               disabled={view.busy}
-              onChange={(event) => setStatus(event.target.value as BuildingFilters['status'])}
+              onChange={(event) => {
+                const next = event.target.value as BuildingFilters['status'];
+                setStatus(next);
+                setCreating(false);
+                if (!queryError) void controller.search({ q, status: next });
+              }}
             >
               <option value="ALL">전체</option>
               <option value="ACTIVE">운영 중</option>
@@ -559,7 +574,7 @@ export function BuildingsPage() {
           aria-live="polite"
           className="building-message"
         >
-          {view.message || (view.busy ? '건물 정보를 확인하고 있습니다…' : '변경할 건물을 선택하거나 새 건물을 등록하세요.')}
+          {view.message || (view.busy ? '건물 정보를 확인하고 있습니다…' : '')}
         </p>
         {view.uncertain && <Feedback
           tone="warning"
@@ -594,6 +609,7 @@ export function BuildingsPage() {
               aria-pressed={view.selected?.id === building.id}
               onClick={() => {
                 setCreating(false);
+                setPicked(building.id);
                 void controller.select(building.id);
               }}
             >
@@ -613,6 +629,7 @@ export function BuildingsPage() {
           </section>
           <section
             className="auth-card building-detail"
+            ref={detail}
             aria-label="선택한 건물 상세"
           >
             {!view.selected && <div className="building-detail-empty">

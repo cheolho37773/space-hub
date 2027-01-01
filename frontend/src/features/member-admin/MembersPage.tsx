@@ -5,6 +5,7 @@ import { useAuth } from '../auth/AuthProvider.tsx';
 import { canManage, isFresh } from '../membership/review.ts';
 import { Button, LinkButton } from '../../shared/ui/Button.tsx';
 import { Feedback } from '../../shared/ui/Feedback.tsx';
+import { useReveal } from '../../shared/ui/useReveal.ts';
 import { Input } from '../../shared/ui/Input.tsx';
 import { MembersController, queryError } from './members.ts';
 import type { MemberRole, MemberStatus } from './members.ts';
@@ -23,6 +24,13 @@ export function MembersPage() {
   const allowed = canManage(session.auth);
   const error = queryError(q);
   const fresh = isFresh(session.auth, clock);
+  const detail = useReveal<HTMLElement>(view.selected?.id);
+  // Status and role apply at once; the name waits for the button.
+  const filter = (next: { status?: MemberStatus | 'ALL'; role?: MemberRole | 'ALL' }) => {
+    setStatus(next.status ?? status);
+    setRole(next.role ?? role);
+    if (!error) void controller.search({ q, status, role, ...next });
+  };
 
   useEffect(() => () => controller.dispose(), [controller]);
 
@@ -46,14 +54,8 @@ export function MembersPage() {
   return <div className="page review-page member-page">
     <div className="page-heading">
       <div>
-        <p className="eyebrow">MEMBERS</p>
         <h1>회원 관리</h1>
-        <p>회원 정보를 찾고 이용 상태와 운영자 권한을 관리하세요.</p>
       </div>
-      <span className="page-label"><Icon
-        name="shield"
-        size={16}
-      />운영자 전용</span>
     </div>
     {session.busy
       ? <p role="status">로그인 상태 확인 중…</p>
@@ -104,7 +106,7 @@ export function MembersPage() {
                   id="member-status-filter"
                   value={status}
                   disabled={view.busy}
-                  onChange={(event) => setStatus(event.target.value as MemberStatus | 'ALL')}
+                  onChange={(event) => filter({ status: event.target.value as MemberStatus | 'ALL' })}
                 >
                   <option value="ALL">모든 상태</option>
                   {Object.entries(memberStatusLabels).map(([value, label]) => <option
@@ -119,7 +121,7 @@ export function MembersPage() {
                   id="member-role-filter"
                   value={role}
                   disabled={view.busy}
-                  onChange={(event) => setRole(event.target.value as MemberRole | 'ALL')}
+                  onChange={(event) => filter({ role: event.target.value as MemberRole | 'ALL' })}
                 >
                   <option value="ALL">모든 역할</option>
                   <option value="MEMBER">일반 회원</option>
@@ -131,14 +133,13 @@ export function MembersPage() {
                 disabled={view.busy || !!error}
               >회원 검색</Button>
             </div>
-            <p className="auth-help">2자 이상 입력하거나, 검색어를 비워 전체 목록을 확인하세요.</p>
           </form>
           <p
             className="auth-help"
             role="status"
             aria-live="polite"
           >
-            {view.message || (view.busy ? '회원 정보를 확인하고 있습니다…' : '조건을 입력한 뒤 회원 검색을 선택하세요.')}
+            {view.message || (view.busy ? '회원 정보를 확인하고 있습니다…' : '')}
           </p>
           <div
             className="review-layout"
@@ -184,6 +185,7 @@ export function MembersPage() {
             </section>
             <section
               className="member-detail-shell"
+              ref={detail}
               aria-label="회원 상세와 상태 이력"
             >
               {view.selected

@@ -80,7 +80,6 @@ export function SignupPage() {
   return <div className="page auth-page signup-page">
     <div className="page-heading">
       <div>
-        <p className="eyebrow">JOIN SPACE-HUB</p>
         <h1>회원가입</h1>
         <p>계정을 신청한 후 운영자 승인을 기다려 주세요.</p>
       </div>
@@ -208,7 +207,6 @@ export function SignupCompletePage() {
   return <div className="page auth-page completion-page">
     <div className="page-heading">
       <div>
-        <p className="eyebrow">NEXT STEP</p>
         <h1>
           {completed ? '가입 신청 완료' : '가입 신청 안내'}
         </h1>

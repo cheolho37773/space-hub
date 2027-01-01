@@ -6,6 +6,7 @@ import { ThemeSwitch } from './ThemeSwitch.tsx';
 import { BottomTabs } from './BottomTabs.tsx';
 import { AccountControls } from '../features/navigation/AccountControls.tsx';
 import { BuildingGuide } from '../features/guide/BuildingGuide.tsx';
+import { OperatorHome } from '../features/home/OperatorHome.tsx';
 import { MemberHome } from '../features/home/MemberHome.tsx';
 import { BuildingsPage } from '../features/buildings/BuildingPages.tsx';
 import { canReadBuildings } from '../features/buildings/buildings.ts';
@@ -236,39 +237,14 @@ function Home() {
   if (!auth && !ready && !message && maybeDemo()) {
     return <div className="page"><p className="auth-help" role="status">체험을 준비하고 있습니다…</p></div>;
   }
-  if (canReadBuildings(auth) && !canManage(auth)) return <MemberHome />;
+  if (canManage(auth)) return <OperatorHome />;
+  if (canReadBuildings(auth)) return <MemberHome />;
   const actions: {
     to: string;
     title: string;
     description: string;
     icon: IconName;
-  }[] = canManage(auth)
-    ? [
-        {
-          to: '/admin/membership-applications',
-          title: '가입 신청 심사',
-          description: '새로운 가입 신청과 심사 이력을 확인하세요.',
-          icon: 'review',
-        },
-        {
-          to: '/admin/members',
-          title: '회원 관리',
-          description: '회원 정보와 이용 상태, 운영자 권한을 관리하세요.',
-          icon: 'users',
-        },
-        auth?.demo ? {
-          to: '/admin/buildings',
-          title: '건물 관리',
-          description: '건물·층·공간을 등록하고 수정하거나 삭제해 보세요.',
-          icon: 'spaces',
-        } : {
-          to: '/security/mfa',
-          title: '계정 보안',
-          description: '추가 인증과 계정 보안 설정을 확인하세요.',
-          icon: 'shield',
-        },
-      ]
-    : auth?.user
+  }[] = auth?.user
       ? [
           {
             to: '/account-status',
@@ -316,7 +292,7 @@ function Home() {
       aria-labelledby="shortcut-heading"
     >
       <div className="section-heading">
-        <h2 id="shortcut-heading">{canManage(auth) ? '운영 업무 바로가기' : '지금 이용할 수 있어요'}</h2>
+        <h2 id="shortcut-heading">지금 이용할 수 있어요</h2>
       </div>
       <div className="shortcut-grid">
         {actions.map((action) => <NavLink

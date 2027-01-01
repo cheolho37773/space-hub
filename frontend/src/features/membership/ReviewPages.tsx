@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { Button, LinkButton } from '../../shared/ui/Button.tsx';
 import { Feedback } from '../../shared/ui/Feedback.tsx';
+import { useReveal } from '../../shared/ui/useReveal.ts';
 import { Input } from '../../shared/ui/Input.tsx';
 import {
   canManage,
@@ -218,13 +219,12 @@ export function AdminMembershipPage() {
   }, [freshUntil]);
 
   const fresh = isFresh(session.auth, clock);
+  const detail = useReveal<HTMLElement>(review.selected?.id);
 
   return <div className="page review-page membership-page">
     <div className="page-heading">
       <div>
-        <p className="eyebrow">MEMBERSHIP REVIEW</p>
         <h1>가입 신청 심사</h1>
-        <p>신청 차수와 내용을 확인한 뒤 승인하거나 반려하세요.</p>
       </div>
     </div>
     {session.busy
@@ -256,27 +256,17 @@ export function AdminMembershipPage() {
             className="auth-help"
             role="status"
             aria-live="polite"
-          >{review.message || (review.busy ? '신청을 확인하고 있습니다…' : '최신 상태 확인은 아래 버튼을 이용하세요.')}</p>
+          >{review.message || (review.busy ? '신청을 확인하고 있습니다…' : '')}</p>
           <div className="review-actions membership-toolbar">
-            <label
-              className="field"
-              htmlFor="review-status"
-            >
-              신청 상태
-              <select
-                id="review-status"
-                value={review.status}
+            <div className="segmented" role="group" aria-label="신청 상태">
+              {(Object.entries(labels) as [ReviewStatus, string][]).map(([value, label]) => <button
+                key={value}
+                type="button"
+                aria-pressed={review.status === value}
                 disabled={review.busy}
-                onChange={(event) => {
-                  void controller.list(event.target.value as ReviewStatus);
-                }}
-              >
-                {Object.entries(labels).map(([value, label]) => <option
-                  key={value}
-                  value={value}
-                >{label}</option>)}
-              </select>
-            </label>
+                onClick={() => { void controller.list(value); }}
+              >{label}</button>)}
+            </div>
             <Button
               className="button--secondary"
               disabled={review.busy}
@@ -326,6 +316,7 @@ export function AdminMembershipPage() {
             </section>
             <section
               className="auth-card application-detail"
+              ref={detail}
               aria-label="선택한 신청 상세"
             >
               <div className="membership-list-heading">
