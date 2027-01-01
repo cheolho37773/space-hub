@@ -160,7 +160,7 @@ function Guide({ identity }: { identity: string }) {
                       onClick={() => setChosen(on && narrow ? null : row.space.id)}>
                       <span className="building-room__name"><strong>{row.space.name}</strong><span>{row.space.capacity}명</span></span>
                       <span className="building-room__tools">{row.space.amenities.map(item => item.name).join(' · ') || spaceTypes[row.space.type]}</span>
-                      <span className="building-room__status">{status.text}</span>
+                      <span className="building-room__status">{status.text.split(/(?<= · )/).map(part => <span key={part}>{part}</span>)}</span>
                     </button>;
                   })}
                   {narrow && selected && floor.includes(selected) && info}

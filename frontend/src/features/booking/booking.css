@@ -7,14 +7,14 @@
 .date-nav .field label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .date-nav .field input { font-weight: 600; }
 .icon-button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 8px; background: transparent; color: var(--text-secondary); cursor: pointer; }
-.icon-button:hover:not(:disabled) { background: var(--hover-surface); }
+@media (hover: hover) { .icon-button:hover:not(:disabled) { background: var(--hover-surface); } }
 .icon-button:disabled { opacity: .35; cursor: default; }
 
 .booking-filters { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-bottom: 20px; }
 .booking-filters .field { flex: 1 1 128px; gap: 4px; max-width: 190px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { min-height: 44px; padding: 0 16px; border: 1px solid var(--control-border); border-radius: 22px; background: var(--surface); color: var(--ink); font-size: 15px; cursor: pointer; }
-.chip:hover { background: var(--hover-surface); }
+@media (hover: hover) { .chip:hover { background: var(--hover-surface); } }
 .chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 
 .booking-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; align-items: start; gap: 24px; }
@@ -24,7 +24,7 @@
 .booking-status { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 44px; margin-bottom: 8px; color: var(--muted); font-size: 14px; }
 .booking-status strong { color: var(--ink); font-size: 17px; }
 .booking-refresh { min-height: 44px; margin-left: auto; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 13px; cursor: pointer; }
-.booking-refresh:hover:not(:disabled) { background: var(--hover-surface); color: var(--ink); }
+@media (hover: hover) { .booking-refresh:hover:not(:disabled) { background: var(--hover-surface); color: var(--ink); } }
 .booking-error { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; padding: 14px 16px; border-radius: 8px; background: var(--error-bg); color: var(--error-text); }
 .booking-skeleton { display: grid; gap: 1px; }
 .booking-skeleton i { height: 68px; border-radius: 8px; background: var(--subtle-surface); }
@@ -41,7 +41,7 @@
 .timeline-row:last-child { border-bottom: 1px solid var(--line); }
 .timeline-space { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; min-width: 0; min-height: 68px; padding: 6px 10px 6px 0; border: 0; color: var(--ink); text-align: left; cursor: pointer; overflow-wrap: anywhere; }
 .timeline-space strong { font-size: 15px; font-weight: 650; }
-.timeline-space:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) { .timeline-space:hover strong { text-decoration: underline; text-underline-offset: 3px; } }
 .timeline-space span { color: var(--muted); font-size: 12px; }
 .timeline-lane { position: relative; background: var(--neutral-soft); }
 .timeline-open { position: absolute; top: 0; bottom: 0; background: var(--canvas); }
@@ -49,7 +49,7 @@
 .timeline-lines { position: absolute; inset: 0; background: repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px calc(100% / var(--hours))); pointer-events: none; }
 .timeline-now { position: absolute; z-index: 1; top: 0; bottom: 0; width: 2px; background: var(--error-border); pointer-events: none; }
 .timeline-slot { position: absolute; top: 0; bottom: 0; padding: 0; border: 0; background: transparent; cursor: pointer; }
-.timeline-slot:hover { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent-border); }
+@media (hover: hover) { .timeline-slot:hover { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent-border); } }
 .timeline-slot:focus-visible { z-index: 3; outline-offset: -3px; }
 .timeline-entry, .timeline-choice { position: absolute; z-index: 2; display: flex; flex-direction: column; justify-content: center; padding: 0 5px; overflow: hidden; border: 0; border-radius: 6px; font-size: 12px; line-height: 1.45; text-align: left; white-space: nowrap; }
 .timeline-entry strong, .timeline-choice strong { font-weight: 650; }
@@ -57,7 +57,7 @@
 .timeline-entry--mine { background: var(--action); color: var(--on-action); }
 .timeline-entry--blocked { background: var(--warning-bg); color: var(--warning-text); }
 button.timeline-entry { cursor: pointer; }
-button.timeline-entry:hover { box-shadow: 0 0 0 2px var(--focus); }
+@media (hover: hover) { button.timeline-entry:hover { box-shadow: 0 0 0 2px var(--focus); } }
 .timeline-entry:focus-visible { z-index: 3; outline-offset: 0; }
 .timeline-choice { top: 8px; bottom: 8px; background: var(--selection); color: var(--selection-ink); pointer-events: none; }
 .timeline-closed { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 13px; }

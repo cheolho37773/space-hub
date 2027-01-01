@@ -20,13 +20,15 @@
 .building-rooms { display: flex; flex-wrap: wrap; gap: 10px; min-width: 0; }
 .building-room { display: flex; flex: 1 1 172px; flex-direction: column; gap: 2px; min-width: 0; min-height: 118px; padding: 12px 14px; border: 2px solid transparent; border-radius: 8px; background: var(--subtle-surface); color: var(--ink); text-align: left; cursor: pointer; }
 .building-room[data-free="true"] { background: var(--surface); }
-.building-room:hover { border-color: var(--accent-border); }
+@media (hover: hover) { .building-room:hover { border-color: var(--accent-border); } }
 .building-room[aria-pressed="true"] { border-color: var(--accent); }
 .building-room__name { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .building-room__name strong { min-width: 0; font-size: 16px; overflow-wrap: anywhere; }
 .building-room__name span { flex: 0 0 auto; font-size: 14px; }
 .building-room__tools { color: var(--muted); font-size: 13px; }
 .building-room__status { margin-top: auto; color: var(--muted); font-size: 13px; font-weight: 600; }
+/* The time never breaks in the middle. */
+.building-room__status span { display: inline-block; white-space: pre; }
 .building-room[data-free="true"] .building-room__status { color: var(--success-text); }
 
 .guide-side { position: sticky; top: 20px; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 24px var(--shadow); }

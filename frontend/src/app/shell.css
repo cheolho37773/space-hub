@@ -1,3 +1,14 @@
+/* Safari draws its own small select and ignores the height, so every select gets one look here. The arrow is a gradient because the page policy allows no inline images. */
+:root select:not([multiple]):not([size]) {
+  padding-right: 34px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--icon) 50%), linear-gradient(-45deg, transparent 50%, var(--icon) 50%);
+  background-position: right 18px center, right 13px center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  text-overflow: ellipsis;
+  appearance: none;
+}
+
 /* UI16: the frame around every page. Wide screens get a side menu; phones get a short header and bottom tabs. */
 .shell { min-height: 100dvh; display: grid; grid-template-columns: 240px minmax(0, 1fr); }
 .sidebar {
@@ -24,7 +35,7 @@
 .navigation-label { margin: 0 12px 4px; color: var(--muted); font-size: 13px; }
 .navigation a { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 8px; color: var(--text-secondary); font-size: 15px; font-weight: 500; text-decoration: none; }
 .navigation a svg { flex: 0 0 auto; color: var(--icon); }
-.navigation a:hover { background: var(--neutral-soft); }
+@media (hover: hover) { .navigation a:hover { background: var(--neutral-soft); } }
 .navigation a[aria-current="page"] { background: var(--nav-selected); color: var(--accent); font-weight: 650; }
 .navigation a[aria-current="page"] svg { color: var(--accent); }
 .navigation--support { flex-flow: row wrap; gap: 0 4px; margin-top: auto; }
@@ -35,12 +46,13 @@
 .demo-banner small { display: block; font-size: 12px; }
 .demo-banner-actions { display: flex; flex-wrap: wrap; gap: 0 14px; }
 .demo-banner-actions .button { min-height: 36px; padding: 0; border: 0; background: none; color: inherit; font-size: 13px; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
-.demo-banner-actions .button:hover { text-decoration-thickness: 2px; }
+@media (hover: hover) { .demo-banner-actions .button:hover { text-decoration-thickness: 2px; } }
 
 .workspace-actions { display: flex; align-items: center; gap: 4px; min-width: 0; }
 .theme-switch, .account-trigger { display: inline-flex; align-items: center; gap: 10px; height: 44px; border: 0; border-radius: 8px; background: transparent; color: var(--text-secondary); cursor: pointer; }
-.theme-switch { flex: 0 0 44px; justify-content: center; margin-left: auto; padding: 0; }
-.theme-switch:hover, .account-trigger:hover, .account-trigger[aria-expanded="true"] { background: var(--neutral-soft); color: var(--ink); }
+.theme-switch { flex: none; width: 44px; justify-content: center; margin-left: auto; padding: 0; }
+.account-trigger[aria-expanded="true"] { background: var(--neutral-soft); color: var(--ink); }
+@media (hover: hover) { .theme-switch:hover, .account-trigger:hover { background: var(--neutral-soft); color: var(--ink); } }
 .top-account-actions { flex: 1 1 auto; min-width: 0; }
 .top-account { position: relative; }
 .account-trigger { width: 100%; min-width: 0; gap: 8px; padding: 0 6px; }
@@ -55,7 +67,7 @@
 .account-popover-summary small { color: var(--muted); font-size: 13px; }
 .account-popover nav { display: grid; gap: 3px; }
 .account-link, .account-menu-logout { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 10px 14px; border: 0; border-radius: 8px; background: transparent; color: var(--text-secondary); font-size: 14px; text-align: start; text-decoration: none; cursor: pointer; }
-.account-link:hover, .account-menu-logout:hover { background: var(--hover-surface); color: var(--ink); }
+@media (hover: hover) { .account-link:hover, .account-menu-logout:hover { background: var(--hover-surface); color: var(--ink); } }
 .account-logout-section { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
 .account-menu-logout svg { flex: 0 0 auto; }
 .account-link--active { background: var(--accent-soft); color: var(--accent); font-weight: 650; }
@@ -78,6 +90,8 @@
   .demo-banner-actions { flex-wrap: nowrap; }
   .demo-banner-actions .button { min-height: 44px; }
 
+  /* Real widths, not a flex basis: Safari sizes the header column from the icons inside and the buttons would overlap. */
+  .top-account-actions { flex: none; width: 44px; }
   .account-trigger { width: 44px; justify-content: center; padding: 0; }
   .top-account-copy, .account-chevron { display: none; }
   .account-popover { top: calc(100% + 8px); right: -48px; bottom: auto; left: auto; }
