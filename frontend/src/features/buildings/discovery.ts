@@ -4,7 +4,7 @@ import { parseSpace, responseObject, type Space } from './spaces.ts';
 export type DiscoverySpace = Space & { buildingName: string; floorName: string };
 export type DiscoveryPage = { items: DiscoverySpace[]; nextCursor: string | null; date: string; availabilityScope: 'OPERATING_POLICY_ONLY' };
 export type DiscoveryFilters = { floorId: string; type: string; capacity: string; amenityIds: string[]; date: string; start: string; end: string };
-export const todaySeoul = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+export const todaySeoul = (now = Date.now()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(now));
 export function filtersFrom(params: URLSearchParams): DiscoveryFilters {
   return { floorId: params.get('floorId') ?? '', type: params.get('type') ?? '', capacity: params.get('capacity') ?? '',
     amenityIds: params.getAll('amenityIds'), date: params.get('date') ?? todaySeoul(), start: params.get('start') ?? '', end: params.get('end') ?? '' };

@@ -7,7 +7,7 @@ import { createServer } from 'vite';
 import { AuthError } from '../src/features/auth/session.ts';
 import { detailDateTime, detailMessage, parseReservationDetail, ReservationDetailRequest, type ReservationDetail } from '../src/features/buildings/reservation-detail.ts';
 import { ReservationRequest } from '../src/features/buildings/reservation.ts';
-import { layoutBusy, parseTimetable, type TimetablePage } from '../src/features/buildings/timetable.ts';
+import { layoutBusy, parseTimetable } from '../src/features/buildings/timetable.ts';
 const id = '11111111-1111-4111-8111-111111111111';
 const other = '22222222-2222-4222-8222-222222222222';
 const common = {
@@ -100,13 +100,17 @@ test('F26 shared content/cards render permission-specific fields and protected d
     assert.match(render({ ...full, title: null, description: null, participants: [], status: 'CANCELLED' }), /제목 없음|등록된 설명이 없습니다|취소된 예약/);
     assert.match(detailDateTime(common.startAt), /2030.*01.*01.*23:30/);
     assert.match(detailDateTime(common.endAt), /2030.*01.*02.*00:30/);
-    const { TimetableGrid } = await vite.ssrLoadModule('/src/features/buildings/TimetableGrid.tsx') as typeof import('../src/features/buildings/TimetableGrid.tsx');
+    const { DayTimeline, PhoneTimeline } = await vite.ssrLoadModule('/src/features/booking/DayTimeline.tsx') as typeof import('../src/features/booking/DayTimeline.tsx');
     const timetable = parseTimetable(page([{ ...busy, detailAccess: 'FULL', reservationId: id }, { ...busy, detailAccess: 'NONE' }, { ...busy, kind: 'BLOCKED' }]), id, true);
-    const markup = renderToStaticMarkup(createElement(TimetableGrid, { page: timetable as TimetablePage, queryKey: 'synthetic', scrollNode: { current: null }, scrollMemory: { current: null }, onSpace: () => {}, onReservation: () => {} }));
-    assert.equal((markup.match(/예약 상세 보기/g) ?? []).length, 1);
-    assert.equal((markup.match(/상세 보기<\/button>/g) ?? []).length, 2); // space + readable mobile reservation
-    assert.equal((markup.match(/role="note"/g) ?? []).length, 2);
-    assert.doesNotMatch(markup, /합성 공개 제목|합성 예약자|합성 비공개 설명/);
+    const props = { rows: timetable.items, date: timetable.date, version: 'synthetic', now: Date.parse(timetable.date + 'T00:00:00+09:00'), selection: null, onSelect: () => {}, onSpace: () => {}, onReservation: () => {} };
+    for (const view of [DayTimeline, PhoneTimeline]) {
+      const markup = renderToStaticMarkup(createElement(view, props));
+      // Only the permitted entry is a button, and no view shows a title, a name or a description.
+      assert.equal((markup.match(/<button[^>]*예약 상세 보기/g) ?? []).length, 1);
+      assert.equal((markup.match(/예약 상세 보기/g) ?? []).length, 1);
+      assert.doesNotMatch(markup, /합성 공개 제목|합성 예약자|합성 비공개 설명/);
+    }
+    assert.equal((renderToStaticMarkup(createElement(DayTimeline, props)).match(/role="note"/g) ?? []).length, 2);
     const { App } = await vite.ssrLoadModule('/src/app/App.tsx') as typeof import('../src/app/App.tsx');
     const direct = renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: [`/reservations/${id}`] }, createElement(App)));
     assert.match(direct, /로그인 상태 확인 중/);

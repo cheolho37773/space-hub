@@ -1,6 +1,6 @@
 export type IconName = 'home' | 'users' | 'shield' | 'login' | 'logout' | 'arrow'
   | 'sun' | 'moon' | 'menu' | 'close' | 'activity' | 'review' | 'user' | 'check' | 'spaces' | 'database'
-  | 'calendar' | 'bookmark' | 'search' | 'map' | 'list' | 'wrench' | 'key' | 'bell' | 'chevron';
+  | 'calendar' | 'bookmark' | 'search' | 'map' | 'list' | 'wrench' | 'key' | 'bell' | 'chevron' | 'left' | 'right';
 
 const paths: Record<IconName, string> = {
   sun: 'M12 3v1M12 20v1M3 12h1M20 12h1M5.6 5.6l.7.7M17.7 17.7l.7.7M5.6 18.4l.7-.7M17.7 6.3l.7-.7M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z',
@@ -12,6 +12,8 @@ const paths: Record<IconName, string> = {
   logout: 'M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5M9 12h12M16 7l5 5-5 5',
   arrow: 'M4 12h16M14 6l6 6-6 6',
   menu: 'M4 6h16M4 12h16M4 18h16',
+  left: 'M15 5l-7 7 7 7',
+  right: 'M9 5l7 7-7 7',
   chevron: 'M8 10l4 4 4-4',
   close: 'M6 6l12 12M18 6 6 18',
   activity: 'M3 12h4l3-8 4 16 3-8h4',

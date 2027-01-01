@@ -25,6 +25,8 @@
   --selection-ink: #202534;
   --neutral-soft: #ECEAF2;
   --nav-selected: #E3E0F6;
+  --entry: #D9D7E3;
+  --entry-ink: #3D3B4C;
   --selected-surface: #EEECFA;
   --raised-surface: #FAF9FD;
   --subtle-surface: #F6F5F9;
@@ -79,6 +81,8 @@
   --selection-ink: #202534;
   --neutral-soft: #293246;
   --nav-selected: #302B48;
+  --entry: #3B4459;
+  --entry-ink: #E4E9F2;
   --selected-surface: #302B48;
   --raised-surface: #25283A;
   --subtle-surface: #202737;
@@ -120,7 +124,8 @@ h1, h2, h3, p { margin: 0; }
 .skip-link:focus { transform: translateY(0); }
 
 .main { min-width: 0; }
-.main:focus-visible { outline-offset: -3px; }
+/* Focus lands here after a page change; the page itself needs no ring. */
+.main:focus-visible { outline: none; }
 .page { max-width: 1280px; margin-inline: auto; padding: 32px 32px 48px; }
 .page h1 { line-height: 1.3; font-size: 26px; font-weight: 700; letter-spacing: -.02em; }
 .page-heading {
@@ -1820,28 +1825,6 @@ input[type="checkbox"], input[type="radio"] {
   .building-detail-tabs.building-public-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* Space discovery shares the common page, field and button design. */
-.discovery-page { min-width: 0; }
-.discovery-page > :not(.page-heading):not(dialog) { margin-bottom: 20px; }
-.discovery-page .panel { padding: 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
-.discovery-grid, .discovery-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-.discovery-form .field { min-width: 0; }
-.discovery-form select { width: 100%; min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid var(--input-border); border-radius: 8px; background: var(--surface); color: var(--ink); }
-.discovery-form input:not([type="checkbox"]) { width: 100%; }
-.discovery-form fieldset { min-width: 0; margin: 0; padding: 16px; border: 1px solid var(--line); border-radius: 8px; }
-.discovery-form legend { padding-inline: 4px; color: var(--text-secondary); font-size: 13px; font-weight: 650; }
-.discovery-actions, .discovery-amenities { display: flex; flex-wrap: wrap; gap: 12px; }
-.discovery-amenities label { display: flex; align-items: center; gap: 6px; font-size: 14px; }
-.discovery-results > .panel { display: grid; align-content: start; gap: 12px; padding: 24px; }
-.discovery-results h2 { font-size: 20px; overflow-wrap: anywhere; }
-.discovery-results p { color: var(--text-secondary); font-size: 14px; line-height: 1.7; overflow-wrap: anywhere; }
-.discovery-results .button { justify-self: start; }
-.discovery-summary, .discovery-status { color: var(--muted); font-size: 14px; line-height: 1.7; }
-@media (max-width: 640px) {
-  .discovery-grid, .discovery-results { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .discovery-page .panel { padding: 20px; }
-}
-
 /* UI10 read-only space detail modal */
 .space-detail-dialog {
   width: min(860px, calc(100vw - 48px));
@@ -1874,51 +1857,6 @@ input[type="checkbox"], input[type="radio"] {
   .space-detail-dialog__body { padding: 16px; }
 }
 
-/* F24 daily calendar: rooms horizontally, time vertically. */
-.timetable-page { --timetable-room-0: var(--space-color-0); --timetable-room-1: var(--space-color-1); --timetable-room-2: var(--space-color-2); }
-.timetable-date-actions, .timetable-legend { display: flex; flex-wrap: wrap; gap: 12px; }
-.timetable-filters .discovery-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.timetable-legend { font-size: 13px; color: var(--text-secondary); }
-.timetable-legend > span { display: inline-flex; align-items: center; gap: 6px; }
-.timetable-legend > span::before { content: ''; width: 14px; height: 14px; border: 1px solid var(--control-border); border-radius: 4px; }
-.legend-open::before, .legend-reserved::before { background: var(--surface); }
-.legend-reserved::before { border-left: 3px solid var(--accent) !important; }
-.legend-blocked::before { background: var(--warning-bg); }
-.legend-outside::before { background: var(--neutral-soft); }
-.timetable-scroll { max-height: 72vh; min-height: 420px; overflow: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
-.timetable-table { width: 100%; border-spacing: 0; table-layout: fixed; }
-.timetable-table caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.timetable-table thead th { position: sticky; top: 0; z-index: 3; height: 84px; padding: 12px; background: var(--surface); border-bottom: 1px solid var(--line); }
-.timetable-table th, .timetable-table td { border-right: 1px solid var(--line); vertical-align: top; }
-.timetable-table .timetable-axis-heading { left: 0; width: 64px; z-index: 4; font-size: 13px; }
-.timetable-room { display: grid; gap: 6px; width: 100%; padding: 0 0 0 10px; border: 0; border-left: 3px solid var(--room-color); background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; overflow-wrap: anywhere; }
-.timetable-room span { font-size: 13px; font-weight: 400; color: var(--muted); }
-.timetable-axis { position: sticky; left: 0; z-index: 2; width: 64px; background: var(--surface); }
-.timetable-axis > div, .timetable-day { position: relative; height: 1440px; }
-.timetable-axis span { position: absolute; left: 8px; font-size: 13px; font-weight: 400; color: var(--muted); transform: translateY(-50%); }
-.timetable-axis span:first-child { transform: none; }
-.timetable-axis span:last-child { transform: translateY(-100%); }
-.timetable-table td { padding: 0; }
-.timetable-day { background: var(--neutral-soft); }
-.timetable-open { position: absolute; width: 100%; background: var(--surface); }
-.timetable-lines { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(to bottom, transparent 0, transparent 29px, var(--line) 29px, var(--line) 30px); }
-.timetable-event { position: absolute; z-index: 1; display: flex; flex-direction: column; gap: 3px; padding: 6px 8px; overflow: hidden; border: 1px solid var(--line); border-left: 3px solid var(--room-color); border-radius: 8px; background: var(--surface); color: var(--ink); font-size: 13px; line-height: 1.3; }
-.timetable-event span { color: var(--muted); font-size: 13px; }
-.timetable-event--blocked { background: var(--warning-bg); border-left-color: var(--warning-border); color: var(--warning-text); }
-.timetable-event--short { flex-direction: row; align-items: center; gap: 4px; padding: 2px 5px; font-size: 13px; white-space: nowrap; }
-.timetable-event--tiny > * { visibility: hidden; }
-.timetable-now { position: absolute; left: 0; right: 0; z-index: 2; height: 2px; background: var(--error-border); pointer-events: none; }
-.timetable-mobile { display: none; }
-.timetable-mobile-card { display: grid; gap: 12px; }
-.timetable-mobile-card ul { margin: 0; padding-left: 20px; }
-@media (max-width: 760px) {
-  .timetable-filters .discovery-grid { grid-template-columns: minmax(0, 1fr); }
-  .timetable-desktop { display: none; }
-  .timetable-mobile { display: grid; gap: 16px; min-width: 0; }
-  .timetable-mobile select { width: 100%; min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid var(--input-border); border-radius: 8px; background: var(--surface); color: var(--ink); }
-  .timetable-mobile-card { overflow-wrap: anywhere; }
-}
-
 .reservation-dialog { width: min(480px, calc(100vw - 24px)); }
 /* UI13: 확인형 대화상자는 내용 높이만큼만 차지한다. */
 .space-detail-dialog.reservation-dialog--compact { height: fit-content; }
@@ -1928,13 +1866,7 @@ input[type="checkbox"], input[type="radio"] {
 .reservation-dialog textarea { width: 100%; min-height: 100px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; resize: vertical; }
 .reservation-dialog summary { cursor: pointer; }
 .reservation-dialog section h4 { margin-top: 16px; }
-.timetable-reserve-slot { position: absolute; left: 0; width: 100%; height: 30px; padding: 0; border: 0; border-radius: 0; background: transparent; cursor: pointer; }
-.timetable-reserve-slot:hover { background: var(--subtle-surface); outline: 1px solid var(--line); }
-.timetable-reserve-slot:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; z-index: 3; }
-.timetable-mobile-reserve { display: flex; flex-wrap: wrap; gap: 8px; }
-.timetable-mobile-reserve h3 { width: 100%; }
-
-.timetable-table .sr-only {
+.sr-only {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -1959,16 +1891,12 @@ input[type="checkbox"], input[type="radio"] {
 }
 
 /* UI12: hover/focus information stays outside the calendar overflow container. */
-.timetable-hint-slot { position: absolute; width: 100%; height: 30px; background: var(--accent-soft); outline: 1px solid var(--line); outline-offset: -1px; pointer-events: none; }
 .timetable-slot-tooltip { position: fixed; z-index: 1000; display: grid; gap: 5px; max-width: calc(100vw - 16px); padding: 12px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); box-shadow: 0 6px 24px var(--shadow-toast); font-size: 14px; pointer-events: none; }
 .timetable-slot-tooltip > span:first-child { color: var(--muted); }
 .timetable-slot-tooltip strong { font-size: 15px; }
 .timetable-slot-tooltip__available { color: var(--accent); font-weight: 600; }
 
 /* F26: readable cards and detail share the existing surface/theme tokens. */
-button.timetable-event { min-width: 44px; text-align: left; font-family: inherit; cursor: pointer; }
-button.timetable-event:hover, button.timetable-event:focus-visible { z-index: 3; outline: 2px solid var(--focus); outline-offset: 1px; }
-.timetable-mobile-detail { width: 100%; min-height: 44px; white-space: normal; text-align: left; }
 .reservation-detail-content { display: grid; gap: 16px; overflow-wrap: anywhere; }
 .reservation-detail-content h3 { margin: 0; font-size: 22px; }
 .reservation-detail-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
@@ -2138,19 +2066,6 @@ button.timetable-event:hover, button.timetable-event:focus-visible { z-index: 3;
   .admin-page > .panel, .admin-blocks, .admin-preview { padding: 16px; }
 }
 
-/* UI14 공간 예약: 예약 순서 안내와 검색 결과의 예약 링크 */
-.booking-steps { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 14px 0 0; padding: 0; list-style: none; color: var(--text-secondary); font-size: 14px; font-weight: 600; }
-.booking-steps li { display: inline-flex; align-items: center; gap: 8px; }
-.booking-steps li + li::before { content: "→"; margin-right: 12px; color: var(--icon); font-weight: 400; }
-.booking-steps span { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 750; }
-.discovery-card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-/* 공간 이름이 버튼 글자에 들어가므로 긴 이름은 버튼 안에서 줄바꿈한다. */
-.discovery-card-actions .button { max-width: 100%; padding-block: 8px; overflow-wrap: anywhere; }
-@media (max-width: 640px) {
-  .booking-steps { flex-direction: column; gap: 6px; }
-  .booking-steps li + li::before { content: none; }
-}
-
 /* UI15: 좁은 화면(계정·보안·상태 등)도 1280px 화면과 같은 왼쪽 기준선에서 시작한다. */
 .auth-page, .completion-page, .account-page, .security-page, .diagnostic-page, .password-page,
 .login-method-page, .account-settings-page, .account-privacy-page {
@@ -2161,46 +2076,6 @@ button.timetable-event:hover, button.timetable-event:focus-visible { z-index: 3;
 .building-message { margin-bottom: 12px; color: var(--text-secondary); }
 .building-detail-empty { display: grid; gap: 8px; }
 .building-detail-empty p { color: var(--muted); font-size: 15px; }
-
-/* UI15 공간 예약: 주요 조건 한 줄, 상세 조건 접기, 결과 위 날짜 도구 막대 */
-.timetable-main-fields { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: end; }
-.timetable-more { border: 1px solid var(--line); border-radius: 10px; background: var(--subtle-surface); }
-.timetable-more > summary {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 14px;
-  color: var(--text-secondary);
-  font-size: 14px;
-  font-weight: 650;
-  cursor: pointer;
-}
-.timetable-more[open] > summary { border-bottom: 1px solid var(--line); }
-.timetable-more > .discovery-grid, .timetable-more > fieldset { margin: 14px; }
-.timetable-filters .timetable-more .discovery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.timetable-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 8px; }
-.timetable-toolbar .timetable-date-actions { gap: 6px; }
-.timetable-toolbar .timetable-date-actions .button { min-width: 64px; }
-.timetable-status { margin: 0; color: var(--text-secondary); }
-.timetable-status strong { color: var(--ink); font-size: 16px; }
-.timetable-asof { margin-left: auto; color: var(--muted); font-size: 13px; }
-.timetable-legend-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
-.timetable-legend-row .auth-help { margin: 0; }
-/* 모바일 예약 시간은 같은 크기의 칸으로 맞추고 목록 점을 없앤다. */
-.timetable-mobile-reserve { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
-.timetable-mobile-reserve h3 { grid-column: 1 / -1; }
-.timetable-mobile-reserve .button { padding-inline: 8px; }
-.timetable-mobile-card ul { list-style: none; padding-left: 0; display: grid; gap: 6px; }
-@media (max-width: 640px) {
-  .timetable-main-fields { grid-template-columns: minmax(0, 1fr); }
-  .timetable-filters .timetable-more .discovery-grid { grid-template-columns: minmax(0, 1fr); }
-  .timetable-asof { margin-left: 0; }
-}
-.timetable-more > summary { list-style: none; justify-content: space-between; }
-.timetable-more > summary::-webkit-details-marker { display: none; }
-.timetable-more > summary::after { content: "▾"; color: var(--icon); transition: transform .15s; }
-.timetable-more[open] > summary::after { transform: rotate(180deg); }
-.timetable-more > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 10px; }
 
 /* B5 Slack settings */
 .slack-page > .panel { display: grid; gap: 14px; }

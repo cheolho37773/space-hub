@@ -14,7 +14,7 @@ test('every route has a tab title and every title has a route', () => {
 
 test('menu pages show their own name in the tab', () => {
   assert.equal(pageTitle('/timetable'), '공간 예약 · space-hub');
-  assert.equal(pageTitle('/spaces'), '공간 찾기 · space-hub');
+  assert.equal(pageTitle('/spaces'), '공간 예약 · space-hub');
   assert.equal(pageTitle('/'), '홈 · space-hub');
   assert.equal(pageTitle('/reservations/90000000-0000-4000-8000-000000000001'), '예약 상세 · space-hub');
 });
