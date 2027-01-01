@@ -541,7 +541,6 @@ export function SlackAdminPage(): ReactNode {
   return <div className="page admin-page slack-page">
     <div className="page-heading">
       <div>
-        <p className="eyebrow">OPERATIONS</p>
         <h1>Slack 알림 설정</h1>
         <p>Slack 연결 상태, 알림을 받을 채널, 이벤트별 알림 규칙을 관리합니다.</p>
       </div>

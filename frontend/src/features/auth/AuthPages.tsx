@@ -71,7 +71,6 @@ export function LoginPage() {
 
   return <div className="page login-page">
     <section className="login-introduction" aria-labelledby="login-intro-heading">
-      <p className="eyebrow">A BETTER SPACE TOGETHER</p>
       <h2 id="login-intro-heading">우리 팀의 공간,<br />하나의 계정으로.</h2>
       <p>함께 일하는 공간을 더 편리하게.<br />space-hub에서 회사 계정을 시작하세요.</p>
       <div className="login-benefits">
@@ -93,7 +92,6 @@ export function LoginPage() {
     <section className="auth-card login-card" aria-label="이메일 로그인">
       <div className="login-card-heading">
         <span className="login-symbol"><Icon name="login" size={25} /></span>
-        <p className="section-kicker">WELCOME BACK</p>
         <h1>로그인</h1>
         <p>이메일과 비밀번호로 내 계정에 로그인하세요.</p>
       </div>
@@ -178,7 +176,6 @@ export function AccountStatusPage() {
   return <div className="page account-page">
     <div className="page-heading">
       <div>
-        <p className="eyebrow">MY ACCOUNT</p>
         <h1>내 계정 상태</h1>
         <p>현재 로그인한 본인 계정의 상태입니다.</p>
         </div>

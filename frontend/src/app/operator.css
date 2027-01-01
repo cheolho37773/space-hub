@@ -1,0 +1,60 @@
+/* UI16: operator screens. Conditions sit on a tinted strip, lists are ruled rows, and the chosen item stays in view. */
+.operator-home { display: grid; align-content: start; gap: 24px; }
+.operator-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.operator-head p { color: var(--muted); }
+.operator-tasks { margin: 0; padding: 0; list-style: none; }
+.operator-tasks li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; padding: 14px 0; border-top: 1px solid var(--line); }
+.operator-tasks li:last-child { border-bottom: 1px solid var(--line); }
+.operator-tasks li > div { display: grid; flex: 1 1 260px; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.operator-tasks strong { font-size: 17px; font-weight: 650; }
+.operator-tasks span { color: var(--muted); font-size: 14px; }
+.operator-home time { min-width: 52px; font-size: 16px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.usage li { min-height: 56px; }
+.usage li > div { flex: 0 1 150px; }
+.usage i { flex: 1; height: 10px; overflow: hidden; border-radius: 5px; background: var(--neutral-soft); }
+.usage b { display: block; height: 100%; border-radius: 5px; background: var(--action); }
+.usage li > span { min-width: 86px; color: var(--muted); font-size: 14px; text-align: right; font-variant-numeric: tabular-nums; }
+
+.review-page .page-heading, .building-page .page-heading, .admin-page .page-heading { align-items: center; margin-bottom: 16px; }
+.member-page .member-search, .building-toolbar, .admin-page > .admin-filters, .admin-filters--compact { padding: 16px; border: 0; border-radius: 12px; background: var(--subtle-surface); }
+.membership-toolbar { justify-content: space-between; padding: 0; border: 0; background: none; }
+.membership-toolbar .segmented { margin: 0; }
+.building-toolbar { margin-top: 0; }
+.review-page > [role="status"]:empty, .building-message:empty, .reservation-detail-loading:empty { min-height: 0; margin: 0; }
+.review-page .review-layout { margin-top: 20px; }
+.member-page .review-list-item[aria-pressed="true"], .membership-page .membership-list-row[aria-pressed="true"], .building-list-row.button[aria-pressed="true"] { background: var(--nav-selected); }
+.member-avatar { border-color: transparent; }
+
+.admin-blocks { padding: 0; border: 0; background: none; }
+.admin-row { padding: 14px 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; }
+.admin-list { gap: 0; }
+.admin-list > .admin-row:last-child { border-bottom: 1px solid var(--line); }
+.admin-row__time { color: var(--ink); font-size: 15px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.admin-row__title { font-size: 15px; font-weight: 600; }
+.admin-row .badge { margin: 0; }
+.admin-group { margin-bottom: 16px; padding: 16px; border: 1px solid var(--line); background: var(--surface); }
+.admin-group__head strong { font-size: 16px; }
+.admin-group .admin-row__time { color: var(--muted); font-size: 14px; font-weight: 400; }
+.admin-group .admin-list > .admin-row:last-child { padding-bottom: 0; border-bottom: 0; }
+
+.admin-page .page-heading { margin-bottom: 0; }
+.building-detail-tabs > button[aria-selected="true"], .building-detail-tabs > button[aria-selected="true"]:hover { background: var(--surface); color: var(--accent); box-shadow: 0 1px 3px var(--shadow); }
+
+@media (min-width: 901px) {
+  .admin-page > div > .admin-list > .admin-row > .admin-row__main { grid-template-columns: 230px minmax(0, 1fr) 150px; gap: 2px 16px; align-items: center; }
+  .admin-page > div > .admin-list .admin-row__time { grid-row: 1 / 3; }
+  .admin-page > div > .admin-list .admin-row__place { grid-row: 2; grid-column: 2; }
+  .admin-page > div > .admin-list .admin-row__who { grid-row: 1 / 3; grid-column: 3; }
+}
+@media (max-width: 640px) {
+  .admin-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .admin-filters > button[type="submit"] { grid-column: auto; min-width: 0; }
+  .admin-row { padding: 14px 0; }
+}
+
+.member-detail-shell, .application-detail, .building-detail { scroll-margin-top: 12px; }
+@media (min-width: 1101px) {
+  /* A long list must not push the chosen item's detail out of sight. */
+  .review-page .review-layout > :last-child { position: sticky; top: 20px; max-height: calc(100dvh - 40px); overflow-y: auto; }
+  .member-page .member-detail-navigation { position: static; }
+}
