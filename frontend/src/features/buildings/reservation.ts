@@ -15,15 +15,18 @@ export function freeSlots(row: TimetableRow, date: string, now = Date.now()): nu
     return start >= now && row.unoccupiedIntervals.some(range => Date.parse(range.startAt) <= start && Date.parse(range.endAt) >= start + 1800000);
   });
 }
-export function operatingCovers(rows: (TimetableRow | null)[], start: number, end: number) {
-  const intervals = rows.flatMap(row => row?.operatingIntervals ?? []).sort((a, b) => Date.parse(a.startAt) - Date.parse(b.startAt));
+// True when the ranges leave no gap between start and end.
+export function covers(ranges: TimeRange[], start: number, end: number): boolean {
   let cursor = start;
-  for (const range of intervals) {
+  for (const range of [...ranges].sort((a, b) => Date.parse(a.startAt) - Date.parse(b.startAt))) {
     if (Date.parse(range.startAt) > cursor) break;
     cursor = Math.max(cursor, Date.parse(range.endAt));
     if (cursor >= end) return true;
   }
   return false;
+}
+export function operatingCovers(rows: (TimetableRow | null)[], start: number, end: number) {
+  return covers(rows.flatMap(row => row?.operatingIntervals ?? []), start, end);
 }
 export function reservationMessage(error: unknown): { field?: 'title' | 'description' | 'time' | 'participants'; message: string } {
   const code = error instanceof AuthError ? error.code : '';

@@ -149,11 +149,10 @@ async function browser() {
       await ui.click('회원으로 체험');
       await ui.waitText('운영자로 전환');
       await ui.go('/timetable');
-      await pause(800);
+      await ui.waitText('새로고침');
       await ui.choose('건물', '누리 별관');
       const day = new Date(Date.now() + 9 * 3_600_000 + (16 + Math.floor(Math.random() * 10)) * 86_400_000).toISOString().slice(0, 10);
       await ui.setDate('이용 날짜', day);
-      await ui.click('현황 보기', { scope: 'button' });
       await ui.waitText('마루 회의실');
       await ui.click(`마루 회의실 ${day} `, { scope: 'button', exact: false });
       await pause(800);

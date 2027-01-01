@@ -1,7 +1,6 @@
 import { ReservationDetailPage } from '../features/buildings/ReservationDetail.tsx';
-import { TimetablePage } from '../features/buildings/TimetablePage.tsx';
+import { BookingPage, FinderRedirect } from '../features/booking/BookingPage.tsx';
 import { MyReservationsPage } from '../features/buildings/MyReservationsPage.tsx';
-import { DiscoveryPage } from '../features/buildings/DiscoveryPage.tsx';
 import { pageTitle } from './page-title.ts';
 import { ThemeSwitch } from './ThemeSwitch.tsx';
 import { BottomTabs } from './BottomTabs.tsx';
@@ -179,7 +178,6 @@ function Shell() {
             </NavLink>
             {canReadBuildings(auth) && <NavLink to="/timetable"><Icon name="calendar" /><span>공간 예약</span></NavLink>}
             {canReadBuildings(auth) && <NavLink to="/my-reservations"><Icon name="bookmark" /><span>내 예약</span></NavLink>}
-            {canReadBuildings(auth) && <NavLink to="/spaces"><Icon name="search" /><span>공간 찾기</span></NavLink>}
             {canReadBuildings(auth) && <NavLink to="/buildings">
               <Icon name="map" />
               <span>건물 안내</span>
@@ -272,7 +270,7 @@ function Home() {
           {
             to: '/timetable',
             title: '공간 예약',
-            description: '건물과 날짜를 고르고 빈 30분 칸을 눌러 바로 예약하세요.',
+            description: '오늘 비어 있는 시간을 보고 바로 예약하세요.',
             icon: 'calendar',
           },
           {
@@ -282,9 +280,9 @@ function Home() {
             icon: 'bookmark',
           },
           {
-            to: '/spaces',
-            title: '공간 찾기',
-            description: '인원·설비·시간 조건에 맞는 회의실과 상담실을 찾아보세요.',
+            to: '/timetable?view=find',
+            title: '빈 곳 찾기',
+            description: '시간과 인원을 고르면 비어 있는 공간만 보여 드립니다.',
             icon: 'search',
           },
         ]
@@ -412,8 +410,8 @@ export function App() {
               <Route element={<Shell />}>
                 <Route path="reservations/:reservationId" element={<ReservationDetailPage />} />
                 <Route path="my-reservations" element={<MyReservationsPage />} />
-                <Route path="timetable" element={<TimetablePage />} />
-                <Route path="spaces" element={<DiscoveryPage />} />
+                <Route path="timetable" element={<BookingPage />} />
+                <Route path="spaces" element={<FinderRedirect />} />
                 <Route path="buildings" element={<BuildingsPage key="public-buildings" />} />
                 <Route path="admin/buildings" element={<BuildingsPage key="admin-buildings" admin />} />
                 <Route path="admin/reservations" element={<AdminReservationsPage />} />
